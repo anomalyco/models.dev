@@ -18,7 +18,7 @@
 #   and re-adding a removed tool in a later step all worked. The implicit cache before the step survived (hydrogen: 6,283 cached tokens with and without it; neon kept the same cache as without it), while rewriting system_instruction or tools instead gave 0 cached.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
 # Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and Batch (https://ai.google.dev/gemini-api/docs/pricing).
-# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Gemini 4 Carbon confirmed live 2026-11-10: generateContent with thinkingLevel low|medium|high (minimal is rejected with a 400), the OpenAI-compatible Chat Completions endpoint with reasoning_effort, Interactions with generation_config.thinking_level, and function calling mode VALIDATED. cachedContents.create is rejected ("Explicit caching is not supported"). /v1beta/models reports outputTokenLimit 32,768 (a single synchronous segment; the model page documents 65,536, up to 1,048,576 with long decode).
+# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Gemini 4 Carbon confirmed live 2026-11-10: generateContent with thinkingLevel low|medium|high (minimal is rejected with a 400), the OpenAI-compatible Chat Completions endpoint with reasoning_effort, Interactions with generation_config.thinking_level, and function calling mode VALIDATED. cachedContents.create is rejected ("Explicit caching is not supported"). /v1beta/models reports outputTokenLimit 32,768 (the non-streaming single-hop cap), while the model page and https://ai.google.dev/gemini-api/docs/long-decode document 65,536 as the default and streaming/background per-hop output limit (up to 1,048,576 with long decode); all 4 Gemini API endpoints (generateContent, streamGenerateContent, Interactions, and Chat Completions) accepted 65,536 live 2026-12-24, so this inherits 65,536 from base_model (kept via DOCUMENTED_LIMIT_OVERRIDES in google sync).
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved ($2.00/$10.00/$0.10); Grounding with Google Search keeps its price.
@@ -40,9 +40,6 @@ cache = { implicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
 temperature = true
 batch = true
-
-[limit]
-output = 32_768
 
 [api.generate-content]
 

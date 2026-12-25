@@ -3,6 +3,7 @@
 # - https://ai.google.dev/gemini-api/docs/speech-generation
 # - https://ai.google.dev/gemini-api/docs/changelog (GA 2026-09-22)
 # - https://generativelanguage.googleapis.com/v1beta/models (limits, topP/topK)
+# - https://deepmind.google/models/model-cards/gemini-3-8-audio/ (knowledge cutoff January 2025; accessed 2026-12-23)
 schema = 2
 v2_only = true
 type = "speech"
@@ -10,6 +11,7 @@ name = "Gemini 3.8 Flash TTS"
 description = "Flagship text-to-speech model for expressive, studio-grade voices and long-form multi-speaker audio"
 family = "gemini-tts-flash"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-09-22"
 
 [modalities]

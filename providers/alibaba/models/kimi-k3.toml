@@ -14,6 +14,7 @@
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # tools.updates = ["add"] on Chat Completions (add only, live on dashscope-intl.aliyuncs.com 2026-10-27): Kimi's tool-carrying system message ({role: "system", tools: [...]}, no content) after the last user turn was answered with a call to the added tool and kept the cache [cached/prompt tokens, control -> test: 7680/8228 -> 7680/8338]; a late system message was obeyed in the same run [7680/8228 -> 7680/8247]. The 2026-10-19 "adding tools" miss changed the top-level tools list, which doesn't count.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# Cache: implicit and explicit (https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md, https://docs.qwencloud.com/developer-guides/run-and-scale/context-cache.md, https://docs.qwencloud.com/models/kimi-k3.md, accessed 2026-12-23): TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum; Singapore International and catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models list $0.3 explicit read, $3 5m write (100%), $6 1h write (200%) per 1M tokens.
 # system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5159/4096 -> 5182/4096, 5182/4096, followed 1/2; Anthropic Messages 5131/4096 -> 5165/4096, 5165/4096, followed 2/2. Chat Completions was checked in place earlier (see above). tools.updates = ["add"] stays on [api.chat-completions] only: Kimi's tool-carrying system message was only checked there (above). effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "moonshotai/kimi-k3"
@@ -28,7 +29,7 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, to
 structured_output = true
 top_k = false
 stream_usage = true
-cache = { implicit = { min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
 system_updates = true
 
 [api.chat-completions]
@@ -45,7 +46,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibab
 
 [cost.text.input]
 price = 3
-cache = { read = 0.3 }
+cache = { read = 0.3, explicit = { read = 0.3, write = { "5m" = 3, "1h" = 6 } } }
 
 [cost.text.output]
 price = 15

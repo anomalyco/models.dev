@@ -1,0 +1,20 @@
+schema = 2
+base_model = "tencent/hy4.1-flash"
+base_model_omit = ["limit.input"]
+name = "Tencent: Hy4.1 flash (new)"
+description = "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 1_024_000
+output = 64_000
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281

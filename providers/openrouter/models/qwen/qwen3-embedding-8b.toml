@@ -6,9 +6,6 @@ schema = 2
 v2_only = true
 base_model = "alibaba/qwen3-embedding-8b"
 
-[limit]
-context = 40_960
-
 [api.embeddings]
 base_url = "https://openrouter.ai/api/v1"
 sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/embeddings" }

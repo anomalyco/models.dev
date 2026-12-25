@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-24):
+# - Catalog & pricing: https://api.deepinfra.com/models/list, https://api.deepinfra.com/models/tencent/Hy4.1-flash,
+#   https://api.deepinfra.com/v1/openai/models, https://deepinfra.com/tencent/Hy4.1-flash (list $0.07 input,
+#   $0.281 output, cached read 0.04285714x = $0.003 per 1M tokens, with an open-ended 20% discount:
+#   pricing.discount = 0.2, discount_ends_at = null, so the billed $0.056 / $0.2248 / $0.0024 is recorded;
+#   no cache write, explicit cache retention, or service tier multipliers; fp4, is_partner = false, zdr = true;
+#   tags: openai, cc-native, tools, reasoning, json, structured-output, multimodal, featured).
+# - Limits: inherits lab context 1,048,576 (matching max_tokens = 1048576) and lab output 65,536, matching
+#   this host's tencent/Hy4-flash and tencent/Hy4 (https://api.deepinfra.com/models/tencent/Hy4.1-flash and its
+#   readme https://shared.deepinfra.com/models/tencent/Hy4.1-flash/readme.20c1ff2cc57c9ffb399c66c192633dead9c76d085a0867773d2be911d79ce546.md
+#   report max_output_tokens = 131072, reasoning included, and 30 images per request).
+# - Modalities: text and image input (video not supported per the model readme). Image formats jpg, png, webp
+#   from https://docs.deepinfra.com/chat/vision (Limitations).
+# - Effort: reasoning_effort = none|high (default none); none disables reasoning (no separate toggle), matching
+#   this host's tencent/Hy4-flash and tencent/Hy4. Per the model readme, thinking is on or off: "none" is the
+#   default and every other value (low, medium, high, xhigh) enables the same full thinking.
+#   https://docs.deepinfra.com/chat/reasoning, https://cloud.tencent.com/document/product/1823/131208.
+# - Reasoning field: reasoning_content; the model readme states reasoning is returned in reasoning_content and
+#   instructs sending the assistant message back with reasoning_content and tool_calls together in tool loops.
+# - Mid-conversation: system_updates, effort_updates, and tools.updates left out, following this host's
+#   tencent/Hy4-flash. Verified from docs and catalog API only (no live inference probes).
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.056
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.2248

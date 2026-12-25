@@ -12,7 +12,7 @@ import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../b
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { exactInputTypes } from "../mime.js";
 import { fetchJsonWithRetry } from "./cloudflare-ai-gateway.js";
-import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, freeFamily, resolveCanonicalBaseModel, resolveMediaBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://ai-gateway.vercel.sh/v1/models";
 
@@ -92,6 +92,8 @@ const VercelModelFields = z.object({
   // schema forward-compatible so future types fall through to the default
   // text/text handling in buildVercelModel instead of failing the whole sync.
   type: KnownModelType.or(z.string()),
+  // Routing aliases such as `vercel/auto` carry `kind: "router"` (and custom team routers `type: "router"`).
+  kind: z.string().optional(),
   tags: z.array(z.string()).optional().default([]),
   supported_parameters: z.array(z.string()).optional().default([]),
   // Keep the catalog parse forward-compatible with new control shapes or
@@ -156,6 +158,20 @@ export const vercel = {
   },
   translateModel(model, context) {
     if (model.batch_without_base) return undefined;
+    // Team custom routers (`type: "router"`, returned on authenticated requests) lack the `type: "language"`
+    // shape buildVercelModel expects: never auto-create them, and keep any hand-authored local file as written.
+    if (model.type === "router") {
+      const current = context.v2?.(model.id);
+      if (current !== undefined) return { id: model.id, v2: current };
+      const authored = context.authored(model.id);
+      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
+    }
+    // Public routing aliases (e.g. `vercel/auto` with `type: "language"`, `kind: "router"`) carry no pricing,
+    // lab identity, or reasoning_options: skip auto-creating incomplete stubs for unauthored routers, while
+    // letting existing hand-authored ones sync limits, status, and catalog flags normally.
+    if (model.kind === "router" && context.existing(model.id) === undefined) {
+      return undefined;
+    }
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
@@ -1155,9 +1171,12 @@ export function buildVercelMediaModel(
   current?: Doc,
   authored?: ExistingModel,
 ): Doc {
+  const isNew = current === undefined && authored === undefined;
   const base = typeof current?.base_model === "string"
     ? current.base_model
-    : authored?.base_model ?? resolveVercelBaseModel(model.id);
+    : authored?.base_model
+      ?? resolveVercelBaseModel(model.id)
+      ?? (isNew ? resolveMediaBaseModel(model.id) : undefined);
   const lab = base === undefined ? undefined : labDoc(base);
   const existing = current ?? (authored === undefined ? undefined : v1ToDoc(authored, lab));
   // New media files are v2-only; files already published in v1 stay there.
@@ -1477,9 +1496,10 @@ function stableValue(value: unknown): string {
 // Per-call tool fees (USD per 1,000 calls). Chat routes list them too and no
 // model price carries them; they aren't a price of the model's input or output.
 const TOOL_FEES = new Set(["web_search", "maps_search"]);
-// A flat fee per client message on realtime sessions; CostV2 has no per-message
-// unit, so it is left out and the file's leading comment says so.
-const UNPRICED_FIELDS = new Set(["realtime_client_message_cost"]);
+// Fields CostV2 cannot represent (per-message realtime fees, per-option
+// transcription add-on/variant rates), skipped so base prices (or hand-authored
+// streaming prices) still sync cleanly.
+const UNPRICED_FIELDS = new Set(["realtime_client_message_cost", "transcription_option_pricing"]);
 // Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
 const PRICE_METADATA = new Set(["peak_pricing"]);
 const PRICE_FIELDS = new Set([

@@ -7,6 +7,10 @@
 schema = 2
 base_model = "bytedance-seed/seed-2.1-turbo"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic", "video/mp4", "video/x-msvideo", "video/quicktime", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
