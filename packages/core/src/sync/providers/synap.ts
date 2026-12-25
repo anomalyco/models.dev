@@ -17,7 +17,9 @@ const PerMillion = z.number().finite().nonnegative();
 const Pricing = z.object({
   currency: z.literal("USD"),
   prompt_per_million: PerMillion,
-  completion_per_million: PerMillion,
+  // Input-only embedding rows publish null: there is no output price to bill.
+  // Chat rows still require a numeric price before they can be translated.
+  completion_per_million: PerMillion.nullable(),
   cached_prompt_per_million: PerMillion.optional(),
   batch_prompt_per_million: PerMillion.optional(),
   batch_completion_per_million: PerMillion.optional(),
@@ -126,7 +128,7 @@ export function buildSynapModel(model: SynapModel, existing: ExistingModel): Syn
   const pricing = model.pricing;
   const context = model.top_provider.context_length;
   const output = model.top_provider.max_completion_tokens;
-  if (pricing === undefined || context === null || output === null) {
+  if (pricing === undefined || pricing.completion_per_million === null || context === null || output === null) {
     throw new Error(`Synap402 model ${model.id} is missing a price or limit in the feed`);
   }
 
@@ -176,6 +178,14 @@ export function synapBatch(model: SynapModel): { factor: CostFactorV2 | undefine
     return { factor: undefined };
   }
   const inputRatio = ratio(pricing.prompt_per_million, batchInput);
+  if (!isChatRow(model) && pricing.completion_per_million === null) {
+    return inputRatio === undefined
+      ? { reason: "no ratio of at most 8 decimals reproduces the batch input price" }
+      : { factor: { text: { input: { price: inputRatio } } } };
+  }
+  if (pricing.completion_per_million === null) {
+    return { reason: "chat model is missing an output price" };
+  }
   const outputRatio = ratio(pricing.completion_per_million, batchOutput);
   if (inputRatio === undefined || outputRatio === undefined) {
     return { reason: "no ratio of at most 8 decimals reproduces the batch prices" };

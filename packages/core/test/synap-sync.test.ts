@@ -121,3 +121,27 @@ test("syncs the embedding model's input price and keeps its limits", () => {
   expect(built.limit).toEqual({ context: 32_768, output: 0 });
   expect(synap.translateModel(embedding, context({ [embedding.id]: authored() }))?.id).toBe(embedding.id);
 });
+
+test("accepts the input-only embedding row's null output price without rejecting the feed", () => {
+  const current = structuredClone(fixture) as { data: Array<Record<string, any>> };
+  const embedding = current.data.find((model) => model.id === "qwen3-embedding-0.6b")!;
+  embedding.pricing.completion_per_million = null;
+  const parsed = parseSynapModels(current).find((model) => model.id === embedding.id)!;
+  expect(buildSynapEmbeddingModel(parsed, authored()).cost).toMatchObject({ input: 0.009, output: 0 });
+});
+
+test("a null chat output price is unknown, never a free output price", () => {
+  const base = row("gpt-oss-20b");
+  const model = { ...base, pricing: { ...base.pricing!, completion_per_million: null } };
+  expect(() => buildSynapModel(model, authored())).toThrow("missing a price or limit");
+  expect(synapBatch(model)).toHaveProperty("reason");
+});
+
+test("an input-only embedding batch never invents a billed output multiplier", () => {
+  const base = row("qwen3-embedding-0.6b");
+  const model = { ...base, batch: { eligible: true }, pricing: {
+    ...base.pricing!, completion_per_million: null,
+    batch_prompt_per_million: 0.0045, batch_completion_per_million: 0.0045,
+  } };
+  expect(synapBatch(model)).toEqual({ factor: { text: { input: { price: 0.5 } } } });
+});
