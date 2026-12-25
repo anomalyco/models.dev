@@ -9,7 +9,7 @@ base_model = "meta/muse-glimmer-1.5"
 name = "Muse Glimmer 1.5 30B"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
