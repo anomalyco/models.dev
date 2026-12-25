@@ -11429,6 +11429,13 @@ test("Vercel media models with peak pricing keep their base prices and are repor
   expect(vercel.sourceNotices!([model!])).toContain("x/img: peak prices of image models aren't synced");
 });
 
+test("Vercel media models with varies_by_provider keep their base prices", () => {
+  const [model] = vercel.parseModels({
+    data: [{ id: "alibaba/qwen3-embedding-8b", name: "Qwen3 Embedding 8B", created: 0, type: "embedding", pricing: { input: "0.00000001", varies_by_provider: true } }],
+  });
+  expect(vercelMediaCost(model!, "embedding")).toEqual({ cost: { text: { input: { price: 0.01 } } } });
+});
+
 test("OpenRouter media models resolve to their lab files", () => {
   // OpenRouter lists Voyage AI models under mongodb/ ("VoyageAI by MongoDB: voyage-4").
   expect(resolveMediaBaseModel("mongodb/voyage-4")).toBe("voyageai/voyage-4");
