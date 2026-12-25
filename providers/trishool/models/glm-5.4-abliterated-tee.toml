@@ -6,7 +6,10 @@
 # - Weights: https://huggingface.co/trishool-ai/GLM-5.4-Abliterated-NVFP4 (open weights). A weight edit (no fine-tune) of
 #   zai-org/GLM-5.4, by way of the NVFP4 build RadixArk/GLM-5.4-NVFP4, that removes refusals. Served in NVFP4 on confidential compute (TEE).
 # Input: text only. The model card's serving command sets image and video inputs to 0, unlike the lab file.
-# Reasoning: always on, no toggle, so no controls are listed.
+# Reasoning: always on. none and minimal return 400 unsupported_value ("this model always thinks and can't switch it off");
+#   max returns 400 invalid_request. Live check 2026-12-25, 9 requests per level, median reasoning tokens:
+#   low 65, medium 107, high 177, not set 185 (not set runs the same setting as high).
+# Effort: reasoning_effort = low|medium|high
 schema = 2
 base_model = "zhipuai/glm-5.4"
 name = "GLM 5.4 Abliterated TEE"
@@ -19,7 +22,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "none", "tool"] }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 
 [limit]
