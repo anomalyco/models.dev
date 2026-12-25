@@ -1,4 +1,6 @@
-# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-25), USD per million tokens.
+# https://aigateway.aeon.xyz/models lists this offer through 2026-12-25.
+# Use the effective CostPerM fields and recheck the feed after the offer ends.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # Chat controls follow providers/anthropic/models/claude-opus-5-5.toml and AEON’s model table.
