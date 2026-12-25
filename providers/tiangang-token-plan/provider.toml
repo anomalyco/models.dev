@@ -1,0 +1,18 @@
+# Tiangang Token Plan (天罡智算 Token Plan) — subscription endpoint of the Tiangang MaaS gateway.
+# Subscription product: monthly tiers CNY 49/149/299 settle in points (1 CNY = 10,000 points);
+# per-token usage draws down the plan quota at tier-specific discount rates, so models here carry
+# price = 0 like the MiniMax/Alibaba Token Plan entries on models.dev.
+# Sources (accessed 2026-12-24):
+#   - Plan tiers/models/discounts: public GET https://www.tiangangaitp.com/gateway/v1/tokenPlanDiscount/getOnSaleList?type=domestic
+#     (snapshot in docs/evidence/token-plan-onsale-2026-12-24.json of the tiangangai/opencode-provider repo).
+#   - Quickstart (keys, base URL, quota rules): https://docs.tiangangaitp.com/tokenplan/tokenplan-quickstart
+#   - Chat API: https://docs.tiangangaitp.com/market/api/OpenAI/Chat/index (Token Plan dedicated address).
+# Authed GET /v1/models with a plan key (2026-12-24) returns exactly the 5 models below; a factory
+# (pay-as-you-go) key is rejected here and vice versa. Live chat probes on this endpoint 2026-12-24
+# matched the pay-as-you-go gateway's reasoning controls (see per-model headers).
+name = "Tiangang Token Plan"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TIANGANG_TOKEN_PLAN_API_KEY"]
+api = "https://token-plan.tiangangaitp.com/v1"
+doc = "https://docs.tiangangaitp.com/tokenplan/tokenplan-quickstart"

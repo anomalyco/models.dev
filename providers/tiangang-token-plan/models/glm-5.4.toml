@@ -1,0 +1,19 @@
+# Subscription quota, no per-token price (price = 0), following providers/minimax-coding-plan
+# and providers/alibaba-token-plan precedent. Plan tiers CNY 49/149/299 draw down points at
+# tier-specific discount rates (public getOnSaleList API, accessed 2026-12-24; snapshot in
+# docs/evidence/token-plan-onsale-2026-12-24.json).
+# Reasoning (live on token-plan.tiangangaitp.com 2026-12-24): Live on the plan endpoint 2026-12-24: effort low rt=10 / max rt=218; effort none ignored (still reasons, rt=8) — no off switch, as on the pay-as-you-go entry. structured_output not probed here.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
