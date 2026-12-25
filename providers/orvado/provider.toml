@@ -1,0 +1,6 @@
+name = "Orvado"
+env = ["ORVADO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://orvado.dev/v1"
+doc = "https://orvado.dev/v1/pricing"

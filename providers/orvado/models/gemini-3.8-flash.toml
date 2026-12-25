@@ -1,0 +1,15 @@
+# Source: https://orvado.dev/v1/pricing (accessed 2026-12-25)
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 1.875

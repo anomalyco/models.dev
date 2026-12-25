@@ -1,0 +1,20 @@
+# Source: https://orvado.dev/v1/pricing (accessed 2026-12-25)
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6"
+
+[api.videos]
+base_url = "https://orvado.dev/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.222
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.549
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.882

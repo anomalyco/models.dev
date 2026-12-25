@@ -1,0 +1,15 @@
+# Source: https://orvado.dev/v1/pricing (accessed 2026-12-25)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.025, write = { "5m" = 0.625, "1h" = 1 } }
+
+[cost.text.output]
+price = 2.5
