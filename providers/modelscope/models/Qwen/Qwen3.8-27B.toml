@@ -15,9 +15,10 @@
 # (POST /v1/responses, checked live 2026-12-01).
 # - Off: reasoning_effort "none" also disables thinking (checked live)
 # Cost is free-tier quota (no public USD per-token rate).
-# Context: this gateway serves Bailian's 1,000,000-token window (max input 991,808),
-# not the lab's native 262,144 — https://help.aliyun.com/zh/model-studio/qwen3-8-27b
-# (accessed 2026-12-24); a ModelScope input-length probe confirms the 991,808 cap.
+# Context: this gateway serves a 1,000,000-token window, not the lab's native 262,144.
+# ModelScope input-length probes confirm the input caps: 991,808 with enable_thinking
+# false (recorded in limit.input) and 983,616 with it true — the same two caps Bailian
+# lists for this model (https://help.aliyun.com/zh/model-studio/qwen3-8-27b, accessed 2026-12-25).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 

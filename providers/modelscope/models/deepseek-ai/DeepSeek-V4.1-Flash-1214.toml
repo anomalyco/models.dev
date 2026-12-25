@@ -17,10 +17,13 @@
 # The OpenAI Responses API is also served on this gateway
 # (POST /v1/responses, checked live 2026-12-01).
 # Cost is free-tier quota (no public USD per-token rate).
-# Limits on this gateway: a ModelScope input-length probe on this model confirms a
-# 1,048,576-token input window, and the gateway serves 393,216 max output — matching Bailian's
-# vanchin page (https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash-by-vanchin, accessed
-# 2026-12-24) and the alibaba Bailian peer (providers/alibaba/models/deepseek-v4.1-flash-1214.toml).
+# Limits on this gateway: a ModelScope input-length probe on 2026-12-24 confirmed a
+# 1,048,576-token input window (the 2026-12-25 re-probe was throttled), matching Bailian's
+# third-party vanchin page (https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash-by-vanchin,
+# accessed 2026-12-25); Bailian's direct deepseek-v4-1-flash page lists 1,000,000, so only the
+# vanchin page backs the larger window. Max output is not range-checked on this gateway; 393,216
+# follows the alibaba Bailian peer (providers/alibaba/models/deepseek-v4.1-flash-1214.toml),
+# whose header cites DashScope's catalog API max_output_tokens 393216.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
