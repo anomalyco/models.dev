@@ -1,11 +1,12 @@
-# Dated pin of umans-deepseek-v4.1-flash. Since 2026-10-20 both ids serve
-# DeepSeek-V4.1-Flash-1017 with the same price and limits. A dated id is never
-# repointed: when the floating id moves to a later update, this id keeps the
-# 1017 weights or is deprecated with notice.
+# Dated pin of umans-deepseek-v4.1-flash for the 1017 weights, retired on
+# 2026-12-16 when the floating id moved to 1214: unlisted from GET /v1/models
+# and carried on /v1/models/past. The id keeps serving, answered by
+# umans-deepseek-v4.1-flash on the 1214 weights at the same price and limits.
+# Successor: umans-deepseek-v4.1-flash.
 # Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
 # Effort: reasoning_effort = low|high|max (default high). A number from 1 to 100
 # maps to the nearest mode: 1-62 low, 63-87 high, 88-100 max.
-# Live card, checked 2026-10-21: https://api.code.umans.ai/v1/models/info
+# Live card while it was listed, checked 2026-10-21: https://api.code.umans.ai/v1/models/info
 # (levels none/low/high/max, default high, can_disable true, supports_vision
 # true, context_window 1048576, max_completion_tokens 393216).
 # Pay-per-token: Umans AI's public rate, the same as umans-deepseek-v4.1-flash
@@ -14,7 +15,9 @@
 # max_completion_tokens (393216), so 393215 is the largest value that serves
 # (its advertised recommended_max_tokens).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1017"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }

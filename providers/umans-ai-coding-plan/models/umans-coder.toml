@@ -1,10 +1,11 @@
 # This alias routes to DeepSeek V4.1 Flash since 2026-10-28 and follows its
 # updates (it rode GLM-5.3-Flash from 2026-09-09 and Kimi K2.7 Code before). It serves the same card as
-# umans-deepseek-v4.1-flash: the 1017 weights, the same price and limits.
+# umans-deepseek-v4.1-flash: the 1214 weights since 2026-12-16 (1017 before),
+# the same price and limits.
 # Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
 # Effort: reasoning_effort = low|high|max (default high). A number from 1 to 100
 # maps to the nearest mode: 1-62 low, 63-87 high, 88-100 max.
-# Live card, checked 2026-10-28: https://api.code.umans.ai/v1/models/info
+# Live card, checked 2026-12-25: https://api.code.umans.ai/v1/models/info
 # (levels none/low/high/max, default high, can_disable true, supports_vision
 # true, context_window 1048576, max_completion_tokens 393216).
 # limit.output is cap-1 on purpose: the Umans API 400s max_tokens >=
@@ -13,7 +14,7 @@
 # The coding-plan twin of the umans-ai entry: same model, cost 0 (the plan
 # convention: plan subscribers are not metered per token).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Umans Coder"
 
 [capabilities]
