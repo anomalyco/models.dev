@@ -1,0 +1,27 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id Qwen/Qwen3.8-Flash
+#   (chute https://api.chutes.ai/chutes/e90dc257-7fe9-5e49-bc49-4a6ad93ef535, execution_backend external):
+#   USD per 1M tokens input 0.142 / cached input 0.0152 / output 0.446, context_length 1000000, max_output_length 131072,
+#   input_modalities text, image, video, features json_mode, structured_outputs, tools, reasoning.
+#   Matches Alibaba's hosted Qwen3.8 Flash (1M context, closed weights), not the 262K open-weight Qwen3.8-Flash-Next.
+#   Modalities (image/video MIME types) and limits match the lab file and are inherited.
+# Cache: implicit (Chutes bills cached_input with no cache-write price or cache_control parameter).
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|medium|xhigh
+#   Matches first-party providers/alibaba/models/qwen3.8-flash.toml and this host's Qwen3.8 peer
+#   orcarouter/Qwen3.8-27B-Uncensored-TEE; wire path per https://chutes.ai/docs/inference/reasoning/ (Chutes accepts
+#   enable_thinking or thinking and forwards reasoning_effort in chat_template_kwargs). Budget is omitted because
+#   Chutes does not document a reasoning-token budget parameter. Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.142
+cache = { read = 0.0152 }
+
+[cost.text.output]
+price = 0.446
