@@ -2,6 +2,7 @@
 # Input: https://go2llm.tech/errors/400-unsupported-content-type (images only where GET https://api.go2llm.tech/v1/models lists image; PDF, file, audio and video are rejected for every model).
 # Reasoning: served by the native Anthropic route, which maps reasoning_effort (or reasoning.effort) to output_config.effort and returns summarized thinking as reasoning_content, so the levels and default are copied from providers/anthropic/models/claude-opus-5-5.toml. No toggle: Opus 5.5 rejects thinking.type = disabled.
 # Effort: reasoning_effort = low|medium|high|xhigh|max
+# Verified 2026-12-25 on api.go2llm.tech chat.completions (same prompt, 3 runs each): reasoning_effort low used 422-580 reasoning tokens, high 942-1109, max 1255-1785, all returned reasoning_content; without a control the text is not returned. The route has taken these fields since 2026-11-28 (before that it dropped them).
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
