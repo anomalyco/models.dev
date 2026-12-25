@@ -1,5 +1,7 @@
 # Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
 # Effort: reasoning_effort = low|medium|high|xhigh|max
+# tools.freeform is left out: this API is Chat Completions only, its reference documents no custom-tool format, and
+# OpenRouter (same models, same API) records that Chat Completions rejects custom tools.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 name = "GPT-6.1 Sol Pro"
