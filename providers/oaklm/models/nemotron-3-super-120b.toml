@@ -1,9 +1,9 @@
-# Sources (accessed 2026-12-23):
+# Sources (accessed 2026-12-25):
 # - Model ID, USD prices per 1M tokens and 262,144-token context: https://oaklm.com/models
 # - Endpoint and authentication: https://oaklm.com/docs
 # - Request and response behavior below: the request validator of the OakLM API (from the provider).
 # Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
-# Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value returns HTTP 400.
+# Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value is lowered to 8192.
 # Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
 # Reasoning: this host serves the model without thinking. Tested on 2026-12-23 at the model server itself, before the
 #   OakLM filter that leaves reasoning text out of replies, so the X-OakLM-Reasoning header plays no part in it.
@@ -25,7 +25,7 @@ stream_usage = true
 output = 8_192
 
 [cost.text.input]
-price = 0.0375
+price = 0.014
 
 [cost.text.output]
 price = 0.20
