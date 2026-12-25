@@ -1,0 +1,18 @@
+# Live-probed 2026-12-24: POST /v1/rerank returned ranked results with relevance_score and usage (HTTP 200).
+# Prices: https://www.tiangangaitp.com Token 工厂 catalog API (public, accessed 2026-12-24; snapshot in
+#   docs/evidence/token-factory-catalog-25-2026-12-24.json): CNY 0.5 per M input tokens, no output charge.
+#   Converted at the PBOC central parity rate USD/CNY 6.7040 of 2026-12-24
+#   (http://www.pbc.gov.cn/zhengcehuobisi/125207/125217/125925/2026122409002184597/index.html).
+# API: POST https://api.tiangangaitp.com/v1/rerank, body {model, query, documents, instruction, top_n}
+#   (https://docs.tiangangaitp.com/market/api/OpenAI/排序模型接口文档, accessed 2026-12-24). No SDK package
+#   matches this path/body; follows providers/digitalocean/models/bge-reranker-v2-m3.toml precedent.
+# Scope: product owner confirmed all 25 on-sale text models (2026-12-24). v2_only like the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-rerank"
+
+[api.rerank]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.0746

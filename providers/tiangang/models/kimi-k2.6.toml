@@ -1,0 +1,26 @@
+# Live-probed on api.tiangangaitp.com 2026-12-24 (Token API key); reasoning controls below are measured.
+# Prices: https://www.tiangangaitp.com Token 工厂 catalog API
+#   GET /gateway/v1/modelGoods/getModelGoods4ConsolePage?categorySecondId=2 (public, accessed 2026-12-24;
+#   snapshot in docs/evidence/token-factory-catalog-2026-12-24.json). Effective pay-as-you-go price
+#   = direct discount price when present (6折); list price CNY 6.5/27.0 per M tokens.
+#   Published here: CNY 3.9 input / 16.2 output per M tokens, converted at the PBOC central parity
+#   rate USD/CNY 6.7040 of 2026-12-24 (http://www.pbc.gov.cn/zhengcehuobisi/125207/125217/125925/2026122409002184597/index.html).
+#   Cache read: CNY 1.1 per M tokens (cacheInputTokenPrice), same rate.
+# Context/tool/vision facts carried from tiangangai/dify-provider-plugin model-catalog/models.yaml
+# (main 5cb146f, verified 2026-12-10); lab metadata inherited via base_model.
+# Reasoning (live 2026-12-24): Live 2026-12-24: baseline does NOT reason (rt=1); reasoning_effort turns it on and grades (low 213 / medium 140 / high 216 / xhigh 222, single-sample noise); effort none returns to off; minimal accepted (~low). thinking.type/enable_thinking do NOT turn it on. structured_output not set: response_format json_object returned fenced markdown even with effort high.
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.5817
+cache = { read = 0.1641 }
+
+[cost.text.output]
+price = 2.4165
