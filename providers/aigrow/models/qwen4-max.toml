@@ -1,0 +1,28 @@
+# Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
+# Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
+# Effort: reasoning_effort = none|low|high|xhigh.
+# Cache: implicit; minimum copied from providers/alibaba. Three identical 9,234-token prompts reported 0, 0 and 9,216 cached tokens (probed 2026-12-22).
+# Capabilities the catalog doesn't state (capabilities.stream_usage, api.chat-completions.compatibility.reasoning_field) come from qwen3.8-max, this host's previous model in the family.
+# Probed 2026-12-22 on Chat Completions: every effort level returned 200, none with no reasoning tokens; a function tool returned a tool call, a JSON schema response_format returned bare JSON on a prompt that did not ask for it, a PNG and a PDF were read, and a stream ended with a usage chunk. tools.choice is left unset.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.9
+cache = { read = 0.045, write = 1.125 }
+
+[cost.text.output]
+price = 2.7

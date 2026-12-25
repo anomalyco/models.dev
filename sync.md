@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync aigrow` syncs only AIGROW.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -176,6 +177,16 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## AIGROW Notes
+
+- Sources: `https://aigrow.gg/v1/models` in OpenRouter's dialect, and `available` and `cache_write_ttl` of the same model in `https://aigrow.gg/v1/pricing`; no authentication required. A row without the fields below, a price of zero or an empty list fails the sync before any file is touched.
+- Prices are USD per token, what a buyer pays through AIGROW's prepaid credit. `pricing.overrides` are long-prompt tiers. A cache write has one price whatever its TTL, so every TTL a file lists gets it. A row with no `input_cache_read` bills repeated context as input: the file gets `cache = false` and no cache prices; a row that has one keeps the file's cache kinds, else gets `{ implicit = true }`.
+- Existing files: only text prices and that cache rule are synced. Limits, inputs, reasoning controls and flags come from probes the file's header records, and are kept. When a price changes, the `# Prices:` header line is replaced; when the cache rule changes, the `# Cache:` line is. A `# Cache:` line describes how the cache behaves and never quotes a price, so a new price cannot make it stale.
+- A new model is created from its row: input kinds (`file` is PDF), output limit, `reasoning.supported_efforts`, tools, structured output and prices, with the runner's predecessor capabilities. Claude models get Messages and Chat Completions tables; the rest use the default API. A Claude file lists the TTLs of `cache_write_ttl`: `5m` alone, or both when writes go to the 1-hour cache. Any other new model takes the previous model's cache kind and minimum; with none to copy, the next sync writes `{ implicit = true }`. A lab file's `v2_only = true` is copied to the new file.
+- A model with `available: false` is not created and opens no issue; a later sync creates it once it is `true`. A model that already has a file is not affected.
+- A model with no lab file, no reasoning levels, or an off switch that isn't an effort level is reported as a missing model instead.
+- Image models are skipped; their files stay hand-authored. A model that leaves the list keeps its file and is reported (`deleteMissing: false`).
 
 ## Volcengine Notes
 
