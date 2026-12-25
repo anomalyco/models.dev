@@ -28,7 +28,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.91
-cache = { read = 0.0784 }
+cache = { read = 0.0793 }
 
 [cost.text.output]
-price = 4.87
+price = 4.925
