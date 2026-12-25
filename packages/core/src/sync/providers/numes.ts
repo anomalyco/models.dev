@@ -421,13 +421,11 @@ function buildV2Set(
     ...(lab.v2_only === true ? { v2_only: true } : {}),
     ...(exactModalities(lab.modalities, synced.modalities as Partial<Record<"input" | "output", Modality[]>> | undefined) ?? {}),
   };
-  const costValue = synced.cost as { cache_read?: number } | undefined;
-  if (costValue?.cache_read !== undefined && !baseModel.startsWith("anthropic/")) {
-    // The public catalogue publishes discounted cache-read pricing without
-    // specifying whether caching is implicit or explicit, so preserve any
-    // authored cache details and default to implicit. Claude caches only where
-    // `cache_control` marks it, which the catalogue doesn't state, so its cache
-    // kind is left out.
+  const costValue = synced.cost as { cache_read?: number; cache_write?: number } | undefined;
+  if (costValue?.cache_read !== undefined || costValue?.cache_write !== undefined) {
+    // The public catalogue prices cached tokens without saying whether caching
+    // is implicit or explicit, so preserve any authored cache details and
+    // default to implicit.
     result["capabilities.cache"] = (current: unknown) =>
       current !== null && typeof current === "object" ? current : { implicit: true };
   }
@@ -499,7 +497,10 @@ function tokenPrice(prices: z.infer<typeof Price>[], type: string) {
   return price === undefined ? undefined : perMillion(price.cost);
 }
 
-/** Exact decimal shift from USD per token to USD per million tokens. */
+/**
+ * USD per token to USD per million tokens: an exact decimal shift, then rounded
+ * to 6 decimals because some catalogue prices carry float noise.
+ */
 export function perMillion(value: string): number | undefined {
   const match = /^(\d+)(?:\.(\d+))?$/.exec(value.trim());
   if (match === null) return undefined;
@@ -507,5 +508,5 @@ export function perMillion(value: string): number | undefined {
   const padded = fraction.padEnd(6, "0");
   const shifted = `${whole}${padded.slice(0, 6)}.${padded.slice(6) || "0"}`;
   const result = Number(shifted);
-  return Number.isFinite(result) ? result : undefined;
+  return Number.isFinite(result) ? Math.round(result * 1e6) / 1e6 : undefined;
 }

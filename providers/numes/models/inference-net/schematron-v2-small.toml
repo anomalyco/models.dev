@@ -3,6 +3,7 @@ base_model = "inference-net/schematron-v2-small"
 
 [capabilities]
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.05275

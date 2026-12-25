@@ -40,10 +40,12 @@ peer("openrouter", "inclusionai/ling-3.2-flash:free", "{ supported = true, toggl
 peer("openrouter", "writer/palmyra-x5", "{ supported = false }");
 peer("alibaba", "qwen3.8-max", '{ supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 1024 } }');
 
-test("shifts per-token decimal prices to per-million without float drift", () => {
+test("shifts per-token decimal prices to per-million and rounds float noise", () => {
   expect(perMillion("0.0000002")).toBe(0.2);
   expect(perMillion("0.000000844")).toBe(0.844);
   expect(perMillion("0.00001425")).toBe(14.25);
+  expect(perMillion("0.00000001409999988")).toBe(0.0141);
+  expect(perMillion("0.00000040441666666666665")).toBe(0.404417);
   expect(perMillion("0")).toBe(0);
   expect(perMillion("-1")).toBeUndefined();
 });
@@ -139,7 +141,7 @@ test("falls back to the lab provider when OpenRouter has no peer and respects ho
   expect(disabled.header).toContain("openrouter/writer/palmyra-x5");
 });
 
-test("narrows lab modalities to exact MIME types and sets implicit cache when cache_read is priced, except on Claude", () => {
+test("narrows lab modalities to exact MIME types and sets implicit cache when cache reads or writes are priced", () => {
   const translated = translate(numesModel({ input_modalities: ["text", "image", "audio"] }));
   const v2Set = translated && "v2Set" in translated ? (translated.v2Set as Record<string, unknown>) : undefined;
 
@@ -150,7 +152,8 @@ test("narrows lab modalities to exact MIME types and sets implicit cache when ca
     "image/gif",
     "image/webp",
   ]);
-  expect(v2Set?.["capabilities.cache"]).toBeUndefined();
+  const claudeCache = v2Set?.["capabilities.cache"] as (current: unknown) => unknown;
+  expect(claudeCache(undefined)).toEqual({ implicit: true });
 
   const gpt = translate(numesModel({ compatible_request_id: "openai/gpt-5.4" }));
   const gptV2 = gpt && "v2Set" in gpt ? (gpt.v2Set as Record<string, unknown>) : undefined;
@@ -161,6 +164,16 @@ test("narrows lab modalities to exact MIME types and sets implicit cache when ca
   const noCache = translate(numesModel({ compatible_request_id: "openai/gpt-5.4", lowest_cache_read_prices: [] }));
   const noCacheV2 = noCache && "v2Set" in noCache ? (noCache.v2Set as Record<string, unknown>) : undefined;
   expect(noCacheV2?.["capabilities.cache"]).toBeUndefined();
+
+  const writeOnly = translate(
+    numesModel({
+      compatible_request_id: "openai/gpt-5.4",
+      lowest_cache_read_prices: [],
+      lowest_cache_write_prices: [{ type: "cache_write", cost: "0.000005", currency: "USD", unit: "token", pricing_basis: "fixed" }],
+    }),
+  );
+  const writeOnlyV2 = writeOnly && "v2Set" in writeOnly ? (writeOnly.v2Set as Record<string, unknown>) : undefined;
+  expect((writeOnlyV2?.["capabilities.cache"] as (current: unknown) => unknown)(undefined)).toEqual({ implicit: true });
 });
 
 test("publishes cache write prices even when they exceed the input price", () => {
@@ -220,7 +233,7 @@ test("caps output at the gateway's completion-token ceiling", () => {
   expect(capped).toMatchObject({ limit: { output: 131_072 } });
 });
 
-test("assigns -free families to free routes and resolves non-OpenRouter lab slugs", () => {
+test("assigns existing -free families to free routes and resolves non-OpenRouter lab slugs", () => {
   const free = buildNumesModel(
     numesModel({ compatible_request_id: "deepseek/deepseek-v4.1-flash:free", name: "DeepSeek V4.1 Flash (free)" }),
     "deepseek/deepseek-v4.1-flash",
@@ -233,7 +246,7 @@ test("assigns -free families to free routes and resolves non-OpenRouter lab slug
     "moonshotai/kimi-k3.1-pro",
     {},
   );
-  expect(kimiFree).toMatchObject({ family: "kimi-pro-free" });
+  expect((kimiFree as { family?: string }).family).toBeUndefined();
 
   const suffixedPro = buildNumesModel(
     numesModel({ compatible_request_id: "openai/gpt-5.6-luna-pro", name: "GPT-5.6 Luna Pro" }),

@@ -10,10 +10,11 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.1978125
-cache = { write = 0.247265625 }
+price = 0.197813
+cache = { write = 0.247266 }
 
 [cost.text.output]
 price = 1.186875

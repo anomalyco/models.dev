@@ -3,6 +3,7 @@ base_model = "meta/llama-3.3-70b-instruct"
 
 [capabilities]
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 16_384
