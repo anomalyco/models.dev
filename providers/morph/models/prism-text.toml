@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-08): https://docs.morphllm.com/models/prism and
+# https://www.morphllm.com/api/models/json?prices=list (prism-text, output modality decisions).
+# API: POST https://api.morphllm.com/v1/systemone with the System One {model, state, questions} body; no chat completions.
+#   Text only, so no media_input. Prism also answers Pangram's task API at https://api.morphllm.com/v1/prism (not listed here).
+# Status: beta ("Prism is in beta. Scores and the response shape may change.", https://docs.morphllm.com/models/prism).
+# Price: $0.042/M input tokens (feed cost_usd 0.000000042 per prompt token), no output charge; the feed lists no cached price.
+schema = 2
+v2_only = true
+base_model = "morph/prism-text"
+status = "beta"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

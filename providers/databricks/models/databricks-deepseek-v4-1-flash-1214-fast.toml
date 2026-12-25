@@ -1,0 +1,34 @@
+# Models, inputs and lifecycle (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
+# Fast: supported-models says DeepSeek V4.1 Flash 1214 Fast "serves the same model as DeepSeek V4.1 Flash (1214) on a separate endpoint" (pay-per-token in us-east-1), so this file follows databricks-deepseek-v4-1-flash-1214.toml with its own name, image limit and price.
+# Images: JPEG, PNG, WebP, GIF (first frame only), up to 100 per API request and 67,108,864 pixels per image (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models); formats match the lab.
+# Limits: supported-models lists 1,048,576 context tokens and https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits lists 393,216 maximum output tokens, which are binary renderings (2^20 and 384*1024) of the base model's 1,000,000 / 384,000 limits; per repo convention the lab's decimal limits are inherited (matching databricks-deepseek-v4-1-flash-1214.toml and databricks-deepseek-v4-1-flash-1017-fast.toml).
+# Reasoning (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
+# Effort: Chat `reasoning_effort` = none|low|high|xhigh|max, default max; minimal maps to low and medium to high, and "none" or "disabled" disables reasoning, so off is effort none with no separate toggle (OpenAI Responses is OpenAI-only; open models use Chat Completions here, matching databricks-deepseek-v4-1-flash-1017-fast.toml).
+# Pricing (accessed 2026-12-20): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
+# Standard DBU per 1M input/output/cache-read tokens: 7.143/28.571/0.143 (USD 0.50001/1.99997/0.01001, rounded to 0.5/2/0.01). The row has no data-residency uplift mark.
+# Priority: the pricing page has no priority row for this endpoint and the priority-mode page (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode) doesn't list it, so service_tier is not recorded.
+# Cache: `cache_control` is Claude-only and no other cache control is documented; the pricing page lists cache-read rates, so caching is implicit.
+# structured_output: response_format json_schema on pay-per-token chat models (https://docs.databricks.com/aws/en/machine-learning/model-serving/structured-outputs).
+# system_updates = false: Chat Completions takes the system role "only once, as the first message in a conversation" and Responses input roles are user|assistant (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference). effort_updates and tools.updates are undocumented and untested (no Databricks key).
+# max_tokens_field: the Foundation Model API chat request documents max_tokens and not max_completion_tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference, accessed 2026-10-28).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+image = { max_per_request = 100 }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 2

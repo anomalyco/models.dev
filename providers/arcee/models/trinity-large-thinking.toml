@@ -11,9 +11,14 @@
 #   accessed 2026-10-21; Arcee publishes its catalog "according to OpenRouter provider spec",
 #   https://docs.arcee.ai/api-reference/models.md) reports context_length 262144 and max_completion_tokens 80000.
 # max_tokens_field: Arcee's Chat Completions API reference lists max_tokens and not max_completion_tokens (https://docs.arcee.ai/api-reference/chat-completion, accessed 2026-10-24)
+# Deprecated: absent from Arcee's pricing page, which lists "all models on Arcee Platform" (https://docs.arcee.ai/get-started/pricing.md,
+#   checked 2026-12-15), and OpenRouter lists no endpoints for it, Arcee's included
+#   (https://openrouter.ai/api/v1/models/arcee-ai/trinity-large-thinking/endpoints, checked 2026-12-15). Arcee has published no public
+#   notice; its deprecation policy says retirement notices go out by email and in the API dashboard
+#   (https://docs.arcee.ai/policies/deprecation-policy). Kept until removal is confirmed.
 schema = 2
 base_model = "arcee-ai/trinity-large-thinking"
-status = "beta"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true }

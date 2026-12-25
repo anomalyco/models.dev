@@ -1,0 +1,17 @@
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_048_568
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03, write = 1.25 }
+
+[cost.text.output]
+price = 3

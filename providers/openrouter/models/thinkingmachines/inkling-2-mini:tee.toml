@@ -1,0 +1,30 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Chutes"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 11212/0 -> 11240/11136; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+name = "Inkling 2 Mini (TEE)"
+description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.02838 }
+
+[cost.text.output]
+price = 0.24

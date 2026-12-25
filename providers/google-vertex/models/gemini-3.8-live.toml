@@ -10,6 +10,7 @@
 # [modalities] restates input because the schema requires both arrays when the table is present.
 # Prices are the same in every listed location.
 # Context caching, structured output, Chat Completions and Count Tokens are listed as not supported.
+# Grounding with Google Search: supported on https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-live; $14 per 1,000 grounding queries after 5,000/month free across Gemini 3 and Gemini 4 models (https://cloud.google.com/model-garden/pricing, accessed 2026-12-23).
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.8-live"
@@ -48,3 +49,6 @@ price = 1
 
 [cost.video.output]
 price = 1
+
+[cost.web_search]
+price = 14

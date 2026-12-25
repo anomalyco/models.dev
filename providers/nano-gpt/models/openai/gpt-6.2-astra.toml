@@ -1,0 +1,22 @@
+# effort_updates left out: NanoGPT documents in-history effort updates (configuration_update / output_config) only for GPT-6 Astra and Claude Fable 5.1, and rejects other models; this model isn't listed, so it doesn't take its predecessor's effort_updates (https://docs.nano-gpt.com/api-reference/miscellaneous/inline-reasoning-effort, accessed 2026-12-15)
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+name = "GPT 6.2 Astra"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 922_000
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[cost.text.output]
+price = 40

@@ -1,0 +1,22 @@
+# Model list and API: https://cloud.tencent.com/document/product/1823/133515 (POST /v1/embeddings/multimodal, whose
+#   input is a list of typed text / image_url / video_url items rather than OpenAI's string input, so no SDK package
+#   is named; same pattern as providers/volcengine/models/doubao-embedding-vision-251215.toml). Not probed live (no
+#   TokenHub key available).
+# USD price: intl list, Kinfra-VL-Embedding-2b per 1M input tokens: text 0.07, image 0.098, video 0.21, accessed 2026-12-07:
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (updated 2026-12-04; same source as the other TokenHub files).
+schema = 2
+v2_only = true
+base_model = "tencent/kinfra-vl-embedding-2b"
+
+[api.embeddings]
+path = "/embeddings/multimodal"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.07
+
+[cost.image.input]
+price = 0.098
+
+[cost.video.input]
+price = 0.21

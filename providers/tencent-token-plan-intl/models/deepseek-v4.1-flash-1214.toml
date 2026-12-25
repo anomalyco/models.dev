@@ -1,0 +1,31 @@
+# Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-17:
+#   Off-peak cache-missed input / output / cached input: 23.438 / 93.75 / 0.469 credits per million tokens;
+#   peak (Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time) 46.876 / 187.5 / 0.938.
+#   https://intl.cloud.tencent.com/document/product/1300/81316 (updated 2026-12-16); promotions excluded
+#   (Promotion 3: 7.031 / 28.125 / 0.141 off-peak from 2026-12-15 to 2026-12-31 12:00 Beijing time).
+# Cost omitted: a credit has no single USD value. Plans sell 1,000 / 2,600 / 7,900 / 15,900 credits for
+#   USD 7 / 17 / 51 / 103 a month (Lite / Standard / Pro / Max), i.e. USD 0.007 / 0.006538 / 0.006456 /
+#   0.006478 per credit (https://intl.cloud.tencent.com/document/product/1300/81315, updated 2026-12-16), and no per-credit price is published.
+#   Unknown does not mean free.
+# Availability: Token Plan Overview > Available models, https://intl.cloud.tencent.com/document/product/1300/81315 (updated 2026-12-16)
+# Specifications: https://intl.cloud.tencent.com/document/product/1300/78934 (updated 2026-12-16): 1M context, 1M input,
+#   384K output; deep reasoning, structured output, function calling, caching, image understanding. Limits match the lab file.
+# Tencent-hosted deployment, separate from the vendor-direct deepseek/deepseek-flash (own row in the plan's model and credit tables).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
+# API: https://cloud.tencent.com/document/product/1823/132248
+# Controls (same as the tencent-token-plan entry): thinking.type = enabled|disabled; reasoning_effort = low|high|max
+# Mid-conversation: system_updates left out (as on tencent-token-plan). Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate from the DeepSeek-served deepseek/* rows
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No Token Plan key to check it live.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

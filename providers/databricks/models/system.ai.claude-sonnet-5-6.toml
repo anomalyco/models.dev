@@ -1,0 +1,44 @@
+# Models, inputs and lifecycle (accessed 2026-12-22): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/release-notes/unity-gateway/, https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
+# Unity Gateway only: supported-models lists model service name `system.ai.claude-sonnet-5-6` and endpoint name `databricks-claude-sonnet-5-6`, and states "This model is available only through Unity Gateway. Use the model service name system.ai.claude-sonnet-5-6 in your requests. Queries to the databricks-claude-sonnet-5-6 serving endpoint are not supported." So the model ID is `system.ai.claude-sonnet-5-6`.
+# Hosting & limits: Databricks hosts this model through Amazon Bedrock; supported-models says "For OpenAI, Google Gemini, and Anthropic models, the context window and maximum output tokens match the values published by the respective model provider" (1M context, 128K output, inherited from base_model). Batch inference and provisioned throughput are not supported.
+# Inputs (accessed 2026-12-22): supported-models and query-anthropic-messages list text and image inputs only (PDF is not documented on Databricks, so the lab's application/pdf is left out). Images: JPEG, PNG, GIF, WebP; query-vision-models defers to Anthropic's (and Amazon Bedrock's) vision requirements, so no Databricks-specific image limit is recorded (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models).
+# Reasoning (accessed 2026-12-22): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models and supported-models. Adaptive thinking is always enabled and reasoning cannot be disabled; setting `thinking.type` to `between_tools` returns HTTP 400. Effort is controlled via Chat Completions `reasoning_effort` or Anthropic Messages `output_config.effort` = low|medium|high|xhigh|max (matching Anthropic's effort docs, linked from Databricks), with default `medium` when omitted. No toggle or budget.
+# Pricing (accessed 2026-12-24): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI, SpaceXAI and TypeSafe on AWS Premium/Enterprise, every region).
+# Standard DBU per 1M input/output/cache-read/5m-write/1h-write tokens (the `Claude Sonnet 5.5, 5.6` row): 28.571/142.857/1.429/35.714/57.143 (USD 2/10/0.10/2.50/4). The pricing page marks this row with a 10% DBU uplift when regional processing (data residency) is enabled (`⌖`): the 1.1x multiplier when region is not global. Batch inference (142.857 DBU/hr per 50 model units on the pricing page) is billed per DBU-hour, not per token; not modeled.
+# Cache: `cache_control` on Databricks-hosted Claude (https://docs.databricks.com/aws/en/machine-learning/model-serving/score-foundation-models#prompt-caching); 5m and 1h TTLs match Anthropic/Bedrock and Databricks' Claude pricing table.
+# structured_output: matches Databricks Claude Sonnet 5.5 (Anthropic Messages `output_config.format`, https://docs.databricks.com/aws/en/machine-learning/model-serving/query-anthropic-messages) and Anthropic's Sonnet 5.6 docs; Databricks does not list an exclusion for Sonnet 5.6.
+# system_updates, effort_updates, tools.updates and tools.async are undocumented on Databricks and untested (no Databricks key). tools.choice (["auto", "none"]) is inherited from base_model.
+# APIs: supported-models states this model can be queried with the Anthropic Messages API (Unity Gateway base `https://${DATABRICKS_HOST}/ai-gateway/anthropic/v1`, https://docs.databricks.com/aws/en/machine-learning/model-serving/query-anthropic-messages), the MLflow Chat Completions API, and the Unified Responses API (provider default `/ai-gateway/mlflow/v1`, https://docs.databricks.com/aws/en/ai-gateway/query-model-services). Messages is listed first to match Databricks' Claude 5.5 / Fable 5.2 entries.
+# max_tokens_field: the Foundation Model API chat request documents `max_tokens` and not `max_completion_tokens` (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference; query-reason-models' Opus/Sonnet 5.6 Chat Completions example uses `max_tokens`).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+base_url = "https://${DATABRICKS_HOST}/ai-gateway/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = 1.1

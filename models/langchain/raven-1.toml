@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-17):
+# - Launch: https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories ("Today we released raven-1, a new type
+#   of model specifically designed to evaluate agent trajectories"; "available free at launch in LangSmith Online
+#   Evaluators and OpenRouter using the System One API"; $0.00075 per request plus $0.0025 per 1M input tokens, tokens
+#   beyond 200K at 20%) and https://www.langchain.com/blog/how-we-built-raven-1-million-token-trajectories
+#   (December 16, 2026).
+# - API: https://docs.langchain.com/langsmith/trajectory-model-openrouter (beta; trajectory in `state` as LangSmith,
+#   OpenAI Chat Completions, OpenAI Responses, Anthropic Messages or ATIF messages; 1 to 10 noul, choice or score
+#   questions; "Trajectory length: Up to 5 million tokens"; images, audio and files are read as text placeholders or
+#   dropped, so input is text).
+# Output: typed decision probabilities with evidence spans, no generated text, so there is nothing to sample
+#   (temperature/top_p/top_k false). Served only through LangSmith and OpenRouter; no weights are published.
+schema = 2
+v2_only = true
+type = "decision"
+name = "raven-1"
+family = "raven"
+description = "LangChain trajectory model that answers typed questions about long agent trajectories with probabilities and evidence spans"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 5_000_000
+output = 0
+
+[[links]]
+label = "Announcement"
+url = "https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories"
+type = "announcement"
+
+[[links]]
+label = "Documentation"
+url = "https://docs.langchain.com/langsmith/trajectory-model-openrouter"
+type = "docs"

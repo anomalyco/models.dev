@@ -16,8 +16,8 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = false
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"] } }
 
 [limit]

@@ -3,13 +3,15 @@
 #   https://docs.nvidia.com/nim/nemo-retriever/text-reranking/latest/use-the-api-openai.html
 # Context: evaluated "with max_input_tiles = 6 and the maximum context length of 10240 tokens. Inputs exceeding the
 #   maximum length are truncated": https://huggingface.co/nvidia/llama-nemotron-rerank-vl-1b-v2
+# License (nvidia-open-model-license): https://huggingface.co/nvidia/llama-nemotron-rerank-vl-1b-v2
 schema = 2
 type = "reranking"
 name = "Llama Nemotron Rerank VL 1B v2"
 description = "Reranking model for improving retrieval quality in search and recommendation systems"
-family = "nemotron"
+family = "nemotron-rerank"
 open_weights = true
 release_date = "2025-12-18"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/tiff"]
@@ -25,3 +27,7 @@ top_k = false
 [limit]
 context = 10_240
 output = 4_096
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/llama-nemotron-rerank-vl-1b-v2"

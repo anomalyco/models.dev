@@ -1,0 +1,20 @@
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models):
+#   id=`glm-5.2:web`, context_tokens=200000,
+#   input_per_1m_usd="1.25", output_per_1m_usd="4.40",
+#   has_reasoning=false.
+# Moneo's hosted web route reports reasoning disabled; this is a host-specific override.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM-5.2 (Web)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 200_000
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 4.40

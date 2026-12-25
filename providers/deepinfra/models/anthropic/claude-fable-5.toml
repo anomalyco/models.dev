@@ -11,6 +11,8 @@
 #   https://docs.deepinfra.com/api-reference/chat-completions/openai-chat-completions
 #   https://api.deepinfra.com/models/list?type=text-generation
 #   https://deepinfra.com/anthropic/claude-fable-5
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "anthropic/claude-fable-5"
 

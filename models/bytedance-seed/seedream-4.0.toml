@@ -1,0 +1,37 @@
+# Released 2025-09-09: https://seed.bytedance.com/en/blog/seedream-4-0-officially-released-beyond-drawing-into-imagination
+#   Product page: https://seed.bytedance.com/en/seedream4_0/
+#   BytePlus ModelArk docs (model id seedream-4-0-250828, accessed 2026-12-25):
+#   https://docs.byteplus.com/docs/en/modelark/image-generation-tutorial.md
+#   Input formats: jpeg, png, webp, bmp, tiff, gif, heic, heif (up to 14 reference images).
+#   Output format: fixed as jpeg (output_format is not configurable for 4.0/4.5).
+schema = 2
+v2_only = true
+type = "image"
+name = "Seedream 4.0"
+description = "Unified image generation and editing model with multi-image references and up to 4K output"
+family = "seedream"
+open_weights = false
+release_date = "2025-09-09"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif"]
+output = ["image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://seed.bytedance.com/en/blog/seedream-4-0-officially-released-beyond-drawing-into-imagination"
+type = "announcement"
+
+[[links]]
+url = "https://docs.byteplus.com/docs/en/modelark/image-generation-tutorial"
+type = "docs"

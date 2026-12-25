@@ -1,0 +1,44 @@
+# Alibaba Token Plan (Singapore) lists model ID kimi-k3.1-pro (Moonshot AI) on Team Edition from 2026-12-08
+#   ("Reasoning, vision understanding, text generation"): https://docs.qwencloud.com/token-plan/token-plan-product-updates.md
+# Team Edition model list: https://docs.qwencloud.com/token-plan/team/token-plan-team-overview.md
+# Subscription plan: no per-token USD price (Credits billing).
+# Controls follow pay-as-you-go providers/alibaba/models/kimi-k3.1-pro.toml (same model on Model Studio): toggle enable_thinking
+#   true|false (default true); effort reasoning_effort = low|medium|high|max (default max) per the Chat API reference
+#   https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions. Interleaved reasoning on reasoning_content.
+# Input: text and image, no video (https://www.alibabacloud.com/help/en/model-studio/kimi-k3-1-pro). Limits: inherited from the lab.
+# tools.updates = ["add"] on [api.chat-completions] is mirrored from kimi-k3.1-pro on Model Studio international
+#   (providers/alibaba, same Model Studio API; add only, Kimi's tool-carrying system message). Not live-probed on Token Plan.
+# Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool), as on the
+#   pay-as-you-go file; no strict tool mode (sources in provider.toml).
+# system_updates on every API: follows kimi-k3.1-pro on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-12-15); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { tools = { updates = ["add"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+capabilities = { tools = { choice = ["auto", "none", "tool"] } }
+
+[api.messages]
+base_url = "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

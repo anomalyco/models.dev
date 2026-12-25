@@ -2,7 +2,7 @@
 schema = 2
 name = "Kimi K2 Instruct"
 description = "Non-thinking Kimi K2 MoE instruction model for coding and tool-using agents"
-family = "kimi-k2"
+family = "kimi"
 open_weights = true
 release_date = "2025-07-11"
 license = "Modified MIT"
@@ -25,3 +25,13 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K2-Instruct"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 27.67
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "public"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2025-09-19"

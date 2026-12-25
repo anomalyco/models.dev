@@ -1,5 +1,3 @@
-# Toggle: reasoning.enabled = true|false
-# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: live probes disagreed (in place on SiliconFlow; hoisted on DeepInfra)
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
@@ -14,7 +12,7 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 943_717
+output = 262_144
 
 [api.chat-completions]
 
@@ -25,8 +23,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.44
-cache = { read = 0.014 }
+price = 0.2156
+cache = { read = 0.0069 }
 
 [cost.text.output]
-price = 1.32
+price = 0.6468

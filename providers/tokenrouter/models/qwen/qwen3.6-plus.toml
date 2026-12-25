@@ -1,0 +1,30 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
+# Reasoning controls: copied from providers/alibaba/models/qwen3.6-plus.toml; not probed on this host.
+# Reasoning field: reasoning_content (live chat-completions response on this host, 2026-12-02).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.6-plus"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {  } }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.54
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 2.14
+
+[cost.text.output]
+price = 3.21
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 6.42

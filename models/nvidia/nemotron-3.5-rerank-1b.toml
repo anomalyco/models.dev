@@ -1,0 +1,34 @@
+# Card: https://huggingface.co/nvidia/Nemotron-3.5-Rerank-1B-BF16 and https://build.nvidia.com/nvidia/nemotron-3_5-rerank-1b
+#   (accessed 2026-12-03). Multimodal reranker distilled from Nemotron 3.5 Rerank 8B: one text query paired with a text,
+#   image or image+text passage; output is a relevance logit. Release: Build.NVIDIA.com and Hugging Face 11/30/2026.
+#   License: OpenMDW-1.1. Context: "The source models' maximum context length is 32,768 tokens, including text and
+#   image tokens." Images: base64 data URLs; NVIDIA's API examples use data:image/jpeg and data:image/png
+#   (https://build.nvidia.com/nvidia/nemotron-3_5-rerank-1b/apireference).
+schema = 2
+v2_only = true
+type = "reranking"
+name = "Nemotron 3.5 Rerank 1B"
+description = "Small multimodal reranking model that scores text or document-image passages against a query"
+family = "nemotron-rerank"
+open_weights = true
+release_date = "2026-11-30"
+license = "OpenMDW-1.1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["reranking"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/Nemotron-3.5-Rerank-1B-BF16"

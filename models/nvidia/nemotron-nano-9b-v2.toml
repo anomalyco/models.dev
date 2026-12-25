@@ -1,13 +1,15 @@
 # Knowledge: pre-training data cutoff September 2024: https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host;
 #   the model card recommends temperature 0.6 and top_p 0.95 with reasoning on.
+# License (nvidia-open-model-license): https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2
 schema = 2
 name = "Nemotron Nano 9B v2"
 description = "Compact Nemotron model for efficient reasoning and deployable AI agents"
-family = "nemotron"
+family = "nemotron-nano"
 open_weights = true
 knowledge = "2024-09"
 release_date = "2025-08-18"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text"]
@@ -23,3 +25,7 @@ top_k = true
 [limit]
 context = 131_072
 output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2"

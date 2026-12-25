@@ -1,19 +1,22 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from google/gemini-4-carbon, this host's previous model in the family.
+# Mid-conversation: system_updates left out. Vercel routes this model to google and vertex (https://ai-gateway.vercel.sh/v1/models/google/gemini-4-hydrogen/endpoints, 2026-12-18) over generateContent, where Content.role is "user" or "model" and system text goes only in systemInstruction (https://ai.google.dev/api/caching#Content); this host's gemini-4-argon hoisted a mid-conversation system message there (live 2026-10-19, cache miss). Google's system_input step exists only on its Interactions API (providers/google/models/gemini-4-carbon.toml), which Vercel doesn't serve.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
 output = ["text"]
 
 [capabilities]
+structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
+service_tier = ["priority"]
 
 [limit]
 context = 1_000_000
-output = 1_000_000
 
 [api.chat-completions]
 
@@ -31,3 +34,10 @@ cache = { read = 0.075 }
 
 [cost.text.output]
 price = 7.5
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8 }

@@ -1,0 +1,27 @@
+# base_model: OpenRouter's catalog lists this route as hugging_face_id RadixArk/DaisyRose-27B (https://openrouter.ai/api/v1/models, 2026-12-07).
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["DeepInfra"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 12304/12224 -> 12346/12288; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "radixark/daisyrose-27b"
+description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 2.5

@@ -7,7 +7,7 @@
 # Modalities: Novita lists ["text","image","video"]; exact types are the lab's (zhipuai/glm-5.3-flash).
 # system_updates (Chat Completions only, the API tested): cache hit right after a mid-conversation system message (live 2026-11-07, 17664 of 17710 prompt tokens cached).
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
+base_model = "zhipuai/glm-5.3-flashx"
 name = "GLM 5.3 FlashX"
 
 [modalities]

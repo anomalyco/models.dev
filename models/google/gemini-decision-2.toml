@@ -1,0 +1,59 @@
+# https://aistudio.google.com/docs/models/gemini-decision-2: up to 1,000 questions over 262,144 tokens,
+# returning probabilities for yes/no, choice and score questions without generating tokens.
+# https://aistudio.google.com/docs/decisions-api: supported input MIME types.
+# https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/ (2026-12-15).
+schema = 2
+v2_only = true
+type = "decision"
+name = "Gemini Decision 2"
+description = "Google's multimodal decision model that returns calibrated probabilities for up to 1,000 yes/no, choice and score questions over shared text, images, audio, video and PDFs"
+family = "gemini-decision"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = [
+  "text",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "image/gif",
+  "image/bmp",
+  "image/tiff",
+  "audio/wav",
+  "audio/mp3",
+  "audio/mpeg",
+  "audio/aiff",
+  "audio/aac",
+  "audio/ogg",
+  "audio/flac",
+  "audio/m4a",
+  "audio/opus",
+  "audio/webm",
+  "audio/l16",
+  "audio/alaw",
+  "audio/mulaw",
+  "video/mp4",
+  "video/mpeg",
+  "video/mov",
+  "video/avi",
+  "video/webm",
+  "video/wmv",
+  "video/x-flv",
+  "video/3gpp",
+  "application/pdf",
+]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 0

@@ -1,0 +1,60 @@
+# Reasoning is always on. Baseten documents top-level reasoning_effort = low | medium | high | xhigh (default);
+# none and minimal run at low. Reasoning is returned in reasoning_content (live, 2026-11-24).
+# Budget: reasoning.max_tokens caps reasoning tokens alone; with no budget Baseten applies 75% of the request's
+# max output tokens (no minimum is documented; https://docs.baseten.co/inference/model-apis/reasoning#reasoning-token-budget,
+# accessed 2026-12-19). Live 2026-12-19 (Chat Completions, max_tokens 1500): reasoning.max_tokens = 40 cut reasoning
+# to 37 tokens (2/2 runs) against 184 without it.
+# https://docs.baseten.co/inference/model-apis/reasoning
+# Structured outputs: documented for every language model on Model APIs
+#   (https://docs.baseten.co/inference/model-apis/overview.md,
+#   https://docs.baseten.co/inference/structured-outputs.md, accessed 2026-12-25).
+#   GET https://inference.baseten.co/v1/models lists json_mode in supported_features and omits structured_outputs;
+#   live 2026-12-25 (Chat Completions, strict json_schema with enum-pinned zqx_code="ALPHA_99" and count_val=42 on
+#   prompt "Say hello in plain English.") enforced the schema and returned {"zqx_code":"ALPHA_99" , "count_val": 42}
+#   (HTTP 200). Sync preserves hand-set structured_output = true.
+#   Sampling: temperature, top_p, top_k, stop, presence_penalty (overview.md; /v1/models also lists frequency_penalty).
+# Media: "Muse Spark Open accepts JPEG, PNG, WebP, GIF, BMP, and TIFF images" and "MP4, MOV, MKV, and WebM videos",
+#   up to 256 images and 2 videos per request (https://docs.baseten.co/inference/model-apis/vision.md, accessed 2026-12-25).
+#   Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red").
+# Audio is left out: https://docs.baseten.co/inference/model-apis/audio lists it, but /v1/models lists text and image
+#   only. Live 2026-12-10 WAV and FLAC audio_url parts (base64) were dropped (prompt tokens barely moved; the model
+#   said no audio was attached). Re-probed live 2026-12-25 (Chat Completions) with the audio guide's
+#   brooklyn_bridge.flac audio_url: still ignored (HTTP 200; the model said no recording was provided).
+# Price: $1.25 input, $0.15 cached input, $4.25 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
+# Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
+#   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
+#   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output.
+# Mid-conversation (live 2026-12-18, Chat Completions, ~5.6k-token prefix warmed twice, then the same prefix + assistant turn + a system message
+#   "reply only with the single word X" + a user turn; cached/prompt tokens): accepted, kept in place (control 5632/5655 -> 5632/5677,
+#   5632/5677, 5632/5679, 5632/5677, 5632/5677) and obeyed 3 of 5, so system_updates = true on [api.chat-completions]; Messages and Responses are untested.
+schema = 2
+base_model = "meta/muse-spark-open"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 4.25

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const MODELS_API = "https://api.digitalocean.com/v2/gen-ai/models?per_page=200";
@@ -50,6 +51,9 @@ const DigitalOceanCatalogPricing = z.object({
   cache_read_input_price_per_million: z.number().optional(),
   cache_write_5m_input_price_per_million: z.number().optional(),
   cache_write_1h_input_price_per_million: z.number().optional(),
+  text_input_price_per_million: z.number().optional(),
+  text_output_price_per_million: z.number().optional(),
+  text_cache_read_input_price_per_million: z.number().optional(),
   image_input_price_per_million: z.number().optional(),
   image_output_price_per_million: z.number().optional(),
   image_cache_read_input_price_per_million: z.number().optional(),
@@ -191,7 +195,7 @@ export const digitalocean = {
     return {
       id: model.id,
       model: buildDigitalOceanModel(model, existing, baseModel),
-      v2Set: digitalOceanV2Set(model),
+      v2Set: digitalOceanV2Set(model, baseModel),
     };
   },
 } satisfies SyncProvider<DigitalOceanSourceModel>;
@@ -218,6 +222,10 @@ const MESSAGES_API = {
 // https://docs.digitalocean.com/products/inference/details/pricing/#tools-usage
 const WEB_SEARCH_PRICE = 10;
 
+// Text-serving model types returned by DigitalOcean's models endpoint (some
+// chat-capable models report `reasoning` or `coding` instead of `chat`).
+const CHAT_TYPES = new Set(["chat", "reasoning", "coding"]);
+
 // The request's service tier for each catalog price mode. OpenAI models take
 // OpenAI's `service_tier` (fast mode is `priority`); Anthropic fast mode is
 // DigitalOcean's `speed = "fast"`, Anthropic's `fast` tier (live 2026-10-22).
@@ -227,16 +235,27 @@ const SERVICE_TIERS: Record<string, Partial<Record<"fast" | "flex" | "ultrafast"
 };
 const SERVICE_TIER_ORDER = ["flex", "priority", "fast", "ultrafast"];
 
+// The catalog advertises these service-tier variants, but the serverless endpoint
+// ignores the tier and serves standard speed. Remove an entry once DigitalOcean serves it.
+const UNSUPPORTED_SERVICE_TIERS: Record<string, Set<string>> = {
+  // Anthropic does not support fast mode on Claude Opus 5.6, DigitalOcean's Models table
+  // omits fast mode for it, and POST /v1/chat/completions with `speed: "fast"` returns
+  // `usage.speed = "standard"` (vs `"fast"` on `anthropic-claude-opus-5.5`, live 2026-12-22).
+  "anthropic-claude-opus-5.6": new Set(["fast"]),
+};
+
 type Override = { when: Record<string, unknown>; [key: string]: unknown };
 
-// v2 data v1 fields can't carry: the model's APIs, web search price, cache-write
-// prices per TTL, image token prices and service-tier prices.
-export function digitalOceanV2Set(model: DigitalOceanSourceModel): Record<string, unknown> {
+// v2 data v1 fields can't carry: exact input MIME types, explicit cache TTLs,
+// the model's APIs, web search price, cache-write prices per TTL, image token
+// prices and service-tier prices.
+export function digitalOceanV2Set(model: DigitalOceanSourceModel, baseModel?: string): Record<string, unknown> {
   const pricing = model.pricing;
   const output = normalizeModalities(model.modalities?.output ?? [], []);
-  const chat = model.type === "chat" && output.every((value) => value === "text");
+  const chat = CHAT_TYPES.has(model.type ?? "") && output.every((value) => value === "text");
   const tiers = serviceTierOverrides(model);
   const set: Record<string, unknown> = {
+    ...(baseModel === undefined ? {} : { "modalities.input": exactInputTypes(baseModel) }),
     "cost.text.input.overrides": (current: unknown) => {
       const extended = pricing?.extended;
       const context = contextOverrides(current).map((override) => {
@@ -258,6 +277,11 @@ export function digitalOceanV2Set(model: DigitalOceanSourceModel): Record<string
   };
   const write = cacheWrite(pricing?.cacheWrite, pricing?.cacheWrite1h);
   if (typeof write === "object") set["cost.text.input.cache.write"] = write;
+  if (pricing?.cacheWrite !== undefined) {
+    const ttl = pricing.cacheWrite1h !== undefined ? ["5m", "1h"] : ["5m"];
+    set["capabilities.cache"] = (current: unknown) =>
+      current !== undefined ? current : { explicit: { ttl } };
+  }
   if (pricing?.image !== undefined) {
     set["cost.image"] = withoutUndefined({
       input: pricing.image.input === undefined
@@ -297,10 +321,11 @@ function serviceTierOverrides(model: DigitalOceanSourceModel) {
   const input: Override[] = [];
   const output: Override[] = [];
   const names = new Set<string>();
+  const unsupported = UNSUPPORTED_SERVICE_TIERS[model.id];
   for (const { label, prices } of model.pricing?.serviceTiers ?? []) {
     const parsed = serviceTierLabel(label);
     const tier = parsed === undefined ? undefined : SERVICE_TIERS[model.creator ?? ""]?.[parsed.mode];
-    if (parsed === undefined || tier === undefined) continue;
+    if (parsed === undefined || tier === undefined || unsupported?.has(tier)) continue;
     names.add(tier);
     const when = {
       service_tier: { equals: tier },
@@ -403,7 +428,7 @@ async function fetchAllDigitalOceanCatalog(fetcher: typeof fetch) {
     if (next) {
       url = new URL(next, url).toString();
     } else if (page.meta !== undefined && page.meta.page < page.meta.pages) {
-      const nextPage = new URL(url);
+      const nextPage: URL = new URL(url);
       nextPage.searchParams.set("page", String(page.meta.page + 1));
       url = nextPage.toString();
     } else {
@@ -487,10 +512,13 @@ function catalogPricing(model: DigitalOceanCatalogModel | undefined): ModelPrici
     output: perMillion(model.pricing.image_output_price_per_million),
     cacheRead: perMillion(model.pricing.image_cache_read_input_price_per_million),
   };
+  const imageOutput = image.output !== undefined;
   return {
-    input: perMillion(model.pricing.input_price_per_million),
-    output: perMillion(model.pricing.output_price_per_million),
-    cacheRead: perMillion(model.pricing.cache_read_input_price_per_million),
+    // When image output has its own price, the generic pair is that image price,
+    // not text. Use the catalog's explicit text fields instead.
+    input: perMillion(imageOutput ? model.pricing.text_input_price_per_million : model.pricing.input_price_per_million),
+    output: perMillion(imageOutput ? model.pricing.text_output_price_per_million : model.pricing.output_price_per_million),
+    cacheRead: perMillion(imageOutput ? model.pricing.text_cache_read_input_price_per_million : model.pricing.cache_read_input_price_per_million),
     cacheWrite: perMillion(standard?.cache_write_5m_input_price_per_million),
     cacheWrite1h: perMillion(standard?.cache_write_1h_input_price_per_million),
     extended: extendedContext === undefined || extended?.prices == null
@@ -626,16 +654,23 @@ function isReasoningEffort(value: string | null): value is ReasoningEffort {
 
 function status(
   lifecycleStatus: string | undefined,
+  name: string,
   existing: ExistingModel["status"],
 ): ExistingModel["status"] {
   // Retired models can remain in the models feed with no lifecycle status.
   if (lifecycleStatus === undefined) return "deprecated";
   const lifecycle = lifecycleStatus.trim().toLowerCase().replaceAll("_", "-");
-  if (lifecycle.length === 0) return existing;
   if (lifecycle === "deprecated" || lifecycle === "end-of-life") return "deprecated";
   if (lifecycle === "public-preview" || lifecycle === "preview") return "beta";
-  return existing === "deprecated" || existing === "beta" ? undefined : existing;
+  if (lifecycle.length === 0) return existing;
+  // Catalog names aren't updated on retirement, so a recorded deprecation outranks a "(Public Preview)" name.
+  if (PREVIEW_NAME.test(name)) return existing === "deprecated" ? existing : "beta";
+  // The catalog names some "active" models "(Public Preview)", so "active" alone doesn't prove GA. An existing beta is
+  // kept (hand-authored or sync-written alike) and cleared by hand when DigitalOcean drops the preview marker.
+  return existing === "deprecated" ? undefined : existing;
 }
+
+const PREVIEW_NAME = /\((?:public )?(?:preview|beta)\)/i;
 
 function cost(model: DigitalOceanSourceModel, existing: ExistingModel | undefined) {
   const input = model.pricing?.input ?? existing?.cost?.input;
@@ -643,10 +678,11 @@ function cost(model: DigitalOceanSourceModel, existing: ExistingModel | undefine
   if (input === undefined || output === undefined) return existing?.cost;
 
   const existingTiers = existing?.cost?.tiers ?? [];
-  const longContext = existingTiers.find((tier) =>
-    (tier.tier.type === undefined || tier.tier.type === "context") && tier.tier.size >= 200_000
-  );
   const extended = model.pricing?.extended;
+  const contextTiers = existingTiers.filter((tier) => tier.tier.type === undefined || tier.tier.type === "context");
+  // The catalog's band replaces the one at its own threshold, else a 200K+ band whose threshold moved.
+  const longContext = contextTiers.find((tier) => tier.tier.size === extended?.context)
+    ?? contextTiers.find((tier) => tier.tier.size >= 200_000);
   const hasLongContextPricing = extended?.input !== undefined && extended.output !== undefined;
   const tiers = hasLongContextPricing
     ? [
@@ -705,7 +741,7 @@ export function buildDigitalOceanModel(
     : existing?.reasoning;
   const reasoning = providerReasoning ?? false;
   const reasoningOptions = reasoning === true ? reasoningOptionsFor(model, existing) : undefined;
-  const modelStatus = status(model.lifecycle_status, existing?.status);
+  const modelStatus = status(model.lifecycle_status, model.name, existing?.status);
   const releaseDate = existing?.release_date ?? model.created_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
   const attachment = input.some((value) => value !== "text");
   const values: Partial<SyncedFullModel> = {
@@ -790,6 +826,7 @@ export function resolveDigitalOceanBaseModel(id: string) {
   if (id.startsWith("glm-")) candidates.push(`zai/${id}`);
   if (id.startsWith("kimi-")) candidates.push(`moonshotai/${id}`);
   if (id.startsWith("minimax-")) candidates.push(`minimax/${id}`);
+  if (id.startsWith("inkling-")) candidates.push(`thinkingmachines/${id}`);
   if (id.startsWith("mimo-")) {
     const normalized = id.replace(/^mimo-v(\d+)-(\d+)/, "mimo-v$1.$2");
     candidates.push(`xiaomi/${id}`);
@@ -811,7 +848,7 @@ export function resolveDigitalOceanBaseModel(id: string) {
   // also normalize dotted versions: anthropic-claude-opus-4.6 → anthropic/claude-opus-4-6
   const anthropicFamily = id.match(/^anthropic-claude-([a-z]+)-(\d+(?:\.\d+)?)$/);
   if (anthropicFamily !== null) {
-    const version = anthropicFamily[2].replaceAll(".", "-");
+    const version = anthropicFamily[2]!.replaceAll(".", "-");
     candidates.push(`anthropic/claude-${anthropicFamily[1]}-${anthropicFamily[2]}`);
     candidates.push(`anthropic/claude-${anthropicFamily[1]}-${version}`);
   }

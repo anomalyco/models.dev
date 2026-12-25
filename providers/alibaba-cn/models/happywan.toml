@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-08):
+# - Pricing (China (Beijing), CNY): https://help.aliyun.com/zh/model-studio/model-pricing (HappyWan-视频生成)
+#   per second, input and output priced by the output video's resolution:
+#   input video 1080P ¥1.2, 720P ¥0.6, 480P ¥0.3 ($0.1796, $0.0898, $0.0449 at the rate below)
+#   output video 1080P ¥1.2, 720P ¥0.6, 480P ¥0.3 ($0.1796, $0.0898, $0.0449 at the rate below)
+#   No free quota in any region. base price is 1080P, matching the provider's wan3.0-video files.
+# CNY→USD rate: 6.679703, 2026-12-08, source: https://open.er-api.com/v6/latest/USD
+# - Released 2026-12-07 (China (Beijing)): https://help.aliyun.com/zh/model-studio/newly-released-models
+# - API: POST https://dashscope.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis with `X-DashScope-Async: enable`,
+#   then poll GET /api/v1/tasks/{task_id} (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md;
+#   "For another region" the Beijing host replaces Singapore's). Not called live (no Beijing key).
+# base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://dashscope.aliyuncs.com"
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.1796
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.0898
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.0449
+
+[cost.video.input]
+unit = "second"
+price = 0.1796
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.0898
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.0449

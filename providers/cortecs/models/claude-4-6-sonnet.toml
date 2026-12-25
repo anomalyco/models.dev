@@ -12,12 +12,9 @@ reasoning = { supported = true, effort = ["low", "medium", "high"], budget = { m
 cache = { explicit = true }
 structured_output = true
 
-[limit]
-output = 128_000
-
 [cost.text.input]
-price = 3.196
-cache = { read = 0.32, write = 3.999 }
+price = 3.278
+cache = { read = 0.328, write = 4.097 }
 
 [cost.text.output]
-price = 15.94
+price = 16.39

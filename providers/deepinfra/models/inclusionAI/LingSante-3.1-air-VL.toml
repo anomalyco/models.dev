@@ -1,0 +1,35 @@
+# Deprecation: Deep Infra's catalog schedules deprecated = 1799616674 (2027-01-10T21:31:14Z), no replaced_by (https://api.deepinfra.com/models/list, read 2026-12-18).
+#   After that date Deep Infra forwards requests to a recommended replacement (https://docs.deepinfra.com/models.md#model-deprecation), so the file stays active
+#   until then and the sync marks it deprecated once the date passes.
+# Price and context: https://api.deepinfra.com/models/list?type=text-generation (inclusionAI/LingSante-3.1-air-VL, read 2026-11-26):
+#   $0.06 input, $0.18 output per 1M tokens, cached input at 0.2x ($0.012); 131,072-token context (the lab's 262,144 isn't
+#   served here); tags tools, reasoning, structured-output, multimodal, input-video.
+# Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations). Video: catalog tag input-video; Deep Infra
+#   documents no video formats.
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+#   Controls copied from this host's Ling-3.0-flash-VL (providers/deepinfra/models/inclusionAI/Ling-3.0-flash-VL.toml, which
+#   LingSante is fine-tuned from): binary thinking switch, no graded effort. Not re-probed on this ID.
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
+schema = 2
+base_model = "inclusionai/lingsante-3.1-air-vl"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 0.36

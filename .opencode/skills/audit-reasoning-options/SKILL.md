@@ -22,6 +22,8 @@ reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"
 ```
 
 - `effort` values may include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `default`, sorted low to high — **never dump the full enum**.
+- Check each API. `api.<protocol>.capabilities.reasoning` replaces the model-wide reasoning object in v2. Include the full set of controls for that API. Without an override the model-wide settings apply.
+- Only an API's effort list may include `disabled`. Never use it as a default or in the model-wide list.
 - `budget` = reasoning tokens only, not `max_tokens`. Use `budget = {}` when bounds aren't verified.
 - `reasoning = { supported = true }` with no `toggle` / `effort` / `budget` = model reasons, **no** caller control. A relay file that leaves controls out silently inherits that, so only do it on purpose.
 
@@ -100,7 +102,8 @@ Not toggle: split model IDs; UI-only; `effort=low` as “off”; pairing `toggle
 | --- | --- |
 | Effort/toggle/budget matching first-party lab entry on that lab | Lab docs or existing lab TOML |
 | Same options on a relay | Lab + peer relays, or this host docs/test; no contradiction |
-| Extra levels beyond lab/peers | This host docs or live meaningful effect |
+| Same host's previous model in the family | Inherit its controls when the lab keeps the same set |
+| Extra levels beyond lab/peers | This host's docs, catalog or client code, or a live test |
 | No controls | Affirmative no control — not “I didn’t check” |
 
 ## Anti-patterns

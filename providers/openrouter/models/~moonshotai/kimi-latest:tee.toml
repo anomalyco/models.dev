@@ -1,0 +1,38 @@
+# Mid-conversation and reasoning field on [api.chat-completions]: backfilled from moonshotai/kimi-k3:tee.toml (this alias's current alias_target is moonshotai/kimi-k3 in https://openrouter.ai/api/v1/models, checked 2026-12-21).
+schema = 2
+name = "Kimi Latest (TEE)"
+description = "Kimi multimodal agent model for visual understanding, coding, and planning"
+family = "kimi"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 65_535
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.3
+cache = { read = 0.17411 }
+
+[cost.text.output]
+price = 12

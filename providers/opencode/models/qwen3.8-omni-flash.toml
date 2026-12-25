@@ -1,0 +1,39 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/ (accessed 2026-12-09).
+# Served on OpenCode Zen from the alibaba-us route (Chat Completions, US only) as a passthrough to Alibaba's
+# Model Studio API. Alibaba's model page lists Chat Completions and Responses; Zen exposes Chat Completions only.
+# Prices are Alibaba's US (Global) list in USD per 1M tokens: $0.113 input, $0.382 output, $0.014 cache read.
+# Caching is implicit only (Model Studio documents automatic implicit caching, 1,024-token minimum). Cache creation
+# bills at the standard input rate, with no separate write tariff and not free, so the write price uses the scalar
+# single-rate form: this host reports no separate 1h write tokens and exposes no TTL semantics to advertise. Repeated
+# identical prompts on this route reported cached_tokens 0, so hits are best-effort with no savings guarantee; the read
+# price bills one if it comes.
+# Modalities: text, image, audio and video input, text output. Audio and video must be a data: URL or a public HTTPS
+# URL; raw base64 is rejected. The OpenCode client sends audio and video only on Gemini-style APIs, so sessions are
+# text and image while API keys reach every modality.
+# Effort: reasoning_effort = none|low|medium|xhigh, default xhigh per Model Studio (minimal reads as low, high or
+# max as xhigh; none disables thinking; accepted live 2026-12-09)
+# Budget: thinking_budget = integer reasoning tokens, accepted live 2026-12-09 (512 verified), an alternate control:
+# never combine it with reasoning_effort, which errors; no bounds are claimed
+# JSON: json_object works and structured_output is advertised; JSON Schema mode is unsupported.
+# Tools: tool_choice auto|none|named (required is rejected by Qwen); a recorded tool-call round trip passed on 2026-12-09.
+# Reasoning field: choices[].message.reasoning_content and streaming delta.reasoning_content (live 2026-12-09).
+schema = 2
+base_model = "alibaba/qwen3.8-omni-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"], budget = {} }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.113
+cache = { read = 0.014, write = 0.113 }
+
+[cost.text.output]
+price = 0.382

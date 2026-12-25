@@ -12,7 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true }
 reasoning = { supported = false }
 structured_output = false
 
@@ -23,7 +23,7 @@ output = 65_536
 
 [cost.text.input]
 price = 0.28
-cache = { read = 0.14 }
+cache = { read = 0.28 }
 
 [cost.text.output]
 price = 0.42

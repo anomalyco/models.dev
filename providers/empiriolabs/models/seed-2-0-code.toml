@@ -8,26 +8,33 @@
 schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic", "video/mp4", "video/x-msvideo", "video/quicktime", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
 
 [limit]
 context = 229_096
 output = 128_000
 
 [cost.text.input]
-price = 0.4
-cache = { read = 0.4 }
+price = 0.55
+cache = { read = 0.11 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 128_000 } }
-price = 0.8
-cache = { read = 0.8 }
+price = 1.1
+cache = { read = 0.22 }
 
 [cost.text.output]
-price = 2.4
+price = 3.3
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 128_000 } }
-price = 4.8
+price = 6.6

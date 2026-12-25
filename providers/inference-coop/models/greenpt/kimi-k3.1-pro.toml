@@ -1,0 +1,24 @@
+# Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-17):
+# served on the GreenPT tier, €2.16/€10.80 per 1M tokens with €0.24 cached input, 1M context
+# (GreenPT cut the list on 15 Dec 2026; was €3.30/€16.50/€0.825).
+# EUR prices converted at ECB EUR→USD 1.0704 (2026-12-16).
+# Modalities, reasoning surface and cache copied from the underlying host entry
+# (providers/greenpt/models/kimi-k3.1-pro.toml).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 2.312
+cache = { read = 0.257 }
+
+[cost.text.output]
+price = 11.56

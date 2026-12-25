@@ -1,0 +1,27 @@
+# Recraft V3's SVG model (model id recraftv3_vector), released with Recraft V3 in October 2024:
+#   https://www.recraft.ai/docs/api-reference/models/recraft-v3; 2024-10-30 per
+#   https://www.recraft.ai/blog/recraft-introduces-a-revolutionary-ai-model-that-thinks-in-design-language
+#   Inputs PNG, JPG or WEBP; vector output SVG: https://www.recraft.ai/docs/api-reference/endpoints
+schema = 2
+v2_only = true
+type = "image"
+name = "Recraft V3 Vector"
+description = "Recraft V3 model that generates SVG images"
+family = "recraft"
+open_weights = false
+release_date = "2024-10-30"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/svg+xml"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

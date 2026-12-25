@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-03):
+# https://api.cortecs.ai/v1/models: EUR 1.283 input / 4.032 output / 0.238 cache read per MTok (rechecked 2026-12-19), context_size 1_000_000,
+#   max_output_tokens 128_000, input text+image, features json_mode, reasoning, tools.
+# EUR→USD at the sync's EUR_TO_USD = 1.0704, the ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)
+#   (packages/core/src/sync/providers/cortecs.ts): $1.373 / $4.316 / $0.255.
+# https://docs.z.ai/guides/llm/glm-5.4
+# https://docs.cortecs.ai/examples/reasoning
+# Effort: reasoning_effort = low|high|max, matching the lab (zhipuai/glm-5.4: medium, none and xhigh are rejected)
+# and GLM-5.3 on this host. Cortecs maps reasoning_effort to backend controls; GLM-5.4 always reasons.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.cortecs.ai/api/chat-completions
+# Input MIME types: the lab's types for each kind the Cortecs catalog lists (https://api.cortecs.ai/v1/models input_modalities).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 1.225
+cache = { read = 0.265 }
+
+[cost.text.output]
+price = 4.288

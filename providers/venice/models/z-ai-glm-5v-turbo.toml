@@ -23,6 +23,7 @@ cache = { implicit = true }
 prompt_cache_key = true
 
 [limit]
+context = 200_000
 output = 32_768
 
 [api.chat-completions]

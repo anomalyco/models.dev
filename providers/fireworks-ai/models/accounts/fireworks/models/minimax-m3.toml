@@ -2,23 +2,33 @@
 # https://docs.fireworks.ai/guides/reasoning (accessed 2026-06-25)
 # Lab identity: MiniMax M3 (List Models displayName "Minimax M3", modelType minimax_m3_vl, 428B):
 #   GET https://api.fireworks.ai/v1/accounts/fireworks/models (2026-10-21)
-# Serving: GET https://api.fireworks.ai/v1/serverless/models lists text input only and
-#   context_length 512000 (the lab serves 1M with image and video input).
+# Serving: GET https://api.fireworks.ai/v1/serverless/models still lists text input only and
+#   context_length 512000, but Fireworks documents image, video (up to 4 videos per request, .mp4 example),
+#   and text input on Serverless (https://docs.fireworks.ai/guides/video-audio-inputs, accessed 2026-12-20).
+#   Live 2026-12-20 (Chat Completions): both image_url (JPEG) and video_url (MP4) answered HTTP 200 and described
+#   the media; base64 video data URLs are rejected (HTTP(S) URLs required). Image types follow the lab JPEG/PNG/GIF/WEBP
+#   subset accepted by Fireworks (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations,
+#   matching sibling minimax-m3p1-flash.toml).
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 #   and returned schema-shaped JSON without being asked for JSON in a live test (2026-10-21).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
 #   `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
 # Mid-conversation, live Chat Completions tests (2026-10-21): ~8k-token prefix, one x-session-affinity key, and a control turn that hit the cache:
 #   system_updates = false: after a system message sent after the first turn, cached tokens fell to 114/137 in 2 trials while the control turns hit, so it is moved to the top.
+#   Re-checked 2026-12-15 (~7k-token prefix): the late system message no longer breaks the cache (7002/7003 -> 7002/7022) but is ignored
+#   (answered "Paris" instead of the instructed word, 2 of 2); M3's chat template has no branch for a non-leading system message, so it's
+#   dropped (https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/chat_template.jinja, message loop lines 147-232, no system branch). Either way it isn't kept in place.
 #   effort_updates = false: changing reasoning_effort low → high on the last turn left 7892/78/109 cached tokens in 3 trials.
 #   tools.updates = false: adding a second tool on the last turn left 114/207 cached tokens in 2 trials (tools render before the messages).
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "minimax/MiniMax-M3"
-description = "Fireworks text-only MiniMax coding model for long-context reasoning and agent tasks"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
 output = ["text"]
 
 [capabilities]
@@ -29,6 +39,7 @@ cache = { implicit = true }
 
 [limit]
 context = 512_000
+output = 512_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -38,6 +49,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.3

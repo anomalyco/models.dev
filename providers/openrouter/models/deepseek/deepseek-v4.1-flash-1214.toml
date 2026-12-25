@@ -1,0 +1,27 @@
+# Mid-conversation: system_updates unset. OpenRouter doesn't document mid-conversation system messages for this model, and it routes to about 60 upstreams (https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints, 2026-12-18) that place them differently, as on deepseek/deepseek-v4.1-flash-1017.toml here (hoisted on Decart for deepseek-v4.1-flash).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.02
+cache = { read = 0.018 }
+
+[cost.text.output]
+price = 0.1

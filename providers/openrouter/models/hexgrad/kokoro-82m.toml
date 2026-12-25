@@ -8,8 +8,8 @@ base_model = "hexgrad/kokoro-82m"
 
 [api.speech]
 base_url = "https://openrouter.ai/api/v1"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
 unit = "character"
-price = 0.62
+price = 0.99

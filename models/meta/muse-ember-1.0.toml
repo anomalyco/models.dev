@@ -8,7 +8,7 @@
 schema = 2
 name = "Muse Ember"
 description = "Muse Ember is Meta's smallest and most efficient reasoning model, built for the work agents repeat all day: tool calls, coding subtasks, routing, extraction, and long-document parsing. It pairs with Muse Wonder or Muse Spark, which plan while Muse Ember handles the volume."
-family = "muse"
+family = "muse-ember"
 open_weights = false
 release_date = "2026-11-09"
 
@@ -111,4 +111,14 @@ metric = "index score"
 variant = "max effort"
 version = "5"
 source = "https://research.meta.ai/blog/muse-ember"
+date = "2026-11-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 30.61
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
 date = "2026-11-09"

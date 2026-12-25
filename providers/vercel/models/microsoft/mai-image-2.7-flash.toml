@@ -1,0 +1,19 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type image)
+# https://vercel.com/docs/ai-gateway/modalities/image-generation
+schema = 2
+v2_only = true
+base_model = "microsoft/mai-image-2.7-flash"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[api.images]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/images" }
+
+[cost.text.input]
+price = 1.75
+
+[cost.image.output]
+price = 10

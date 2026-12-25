@@ -12,9 +12,6 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 cache = { implicit = true }
 structured_output = true
 
-[limit]
-output = 524_288
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
