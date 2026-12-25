@@ -1,0 +1,13 @@
+# Imagera's LLM API is an OpenAI-compatible multi-model gateway (Chat Completions only).
+# Reference: https://api.imagera.ai/docs/llm-api.md (accessed 2026-12-25). Forwarded request fields: messages, tools,
+# tool_choice, parallel_tool_calls, temperature, top_p, stop, seed, frequency_penalty, presence_penalty,
+# response_format, stream, reasoning_effort, reasoning, max_tokens. Other fields are ignored.
+# Catalog: https://api.imagera.ai/llm/v1/models (public, no key; accessed 2026-12-25). Prices are synced from it
+# (packages/core/src/sync/providers/imagera.ts). Its max_output_tokens is the model's own limit; the API returns at most
+# 32,000 tokens per reply, so limit.output is set by hand.
+name = "Imagera"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.imagera.ai/llm/v1"
+env = ["IMAGERA_API_KEY"]
+doc = "https://imagera.ai/llm-api"

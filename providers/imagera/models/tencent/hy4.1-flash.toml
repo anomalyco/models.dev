@@ -1,0 +1,20 @@
+# Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
+# Effort: reasoning_effort = none|high
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_000
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281

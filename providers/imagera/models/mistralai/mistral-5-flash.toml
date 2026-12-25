@@ -1,0 +1,20 @@
+# Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "mistral/mistral-5-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_000
+
+[cost.text.input]
+price = 0.168
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.48
