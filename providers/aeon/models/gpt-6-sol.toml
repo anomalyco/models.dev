@@ -10,6 +10,7 @@
 # Chat Completions effort stops at xhigh on the native API.
 # Only the default 30m write is listed. Both feed fields agree in both context bands.
 # The native 12h option is Responses-only: https://developers.openai.com/api/docs/guides/prompt-caching
+# AEON forwards messages unchanged. See providers/openai/models/gpt-6-sol.toml (Chat Completions).
 schema = 2
 base_model = "openai/gpt-6-sol"
 base_model_omit = ["limit.input"]
@@ -18,7 +19,6 @@ base_model_omit = ["limit.input"]
 context = 922_000
 output = 16_384
 
-# AEON forwards messages unchanged. See providers/openai/models/gpt-6-sol.toml (Chat Completions).
 [capabilities]
 system_updates = true
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }

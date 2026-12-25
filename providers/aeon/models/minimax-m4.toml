@@ -4,13 +4,13 @@
 # Chat controls follow providers/minimax/models/MiniMax-M4.toml and AEON’s model table.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for minimax-m4.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M4.toml (Chat Completions).
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
 [limit]
 output = 16_384
 
-# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M4.toml (Chat Completions).
 [capabilities]
 system_updates = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

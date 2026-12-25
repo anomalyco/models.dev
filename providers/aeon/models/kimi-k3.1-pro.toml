@@ -6,6 +6,7 @@
 # The gateway window uses the exact /v1/pricing maxInputTokens value (1,024,000).
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for kimi-k3.1-pro.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/moonshotai/models/kimi-k3.1-pro.toml (Chat Completions).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -13,7 +14,6 @@ base_model = "moonshotai/kimi-k3.1-pro"
 context = 1_024_000
 output = 16_384
 
-# AEON forwards messages unchanged. See providers/moonshotai/models/kimi-k3.1-pro.toml (Chat Completions).
 [capabilities]
 system_updates = true
 reasoning = { supported = true, effort = ["low", "high", "max"] }

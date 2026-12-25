@@ -6,13 +6,13 @@
 # Budget: thinking_budget, as on Alibaba Chat Completions.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen3.8-flash.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/alibaba/models/qwen3.8-flash.toml (Chat Completions).
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
 [limit]
 output = 16_384
 
-# AEON forwards messages unchanged. See providers/alibaba/models/qwen3.8-flash.toml (Chat Completions).
 [capabilities]
 system_updates = true
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }

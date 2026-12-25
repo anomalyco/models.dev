@@ -4,13 +4,13 @@
 # Chat controls follow providers/minimax/models/MiniMax-M3.1-Flash.toml and AEON’s model table.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for minimax-m3.1-flash.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M3.1-Flash.toml (Chat Completions).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [limit]
 output = 16_384
 
-# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M3.1-Flash.toml (Chat Completions).
 [capabilities]
 system_updates = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
