@@ -1,5 +1,6 @@
 # Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/kimi-k3-1-pro/
-#   Context 1,048,576 as served; input is text and image (base64 data URLs only, no video).
+#   Context 1,048,576 as served; input is "Text and image" (base64 data URLs only). The page lists no image
+#   formats, so the lab's image list is kept and only video, which the host API does not accept, is dropped.
 # Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
 #   https://cheapestinference.com/docs/api/reasoning/
 # Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
@@ -9,7 +10,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]

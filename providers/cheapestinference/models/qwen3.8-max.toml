@@ -1,13 +1,17 @@
 # Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/qwen3-8-max/
-#   Context 1M; image input through image_url parts; no audio, video or PDF input on this host.
+#   Context 1M; image input through image_url parts. The page lists no image formats, so the lab's image list
+#   is kept; video and PDF, which the host documents nowhere, are dropped.
 # Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
 #   https://cheapestinference.com/docs/api/reasoning/
+# No effort list: the host does not forward a graded level for this model. Its reasoning page says
+#   reasoning_effort (low, medium, high) "is also honored as a request to reason" and that only on Kimi K3.1 Pro
+#   "the effort scale goes further: low, high, and max are all supported natively".
 # Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
