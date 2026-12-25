@@ -1,0 +1,80 @@
+# Fireworks HY4.1 Flash (accounts/fireworks/models/hy4p1-flash), accessed 2026-12-25:
+# - Pricing and catalog: https://app.fireworks.ai/models/fireworks/hy4p1-flash (and
+#   https://fireworks.ai/models/fireworks/hy4p1-flash; not yet listed in GET https://api.fireworks.ai/v1/serverless/models,
+#   https://docs.fireworks.ai/serverless/pricing, or https://docs.fireworks.ai/updates/changelog, so sync preserves this
+#   file as an inventory-only serverless model): Standard $0.07 input / $0.003 cached input / $0.281 output per 1M tokens
+#   (from the model page's Standard ServerlessTierCard and embedded skuInfos: 70000000 / 3000000 / 281000000 nanos USD).
+#   Only the Standard tier is listed (serverlessModes is empty; no Priority, Spot, Flex, Fast, or US-only tier/price is
+#   published yet, so no Priority multiplier is set; a live probe with service_tier = "priority" returned HTTP 200
+#   echoing service_tier = "priority", and sync will add the mode once /v1/serverless/models publishes a Priority row).
+# - Model record: GET https://api.fireworks.ai/v1/accounts/fireworks/models/hy4p1-flash (displayName "HY4.1 Flash",
+#   state READY, public true, kind HF_BASE_MODEL, supportsServerless true, supportsImageInput true, supportsTools true,
+#   contextLength 524288, modelType "hy_v4_flash", moe true, parameterCount 220251201958,
+#   huggingFaceUrl https://huggingface.co/tencent/Hy4.1-flash-INT4-testing at revision
+#   48487e6752ffab810eb81b2a7a29a1f370d76a4b, createTime 2026-12-24T23:35:14Z, updateTime 2026-12-25T05:51:58Z).
+#   Also listed in GET https://api.fireworks.ai/inference/v1/models (supports_chat/supports_image_input/supports_tools
+#   true, context_length 524288). Model page shows breadcrumb Tencent > HY4.1 Flash and status Ready (no preview/beta badge).
+# - Serving limits: GET /v1/accounts/fireworks/models/hy4p1-flash, GET /inference/v1/models, and the model page all
+#   report context_length 524_288. A live over-limit Chat Completions probe (2026-12-25, 600_026 prompt tokens) returned
+#   HTTP 400 "The prompt is too long: 600026, model maximum context length: 524283" — the enforced cap, recorded here
+#   (an earlier 1_200_022-token probe hit an outer 400 citing 1_048_576). Because 524_283 is below the lab's 983_040
+#   limit.input, limit.input is omitted (matching hy4-flash). Output inherits the lab's 65_536 (matches max_tokens 65536
+#   in the model page's usage guide).
+# - Effort: reasoning_effort = none|high (default high). Live Chat Completions with raw_output (2026-12-25): omitted,
+#   minimal|low|medium|high|xhigh|max, true, integer 100, and thinking.type = "enabled" (including budget_tokens = 1024)
+#   all rendered "reasoning_effort:high"; "none", false, and thinking.type = "disabled" rendered
+#   "reasoning_effort:no_think" and returned 0 reasoning tokens. Off is effort none, so no separate toggle (matching
+#   hy4-flash and https://huggingface.co/tencent/Hy4.1-flash).
+# - Budget: integer reasoning_effort and thinking.budget_tokens act as a hard thinking-token cap
+#   (https://docs.fireworks.ai/api-reference/post-chatcompletions), matching hy4-flash. Live (2026-12-25) on a counting
+#   prompt where uncapped high hit 1,486 reasoning tokens (at max_tokens 1,500): reasoning_effort 100 -> 113,
+#   200 -> 213, 500 -> 508 reasoning tokens; thinking.budget_tokens = 1024 -> 1,012 reasoning tokens.
+# - Modalities: inherits the lab's text + image/jpeg, image/png, image/webp, image/gif input and text output. All four
+#   image MIME types decoded in live 32x32 probes (2026-12-25, HTTP 200, "Red"). Not listed on
+#   https://docs.fireworks.ai/guides/video-audio-inputs; a live video_url probe returned HTTP 400
+#   ("Invalid image or video input").
+# - Structured output: response_format json_schema is supported
+#   (https://docs.fireworks.ai/structured-responses/structured-response-formatting) and returned schema-shaped JSON
+#   without being asked for JSON in a live test (2026-12-25).
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user`
+#   or `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# - Reasoning field & APIs: returns reasoning in reasoning_content
+#   (https://docs.fireworks.ai/api-reference/post-chatcompletions; confirmed live 2026-12-25). Responses
+#   (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) both returned HTTP 200 in live
+#   probes (2026-12-25).
+# - Mid-conversation: system_updates = true on [api.chat-completions] only (matching glm-5p4). Live raw_output probe
+#   (2026-12-25) rendered a second system message after the assistant turn in place (SYS1, U1, A1, SYS2, U2); a live
+#   two-turn probe with x-session-affinity kept 13,356 of 13,392 prompt tokens cached (turn 1: 13,357 prompt tokens) and
+#   followed the added system instruction. Responses and Messages were not tested for mid-conversation system messages.
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "tencent/hy4.1-flash"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "high"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 524_283
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281
