@@ -3,7 +3,7 @@ base_model = "openai/gpt-3.5-turbo"
 
 [capabilities]
 tools = { supported = true }
-structured_output = true
+structured_output = false
 
 [limit]
 context = 4_097
