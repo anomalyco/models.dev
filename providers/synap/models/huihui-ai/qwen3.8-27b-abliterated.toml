@@ -5,7 +5,7 @@
 # Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
 # Input: the feed lists image input, but the host accepts images only from paid-credit accounts and our probe
 # key was refused (image_input_requires_paid_account), so only text is listed here.
-# The feed's supported_parameters: max_tokens, stop, temperature, tool_choice, tools, top_p: no reasoning_effort or toggle, no response_format, no top_k.
+# The feed's supported_parameters (read 2026-12-25): include_reasoning, max_tokens, stop, temperature, tool_choice, tools, top_p: no reasoning_effort or toggle, no response_format, no top_k.
 # Cached input bills at the full input rate, so no cache is asserted.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
