@@ -1,7 +1,7 @@
 schema = 2
-base_model = "tencent/hy4-flash"
+base_model = "tencent/hy4.1-flash"
 base_model_omit = ["limit.input"]
-name = "Hy4 Flash (Tencent Cloud)"
+name = "Hy4.1 Flash (Tencent Cloud)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
