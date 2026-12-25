@@ -41,6 +41,7 @@ type GoogleModel = z.infer<typeof GoogleModel>;
 // https://ai.google.dev/gemini-api/docs/models/lyria-3.5
 // https://ai.google.dev/gemini-api/docs/models/lyria-3-clip-preview
 // https://ai.google.dev/gemini-api/docs/models/lyria-3-pro-preview
+// https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
 // https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
 // https://ai.google.dev/gemini-api/docs/long-decode (Models API reports 32,768, the non-streaming single-hop cap)
 const DOCUMENTED_LIMIT_OVERRIDES: Record<string, Partial<Pick<SyncedFullModel["limit"], "context" | "output">>> = {
@@ -49,6 +50,7 @@ const DOCUMENTED_LIMIT_OVERRIDES: Record<string, Partial<Pick<SyncedFullModel["l
   "gemini-3-pro-image": { context: 65_536, output: 32_768 },
   "gemini-3.1-flash-image": { context: 131_072, output: 32_768 },
   "gemini-3.1-flash-lite-image": { context: 65_536, output: 4_096 },
+  "gemini-4-argon": { output: 65_536 },
   "gemini-4-carbon": { output: 65_536 },
   "gemini-nano-banana-2.1": { context: 131_072, output: 32_768 },
   "lyria-3-clip-preview": { context: 131_072 },
