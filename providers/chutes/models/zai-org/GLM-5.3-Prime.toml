@@ -1,0 +1,26 @@
+schema = 2
+name = "GLM 5.3 Prime"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+family = "glm"
+open_weights = true
+release_date = "2026-12-25"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1.867
+cache = { read = 0.374 }
+
+[cost.text.output]
+price = 5.867

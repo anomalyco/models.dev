@@ -1,0 +1,17 @@
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+description = "Flagship DeepSeek model for coding, reasoning, and agentic work"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.133 }
+
+[cost.text.output]
+price = 3.2

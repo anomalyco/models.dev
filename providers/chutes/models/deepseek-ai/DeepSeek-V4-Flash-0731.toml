@@ -1,0 +1,16 @@
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 0.411
+cache = { read = 0.041 }
+
+[cost.text.output]
+price = 1.232
