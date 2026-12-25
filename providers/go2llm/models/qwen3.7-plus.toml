@@ -3,6 +3,7 @@
 # Reasoning: chat.completions forwards the request body unchanged, so the controls are copied from providers/alibaba/models/qwen3.7-plus.toml.
 # Toggle: enable_thinking true|false
 # Budget: thinking_budget (integer reasoning tokens)
+# Output: reasoning comes back in reasoning_content (live 2026-12-25 on api.go2llm.tech chat.completions).
 schema = 2
 base_model = "alibaba/qwen3.7-plus"
 
@@ -13,6 +14,9 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.165

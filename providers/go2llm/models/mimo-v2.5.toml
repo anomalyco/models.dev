@@ -2,6 +2,7 @@
 # Input: https://go2llm.tech/errors/400-unsupported-content-type (images only where GET https://api.go2llm.tech/v1/models lists image; PDF, file, audio and video are rejected for every model).
 # Reasoning: chat.completions forwards the request body unchanged, so the controls are copied from providers/xiaomi/models/mimo-v2.6-flash.toml (same family) and the novita-ai and aihubmix peers.
 # Toggle: thinking.type = enabled|disabled
+# Output: reasoning_content, as on the lab route. The go2llm route answered 503 on 2026-12-25, so this is not verified live.
 schema = 2
 base_model = "xiaomi/mimo-v2.5"
 
@@ -12,6 +13,9 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.056
