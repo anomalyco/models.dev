@@ -1,0 +1,22 @@
+# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.195 }
+
+[cost.text.output]
+price = 3.3

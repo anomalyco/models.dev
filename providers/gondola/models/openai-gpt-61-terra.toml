@@ -1,0 +1,34 @@
+# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Reasoning levels are copied from providers/venice. Venice serves these requests.
+# Cache: /v1/models lists a cached input price for this model.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.0375, write = 0.9375 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.text.output]
+price = 3.75
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.625

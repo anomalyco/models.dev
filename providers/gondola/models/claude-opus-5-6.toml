@@ -1,0 +1,22 @@
+# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 3
+cache = { read = 0.15, write = 3.75 }
+
+[cost.text.output]
+price = 15
