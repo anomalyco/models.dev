@@ -2,7 +2,7 @@
 # Mid-conversation flags: not tested here; system_updates is inherited from this host's Inkling-Small (see the note below), the others stay unset.
 # Limit: context is 1,048,576 (inherited from lab; both https://api.deepinfra.com/v1/openai/models and https://api.deepinfra.com/models/thinkingmachines/Inkling-2-Small report 1,048,576, checked 2026-12-20). Output is inherited.
 # Prices, cache and structured output: the deploy catalog https://api.deepinfra.com/models/list?type=text-generation (accessed 2026-11-13): $0.3 input and $1 output per 1M tokens, cached input at 0.1x the input price ($0.03), tag structured-output; https://api.deepinfra.com/v1/openai/models lists the same prices and a prompt_cache tag (implicit cache, prompt_cache_key).
-# Capabilities the catalog doesn't state (capabilities.system_updates) come from thinkingmachines/Inkling-Small, this host's previous model in the family.
+# Capabilities the catalog doesn't state (capabilities.system_updates) come from thinkingmachines/Inkling-Small, this host's previous model in the family (retired 2026-12-24; live probe on Chat Completions, 2026-10-21: a system message after turn 1 was kept in place with the cached prefix surviving and instruction followed, cached/prompt tokens 11776/11915 -> 11904/11931 in 2 runs; adding a tool between turns dropped the cached prefix, 11520/11627 -> None/11669 in 2 runs).
 # Reasoning field: reasoning_content, the field Inkling's chat template reads back (https://huggingface.co/thinkingmachines/Inkling-2-Small). Same as this host's
 #   Inkling Small, whose reasoning reached the model when sent back in reasoning_content on an earlier assistant turn (live 2026-11-23 through OpenRouter's Deep Infra route).
 schema = 2
