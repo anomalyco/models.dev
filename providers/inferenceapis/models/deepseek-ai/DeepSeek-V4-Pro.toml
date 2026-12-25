@@ -2,6 +2,8 @@
 #   reasoning.enabled = false and thinking.type = "disabled" onto the same switch, but reasoning_effort is the canonical field.
 # Effort: reasoning_effort = low|high|max, forwarded to the host unchanged (same levels as the DeepSeek lab entry).
 # Prices and limits: https://inferenceapis.com/pricing and https://inferenceapis.com/models (accessed 2026-12-24)
+# Cache: implicit, automatic cached-input billing (https://inferenceapis.com/pricing); exact prices from GET https://api.inferenceapis.com/v1/models;
+#   cached reads observed in usage.prompt_tokens_details.cached_tokens (2026-12-24)
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
