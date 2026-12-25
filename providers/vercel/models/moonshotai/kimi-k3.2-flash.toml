@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-25):
+# - https://ai-gateway.vercel.sh/v1/models (pricing, text+image modalities, structured-output tag, reasoning_options)
+# - https://vercel.com/ai-gateway/models/moonshotai/kimi-k3.2-flash.md (public paid listing, Moonshot AI route, $0.30/$1.20/$0.006/$0.30)
+# Effort values follow Vercel's catalog reasoning_options (low|medium|high|xhigh|max; always-on reasoning, no toggle).
+# Modalities: Vercel lists text and image input only (no video input); image MIME types match the lab file.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = 0.3 }
+
+[cost.text.output]
+price = 1.2
