@@ -1,4 +1,4 @@
-# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-25), USD per million tokens.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # Chat controls follow providers/anthropic/models/claude-sonnet-5-5.toml and AEON’s model table.
@@ -20,8 +20,8 @@ cache = { explicit = { ttl = ["5m", "1h"] } }
 [api.chat-completions]
 
 [cost.text.input]
-price = 1.999969
-cache = { read = 0.199932, write = { "5m" = 2.499962, "1h" = 3.999939 } }
+price = 1.117353
+cache = { read = 0.111699, write = { "5m" = 1.396692, "1h" = 2.234707 } }
 
 [cost.text.output]
-price = 9.999847
+price = 5.586767
