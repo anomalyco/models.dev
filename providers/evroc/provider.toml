@@ -2,9 +2,9 @@ name = "evroc"
 # Reasoning HTTP format (accessed 2026-06-25): POST /v1/chat/completions.
 # evroc documents OpenAI compatibility but no toggle, effort, or budget field;
 # the raw reasoning-control surface is undocumented.
-# https://docs.evroc.com/products/think/overview.html
+# https://docs.evroc.com/products/think/think.html (formerly overview.html, now 404)
 env = ["EVROC_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-doc = "https://docs.evroc.com/products/think/overview.html"
+doc = "https://docs.evroc.com/products/think/think.html"
 api = "https://models.think.evroc.com/v1"

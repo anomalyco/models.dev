@@ -1,0 +1,35 @@
+# Catalog: https://openrouter.ai/api/v1/models (amazon/ergo-1.0, accessed 2026-12-19): reasoning is always on with no
+# caller effort control (AWS model card corrected 2026-12-14: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html).
+# Mid-conversation: system_updates unset. OpenRouter doesn't document mid-conversation system messages for this model, and it routes to about a dozen upstreams, including Amazon Bedrock (https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints, 2026-12-18); none was probed.
+schema = 2
+base_model = "amazon/ergo-1.0"
+description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+batch = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3
+
+[cost.web_search]
+price = 12
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.485, cache = { read = 0.5 } }, output = 0.4886667 } }

@@ -1,0 +1,25 @@
+# Identity: the `qvacCatalog` list in @qvac/ai-sdk-provider maps inkling-2-mini to unsloth/Inkling-2-Mini-GGUF (UD-Q4_K_M).
+# Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). It has no separate output cap, so output is
+# the context. Chat input is text unless the user adds a projection model, and video is never accepted.
+# Reasoning: always on. A live `qvac serve` 0.21.0 run with reasoning_budget false still returned reasoning_content.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

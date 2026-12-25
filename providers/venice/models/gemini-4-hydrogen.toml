@@ -1,3 +1,6 @@
+# Mid-conversation (Venice /api/v1/chat/completions): system_updates = false. Venice hoists a later system message into the leading system
+# block (live probes 2026-10-20 on 12 models, re-checked 2026-12-16 on 8 open models; see provider.toml). effort_updates and tools.updates = false:
+# reasoning effort and tools are request-level, with no per-turn field or tool-change message (https://docs.venice.ai/swagger.yaml).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 

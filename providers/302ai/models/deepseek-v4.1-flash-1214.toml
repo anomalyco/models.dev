@@ -1,0 +1,27 @@
+# Live 2026-12-23 on 302.AI. Chat Completions returns 200 with reasoning_content (accepts image input and max_tokens=384000, top_k=5), but drops thinking controls: thinking.type=disabled returned 200 and still emitted reasoning_content on every one of 24+ calls; reasoning_effort=none/low/medium/high/xhigh/max all returned 200 with active reasoning on fixed prompts without a consistent level effect, and invalid reasoning_effort="banana" also returned 200 (no -10003 rejection); enable_thinking=false and reasoning={enabled:false} were ignored. So model-wide reasoning publishes no toggle/effort (`reasoning = { supported = true }` is restated so v1 emits an empty `reasoning_options` list).
+# On 302.AI Messages (/v1/messages), the toggle works: thinking.type=disabled returned no thinking blocks (output_tokens 2, text "391") on 5/5 calls and thinking.type=enabled returned thinking blocks on 5/5 calls, so toggle=true is set on [api.messages]. On Messages, output_config.effort (low..max and none all 200 with thinking, no level scaling) and budget_tokens (1024/4096/16384 not respected, -5 accepted) are ignored, so effort and budget are left out. Implicit cache is verified on Messages too (cache_read_input_tokens 6400 of 6632 on repeat).
+# Why this diverges from same-host sibling deepseek-flash (re-probed side by side 2026-12-23): the two SKUs route to different upstreams on 302.AI. On Chat Completions in the side-by-side batches, deepseek-flash reported usage.completion_tokens_details.reasoning_tokens on 16/16 calls and returned exact random-key json_schema objects on 4/4 calls (e.g. {"fld_wm9zig2":7}), whereas deepseek-v4.1-flash-1214 omitted reasoning_tokens from usage on 28/28 calls and ignored json_schema on 4/4 random-key probes (returned conversational text without the required key). output_format json_schema on Messages was likewise ignored (no schema field in output). structured_output is therefore left out on both APIs.
+# Cache and cost: implicit prefix cache observed on Chat Completions (cached_tokens 3840 of 4033 on repeat); neither the 302.AI price list nor product detail API (https://dash-api.302.ai/products/detail/3220) publishes a cache price for this SKU. Base prices from https://dash-api.302.ai/products/price?page_size=2000 (2026-12-23): input $0.3, output $1.2 per MTok (rate 1). Off-peak x0.55 ($0.165/$0.66) applies 00:00-08:00 and 22:00-24:00 Asia/Shanghai daily (weekdays_only=false), which is 14:00-24:00 UTC.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true } }
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "14:00" } }
+factor = 0.55

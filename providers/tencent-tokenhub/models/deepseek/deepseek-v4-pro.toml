@@ -9,6 +9,10 @@
 #   Toggle: thinking.type = enabled|disabled (default enabled)
 #   Effort: reasoning_effort = low|high|max
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates left out. This id is DeepSeek's own service relayed by TokenHub (原厂直供 / Vendor Direct:
+#   https://cloud.tencent.com/document/product/1823/130079); DeepSeek itself moves a late system message to the top on V4-Pro
+#   (providers/deepseek/models/deepseek-v4-pro.toml), and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 

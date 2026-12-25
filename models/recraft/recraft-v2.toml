@@ -1,0 +1,31 @@
+# Recraft V2's raster model (model id recraftv2), also called Recraft 20B:
+#   https://www.recraft.ai/docs/api-reference/models/recraft-v2 (raster 1K, $0.022 per image, 1,000-character prompts;
+#   image_format webp (lossless, default) or png; style references and colors/background_color controls; no image-to-image,
+#   inpainting or text layout).
+# Release: 2024-03-13, Recraft's "Recraft V2" announcement (https://www.recraft.ai/blog/recraft-v2), as for Recraft V2 Vector;
+#   the API page says February 2024.
+# Inputs: text, plus style reference images in PNG, JPG or WEBP (V2 models support style references):
+#   https://www.recraft.ai/docs/api-reference/endpoints
+schema = 2
+v2_only = true
+type = "image"
+name = "Recraft V2"
+description = "Recraft V2 (20B) raster model for low-cost icons and minimal, textured illustrations"
+family = "recraft"
+open_weights = false
+release_date = "2024-03-13"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/webp", "image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

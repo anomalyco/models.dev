@@ -1,0 +1,28 @@
+# Toggle: thinking true|false
+# Controls, flags and API layout follow the host's deepseek/deepseek-v4.1-flash-1017. The 1214 catalog row lists
+# thinking, reasoning and reasoning_effort among its supported_parameters but has no reasoning object.
+# Peak hours (accessed 2026-12-15): https://api.orcarouter.ai/api/pricing lists
+# timed_pricing in UTC: 01:00-04:00 and 06:00-10:00 at 2x, on every day (the host
+# gives no weekday or holiday condition).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-12-15):
+#   $0.15/M input, $0.003/M cache read, $0.60/M output; 1,048,576 context, 384,000 max output.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

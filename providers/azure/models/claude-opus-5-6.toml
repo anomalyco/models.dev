@@ -1,0 +1,42 @@
+# Availability & hosting: claude-opus-5-6 is GA on Microsoft Foundry, Hosted on Anthropic infrastructure only (Global Standard only; not Hosted on Azure):
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#available-claude-models
+#   https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments
+# Fast mode: not supported on Claude Opus 5.6 (absent from Foundry catalog and https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability).
+# Pricing: Foundry bills Claude in CCUs ($0.01/CCU) at Anthropic's standard per-model, per-feature USD rates ($4 input, $5 5m cache write, $8 1h cache write, $0.20 cache read at 0.05x, $20 output across full 1M context):
+#   https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
+#   https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
+# Data residency: US Data Zone Standard (1.1x multiplier) applies only to deployments Hosted on Azure (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions; https://platform.claude.com/docs/en/manage-claude/data-residency), which claude-opus-5-6 does not have.
+# Batch: Message Batches API is not supported on Microsoft Foundry (https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#claude-features-not-supported-for-claude-in-microsoft-foundry).
+# Reasoning controls: adaptive thinking is always on with output_config.effort = low|medium|high|xhigh|max, default medium (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#thinking-and-effort, https://platform.claude.com/docs/en/build-with-claude/effort#default-effort-level). Thinking cannot be disabled and manual budget_tokens returns 400 (https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#thinking-cant-be-disabled, https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#thinking-budgets-return-an-error), so no toggle or budget.
+# Cache: explicit ephemeral caching, 5m and 1h TTLs, up to 4 breakpoints on tools/system/messages, 512-token minimum on Foundry: https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+# Structured outputs & tools: structured outputs (strict tool use) and tool search supported on Foundry (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models, https://platform.claude.com/docs/en/build-with-claude/structured-outputs, https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool). tools.choice (["auto", "none"]) inherited from base_model.
+# Mid-conversation & async tools on [api.messages]:
+#   - system_updates: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#available-claude-models and https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages
+#   - effort_updates: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#available-claude-models and https://platform.claude.com/docs/en/build-with-claude/effort-per-message (beta mid-conversation-output-config-2026-07-01, lists Microsoft Foundry)
+#   - tools.updates: add/remove/replace via inline-tools-2026-09-15 (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes, lists Microsoft Foundry)
+#   - tools.async: listed for Microsoft Foundry (hosted on Anthropic) at https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support
+# Web search: $10 per 1,000 searches (https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/about-claude/pricing#web-search-tool).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+tools = { supported = true, strict = true, search = true, updates = ["add", "remove", "replace"], async = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+system_updates = true
+effort_updates = true
+
+[api.messages]
+base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10

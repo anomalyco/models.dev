@@ -1,0 +1,44 @@
+# Vendor-direct DeepSeek served by Kuaishou Vanchin (快手万擎) on Model Studio, China (Beijing) only.
+# Model page (modalities, limits, prices): https://help.aliyun.com/zh/model-studio/deepseek-v4-pro-by-vanchin
+# Vanchin guide (thinking, reasoning_effort, cache, parameters): https://help.aliyun.com/zh/model-studio/deepseek-api-by-vanchin
+# Price list (China (Beijing), CNY per 1M tokens, accessed 2026-12-07): https://help.aliyun.com/zh/model-studio/model-pricing
+#   (DeepSeek-快手万擎 table): input ¥12, output ¥24.
+#   Cache hit ¥1 (model page; the guide says cache hits bill at 8.33% of input, which is the same).
+# CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD (the rate of the latest alibaba-cn additions, https://github.com/anomalyco/models.dev/pull/15632)
+# Not in the 2027-03-01 retirement list (https://help.aliyun.com/zh/model-studio/model-depreciation, checked 2026-12-07).
+# Toggle: enable_thinking true|false (default true, per the guide's parameter defaults).
+# Effort: reasoning_effort = high|max (default high; low and medium map to high, xhigh maps to max).
+# Context 1,048,576 and output 393,216 (thinking mode too), from the model page.
+# Layout copied from providers/alibaba-cn/models/siliconflow/deepseek-v3.2.toml (the other third-party DeepSeek here): Chat Completions
+#   only (the guide documents only the OpenAI-compatible API), tool_choice auto|none, no top_k (Alibaba's Chat API doesn't take it for
+#   DeepSeek), and max_tokens_field = "max_tokens": the Chat API reference limits max_completion_tokens to Alibaba-hosted models and
+#   Zhipu-direct GLM (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
+# Function calling and structured output: supported (guide's feature table).
+# stream_usage: stream_options.include_usage per the Chat API reference above; the guide's list of parameters deepseek-v4-pro
+#   doesn't support (repetition_penalty, preserve_thinking, thinking_budget, tool_stream, seed, logprobs, enable_search, ...) doesn't include it.
+# Not probed live (the available key is international-only), so mid-conversation flags are left unset.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+name = "vanchin/deepseek-v4-pro"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.796238
+cache = { read = 0.149686 }
+
+[cost.text.output]
+price = 3.592476

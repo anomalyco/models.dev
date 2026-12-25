@@ -44,3 +44,10 @@ top_k = true
 [limit]
 context = 300_000
 output = 10_000
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 4.4
+metric = "accuracy"
+variant = "Scale SEAL; Nova Pro"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

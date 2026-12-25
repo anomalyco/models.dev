@@ -1,0 +1,49 @@
+# Alibaba Token Plan (China / Beijing) lists model ID glm-5.4 (Zhipu AI), available on Individual and Team Edition
+# from 2026-12-04 ("Reasoning, vision understanding, text generation"): https://platform.qianwenai.com/docs/token-plan/token-plan-product-updates.md
+# Subscription plan: no per-token USD price (Credits billing).
+# Always-on thinking; effort via reasoning_effort = low|high|max (default max), the same control surface as
+# pay-as-you-go glm-5.4 (live on dashscope-intl.aliyuncs.com 2026-12-05: enable_thinking=false rejected, effort outside
+# low|high|max rejected) and this plan's glm-5.3.toml. No toggle. Interleaved reasoning on reasoning_content.
+# Input (updated 2026-12-24): text, image and video, no PDF (https://platform.qianwenai.com/docs/models/glm-5-4.md and
+# https://platform.qianwenai.com/docs/developer-guides/third-party-models/glm.md: MP4, AVI, MKV, MOV, FLV, WMV;
+# OpenAI-compatible Chat Completions only — Responses, Anthropic Messages and DashScope do not support video input).
+# Live-verified on dashscope-intl.aliyuncs.com 2026-12-24 (HTTP 200, video_tokens: 5054); not probed on the CN Token Plan
+# endpoint (no CN/plan key). Context 1,048,576 on Model Studio vs the lab's 1,000,000 (same page).
+# https://platform.qianwenai.com/docs/token-plan/personal/token-plan-personal-overview.md
+# https://platform.qianwenai.com/docs/token-plan/team/token-plan-team-overview.md
+# https://docs.z.ai/guides/llm/glm-5.4
+# Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# system_updates on every API: follows glm-5.4 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-12-15); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://token-plan.maas.qianwenaiapi.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

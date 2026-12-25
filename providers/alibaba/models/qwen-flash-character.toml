@@ -1,0 +1,49 @@
+# Sources (accessed 2026-11-30):
+# - Model page: https://www.alibabacloud.com/help/en/model-studio/role-play (Singapore table: context 32,768, max output 32,768 (4,096 by default), $0.05 input and $0.4 output per 1M; session cache billed as implicit cache).
+# - Prices: https://www.alibabacloud.com/help/en/model-studio/model-pricing (International) and the Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-11-30).
+# Limits: the catalog API lists smaller limits than the model page; the model page's are used, and live on dashscope-intl.aliyuncs.com
+#   (2026-11-30) max_tokens 32,768 was accepted and 40,000 rejected ("Range of max_tokens should be [1, 32768]").
+# Tools: Function Calling is listed as unsupported for role-playing models (https://www.alibabacloud.com/help/en/model-studio/text-generation-model),
+#   as on qwen-plus-character-ja. A live request with one tool (2026-11-30) did return a tool call, but tool use is undocumented for
+#   this route and the catalog lists no function-calling feature, so clients shouldn't rely on it.
+# system_updates: live (2026-11-30, ~8.9k-token prompt), a system message after the first exchange was accepted in place and kept the
+#   implicit cache (8,848 and 8,880 cached tokens vs 8,864 for the control); the model followed it in one of two runs.
+# max_tokens_field: live on dashscope-intl.aliyuncs.com (2026-11-30), max_completion_tokens = 5 was ignored (finish_reason stop) while
+#   max_tokens = 5 stopped at 5 tokens.
+# Cache read: implicit cache hits $0.01 per 1M (catalog API, input_token_cache).
+# Live (2026-11-30): a 14,301-token prompt was accepted (the catalog lists 8,192).
+# Release: 2026-01-13 in Singapore (https://www.alibabacloud.com/help/en/model-studio/newly-released-models).
+schema = 2
+name = "Qwen Flash Character"
+description = "Fast, low-cost Qwen role-playing model for multilingual character chat"
+family = "qwen-flash"
+open_weights = false
+release_date = "2026-01-13"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+system_updates = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.4

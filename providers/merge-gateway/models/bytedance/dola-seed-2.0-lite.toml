@@ -2,6 +2,7 @@
 # Lab model: bytedance-seed/seed-2.0-lite (catalog display_name "Seed 2.0 Lite", served on byteplus (ByteDance's international ModelArk)).
 schema = 2
 base_model = "bytedance-seed/seed-2.0-lite"
+base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text", "image"]
@@ -13,6 +14,7 @@ reasoning = { supported = false }
 structured_output = false
 
 [limit]
+context = 256_000
 output = 128_000
 
 [cost.text.input]

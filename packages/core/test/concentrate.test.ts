@@ -16,12 +16,59 @@ const model = (id: string, author: string, providers: Record<string, unknown>, t
 const v2 = (entry: ConcentrateModel) => (buildConcentrateModel(entry) as { v2: Record<string, any> }).v2;
 
 describe("Concentrate sync", () => {
+  test("a rebuilt file keeps the existing file's mid-conversation flags, API-table capabilities and their header lines", () => {
+    const entry = model("claude-opus-4-8", "anthropic", { anthropic: route() });
+    const current = {
+      ...v2(entry),
+      capabilities: { ...v2(entry).capabilities, system_updates: true, effort_updates: true },
+      api: { messages: { ...v2(entry).api.messages, capabilities: { tools: { updates: ["add", "remove", "replace"] } } } },
+    };
+    const header = "# Mid-conversation: system_updates, effort_updates and tools.updates per Anthropic's docs\n#   https://example.com/docs\n";
+    const translated = concentrate.translateModel(entry, {
+      existing: () => undefined,
+      authored: () => undefined,
+      v2: () => current,
+      header: () => header,
+    }) as { v2: Record<string, any>; header?: string };
+    expect(translated.v2.capabilities.system_updates).toBe(true);
+    expect(translated.v2.capabilities.effort_updates).toBe(true);
+    expect(translated.v2.api.messages.capabilities).toEqual({ tools: { updates: ["add", "remove", "replace"] } });
+    expect(translated.header).toEndWith(header);
+    // A model without an existing file is built as before.
+    const fresh = concentrate.translateModel(entry, { existing: () => undefined, authored: () => undefined }) as { v2: Record<string, any> };
+    expect(fresh.v2).toEqual(v2(entry));
+  });
+
+  test("embedding models are built for /v1/embeddings, text only, in v2 only", () => {
+    const embed = (pricing: unknown[]) => ({ ...route({ chat: false, pricing }), supports: { ...route({ chat: false }).supports, endpoint: { chat: false, decisions: false, embeddings: true } } });
+    const entry = { ...model("embed-v4.0", "cohere", {
+      // A region surcharge is not the standard price; the most expensive route's standard price is.
+      azure: embed([{ condition: { region: "us" }, tokens: tokens(0.5, 0) }, { tokens: tokens(0.1, 0) }]),
+      cohere: embed([{ tokens: tokens(0.12, 0) }]),
+    }, false), max_input_tokens: 100_000 };
+    const built = buildConcentrateModel(entry) as { v2: Record<string, any>; header: string };
+    expect(built.v2).toEqual({
+      schema: 2,
+      v2_only: true,
+      base_model: "cohere/embed-v4.0",
+      // The lab takes images, but /v1/embeddings takes text only.
+      modalities: { input: ["text"], output: ["embedding"] },
+      limit: { context: 100_000 },
+      api: { embeddings: { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/embeddings" } } },
+      cost: { text: { input: { price: 0.12 }, output: { price: 0 } } },
+    });
+    expect(built.header).toContain("POST /v1/embeddings");
+    expect(resolveConcentrateBaseModel(model("codestral-embed", "mistral", {}))).toBe("mistral/codestral-embed-2505");
+  });
+
   test("maps Concentrate IDs onto models.dev lab IDs", () => {
     const resolve = (id: string, author: string) => resolveConcentrateBaseModel(model(id, author, {}));
     expect(resolve("gpt-5.5", "openai")).toBe("openai/gpt-5.5");
     expect(resolve("kimi-k2-6", "moonshot")).toBe("moonshotai/kimi-k2.6");
     expect(resolve("gemma-3-12b", "google")).toBe("google/gemma-3-12b-it");
     expect(resolve("deepseek-v4-1-flash-fast", "deepseek")).toBe("deepseek/deepseek-v4.1-flash");
+    expect(resolve("kimi-k3-1-pro-highspeed", "moonshot")).toBe("moonshotai/kimi-k3.1-pro-highspeed");
+    expect(resolve("mistral-small-4", "mistral")).toBe("mistral/mistral-small-2603");
     expect(resolve("not-a-real-model", "nobody")).toBeUndefined();
   });
 
@@ -145,6 +192,19 @@ describe("Concentrate sync", () => {
   test("takes controls that several peers agree on, not one peer's or the first file's", () => {
     // DeepSeek V3.1: five hosts publish a thinking toggle, six leave controls unstated, so the toggle stands.
     expect(v2(model("deepseek-v3-1", "deepseek", { deepinfra: route() })).capabilities.reasoning).toMatchObject({ toggle: true });
+  });
+
+  test("takes a retired model's controls from the host it's routed to when the lab's own file is gone", () => {
+    // Anthropic retired Claude Sonnet 4.5 (no providers/anthropic file); Concentrate still serves it on Bedrock, which lists
+    // it under the dated snapshot in the catalog's aliases.
+    const sonnet = { ...model("claude-sonnet-4-5", "anthropic", { bedrock: route({ effort: {} }) }), aliases: ["claude-sonnet-4-5-20250929"] };
+    expect(v2(sonnet).capabilities.reasoning).toEqual({ supported: true, toggle: true, budget: { min: 1_024 } });
+    const cached = { ...sonnet, providers: { bedrock: route({ effort: {}, pricing: [{ tokens: { ...tokens(3, 15), cache: { read: usd(0.3), write: { ephemeral_5m_input_tokens: usd(3.75) } } } }] }) } };
+    expect(v2(cached).capabilities.cache.explicit).toMatchObject({ targets: ["tools", "system", "messages"] });
+    // A route with no file of its own falls back to the peers (OpenRouter's toggle).
+    expect(v2(model("claude-sonnet-4-5", "anthropic", { elsewhere: route({ effort: {} }) })).capabilities.reasoning).toEqual({ supported: true, toggle: true });
+    // Other labs keep the peers' baseline: Baseten's own levels for DeepSeek (xhigh) aren't the lab's.
+    expect(v2(model("deepseek-v4-1-fast", "deepseek", { baseten: route() })).capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
   });
 
   test("refuses an empty or truncated catalog instead of deleting every file", () => {

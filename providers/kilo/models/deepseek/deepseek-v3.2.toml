@@ -12,11 +12,11 @@ structured_output = true
 
 [limit]
 context = 163_840
-output = 147_456
+output = 8_000
 
 [cost.text.input]
-price = 0.26
+price = 0.62
 cache = { read = 0.13 }
 
 [cost.text.output]
-price = 0.38
+price = 1.85

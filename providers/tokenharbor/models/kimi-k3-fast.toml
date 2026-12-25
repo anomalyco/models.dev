@@ -1,0 +1,34 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/kimi-k3-fast (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high|max; follows the same host entry for kimi-k3
+# and the first-party Moonshot entry (providers/moonshotai/models/kimi-k3.toml); the
+# catalog reports no effort levels for this id.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Modalities: https://tokenharbor.ai/models/kimi-k3-fast lists text, image and
+# file (accessed 2026-11-29), so the lab's video types are dropped and
+# application/pdf is added. The kimi-k3 page does not enumerate formats, so that
+# sibling keeps the lab list; the difference follows the two pages.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+name = "Kimi K3 Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1000000
+output = 128_000
+
+[cost.text.input]
+price = 6
+cache = { read = 0.6 }
+
+[cost.text.output]
+price = 22.5

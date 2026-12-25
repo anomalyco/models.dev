@@ -1,0 +1,46 @@
+# Catalog: https://api.cortecs.ai/v1/models (deepseek-tng-r1t2-chimera, owned_by "TNG", accessed 2026-12-20): EUR 1 in,
+#   3 out, 0.2 cache read per 1M; context_size 65,536, max_output_tokens 65,536; text input/output;
+#   supported_features json_mode, reasoning, tools; routed solely to trustedtokens. deepseek-tng-r1t2-chimera:latest
+#   is an Auto-Update alias that resolves to deepseek-tng-r1t2-chimera (https://docs.cortecs.ai/routing/auto-update).
+# Prices: catalog EUR converted at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB euro reference rate for 2026-12-18
+#   (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml; packages/core/src/sync/providers/cortecs.ts),
+#   rounded to 3 decimals like the sync.
+# Limits: Cortecs and sole routed provider TrustedTokens (max_total_tokens 65,536 in
+#   https://trustedtokens.eu/api/public/models, accessed 2026-12-20) serve a 65,536-token context, below the lab's
+#   163,840 output limit, so output is capped at the served 65,536 context.
+# Reasoning: always on with no caller control. The model always reasons in a <think> block
+#   (https://huggingface.co/tngtech/DeepSeek-TNG-R1T2-Chimera); sole routed provider TrustedTokens reports
+#   supported_reasoning_effort = null and default_reasoning_effort = null (https://trustedtokens.eu/api/public/models,
+#   accessed 2026-12-20), matching peer relays (OpenRouter, Hugging Face Router, Helicone). Cortecs ignores
+#   reasoning_effort when a model has no adjustable levels (https://docs.cortecs.ai/routing/reasoning).
+# Reasoning field: reasoning_content. Sole routed upstream TrustedTokens returns reasoning at
+#   message.reasoning_content across all its entries, including its DeepSeek-architecture model
+#   (providers/trustedtokens/models/deepseek-ai/DeepSeek-V4.1-Flash-1017.toml).
+# Cache: unset. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed 2026-12-20) names
+#   Bedrock, Vertex, Azure, Mistral, Inceptron, Tensorix, Aki, Entrim, Arkane, Sference and Substrate, then "Other
+#   Providers: Prompt caching is not currently supported"; trustedtokens is not named, so cache is left unset (as on
+#   providers/cortecs/models/nemotron-3.5-lightning-30b-a3b.toml). The catalog's cache_read_cost is kept because the
+#   Cortecs sync writes it. Not probed live: no Cortecs key here.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and
+#   tools are per-request fields with no per-turn effort or tool-change mechanism.
+#   https://docs.cortecs.ai/api/chat-completions
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.07
+cache = { read = 0.214 }
+
+[cost.text.output]
+price = 3.211

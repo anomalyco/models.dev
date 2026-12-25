@@ -1,0 +1,47 @@
+# Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+# Global CRIS standard pricing; cache write is the 30-minute rate. The model card bills Standard, Flex and Batch at
+# the same rate ("Amazon Ergo-1.0 supports Standard (on-demand), Flex, and Batch service tiers at the same rate"), so
+# there are no tier or batch multipliers. The AmazonBedrock us-east-1 price list agrees: the
+# USE1-amazon.ergo-1.0-mantle-{input-tokens,output-tokens,cache-read-tokens,cache-write-tokens-30m}-global-{standard,flex,batch} SKUs
+# have the same price for each token type (checked 2026-12-01).
+# The bare model ID was rejected; an inference profile is required (no in-Region inference).
+# Limit: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072") (live 2026-12-01).
+# Reasoning is always on (Converse returns redactedContent).
+# Effort: no caller control. The model card (corrected 2026-12-14) says "Amazon Ergo-1.0 always reasons at a fixed
+# effort level. Reasoning effort values from `low` to `max` are accepted but don't change how much the model reasons.
+# A reasoning effort of `none` returns a 400 error." (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html,
+# https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html, December 14, 2026 entry). Converse still validates
+# additionalModelRequestFields.reasoning_config (low|medium|high|xhigh|max accepted, none rejected), but no level changes reasoning.
+# Tools: Converse toolChoice auto, any and a named tool each produced the expected call, and toolSpec.strict was
+# accepted (live 2026-12-01).
+# Structured output: Converse outputConfig json_schema returned schema-valid JSON (live 2026-12-01).
+# Cache: implicit and explicit per the model card, with a 30-minute write TTL, 4 checkpoints max, and exact 1,024-token minimum
+# per https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html (unlike Nova's approximate "1K*", the table lists
+# an exact 1,024 floor for Ergo; live 2026-12-21 Converse on global.amazon.ergo-1.0: 1,023 input tokens wrote 0 cache tokens,
+# 1,031 prefix tokens wrote 1,031 cache tokens). Live 2026-12-01: a cachePoint in system
+# and in messages each wrote and then read the prefix; one in tools was rejected ("This model doesn't support the
+# cachePoint field"), and ttl "1h" was rejected ("Extended TTL prompt caching is only supported for Anthropic models").
+# Service tiers: flex accepted, priority rejected ("The provided service tier is not supported for this model").
+# APIs: Converse only, like the first-party Nova files. Ergo's other APIs (Chat Completions and Responses) are served on
+# bedrock-runtime /openai/v1, not on Mantle (a Mantle Chat Completions request returned 404 "does not exist"), and no
+# Bedrock file or SDK entry point here covers that endpoint yet, so they are not published. Their effort control and web
+# search are therefore not part of this entry.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 (Global)"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["30m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+service_tier = ["flex"]
+batch = true
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03, write = { "30m" = 1.25 } }
+
+[cost.text.output]
+price = 3

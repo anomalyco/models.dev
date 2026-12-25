@@ -1,0 +1,36 @@
+# NVIDIA NIM (integrate.api.nvidia.com/v1) serves Thinking Machines' Inkling 2 Small as thinkingmachines/inkling-2-small
+# (https://build.nvidia.com/thinkingmachines/inkling-2-small.md, listed 2026-11-30, "ready for commercial or non-commercial use").
+# API reference: https://build.nvidia.com/qc69jvmznzxy/inkling-2-small/apireference.md (updated 2026-12-09): Chat Completions only;
+#   text and image_url content parts; tool_choice auto|none|required or a named function; response_format json_object and
+#   json_schema (strict); max_tokens maximum 131,072; reasoning_effort enum none|minimal|low|medium|high|xhigh|max, default high.
+# Effort: top-level reasoning_effort (default high per apireference.md). Live 2026-12-02: an unknown value returns 400
+#   "expected one of none, minimal, low, medium, high, xhigh, max"; none returns 0 reasoning tokens on short prompts. Off is
+#   effort=none, so there is no toggle.
+# Reasoning field: returned in message.reasoning_content (live 2026-12-02). Structured output: a strict json_schema request
+#   returned conforming JSON (live 2026-12-02). PNG and GIF image inputs were read (live 2026-12-02).
+# Mid-conversation: system_updates = true. Same-host sibling thinkingmachines/inkling-2-mini keeps the warmed prefix cache with a
+#   late system message (5 of 5, 2026-12-18); Inkling 2 Small's chat template renders each message in place with its role token
+#   (https://huggingface.co/thinkingmachines/Inkling-2-Small/blob/main/chat_template.jinja, lines 41-76); live 2026-12-22 on
+#   integrate.api.nvidia.com a late system message after the assistant turn was accepted (200) and obeyed 2 of 2 (cached_tokens
+#   reported 0 on this route). effort_updates and tools.updates stay unset.
+# Pricing: NVIDIA API Trial Terms of Service, every model is a free trial, so no per-token rate is published and prices are 0.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
+
+[limit]
+output = 131_072

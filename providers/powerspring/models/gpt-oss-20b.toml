@@ -1,10 +1,13 @@
-# Source: https://api.powerspring.eu/v1/models (accessed 2026-11-14): context_length 131000,
-# max_output_tokens 131000; text only, tools, json_schema, reasoning, reasoning_off.
+# Source: https://api.powerspring.eu/v1/models (accessed 2026-11-30): context_length 131000,
+# max_output_tokens 65536; text only, tools, json_schema, reasoning, reasoning_off.
 # Effort: reasoning_effort = none|low|medium|high on Chat Completions. "none" turns thinking off.
 # low|medium|high follow the relay peers (providers/ovhcloud/models/gpt-oss-20b.toml).
 # Live check 2026-11-14 (Chat Completions, one short prompt): every listed level answered;
 # reasoning text per level: none 0, low 129 chars, medium 520 chars, high 591 chars.
 # Reasoning text: Chat Completions returns it in message.reasoning_content.
+# Thinking off, live check 2026-11-15 (one short question): "none" on Chat Completions and
+# thinking = {"type": "disabled"} on Messages each answered in 6 output tokens, with
+# reasoning_tokens 0 and no reasoning in the visible answer.
 # Cache: not listed. Our public price list gives these models no cached-input discount, and
 # caching depends on the server (https://powerspring.eu/docs/billing), so we don't claim it.
 # Prices: USD per million tokens, converted from Powerspring's EUR prices at the ECB reference
@@ -20,7 +23,7 @@ structured_output = true
 
 [limit]
 context = 131_000
-output = 131_000
+output = 65_536
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/muse-wonder-1.0 (accessed 2026-11-28)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max
+# The catalog reports no effort levels for this id, so the levels follow the
+# first-party Meta host entry
+# (providers/meta/models/muse-wonder-1.0.toml); the lab file carries only
+# reasoning = { supported = true }.
+# Token Harbor lists text, image and file input, so the lab's video and audio
+# modalities are dropped here.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "meta/muse-wonder-1.0"
+name = "Muse Wonder 1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20

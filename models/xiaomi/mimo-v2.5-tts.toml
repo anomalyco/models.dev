@@ -1,12 +1,12 @@
 # Sources (Xiaomi MiMo docs, accessed 2026-10-21):
-# - Models (context 8K, max output 8K): https://mimo.mi.com/static/docs/quick-start/summary/model.md
-# - Release: launched with the MiMo-V2.5 public beta (https://mimo.mi.com/static/docs/news/latest/v2.5-news.md),
+# - Models (context 8K, max output 8K): https://mimo.mi.com/docs/en-US/quick-start/summary/model.md
+# - Release: launched with the MiMo-V2.5 public beta (https://mimo.mi.com/docs/en-US/news/latest/v2.5-news.md),
 #   the same day as MiMo-V2.5 (2026-04-22 in this catalog; the update log lists 2026-04-23:
-#   https://mimo.mi.com/static/docs/updates/model.md).
+#   https://mimo.mi.com/docs/en-US/updates/model.md).
 # - API (Chat Completions with an `audio` object; audio.format wav | mp3 | pcm/pcm16, pcm when streaming; no
-#   temperature, top_p or top_k parameter): https://mimo.mi.com/static/docs/api/audio/tts.md
+#   temperature, top_p or top_k parameter): https://mimo.mi.com/docs/en-US/api/audio/tts-post.md
 # - Weights: not released. The V2.5-TTS + ASR announcement open-sources only MiMo-V2.5-ASR
-#   (https://mimo.mi.com/static/docs/news/latest/v2.5-tts-release.md), and the XiaomiMiMo Hugging Face
+#   (https://mimo.mi.com/docs/en-US/news/latest/v2.5-tts-release.md), and the XiaomiMiMo Hugging Face
 #   organization has no TTS repository (https://huggingface.co/api/models?author=XiaomiMiMo, checked 2026-10-21).
 schema = 2
 v2_only = true

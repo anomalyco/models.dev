@@ -6,6 +6,7 @@ base_model = "meta/llama-4-maverick-17b-instruct"
 [capabilities]
 tools = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 524_288
@@ -18,6 +19,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.35
+cache = { read = 0.17 }
 
 [cost.text.output]
 price = 1

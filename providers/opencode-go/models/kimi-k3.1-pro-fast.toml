@@ -1,0 +1,24 @@
+# Serves Kimi K3.1 Pro on OpenCode's own B300 "Fast" capacity (with standard Go Kimi K3.1 Pro fallback).
+# Pricing and endpoint (Chat Completions): https://opencode.ai/docs/console/go/
+# Pricing: 2x standard Go kimi-k3.1-pro (input 4, cache read 0.4, cache write 4, output 20 per 1M; set 2026-12-20).
+# Capabilities follow providers/opencode-go/models/kimi-k3.1-pro.toml.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Fast"
+release_date = "2026-12-20"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4, write = 4 }
+
+[cost.text.output]
+price = 20

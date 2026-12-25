@@ -6,6 +6,7 @@ base_model = "meta/llama-3.3-70b-instruct"
 [capabilities]
 tools = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 131_072
@@ -17,7 +18,7 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.22
+price = 0.1
 
 [cost.text.output]
-price = 0.5
+price = 0.32

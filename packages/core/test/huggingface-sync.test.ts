@@ -7,6 +7,8 @@ import path from "node:path";
 import { syncProvider, type ExistingModel } from "../src/sync/index.js";
 import {
   aggregateProviders,
+  buildHuggingFaceModel,
+  chatApis,
   huggingface,
   refreshHuggingFaceModel,
   syncedHeader,
@@ -190,6 +192,60 @@ test("a cache price stays only when its header names the provider the price now 
   // No priced provider: the price and its cache price stay as they are.
   expect(refreshHuggingFaceModel("m", existing, existing, { ...aggregate, cost: undefined, provider: undefined }, "").cost)
     .toMatchObject({ input: 9, cache_read: 0.1 });
+});
+
+test("the cache read price is the cheapest provider's, unless it's above its input price", () => {
+  expect(aggregateProviders(routerModel([
+    provider({ provider: "cheap", pricing: { input: 0.3, output: 2, input_cache_read: 0.03 } }),
+    provider({ provider: "fast", pricing: { input: 0.4, output: 3, input_cache_read: 0.01 } }),
+  ])).cost).toEqual({ input: 0.3, output: 2, cache_read: 0.03 });
+  expect(aggregateProviders(routerModel([provider({ pricing: { input: 0.07, output: 1.3, input_cache_read: 0.13 } })])).cost)
+    .toEqual({ input: 0.07, output: 1.3 });
+  expect(aggregateProviders(routerModel([provider({ pricing: { input: 0.3, output: 2, input_cache_read: null } })])).cost)
+    .toEqual({ input: 0.3, output: 2 });
+});
+
+test("the router's cache read price replaces the file's cache prices and its header line", () => {
+  const existing = { base_model: "alibaba/qwen3.5-122b-a10b", cost: { input: 9, output: 9, cache_read: 0.1, cache_write: 1 }, limit: { context: 262_144 } } as ExistingModel;
+  const translated = huggingface.translateModel(routerModel([provider({ provider: "fast", pricing: { input: 0.3, output: 2, input_cache_read: 0.06 } })]), {
+    existing: () => existing,
+    authored: () => existing,
+    header: () => "# Cache read: cheap's rate.\n# Lab identity: x\n",
+  });
+  expect(translated).not.toHaveProperty("notices");
+  expect(translated).toMatchObject({ header: `# Lab identity: x\n${SYNCED}\n` });
+  const cost = (translated as { model?: { cost?: { cache_read?: number; cache_write?: number } } } | undefined)?.model?.cost;
+  expect(cost).toMatchObject({ input: 0.3, output: 2, cache_read: 0.06 });
+  expect(cost?.cache_write).toBeUndefined();
+  const setCache = (translated as { v2Set?: Record<string, (current: unknown) => unknown> } | undefined)?.v2Set?.["capabilities.cache"];
+  expect(setCache?.(undefined)).toEqual({ implicit: true });
+  expect(setCache?.({ explicit: true })).toEqual({ explicit: true });
+  expect(setCache?.(false)).toEqual({ implicit: true });
+});
+
+test("the API tables keep capabilities authored on the Responses table", () => {
+  const current = {
+    "chat-completions": { capabilities: { system_updates: true } },
+    responses: { sdk: { aisdk: "@ai-sdk/other" }, capabilities: { system_updates: true, tools: { updates: ["add"] } } },
+  };
+  expect(chatApis(current)).toEqual({
+    "chat-completions": { capabilities: { system_updates: true }, compatibility: { max_tokens_field: "max_tokens" } },
+    responses: {
+      sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" },
+      capabilities: { system_updates: true, tools: { updates: ["add"] } },
+    },
+  });
+  expect(chatApis(chatApis(current))).toEqual(chatApis(current));
+  expect((chatApis(undefined).responses as Record<string, unknown>).capabilities).toBeUndefined();
+});
+
+test("a new file with a router cache read price is marked as caching", () => {
+  const doc = buildHuggingFaceModel(
+    routerModel([provider({ pricing: { input: 0.3, output: 2, input_cache_read: 0.03 } })]),
+    "alibaba/qwen3.5-122b-a10b",
+  );
+  expect(doc.capabilities).toMatchObject({ cache: { implicit: true } });
+  expect(doc.cost).toMatchObject({ text: { input: { price: 0.3, cache: { read: 0.03 } } } });
 });
 
 test("a dropped cache price is reported and its header line removed", () => {
