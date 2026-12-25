@@ -11,6 +11,9 @@ structured_output = true
 [limit]
 output = 32_000
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
 price = 3
 

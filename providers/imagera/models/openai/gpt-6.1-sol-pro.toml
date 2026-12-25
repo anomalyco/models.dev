@@ -2,6 +2,8 @@
 # Effort: reasoning_effort = low|medium|high|xhigh|max
 schema = 2
 base_model = "openai/gpt-6.1-sol"
+name = "GPT-6.1 Sol Pro"
+description = "Frontier GPT model for professional reasoning, coding, and multimodal work"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
@@ -11,6 +13,9 @@ cache = { implicit = true }
 
 [limit]
 output = 32_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 4

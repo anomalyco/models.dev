@@ -1,5 +1,6 @@
 # Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
 # Effort: reasoning_effort = minimal|low|medium|high|xhigh
+# Input kinds: the model list gives text, image, video for this model, no PDF
 schema = 2
 base_model = "alibaba/qwen3.8-max-0902"
 
@@ -15,6 +16,9 @@ output = ["text"]
 
 [limit]
 output = 32_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 4

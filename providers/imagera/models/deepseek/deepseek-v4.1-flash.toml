@@ -12,6 +12,9 @@ cache = { implicit = true }
 [limit]
 output = 32_000
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
 price = 0.1
 cache = { read = 0.0116 }
