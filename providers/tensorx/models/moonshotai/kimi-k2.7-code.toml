@@ -4,9 +4,14 @@
 # Limits and prices are moonshotai/kimi-k3.1-pro's, from the same endpoint.
 # Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default, "none" disables.
 # Keeps its own base_model so the published v1 entry keeps its name, description and canonical_model_id.
+# Input is narrowed to what the gateway takes: video is rejected ("does not support video input") (2026-12-25).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 status = "deprecated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

@@ -1,0 +1,28 @@
+# Retired 2026-10-04; the ID still answers, rerouted to z-ai/glm-5.3
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-25).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-25.
+# Limits and prices are z-ai/glm-5.3's, from the same endpoint.
+# Effort: reasoning_effort = low|max. This ID always reasons, unlike z-ai/glm-5.3 itself: "none" still reasons,
+# and "high" runs at the "max" depth (live probe on api.tensorx.ai, 2026-12-25: reasoning_tokens low 94 / 125, high 287 / 276, max 424).
+# knowledge: TensorX's value, unsourced (the lab states none). Kept so v1 doesn't change.
+schema = 2
+base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
+name = "Qwen3 235B-A22B-2507"
+description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
+knowledge = "2025-06-30"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 64_000
+
+[cost.text.input]
+price = 1.75
+cache = { read = 0.4375 }
+
+[cost.text.output]
+price = 4.5

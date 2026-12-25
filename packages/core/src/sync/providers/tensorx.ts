@@ -24,6 +24,7 @@ export const TensorXModelInfo = z
     cache_read_input_token_cost: z.number().nullable().optional(),
     cache_creation_input_token_cost: z.number().nullable().optional(),
     supports_vision: z.boolean().nullable().optional(),
+    supports_video_input: z.boolean().nullable().optional(),
     supports_pdf_input: z.boolean().nullable().optional(),
     supports_audio_input: z.boolean().nullable().optional(),
     supports_audio_output: z.boolean().nullable().optional(),
@@ -196,6 +197,7 @@ function mergeModelInfo(id: string, infos: TensorXModelInfo[]): TensorXModelInfo
     "cache_read_input_token_cost",
     "cache_creation_input_token_cost",
     "supports_vision",
+    "supports_video_input",
     "supports_pdf_input",
     "supports_audio_input",
     "supports_audio_output",
@@ -228,7 +230,9 @@ function mergeModelInfo(id: string, infos: TensorXModelInfo[]): TensorXModelInfo
     cache_read_input_token_cost: maximum(pick("cache_read_input_token_cost")),
     cache_creation_input_token_cost: maximum(pick("cache_creation_input_token_cost")),
     supports_vision: booleanMerge(pick("supports_vision"), false),
-    supports_pdf_input: booleanMerge(pick("supports_pdf_input"), false),
+    // An absent video or PDF flag means "rejected" (see narrowLabModalities), so every deployment must report true.
+    supports_video_input: pick("supports_video_input").every((v) => v === true),
+    supports_pdf_input: pick("supports_pdf_input").every((v) => v === true),
     supports_audio_input: booleanMerge(pick("supports_audio_input"), false),
     supports_audio_output: booleanMerge(pick("supports_audio_output"), false),
     supports_reasoning: booleanMerge(pick("supports_reasoning"), null),
@@ -269,7 +273,9 @@ function filterV2Modalities(current: string[] | undefined, allowedV1: Modality[]
 // Outputs keep the lab's `output` list, except for audio-only denials; text is
 // always retained because the gateway has no text flag. Vision denial also
 // removes video, since video input decodes frames into the same image path.
-// undefined inherits.
+// Video and PDF need an explicit true: the gateway only reports those flags
+// where the input works, and answers 400 on every model without them. For
+// image and audio, null or undefined inherits.
 export function narrowLabModalities(
   canonical: string,
   info: TensorXModelInfo,
@@ -279,8 +285,6 @@ export function narrowLabModalities(
   v1: { input: Modality[]; output: Modality[] } | undefined;
   v2Set: Record<string, unknown> | undefined;
 } {
-  const noFalse = info.supports_vision !== false && info.supports_pdf_input !== false && info.supports_audio_input !== false && info.supports_audio_output !== false;
-  if (noFalse) return { v1: undefined, v2Set: undefined };
   let lab: ModalitiesPair;
   if (labOverride !== undefined) lab = labOverride;
   else {
@@ -296,7 +300,8 @@ export function narrowLabModalities(
 
   const v1Input = labV1Input.filter((kind) => {
     if (info.supports_vision === false && (kind === "image" || kind === "video")) return false;
-    if (info.supports_pdf_input === false && kind === "pdf") return false;
+    if (info.supports_video_input !== true && kind === "video") return false;
+    if (info.supports_pdf_input !== true && kind === "pdf") return false;
     if (info.supports_audio_input === false && kind === "audio") return false;
     return true;
   });
@@ -376,6 +381,7 @@ function buildTensorXBundle(
 
   const input: Modality[] = ["text"];
   if (info.supports_vision === true) input.push("image");
+  if (info.supports_video_input === true) input.push("video");
   if (info.supports_pdf_input === true) input.push("pdf");
   if (info.supports_audio_input === true) input.push("audio");
   const output: Modality[] = ["text"];
@@ -422,7 +428,7 @@ function buildTensorXBundle(
   const canonical = existing?.base_model ?? authored?.base_model ?? resolveCanonicalBaseModel(id);
 
   if (canonical !== undefined) {
-    // Subtract only explicitly denied kinds. v1 stays generic; v2Set preserves
+    // Subtract the kinds the gateway does not take. v1 stays generic; v2Set preserves
     // the authored v2 MIME strings (from context.v2) so narrowing never drops
     // format detail.
     const currentV2Modalities = currentV2?.modalities as ModalitiesPair | undefined;

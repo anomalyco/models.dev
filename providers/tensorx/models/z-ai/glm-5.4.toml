@@ -6,8 +6,13 @@
 # Not yet on https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-12-24).
 # structured_output: json_schema response_format followed in the same probe. Image input checked with a PNG image_url.
 # Prices and limits from GET https://api.tensorx.ai/v1/model/info (2026-12-24).
+# Input is narrowed to what the gateway takes: video ("does not support video input") and PDF file parts are rejected (2026-12-25).
 schema = 2
 base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

@@ -3,8 +3,13 @@
 # Live probe on api.tensorx.ai (2026-12-10, HTTP 200): none -> 0 reasoning_tokens (no reasoning_content);
 # on a 2-run hard math prompt: low -> 557 / 307, high -> 794 / 635, max -> 1030 / 1947.
 # Matches Moonshot's low|high|max ladder (providers/moonshotai/models/kimi-k3.1-pro.toml) plus TensorX's none off switch.
+# Input is narrowed to what the gateway takes: video is rejected ("does not support video input") (2026-12-25).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

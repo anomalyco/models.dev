@@ -3,9 +3,14 @@
 # Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
 # Limits and prices are qwen/qwen4-35b-a3b's, from the same endpoint.
 # Effort: reasoning_effort = none|low|high|xhigh, as on the serving model; reasoning is off by default and "none" keeps it off.
+# Input is narrowed to what the gateway takes: video is rejected ("does not support video input") (2026-12-25).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 status = "deprecated"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }

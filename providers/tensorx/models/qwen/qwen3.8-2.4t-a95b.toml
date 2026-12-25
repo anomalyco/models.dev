@@ -2,13 +2,14 @@
 # and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
 # Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
 # Limits and prices are z-ai/glm-5.3's, from the same endpoint.
-# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default (max), "none" disables.
+# Effort: reasoning_effort = low|max. This ID always reasons, unlike z-ai/glm-5.3 itself: "none" returns HTTP 400,
+# and "high" runs at the "max" depth (live probe on api.tensorx.ai, 2026-12-25: reasoning_tokens low 139, high 351, max 353).
 schema = 2
 base_model = "alibaba/qwen3.8-2.4t-a95b"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "max"] }
 structured_output = true
 
 [limit]

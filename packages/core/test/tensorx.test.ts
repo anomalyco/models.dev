@@ -22,6 +22,7 @@ function info(overrides: Partial<TensorXModelInfo> = {}): TensorXModelInfo {
     cache_read_input_token_cost: 3.75e-7,
     cache_creation_input_token_cost: null,
     supports_vision: true,
+    supports_video_input: null,
     supports_pdf_input: null,
     supports_audio_input: null,
     supports_audio_output: null,
@@ -277,7 +278,7 @@ const existingGlmFlash: ExistingModel = {
 test("modality narrowing subtracts only the denied kind from the lab card", () => {
   // glm-5.3-flash lab card: [text, image, video, pdf].
   const narrowed = buildTensorXModel(
-    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_pdf_input: false }),
+    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_video_input: true, supports_pdf_input: false }),
     existingGlmFlash,
     existingGlmFlash,
   );
@@ -295,34 +296,62 @@ test("audio_output:false alone must not drop image or video inputs", () => {
   // identical to the lab card, so factorBaseModel drops the override and the
   // provider file inherits all inputs — images and video included.
   const narrowed = buildTensorXModel(
-    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_audio_output: false }),
+    model("z-ai/glm-5.3-flash", {
+      supports_vision: true,
+      supports_video_input: true,
+      supports_pdf_input: true,
+      supports_audio_output: false,
+    }),
     existingGlmFlash,
     existingGlmFlash,
   );
   expect(narrowed.modalities).toBeUndefined();
 });
 
-test("a model whose flags are all non-false keeps inherited modalities", () => {
+test("a model that takes every lab input keeps inherited modalities", () => {
   const kept = buildTensorXModel(
-    model("z-ai/glm-5.3-flash", { supports_vision: true }),
+    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_video_input: true, supports_pdf_input: true }),
     existingGlmFlash,
     existingGlmFlash,
   );
   expect(kept.modalities).toBeUndefined();
 });
 
-test("a denial that later flips back to null stops narrowing", () => {
-  const reverted = buildTensorXModel(
-    model("z-ai/glm-5.3-flash", { supports_pdf_input: null }),
+test("missing video and PDF flags drop those inputs", () => {
+  // The gateway only reports these flags where the input works.
+  const { supports_video_input: _video, supports_pdf_input: _pdf, ...withoutFlags } = info();
+  for (const model_info of [withoutFlags, info()]) {
+    const narrowed = buildTensorXModel(
+      { model_name: "z-ai/glm-5.3-flash", model_info },
+      existingGlmFlash,
+      existingGlmFlash,
+    );
+    expect(narrowed.modalities).toMatchObject({ input: ["text", "image"] });
+  }
+});
+
+test("a missing vision flag alone does not drop images", () => {
+  const kept = buildTensorXModel(
+    model("z-ai/glm-5.3-flash", { supports_vision: null, supports_video_input: true, supports_pdf_input: true }),
     existingGlmFlash,
     existingGlmFlash,
   );
-  expect(reverted.modalities).toBeUndefined();
+  expect(kept.modalities).toBeUndefined();
+});
+
+test("video and PDF need every deployment to report true", () => {
+  const merge = (...flags: Array<boolean | null | undefined>) =>
+    tensorx.parseModels({
+      data: flags.map((flag) => model("a/b", { supports_video_input: flag, supports_pdf_input: flag })),
+    })[0]!.model_info;
+  expect(merge(true, true)).toMatchObject({ supports_video_input: true, supports_pdf_input: true });
+  expect(merge(true, undefined)).toMatchObject({ supports_video_input: false, supports_pdf_input: false });
+  expect(merge(true, null)).toMatchObject({ supports_video_input: false, supports_pdf_input: false });
 });
 
 test("narrowing keeps the authored v2 exact MIME types via context.v2", () => {
   const result = tensorx.translateModel(
-    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_pdf_input: false }),
+    model("z-ai/glm-5.3-flash", { supports_vision: true, supports_video_input: true, supports_pdf_input: false }),
     context(
       { ["z-ai/glm-5.3-flash"]: existingGlmFlash },
       {
@@ -343,7 +372,7 @@ test("narrowing keeps the authored v2 exact MIME types via context.v2", () => {
 
 test("a vision denial also drops video, not only images", () => {
   const result = buildTensorXModel(
-    model("z-ai/glm-5.3-flash", { supports_vision: false, supports_pdf_input: null }),
+    model("z-ai/glm-5.3-flash", { supports_vision: false, supports_video_input: true, supports_pdf_input: true }),
     existingGlmFlash,
     existingGlmFlash,
   );
