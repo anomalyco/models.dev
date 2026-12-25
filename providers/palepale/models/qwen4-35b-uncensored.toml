@@ -1,0 +1,38 @@
+# Sources (read 2026-12-23, no key needed):
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and prices for this ID
+# - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Prices: USD per 1M tokens, exactly as published in pricing.*_per_1m_usd. Palepale sets and charges them in USD; nothing was converted.
+# Effort: reasoning_effort = low|high|xhigh (always on, no toggle)
+# Qwen's own levels are none|low|high|xhigh. The API refuses none for this ID, so reasoning can't be turned off.
+# It serves xhigh as its top level, which /v1/models lists as max.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Uncensored"
+description = "Qwen4 35B-A3B without refusals, for coding, agent workflows and authorized security work"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["low", "high", "xhigh"] }
+structured_output = false
+stream_usage = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.061803941
+cache = { read = 0.009270592 }
+
+[cost.text.output]
+price = 0.19777261

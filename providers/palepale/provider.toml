@@ -1,0 +1,10 @@
+# Sources (read 2026-12-23):
+# - Base URL, key and OpenCode setup: https://palepale.tech/docs/opencode and https://api.palepale.tech/docs/opencode.json
+# - Chat Completions fields: https://palepale.tech/docs/api
+# - Models, limits and prices, no key needed: https://api.palepale.tech/v1/models
+name = "Palepale"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["PALEPALE_API_KEY"]
+api = "https://api.palepale.tech/v1"
+doc = "https://palepale.tech/docs/models"

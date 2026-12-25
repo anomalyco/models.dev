@@ -1,0 +1,33 @@
+# Sources (read 2026-12-23, no key needed):
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and prices for this ID
+# - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Prices: USD per 1M tokens, exactly as published in pricing.*_per_1m_usd. Palepale sets and charges them in USD; nothing was converted.
+# Effort: reasoning_effort = low|high|max (always on, no toggle)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Uncensored"
+description = "Kimi K3.1 Pro without refusals, for coding, agent workflows and authorized security work"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.730510341
+cache = { read = 0.173051034 }
+
+[cost.text.output]
+price = 3.461020683
