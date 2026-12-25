@@ -1,0 +1,26 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: matches providers/deepseek/models/deepseek-v4-pro.toml first-party baseline (toggle + low|high|max; no medium).
+# Output cap: BeatAPI /v1/text/models reports max_output_tokens = 128000 (below the lab's 384000).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.011 }
+
+[cost.text.output]
+price = 0.99

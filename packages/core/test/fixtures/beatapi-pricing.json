@@ -1,0 +1,680 @@
+{
+  "data": {
+    "checkedAt": "2026-12-21",
+    "currency": "USD",
+    "groups": [
+      {
+        "model": "Nano Banana",
+        "category": "image",
+        "href": "/nano-banana-api",
+        "specs": [
+          {
+            "id": "nano-banana-1k",
+            "spec": "1 image · 1K",
+            "specZh": "1 张图片 · 1K",
+            "beatapiUsd": 0.015,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "beat-moderation-2.0",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "beat-moderation-2.0-input-tokens",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.08,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "claude-haiku-5-5-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.035,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-long-context-input",
+            "spec": "Input · long_context · per 1M tokens",
+            "specZh": "输入 · long_context · 每 100 万 tokens",
+            "beatapiUsd": 0.175,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.0035,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-long-context-cached-input",
+            "spec": "Cached input · long_context · per 1M tokens",
+            "specZh": "缓存命中输入 · long_context · 每 100 万 tokens",
+            "beatapiUsd": 0.0175,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 0.04375,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-long-context-cache-write",
+            "spec": "Cache write · long_context · per 1M tokens",
+            "specZh": "缓存写入 · long_context · 每 100 万 tokens",
+            "beatapiUsd": 0.21875,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-cache-write-1h",
+            "spec": "Cache write, 1h · per 1M tokens",
+            "specZh": "缓存写入 1 小时 · 每 100 万 tokens",
+            "beatapiUsd": 0.07,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-long-context-cache-write-1h",
+            "spec": "Cache write, 1h · long_context · per 1M tokens",
+            "specZh": "缓存写入 1 小时 · long_context · 每 100 万 tokens",
+            "beatapiUsd": 0.35,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 0.175,
+            "official": null
+          },
+          {
+            "id": "claude-haiku-5-5-long-context-output",
+            "spec": "Output · long_context · per 1M tokens",
+            "specZh": "输出 · long_context · 每 100 万 tokens",
+            "beatapiUsd": 0.875,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "claude-opus-5",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "claude-opus-5-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 1.75,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.175,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 2.1875,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-cache-write-1h",
+            "spec": "Cache write, 1h · per 1M tokens",
+            "specZh": "缓存写入 1 小时 · 每 100 万 tokens",
+            "beatapiUsd": 3.5,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 8.75,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "claude-opus-5-5",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "claude-opus-5-5-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 1.4,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-5-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.07,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-5-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 1.75,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-5-cache-write-1h",
+            "spec": "Cache write, 1h · per 1M tokens",
+            "specZh": "缓存写入 1 小时 · 每 100 万 tokens",
+            "beatapiUsd": 2.8,
+            "official": null
+          },
+          {
+            "id": "claude-opus-5-5-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 7,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "claude-sonnet-5-5-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.7,
+            "official": null
+          },
+          {
+            "id": "claude-sonnet-5-5-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.07,
+            "official": null
+          },
+          {
+            "id": "claude-sonnet-5-5-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 0.875,
+            "official": null
+          },
+          {
+            "id": "claude-sonnet-5-5-cache-write-1h",
+            "spec": "Cache write, 1h · per 1M tokens",
+            "specZh": "缓存写入 1 小时 · 每 100 万 tokens",
+            "beatapiUsd": 1.4,
+            "official": null
+          },
+          {
+            "id": "claude-sonnet-5-5-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 3.5,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "deepseek-v4-pro-0813",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "deepseek-v4-pro-0813-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.33,
+            "official": null
+          },
+          {
+            "id": "deepseek-v4-pro-0813-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.011,
+            "official": null
+          },
+          {
+            "id": "deepseek-v4-pro-0813-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 0.99,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "deepseek-v4.1-flash-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.075,
+            "official": null
+          },
+          {
+            "id": "deepseek-v4.1-flash-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.0015,
+            "official": null
+          },
+          {
+            "id": "deepseek-v4.1-flash-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 0.3,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "gemini-4-hydrogen-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.45,
+            "official": null
+          },
+          {
+            "id": "gemini-4-hydrogen-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.0225,
+            "official": null
+          },
+          {
+            "id": "gemini-4-hydrogen-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 2.25,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "gemini-4-neon",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "gemini-4-neon-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 1.65,
+            "official": null
+          },
+          {
+            "id": "gemini-4-neon-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.0825,
+            "official": null
+          },
+          {
+            "id": "gemini-4-neon-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 8.25,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "glm-5.4",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "glm-5.4-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.56,
+            "official": null
+          },
+          {
+            "id": "glm-5.4-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.104,
+            "official": null
+          },
+          {
+            "id": "glm-5.4-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 1.76,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "gpt-6-luna",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "gpt-6-luna-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.025,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-272k-plus-input",
+            "spec": "Input · 272k_plus · per 1M tokens",
+            "specZh": "输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.05,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.0025,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-272k-plus-cached-input",
+            "spec": "Cached input · 272k_plus · per 1M tokens",
+            "specZh": "缓存命中输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.005,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 0.03125,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-272k-plus-cache-write",
+            "spec": "Cache write · 272k_plus · per 1M tokens",
+            "specZh": "缓存写入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.0625,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 0.125,
+            "official": null
+          },
+          {
+            "id": "gpt-6-luna-272k-plus-output",
+            "spec": "Output · 272k_plus · per 1M tokens",
+            "specZh": "输出 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.1875,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "gpt-6.2-sol-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.5,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-272k-plus-input",
+            "spec": "Input · 272k_plus · per 1M tokens",
+            "specZh": "输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 1,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.025,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-272k-plus-cached-input",
+            "spec": "Cached input · 272k_plus · per 1M tokens",
+            "specZh": "缓存命中输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.05,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 0.625,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-272k-plus-cache-write",
+            "spec": "Cache write · 272k_plus · per 1M tokens",
+            "specZh": "缓存写入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 1.25,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 2.5,
+            "official": null
+          },
+          {
+            "id": "gpt-6.2-sol-272k-plus-output",
+            "spec": "Output · 272k_plus · per 1M tokens",
+            "specZh": "输出 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 3.75,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "gpt-6.3-astra-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 2,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-272k-plus-input",
+            "spec": "Input · 272k_plus · per 1M tokens",
+            "specZh": "输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 4,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.1,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-272k-plus-cached-input",
+            "spec": "Cached input · 272k_plus · per 1M tokens",
+            "specZh": "缓存命中输入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.2,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 2.5,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-272k-plus-cache-write",
+            "spec": "Cache write · 272k_plus · per 1M tokens",
+            "specZh": "缓存写入 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 5,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 10,
+            "official": null
+          },
+          {
+            "id": "gpt-6.3-astra-272k-plus-output",
+            "spec": "Output · 272k_plus · per 1M tokens",
+            "specZh": "输出 · 272k_plus · 每 100 万 tokens",
+            "beatapiUsd": 15,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "grok-4.7",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "grok-4.7-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.7,
+            "official": null
+          },
+          {
+            "id": "grok-4.7-200k-plus-input",
+            "spec": "Input · 200k_plus · per 1M tokens",
+            "specZh": "输入 · 200k_plus · 每 100 万 tokens",
+            "beatapiUsd": 1.4,
+            "official": null
+          },
+          {
+            "id": "grok-4.7-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.175,
+            "official": null
+          },
+          {
+            "id": "grok-4.7-200k-plus-cached-input",
+            "spec": "Cached input · 200k_plus · per 1M tokens",
+            "specZh": "缓存命中输入 · 200k_plus · 每 100 万 tokens",
+            "beatapiUsd": 0.35,
+            "official": null
+          },
+          {
+            "id": "grok-4.7-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 2.1,
+            "official": null
+          },
+          {
+            "id": "grok-4.7-200k-plus-output",
+            "spec": "Output · 200k_plus · per 1M tokens",
+            "specZh": "输出 · 200k_plus · 每 100 万 tokens",
+            "beatapiUsd": 4.2,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "kimi-k3.1-pro",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "kimi-k3.1-pro-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.8,
+            "official": null
+          },
+          {
+            "id": "kimi-k3.1-pro-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.08,
+            "official": null
+          },
+          {
+            "id": "kimi-k3.1-pro-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 4,
+            "official": null
+          }
+        ]
+      },
+      {
+        "model": "qwen4-max",
+        "category": "text",
+        "href": "/models",
+        "specs": [
+          {
+            "id": "qwen4-max-input",
+            "spec": "Input · per 1M tokens",
+            "specZh": "输入 · 每 100 万 tokens",
+            "beatapiUsd": 1.2,
+            "official": null
+          },
+          {
+            "id": "qwen4-max-cached-input",
+            "spec": "Cached input · per 1M tokens",
+            "specZh": "缓存命中输入 · 每 100 万 tokens",
+            "beatapiUsd": 0.06,
+            "official": null
+          },
+          {
+            "id": "qwen4-max-cache-write",
+            "spec": "Cache write · per 1M tokens",
+            "specZh": "缓存写入 · 每 100 万 tokens",
+            "beatapiUsd": 1.5,
+            "official": null
+          },
+          {
+            "id": "qwen4-max-output",
+            "spec": "Output · per 1M tokens",
+            "specZh": "输出 · 每 100 万 tokens",
+            "beatapiUsd": 3.6,
+            "official": null
+          }
+        ]
+      }
+    ]
+  }
+}

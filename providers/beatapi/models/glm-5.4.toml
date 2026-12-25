@@ -1,0 +1,24 @@
+# Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/glm/chat-completions (verified 2026-12-22).
+# Reasoning: matches zhipuai/glm-5.4, OpenRouter, and OrcaRouter baseline (always-on thinking with effort low|high|max; BeatAPI GLM docs publish reasoning in choices[].message.reasoning_content / delta.reasoning_content).
+# Output cap: BeatAPI /v1/text/models reports max_output_tokens = 128000 (below the lab's 131072).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.104 }
+
+[cost.text.output]
+price = 1.76

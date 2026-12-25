@@ -1,0 +1,34 @@
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: matches providers/openai/models/gpt-6.2-sol.toml per-API surface — Chat Completions accepts low|medium|high|xhigh, while Responses inherits the full low|medium|high|xhigh|max set.
+# Endpoints: BeatAPI serves Chat Completions (/v1/chat/completions) and Responses (/v1/responses) for GPT-6.2 Sol.
+# Cache: cache.read and cache.write billing rates come from /v1/pricing; capabilities.cache stays { implicit = true } because BeatAPI does not document explicit cache_control parameters on Chat Completions.
+# freeform: left out (custom tool grammar enforcement is unverified on BeatAPI).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.025, write = 0.625 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[cost.text.output]
+price = 2.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.75

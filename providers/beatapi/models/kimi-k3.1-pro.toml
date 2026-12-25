@@ -1,0 +1,19 @@
+# Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/kimi/chat-completions (verified 2026-12-22).
+# Reasoning: matches moonshotai/kimi-k3.1-pro and OrcaRouter baseline (always-on thinking with effort low|high|max; BeatAPI Kimi docs publish reasoning in choices[].message.reasoning_content / delta.reasoning_content).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 4

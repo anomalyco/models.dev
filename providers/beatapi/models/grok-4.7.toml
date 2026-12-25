@@ -1,0 +1,26 @@
+# Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/grok/chat-completions (verified live 2026-12-22).
+# Reasoning: matches xai/grok-4.7, OpenRouter, and OrcaRouter baseline (effort low|medium|high|xhigh).
+# Long-context tier: BeatAPI Grok docs state "Once a prompt reaches 200,000 tokens, a higher rate applies to every token of that request... Below the threshold the standard rate applies", matching xAI's inclusive >= 200,000 boundary (gte = 200_000).
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.175 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 1.4
+cache = { read = 0.35 }
+
+[cost.text.output]
+price = 2.1
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 4.2
