@@ -1,8 +1,8 @@
 # This alias routes to DeepSeek V4.1 Flash since 2026-10-28 and follows its
 # updates (it rode Qwen3.6-35B-A3B before; that model keeps its own id until it
 # retires on 2026-11-01). It serves the same weights and price as
-# umans-deepseek-v4.1-flash; the live card lists base_model DeepSeek-V4.1-Flash-1214
-# for both (checked 2026-12-16).
+# umans-deepseek-v4.1-flash; the live card lists base_model
+# DeepSeek-V4.1-Flash-1214 for this id (checked 2026-12-25).
 # Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
 # Effort: reasoning_effort = low|high|max (default high). A number from 1 to 100
 # maps to the nearest mode: 1-62 low, 63-87 high, 88-100 max.
