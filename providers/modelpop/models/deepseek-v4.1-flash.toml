@@ -1,6 +1,16 @@
-# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/deepseek-v4.1-flash (2026-12-13)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/deepseek-v4.1-flash (2026-12-25).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.08

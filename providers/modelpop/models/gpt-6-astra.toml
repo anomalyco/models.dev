@@ -1,6 +1,13 @@
-# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6-astra (2026-12-13)
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6-astra (2026-12-25)
+# Served via OpenAI-compatible /v1/chat/completions; reasoning_effort matches OpenAI Chat Completions levels (low|medium|high|xhigh).
+# Custom freeform tools are left out on the Chat Completions relay surface.
 schema = 2
 base_model = "openai/gpt-6-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 2.05

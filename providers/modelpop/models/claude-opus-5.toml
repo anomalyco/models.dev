@@ -1,6 +1,19 @@
-# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/claude-opus-5 (2026-12-13)
+# Toggle: thinking.type = adaptive|disabled on /v1/messages (gateway also maps reasoning_effort = "none" on /v1/chat/completions)
+# Effort: output_config.effort = low|medium|high|xhigh|max (default high) on /v1/messages; reasoning_effort = none|low|medium|high|xhigh|max on /v1/chat/completions
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/claude-opus-5 (2026-12-25).
+# Cache write surcharge is not separately published in /api/pricing for this SKU; only cache read is set.
 schema = 2
 base_model = "anthropic/claude-opus-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } } }
 
 [cost.text.input]
 price = 1.55
