@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-25):
+# - Model ID, capabilities, context caching, and limits (1024K context, 1024K max input, 128K max output;
+#   output 131_072 is inherited from the lab file; binary K matches the Volcengine Ark peer):
+#   https://docs.byteplus.com/docs/en/modelark/model-list.md
+# - USD pricing (ap-southeast-1, Standard online inference, per million tokens):
+#   https://docs.byteplus.com/docs/en/modelark/model-pricing.md
+#   $1.40 input / $0.260 cached input / $4.40 output (cache storage N/A; no explicit caching).
+# - Effort: thinking is always enabled (thinking.type supports enabled only).
+#   reasoning_effort = low|high|max (default max); ModelArk maps none/minimal/low -> low,
+#   medium/high -> high, xhigh/max -> max:
+#   https://ai.byteplus.com/ark/region:ap-southeast-1/docs/deep-thinking.md
+# - Sampling: ModelArk Chat API exposes temperature and top_p, not top_k, so top_k is overridden to false:
+#   https://docs.byteplus.com/docs/en/modelark/chat-api.md
+# - Cache: implicit caching is supported on Chat, Responses, and Messages APIs; explicit caching is not supported.
+# - Mid-conversation flags (system_updates, effort_updates, tools.updates): left out; BytePlus shares the
+#   Volcengine Ark serving stack, which does not document in-history updates that preserve the prefix cache.
+#   Not probed live (no BYTEPLUS_API_KEY).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

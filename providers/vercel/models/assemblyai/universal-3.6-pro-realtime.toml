@@ -1,0 +1,33 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type transcription)
+# https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+# Price: $0.45/session hour ($0.0075/min) (https://vercel.com/ai-gateway/models/assemblyai/universal-3.6-pro-realtime.md, accessed 2026-12-25)
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Universal-3.6 Pro Realtime"
+description = "Speech transcription model for accurate audio-to-text and captioning workflows"
+open_weights = false
+release_date = "2026-12-22"
+
+[modalities]
+input = ["audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[api.transcriptions]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0075

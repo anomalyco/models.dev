@@ -1,0 +1,43 @@
+# Router: https://router.huggingface.co/v1/models (accessed 2026-12-24) lists tencent/Hy4.1-flash with 1 live
+#   inference provider, deepinfra (fp4): $0.056 in / $0.2248 out / $0.0024 cache read per 1M tokens,
+#   context_length 1,048,576, input_modalities ["text", "image"], output_modalities ["text"],
+#   supports_tools true, supports_structured_output true. Hub mapping:
+#   https://huggingface.co/api/models/tencent/Hy4.1-flash?expand[]=inferenceProviderMapping (deepinfra, live,
+#   conversational, gated false).
+# Discount: the router's billed price reflects DeepInfra's open-ended 20% discount (discount 0.2,
+#   discount_ends_at null) off its regular $0.07 in / $0.281 out / $0.003 cache read per 1M tokens
+#   (https://api.deepinfra.com/models/tencent/Hy4.1-flash, accessed 2026-12-24).
+# Effort: reasoning_effort = none|high, default high, matching the router's reasoning block
+#   ({"mandatory": false, "default_enabled": true, "supported_efforts": ["high", "none"], "default_effort": "high"}),
+#   Tencent's native set (https://cloud.tencent.com/document/product/1823/131208), and
+#   providers/huggingface/models/tencent/Hy4-flash.toml. none turns reasoning off, so no toggle.
+#   Note: DeepInfra's own model description/readme (https://api.deepinfra.com/models/tencent/Hy4.1-flash) says
+#   thinking is off by default (none), whereas the HF router catalog reports default_effort "high" and
+#   default_enabled true; the router's value is recorded here. Not probed live (no HF_TOKEN).
+# Limits & modalities: context (1,048,576), output (65,536; router reports max_completion_tokens 131,072 on
+#   deepinfra, same as Hy4-flash and Hy4 which inherit the lab cap), and exact image MIME types inherit from
+#   models/tencent/hy4.1-flash.toml.
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens
+#   (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-12-24).
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.056
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.2248

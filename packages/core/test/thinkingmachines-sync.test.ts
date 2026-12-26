@@ -6,6 +6,7 @@ import {
   fetchTinkerModels,
   MODELS_ENDPOINT,
   parseTinkerModels,
+  retirementNotices,
   SERVERLESS_ENDPOINT,
   thinkingmachines,
 } from "../src/sync/providers/thinkingmachines.js";
@@ -82,22 +83,56 @@ test("updates prices and context, keeping the rest of the file", () => {
   });
 });
 
-test("marks a model with a retirement date deprecated and keeps a hand-set status", () => {
+test("marks a model deprecated from its retirement date (UTC) and keeps a hand-set status", () => {
   // Qwen/Qwen3-8B on https://tinker-docs.thinkingmachines.ai/tinker/models.json (2026-12-01).
   const [retiring, listed] = parseTinkerModels({
     models: [trainingRow({ retirement_date: "2026-12-14" }), trainingRow({ tinker_id: "Qwen/Qwen3.5-9B" })],
     serverless: [],
   });
   expect(retiring?.retirementDate).toBe("2026-12-14");
-  expect(buildTinkerModel(retiring!, authored()).status).toBe("deprecated");
-  expect(buildTinkerModel(retiring!, authored({ status: "beta" })).status).toBe("deprecated");
-  expect(buildTinkerModel(listed!, authored()).status).toBeUndefined();
+
+  // Past and same-day dates deprecate, even over a hand-set status.
+  expect(buildTinkerModel(retiring!, authored(), "2026-12-15").status).toBe("deprecated");
+  expect(buildTinkerModel(retiring!, authored(), "2026-12-14").status).toBe("deprecated");
+  expect(buildTinkerModel(retiring!, authored({ status: "beta" }), "2026-12-14").status).toBe("deprecated");
+
+  // A future date leaves the model active and keeps a hand-set status.
+  expect(buildTinkerModel(retiring!, authored(), "2026-12-13").status).toBeUndefined();
+  expect(buildTinkerModel(retiring!, authored({ status: "beta" }), "2026-12-13").status).toBe("beta");
+
+  expect(buildTinkerModel(listed!, authored(), "2026-12-15").status).toBeUndefined();
   // A date that goes away doesn't clear a status set by hand.
-  expect(buildTinkerModel(listed!, authored({ status: "deprecated" })).status).toBe("deprecated");
+  expect(buildTinkerModel(listed!, authored({ status: "deprecated" }), "2026-12-15").status).toBe("deprecated");
   expect(() => parseTinkerModels({ models: [trainingRow({ retirement_date: "Dec 14" })], serverless: [] })).toThrow();
 
   const [, serverless] = parseTinkerModels({ models: [trainingRow()], serverless: [serverlessRow({ retirement_date: "2026-12-14" })] });
-  expect(buildTinkerModel(serverless!, authored()).status).toBe("deprecated");
+  expect(buildTinkerModel(serverless!, authored(), "2026-12-14").status).toBe("deprecated");
+  expect(buildTinkerModel(serverless!, authored(), "2026-12-01").status).toBeUndefined();
+});
+
+test("reports future retirement dates as notices naming the model and date", () => {
+  const models = parseTinkerModels({
+    models: [
+      trainingRow({ retirement_date: "2026-12-14" }),
+      trainingRow({ tinker_id: "Qwen/Qwen3.5-9B", retirement_date: "2026-12-13" }),
+      trainingRow({ tinker_id: "Qwen/Qwen3.5-4B" }),
+    ],
+    serverless: [serverlessRow({ retirement_date: "2027-01-31" })],
+  });
+  expect(retirementNotices(models, "2026-12-13")).toEqual([
+    "Tinker retires `Qwen/Qwen3-8B` on 2026-12-14; it stays active until then.",
+    "Tinker retires `thinkingmachines/Inkling:peft:262144:sampling-nvfp4` on 2027-01-31; it stays active until then.",
+  ]);
+  expect(retirementNotices(models, "2026-12-14")).toEqual([
+    "Tinker retires `thinkingmachines/Inkling:peft:262144:sampling-nvfp4` on 2027-01-31; it stays active until then.",
+  ]);
+  expect(retirementNotices(models, "2027-01-31")).toEqual([]);
+
+  // The runner reads notices through sourceNotices, which uses today's date.
+  const [farFuture] = parseTinkerModels({ models: [trainingRow({ retirement_date: "9999-12-31" })], serverless: [] });
+  expect(thinkingmachines.sourceNotices([farFuture!])).toEqual([
+    "Tinker retires `Qwen/Qwen3-8B` on 9999-12-31; it stays active until then.",
+  ]);
 });
 
 test("reports IDs without a hand-authored file instead of creating one", () => {

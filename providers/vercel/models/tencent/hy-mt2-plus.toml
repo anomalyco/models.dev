@@ -1,18 +1,9 @@
+# Hy-MT2 translation model (7B), per the catalog description at https://ai-gateway.vercel.sh/v1/models (tencent/hy-mt2-plus).
+# Name and the 8,000-token context / 4,000-token output limits are Vercel's (same source).
 # Mid-conversation (@ai-sdk/gateway): no per-turn effort or tool-change mechanism reaches this model on this API. system_updates left unset: live cache results on the default route were inconclusive.
 schema = 2
+base_model = "tencent/hy-mt2-7b"
 name = "Tencent Hy-MT2-Plus"
-description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
-family = "hy-mt"
-open_weights = false
-release_date = "2026-06-12"
-
-[modalities]
-input = ["text"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
 
 [limit]
 context = 8_000

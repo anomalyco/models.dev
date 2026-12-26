@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-23):
+# - Plan availability: https://platform.minimax.io/docs/guides/speech-to-text.md ("To use speech recognition, either
+#   Pay-as-you-go or subscribe to M Plan"; "The current public model is asr-1.0").
+# - API: POST https://api.minimax.io/v1/speech_to_text (https://platform.minimax.io/docs/api-reference/speech-to-text)
+# - MiniMax's M Plan CLI transcribes audio with asr-1.0 by default (https://github.com/MiniMax-AI/cli,
+#   src/commands/speech/transcribe.ts), and the M Plan key reaches this endpoint.
+# Cost: M Plan is subscription quota, not per-minute billing; the price is zero like the plan's text and speech models.
+# SDK: none. The body is multipart (model, file, response_format, stream) like OpenAI's transcriptions, but the path
+#   differs and the language hint is a `language` request header, not a form field — the same as the pay-as-you-go entry
+#   in providers/minimax/models/asr-1.0.toml.
+schema = 2
+v2_only = true
+base_model = "minimax/asr-1.0"
+
+[api.transcriptions]
+base_url = "https://api.minimax.io/v1"
+path = "/speech_to_text"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0

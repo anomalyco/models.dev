@@ -16,11 +16,12 @@
 # tools.search: left out. Claude on Google Cloud supports client tools, not server tools (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude), and the tool search tool isn't documented here.
 # Batch: Vertex batch prediction serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/batch) and bills batch input, output, cache writes and cache hits at 50%: https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-01). Batch doesn't run on the global endpoint for partner models, so the regional rows (10% over global) are what's billed. Token-only factor, so cost.web_search is unscaled.
 # Batch, web search, tools.strict/choice and the object-form multipliers match providers/google-vertex/models/claude-fable-5@default.toml (same host and model); prices: https://cloud.google.com/model-garden/partner-models/pricing
+# tools.async: Anthropic lists async tools on Claude Models on Google Cloud (Anthropic managed and Google managed) for this model: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Not tested on Vertex.
 schema = 2
 base_model = "anthropic/claude-fable-5"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], updates = ["add", "remove", "replace"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], updates = ["add", "remove", "replace"], async = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 system_updates = true

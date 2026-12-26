@@ -2,6 +2,7 @@
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Modalities: the router lists ["text","image"] input (https://router.huggingface.co/v1/models, 2026-11-24), so video is left out; image types are the lab's.
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: live provider(s) (azure, coreweave, crusoe, deepinfra, digitalocean, inceptron, parasail) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
 name = "Kimi-K2.6"
@@ -14,6 +15,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]

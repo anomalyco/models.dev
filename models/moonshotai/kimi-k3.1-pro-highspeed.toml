@@ -3,6 +3,7 @@
 # - Release and availability (2026-10-23): https://www.kimi.com/en/blog/kimi-k3-1-pro
 # - API guide: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart
 # - Open weights: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+# - License: Kimi K3.1 Pro License, https://huggingface.co/moonshotai/Kimi-K3.1-Pro (model card license_name "kimi-k3.1-pro", accessed 2026-12-10)
 # - Input formats: https://platform.kimi.ai/docs/guide/use-kimi-vision-model#supported-image-and-video-formats
 # Highspeed: the same Kimi K3.1 Pro model served at 2-3x the output speed, under its own API id kimi-k3.1-pro-highspeed
 #   (https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart; https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro-highspeed/),
@@ -14,6 +15,7 @@ description = "Faster-serving Kimi K3.1 Pro with a 1M-token context window and a
 family = "kimi-pro"
 open_weights = true
 release_date = "2026-10-23"
+license = "Kimi K3.1 Pro License"
 
 [modalities]
 input = [

@@ -1,0 +1,49 @@
+# Pricing: $2/MTok input, $10/MTok output, $2.50/MTok 5m cache write, $4/MTok 1h cache write, $0.10/MTok cache read (5% of base input): https://platform.claude.com/docs/en/models/sonnet-5-6/overview and https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
+# Thinking & effort: adaptive thinking is always on; both thinking.type "disabled" and "between_tools" return 400 (https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled; GET /v1/models/claude-sonnet-5-6 reports adaptive only, live 2026-12-21). Effort supports low|medium|high|xhigh|max and defaults to medium (https://platform.claude.com/docs/en/build-with-claude/effort#default-effort-level).
+# Fast mode: not supported on Claude Sonnet 5.6 (absent from https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability; live 2026-12-21 speed="fast" returned 400).
+# Cache: explicit ephemeral caching, 5m and 1h TTLs, up to 4 breakpoints on tools/system/messages, 512-token minimum: https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+# Structured outputs & tools.strict/search: structured outputs and strict tool use (https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and tool search tool (https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#model-compatibility) on [api.messages].
+# tools.choice: inherited from base_model (["auto", "none"]); forced tool use (any/tool) returns 400: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use
+# Mid-conversation updates (on [api.messages] only): editing earlier turns fails the thinking prefix check by default (https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#editing-earlier-turns), so Anthropic provides append-only updates that preserve both thinking blocks and the prompt cache (https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions):
+#   - system_updates: mid-conversation role:"system" messages: https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#feature-availability (live 2026-12-21: 200).
+#   - effort_updates: per-message output_config.effort with mid-conversation-output-config-2026-07-01: https://platform.claude.com/docs/en/build-with-claude/effort-per-message (live 2026-12-21: 200).
+#   - tools.updates: add/remove/replace via tool_addition (including tool_definition by value and same-name redefinition) and tool_removal with inline-tools-2026-09-15: https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes (live 2026-12-21: 200).
+# tools.async: on [api.messages] only (tool_result status "running" plus wait_20261101): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support and GET /v1/models/claude-sonnet-5-6 (capabilities.async_tools.supported = true, live 2026-12-21).
+# APIs: Messages, and Chat Completions via the OpenAI SDK compatibility layer (https://platform.claude.com/docs/en/api/openai-sdk), which hoists system messages, ignores strict, and lacks tool search, per-message effort, inline tool changes, and async tools.
+# Web search: $10 per 1,000 searches: https://platform.claude.com/docs/en/about-claude/pricing#web-search-tool
+# Multipliers (token-only object factors so cost.web_search is unscaled):
+#   - US data residency (inference_geo = "us"): 1.1x across input, output, and cache tokens: https://platform.claude.com/docs/en/manage-claude/data-residency#pricing and https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing (live 2026-12-21: 200).
+#   - Batch: Message Batches gives 50% off input, output, and cache tokens (https://platform.claude.com/docs/en/about-claude/pricing#batch-processing, https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing; GET /v1/models/claude-sonnet-5-6 reports capabilities.batch.supported = true). Web search fee is unscaled.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+batch = true
+
+[api.messages]
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
+
+[api.chat-completions]
+base_url = "https://api.anthropic.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

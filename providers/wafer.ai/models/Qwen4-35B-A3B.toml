@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-24):
+# - Model list, limits, list prices, vision flag and reasoning efforts: GET https://pass.wafer.ai/v1/models
+#   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
+# - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
+# - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# - Sampling fields: https://docs.wafer.ai/serverless/chat-completions#request-fields ("Every model honors
+#   temperature, top_p, presence_penalty, and frequency_penalty"; top_k reaches every model), so the lab's
+#   temperature, top_p and top_k stay inherited.
+# Text only on Wafer: the list sets wafer.capabilities.vision = false and its description says "Text input only",
+#   so the lab model's image and video inputs are narrowed away. modalities.output is kept alongside the narrowed
+#   input list because ModalitiesV2 requires both.
+# Effort: reasoning_effort = none|low|high|xhigh; also reasoning.effort. Off is effort=none.
+#   The model's own levels are off|low|high|xhigh (lab file). Wafer's list names none|minimal|low|medium|high|max,
+#   and Wafer also accepts xhigh. Probe 2026-12-24, one reasoning task, three requests per name, reasoning tokens:
+#   none 0; minimal 117-164 and low 154-177; medium 228-260 and high 201-282; max 294-435 and xhigh 261-431.
+#   The list's six names show three thinking bands, so this entry lists the model's levels, as Qwen3.8-27B does.
+#   The list states no default effort, so this entry sets no default. A request that names no effort still
+#   reasons (238-447 reasoning tokens on the same task).
+# Reasoning text is returned in reasoning_content (checked with a request 2026-12-24).
+# Prices use exact microcents where provided (input_cents_per_million = 3 -> $0.03,
+#   cache_read_microcents_per_million = 300000 -> $0.003, output_cents_per_million = 18 -> $0.18).
+# Context: max_model_len / context_length = 262,144; max_output_tokens = 131,072.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+description = "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.18

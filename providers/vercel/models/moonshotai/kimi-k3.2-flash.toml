@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-25):
+# - https://ai-gateway.vercel.sh/v1/models (pricing, text+image modalities, structured-output tag, reasoning_options)
+# - https://vercel.com/ai-gateway/models/moonshotai/kimi-k3.2-flash.md (public paid listing, Moonshot AI route, $0.30/$1.20/$0.006/$0.30)
+# Effort values follow Vercel's catalog reasoning_options (low|medium|high|xhigh|max; always-on reasoning, no toggle).
+# Modalities: Vercel lists text and image input only (no video input); image MIME types match the lab file.
+# Mid-conversation: system_updates = true on [api.chat-completions] carried from this host's live-probed Kimi K3
+#   predecessors on the same API (kimi-k3.1-pro.toml, live 2026-10-27; kimi-k3.toml, live 2026-10-19). Vercel routes
+#   this model only to moonshotai (https://ai-gateway.vercel.sh/v1/models/moonshotai/kimi-k3.2-flash/endpoints,
+#   2026-12-25; no Bedrock route), matching providers/moonshotai/models/kimi-k3.1-pro.toml and
+#   providers/kimi-code-plan-global/models/k3.2-flash.toml. tools.updates is left out (Vercel /v1/chat/completions
+#   rejected Kimi's empty tool-carrying system message on kimi-k3.1-pro, live 2026-10-27). /v1/responses and
+#   /v1/messages are untested for Kimi on this host.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = 0.3 }
+
+[cost.text.output]
+price = 1.2

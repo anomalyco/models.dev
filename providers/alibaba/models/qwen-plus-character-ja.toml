@@ -3,10 +3,12 @@
 # Live on dashscope-intl.aliyuncs.com 2026-10-19: late system message accepted, obeyed and kept the implicit cache.
 # Tools: Function Calling unsupported for role-playing models per https://www.alibabacloud.com/help/en/model-studio/text-generation-model
 # max_tokens_field: ignores max_completion_tokens, max_tokens caps output (live probe 2026-10-24); Model Studio lists it outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+# Description: Japanese role-play model with persona instruction following, topic advancement and empathetic listening; Function Calling not supported (https://docs.qwencloud.com/models/qwen-plus-character-ja.md, accessed 2026-12-13).
+# Limits and cache unchanged: that page lists max input 8,192 / output 4,096 / context 8,192 and "Cache: Not supported", while the catalog API returns max_output_tokens 512 and a $0.1 implicit cache read (accessed 2026-12-13); the catalog values are kept until the two sources agree.
 # Cache read: implicit cache hits $0.1 per 1M (catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models, input_token_cache, accessed 2026-11-24).
 schema = 2
 name = "Qwen Plus Character (Japanese)"
-description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
+description = "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening"
 family = "qwen-plus"
 open_weights = false
 knowledge = "2024-04"

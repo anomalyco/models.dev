@@ -24,5 +24,12 @@ opencodeai = "@opencode/ai/providers/venice"
 # `supportsWebSearch` (https://docs.venice.ai/overview/pricing, accessed 2026-10-22). Web scraping ($10 per 1K URLs)
 # and X search ($10 per 1K results) have no v2 price field. Image, video, audio, embedding and other model types
 # aren't listed here yet.
+# Mid-conversation flags stay unset on every Venice model: Venice hoists a later system message into the leading system block.
+#   Re-checked live 2026-12-16 on Chat Completions and Responses: a ~6K-token [system, user, assistant] prefix warmed 3x read 6,137-6,400
+#   cached tokens, then the same prefix + a late system message ("reply only with <fruit>", a different fruit per call) + a user turn read
+#   0-128 cached tokens (only the leading system block) every time, though the model obeyed it.
+#   Chat: deepseek-v4-flash, z-ai-glm-5-3-flash, qwen3-235b-a22b-instruct-2507, minimax-m3-1-flash, openai-gpt-oss-120b, llama-3.3-70b,
+#   kimi-k2-6, mistral-small-3-2-24b-instruct. Responses: deepseek-v4-flash, kimi-k2-6, openai-gpt-oss-120b.
+#   Reasoning effort and tools are request-level, with no per-turn field or tool-change message (https://docs.venice.ai/swagger.yaml).
 doc = "https://docs.venice.ai"
 # api = "https://api.venice.ai/api/v1"

@@ -22,17 +22,17 @@ capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 [api.chat-completions]
 
 [cost.text.input]
-price = 0.9991
-cache = { read = 0.049955, write = 1.248875 }
+price = 0.9064
+cache = { read = 0.04532, write = 1.133 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 1.9982
-cache = { read = 0.09991, write = 2.49775 }
+price = 1.8128
+cache = { read = 0.09064, write = 2.266 }
 
 [cost.text.output]
-price = 4.9955
+price = 4.532
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 7.49325
+price = 6.798

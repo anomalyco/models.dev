@@ -1,0 +1,11 @@
+schema = 2
+base_model = "alibaba/qwen-audio-3.1-understanding"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 1.06
+
+[cost.text.output]
+price = 0.48

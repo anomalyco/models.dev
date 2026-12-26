@@ -2,6 +2,7 @@
 # Toggle: thinking.type = enabled|disabled (Volcengine Ark chat path)
 # Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
 # system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Cache: implicit prefix caching (Ofox catalog lists prompt_caching = true and cache read/write rates; upstream Volcengine Ark uses implicit prefix caching on Chat Completions).
 schema = 2
 base_model = "bytedance-seed/seed-2.0-pro"
 
@@ -9,10 +10,29 @@ base_model = "bytedance-seed/seed-2.0-pro"
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.67
-cache = { read = 0.14, write = 0.0024 }
+price = 0.48
+cache = { read = 0.096, write = 0.0024 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.72
+cache = { read = 0.144 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 1.44
+cache = { read = 0.288 }
 
 [cost.text.output]
-price = 3.36
+price = 2.4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_000 } }
+price = 3.6
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 7.2

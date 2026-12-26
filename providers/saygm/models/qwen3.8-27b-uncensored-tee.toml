@@ -1,0 +1,38 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-22).
+# Confidential (TEE) uncensored fine-tune; follows the orcarouter/Qwen3.8-27B-Uncensored-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (context_length 262,144, max_output_length 65,536, input text and image), like
+# SayGM's other TEE entries; SayGM's list gives the same context and max_completion_tokens 65,536.
+# Weights: https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored (fine-tune of Qwen/Qwen3.8-27B), served as
+#   https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|medium|xhigh (default xhigh)
+#   From the served template https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8/blob/main/chat_template.jinja
+#   (same switches as this host's qwen3.8-27b and providers/chutes' orcarouter/Qwen3.8-27B-Uncensored-TEE).
+# Input MIME types: the lab's image list; video is not served.
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Uncensored TEE"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 3

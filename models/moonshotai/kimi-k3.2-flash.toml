@@ -1,0 +1,284 @@
+# Output limit: K3-series max_completion_tokens defaults to 131072 and "can be set up to 1048576"
+# (https://platform.kimi.ai/docs/api/chat); neither the K3.2 Flash blog nor Kimi Code docs specify a lower cap.
+# Sources (accessed 2026-12-22):
+# - Announcement & release (2026-12-22): https://www.kimi.com/blog/kimi-k3-2-flash
+# - Open weights: blog states "We'll roll out API access and open the model weights in the coming weeks", so open_weights
+#   stays false until weights are published.
+# - Context & modalities (1M / 1048576 context, native image and video inputs):
+#   https://www.kimi.com/blog/kimi-k3-2-flash and https://www.kimi.com/code/docs/en/kimi-code/models.html
+# - Input formats: https://platform.kimi.ai/docs/guide/use-kimi-vision-model#supported-image-and-video-formats
+# - Sampling: fixed at temperature = 1.0 and top_p = 0.95 (confirmed in K3.2 Flash benchmark evaluation settings on
+#   https://www.kimi.com/blog/kimi-k3-2-flash); top_k is not documented.
+# - Reasoning: always-on thinking (cannot be disabled). Kimi API Platform documents five reasoning_effort levels:
+#   "low" / "medium" / "high" / "xhigh" / "max", default "max" (https://platform.kimi.ai/docs/api/models-overview.md
+#   and https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md, accessed 2026-12-25); Kimi Code model docs
+#   (2026-12-22) listed low / high / max.
+schema = 2
+name = "Kimi K3.2 Flash"
+description = "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks"
+family = "kimi-flash"
+open_weights = false
+release_date = "2026-12-22"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/mpeg",
+  "video/mov",
+  "video/avi",
+  "video/x-flv",
+  "video/mpg",
+  "video/webm",
+  "video/wmv",
+  "video/3gpp",
+]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[[links]]
+label = "Announcement"
+url = "https://www.kimi.com/blog/kimi-k3-2-flash"
+type = "announcement"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 60.6
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "Terminal-Bench Science"
+score = 47.1
+harness = "Claude Code"
+variant = "max effort"
+version = "0.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "FrontierSWE"
+score = 46.2
+harness = "Claude Code"
+variant = "max effort"
+version = "2"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "SWE-marathon"
+score = 48.3
+harness = "Claude Code"
+variant = "max effort"
+version = "1.2"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "SWE-sweep"
+score = 13.8
+harness = "Claude Code"
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ProgramBench"
+score = 54.5
+harness = "Claude Code"
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "Physical-Engineering's Last Exam"
+score = 48.8
+harness = "Claude Code"
+variant = "max effort, Kimi K3.1 Pro (max effort) judge"
+dataset = "29-question dev set"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "BenchCAD"
+score = 42.3
+harness = "Claude Code"
+variant = "max effort"
+version = "2.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "AA-Briefcase"
+score = 1747
+metric = "Elo"
+variant = "max effort"
+version = "1.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "APEX-Agents"
+score = 76.2
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "APEX-Agents Pro"
+score = 42.9
+variant = "max effort"
+dataset = "public tasks"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "Agent Last Exam"
+score = 42.1
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "AutomationBench-AA"
+score = 76.0
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "BioMystery"
+score = 80.0
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "GDP.pdf - AA"
+score = 49.0
+variant = "max effort"
+version = "1.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "OfficeQA Pro"
+score = 56.7
+variant = "max effort"
+version = "2"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "OSWorld"
+score = 82.1
+variant = "max effort"
+version = "2.1"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "OWE Bench"
+score = 21.7
+variant = "max effort"
+dataset = "CPU Only Subset"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ChartoGraphy"
+score = 88.4
+variant = "max effort, with Python"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ZeroBench"
+score = 45.6
+metric = "avg@5"
+variant = "max effort, with Python"
+dataset = "main"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ZeroBench"
+score = 60.0
+metric = "pass@5"
+variant = "max effort, with Python"
+dataset = "main"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "HLE-Diamond"
+score = 39.0
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.2
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ChartoGraphy"
+score = 59.6
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ZeroBench"
+score = 31.8
+metric = "avg@5"
+variant = "max effort"
+dataset = "main"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "ZeroBench"
+score = 40.0
+metric = "pass@5"
+variant = "max effort"
+dataset = "main"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "MMMU-Pro"
+score = 83.9
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"
+
+[[benchmarks]]
+name = "PerceptionBench"
+score = 68.3
+variant = "max effort"
+source = "https://www.kimi.com/blog/kimi-k3-2-flash"
+date = "2026-12-22"

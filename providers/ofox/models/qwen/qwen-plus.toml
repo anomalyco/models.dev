@@ -21,5 +21,23 @@ output = 32_000
 price = 0.12
 cache = { read = 0.023 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 0.2
+cache = { read = 0.04, write = 0.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.4
+cache = { read = 0.08, write = 0.5 }
+
 [cost.text.output]
 price = 0.29
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 1.8
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 4.6

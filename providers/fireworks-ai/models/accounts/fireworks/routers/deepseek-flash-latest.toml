@@ -25,6 +25,10 @@
 #   effort_updates = false: changing reasoning_effort low → high on the last turn left 0/0 cached tokens in 2 trials.
 #   tools.updates = false: adding a second tool on the last turn left 0/152 cached tokens in 2 trials (tools render before the messages).
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+# Context: GET https://api.fireworks.ai/v1/serverless/models and GET https://api.fireworks.ai/inference/v1/models report context_length 1,048,576 (accessed 2026-12-22), matching the sibling deepseek-v4p1-flash* routes.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek Flash Latest"
@@ -36,6 +40,9 @@ structured_output = true
 system_updates = true
 cache = { implicit = true }
 
+[limit]
+context = 1_048_576
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
@@ -44,6 +51,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.3

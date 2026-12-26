@@ -1,0 +1,16 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+name = "MoonshotAI: Kimi K3.2 Flash (new)"
+description = "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = 0.3 }
+
+[cost.text.output]
+price = 1.2
