@@ -1,9 +1,10 @@
-# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-24).
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26).
 # Reasoning: always on; Voight documents no caller control for this model.
 # Served by an upstream OpenAI-compatible inference host that Voight relays.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
 # top_k: not in Voight's catalog supported_parameters, so it is not published here.
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Images: Voight publishes no image format list for this model and the lab entry uses generic `image`, so it stays generic here. No video input.
 schema = 2
 base_model = "meta/muse-glimmer-1.5"
 name = "Muse Glimmer 1.5 30B"

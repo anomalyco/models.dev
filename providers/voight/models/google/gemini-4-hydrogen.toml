@@ -1,11 +1,12 @@
-# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18; price updated 2026-12-19, launch offer now 20% off).
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26; price updated 2026-12-19, launch offer now 20% off).
 # Reasoning: Voight relays Google's OpenAI-compatible Chat Completions endpoint and passes reasoning_effort through; levels as documented for that endpoint (providers/google).
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Images: the formats listed are the lab formats Voight accepted in live calls (2026-12-26). No video, audio or PDF input.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]

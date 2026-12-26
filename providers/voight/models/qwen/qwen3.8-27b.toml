@@ -1,15 +1,16 @@
-# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26).
 # Free for verified accounts during the launch (verified email + GitHub account, daily allowance); unverified calls get 403 verification_required.
 # Reasoning: always on; Voight documents no caller control for this model.
 # Served by an upstream OpenAI-compatible inference host that Voight relays.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
 # top_k: not in Voight's catalog supported_parameters, so it is not published here.
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Images: the formats listed are the lab formats Voight accepted in live calls (2026-12-26). No video, audio or PDF input.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp"]
 output = ["text"]
 
 [capabilities]
