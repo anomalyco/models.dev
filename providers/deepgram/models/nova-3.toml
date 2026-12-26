@@ -1,0 +1,24 @@
+# Sources: https://deepgram.com/pricing (Nova-3 Monolingual pay-as-you-go:
+# pre-recorded $0.0043/min, streaming $0.0048/min, accessed 2026-12-09);
+# https://developers.deepgram.com/docs/models-languages-overview
+# Price is the pre-recorded HTTP rate (POST /v1/listen); the streaming
+# (websocket) rate is the override below. Multilingual rates differ
+# ($0.0058/min streaming) and are not modeled separately.
+# API: @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions
+# both take the host root https://api.deepgram.com as base_url and append
+# /v1/listen themselves.
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-3"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+sdk = { opencodeai = "@opencode/ai/providers/deepgram/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0043
+
+[[cost.audio.input.overrides]]
+when = { websocket = { equals = true } }
+price = 0.0048
