@@ -1,0 +1,16 @@
+# Served by ProstoLLM, an OpenAI-compatible gateway.
+# Price from https://prostollm.ru/models (accessed 2026-12-21):
+# 0.1 USD per 1M input, 0.11 USD per 1M output.
+# Wire: top-level `reasoning_effort` in the Chat Completions body;
+# the gateway forwards it to the upstream as a hint, not a hard cap.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.11
