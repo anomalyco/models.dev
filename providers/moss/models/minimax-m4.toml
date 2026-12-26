@@ -1,0 +1,14 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.41
+
+[cost.text.output]
+price = 1.6398

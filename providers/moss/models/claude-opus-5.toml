@@ -1,0 +1,19 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+# Reasoning wire field: /v1/messages forwards caller-supplied thinking objects verbatim (so lab values such as adaptive|disabled pass through unchanged); when translating OpenAI reasoning_effort -> Anthropic /v1/messages, MOSS maps effort levels to thinking.type="enabled" (with budget_tokens) or "disabled".
+
+# Cache note: /v1/messages forwards caller cache_control blocks, but this catalog entry publishes only the default OpenAI-compatible API, so explicit caching is not declared here.
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
+schema = 2
+base_model = "anthropic/claude-opus-5"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 13.75
+cache = { read = 1.375 }
+
+[cost.text.output]
+price = 68.75
