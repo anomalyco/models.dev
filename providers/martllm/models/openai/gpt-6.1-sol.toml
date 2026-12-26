@@ -1,11 +1,10 @@
 # Prices: GET https://api.martllm.com/v1/models (accessed 2026-12-26), USD per 1M tokens for openai/gpt-6.1-sol:
 # input_usd 0.075, output_usd 0.375, cache_read_usd 0.00375. MartLLM is an open market:
 # the price is the cheapest live offer at that time and changes as sellers post offers.
-# Model facts inherited via base_model. Reasoning controls, cache and limits follow the same-surface
-# TrustedRouter entry for this model id (multi-model OpenAI-compatible gateway).
+# Model facts (name, description, family, dates, knowledge, modalities, limits) are inherited via base_model.
+# Reasoning controls and cache follow the same-surface TrustedRouter entry for this model id.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
-description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
@@ -18,7 +17,7 @@ cache = { implicit = true }
 
 [cost.text.input]
 price = 0.075
-cache = { read = 0.00375}
+cache = { read = 0.00375 }
 
 [cost.text.output]
 price = 0.375
