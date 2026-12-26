@@ -1,0 +1,25 @@
+# Prices: GET https://api.martllm.com/v1/models (accessed 2026-12-26), USD per 1M tokens for deepseek/deepseek-v4.1-flash-1214:
+# input_usd 0.015313, output_usd 0.06875, cache_read_usd 0.000306. MartLLM is an open market: the price is the
+# cheapest live offer at that time and moves as sellers post offers.
+# Inherited via base_model: name, description, family, dates, knowledge, open_weights and every field not overridden below.
+# Overrides: modalities and limit (where present) match GET https://api.martllm.com/v1/models (accessed 2026-12-26).
+# Capabilities (reasoning controls, structured_output, cache, temperature) follow the same-surface TrustedRouter
+# entry for this model id (multi-model OpenAI-compatible gateway).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.015313
+cache = { read = 0.000306 }
+
+[cost.text.output]
+price = 0.06875
