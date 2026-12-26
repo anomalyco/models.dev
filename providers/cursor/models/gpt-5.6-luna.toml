@@ -1,0 +1,56 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, AvailableModels cache)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Cache: Cursor publishes cache-read/write token prices but no cache_control/TTL docs; authored as implicit.
+# Effort: requested_model.parameters reasoning = none|low|medium|high|xhigh|max
+# Fast: requested_model.parameters fast = true|false (Cursor agent protocol variant param).
+# Fast pricing: mode-local cost from CURSOR_MODEL_COSTS gpt-5.6-luna-fast (non-uniform and/or tiered).
+schema = 2
+base_model = "openai/gpt-5.6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+service_tier = ["fast"]
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02, write = 0.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.4
+cache = { read = 0.04, write = 0.5 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.8
+
+[experimental.modes.fast]
+# Wire: requested_model.parameters fast = true (not an HTTP body field on this host)
+
+[experimental.modes.fast.cost.text.input]
+price = 0.4
+cache = { read = 0.04, write = 0.5 }
+
+[[experimental.modes.fast.cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.8
+cache = { read = 0.08, write = 1 }
+
+[experimental.modes.fast.cost.text.output]
+price = 2.4
+
+[[experimental.modes.fast.cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.6
