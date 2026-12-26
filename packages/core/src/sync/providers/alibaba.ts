@@ -75,13 +75,19 @@ function readBand(rows: PriceRow[]): AlibabaBandPrice | undefined {
   const output = pick("output_token");
   if (typeof input !== "number" || typeof output !== "number") return undefined;
   const optional = (value: number | null | undefined) => (typeof value === "number" ? value : undefined);
-  const write5m = optional(pick("input_token_cache_creation_5m"));
-  const write1h = optional(pick("input_token_cache_creation_1h"));
+  // Some models (e.g. mindlab/macaron-v1.1-venti-{pro,max,ultra}) list explicit cache rows only under thinking_input_token_cache_*.
+  const pickExplicit = (type: string, fallback: string) => {
+    const primary = pick(type);
+    return optional(primary === undefined ? pick(fallback) : primary);
+  };
+  const explicitRead = pickExplicit("input_token_cache_read", "thinking_input_token_cache_read");
+  const write5m = pickExplicit("input_token_cache_creation_5m", "thinking_input_token_cache_creation_5m");
+  const write1h = pickExplicit("input_token_cache_creation_1h", "thinking_input_token_cache_creation_1h");
   return {
     input,
     output,
     ...(optional(pick("input_token_cache")) === undefined ? {} : { cacheRead: optional(pick("input_token_cache")) }),
-    ...(optional(pick("input_token_cache_read")) === undefined ? {} : { explicitRead: optional(pick("input_token_cache_read")) }),
+    ...(explicitRead === undefined ? {} : { explicitRead }),
     ...(write5m === undefined && write1h === undefined ? {} : {
       explicitWrite: { ...(write5m === undefined ? {} : { "5m": write5m }), ...(write1h === undefined ? {} : { "1h": write1h }) },
     }),
