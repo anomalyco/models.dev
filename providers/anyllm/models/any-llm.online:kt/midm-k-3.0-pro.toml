@@ -1,6 +1,7 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Toggle: reasoning.enabled = true|false on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Any LLM enforces max_output_tokens = 235,615 at admission for this route.
 schema = 2
 base_model = "kt/midm-k-3.0-pro"
 
@@ -10,6 +11,9 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
+
+[limit]
+output = 235_615
 
 [api.chat-completions]
 

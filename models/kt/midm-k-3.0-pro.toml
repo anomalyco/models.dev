@@ -1,9 +1,10 @@
-# Model and release metadata: https://openrouter.ai/kt/midm-k-3.0-pro
+# Release date and context: https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro
+# KT lists no separate output limit, so output uses the full context.
 schema = 2
 name = "Mi:dm K 3.0 Pro"
 description = "KT’s hybrid reasoning model combines attention, Mamba and mixture-of-experts layers. It activates 12B of its 120B parameters per token."
 open_weights = false
-release_date = "2026-11-05"
+release_date = "2026-10-29"
 
 [modalities]
 input = ["text"]
@@ -18,4 +19,4 @@ top_k = true
 
 [limit]
 context = 261_795
-output = 235_615
+output = 261_795

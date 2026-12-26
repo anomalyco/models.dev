@@ -1,6 +1,6 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Budget: thinking.budget_tokens on Messages.
-# Toggle: thinking.type on Messages (disabled to turn thinking off).
+# Toggle: reasoning.enabled on Chat Completions and thinking.type on Messages.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
@@ -11,7 +11,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+reasoning = { supported = true, toggle = true }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 top_k = false
@@ -20,6 +20,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 4_0
 [api.chat-completions]
 
 [api.messages]
+capabilities = { reasoning = { supported = true, toggle = true, budget = { min = 1_024 } } }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]

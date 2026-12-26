@@ -1,4 +1,5 @@
 # Model and release metadata: https://openrouter.ai/scaledown/summarize
+# Document formats and 4,000-token summary limit: https://docs.scaledown.ai/api-reference/summarize
 schema = 2
 name = "Summarize"
 description = "ScaleDown Summarize condenses an input document into a shorter text."
@@ -6,7 +7,7 @@ open_weights = false
 release_date = "2026-10-13"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/tiff", "application/pdf"]
 output = ["text"]
 
 [capabilities]

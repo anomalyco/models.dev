@@ -20,7 +20,6 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 
 [limit]
 context = 262_144
-output = 262_144
 
 [api.chat-completions]
 

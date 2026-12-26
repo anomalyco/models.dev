@@ -1,4 +1,5 @@
 # Model and release metadata: https://openrouter.ai/scaledown/toolcall:free
+# https://docs.scaledown.ai/api-reference/toolcall lists no separate output token limit, so output uses the full context.
 schema = 2
 name = "Toolcall"
 description = "ScaleDown’s constrained decoding model selects from the tools and arguments supplied by the caller."
@@ -18,4 +19,4 @@ top_k = false
 
 [limit]
 context = 1_000_000
-output = 900_000
+output = 1_000_000

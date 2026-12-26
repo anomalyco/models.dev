@@ -17,7 +17,6 @@ cache = { implicit = true }
 
 [limit]
 context = 262_144
-output = 235_929
 
 [api.chat-completions]
 
