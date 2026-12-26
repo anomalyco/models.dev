@@ -2,7 +2,7 @@
 # RUB/MTok: input 18.7, output 93.5, cache read 1.87, cache write 22.95.
 # RUB/MTok over 100_000 input tokens: input 85, output 425, cache read 8.5, cache write 106.25.
 # Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
-# Effort: reasoning_effort = none|low|medium|high|xhigh|max, as providers/openrouter/models/anthropic/claude-haiku-5.5.toml. Not tested on this host.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max, as providers/openrouter/models/anthropic/claude-haiku-5.5.toml. Checked live on this host 2026-12-26 (Chat Completions, one request per level): every level accepted; none, low, medium and high returned 0 reasoning tokens on a short prompt, xhigh and max returned 28. Off is effort none, so no toggle.
 # Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching); Claude caches on cache_control markers.
 # Input: the LLMGW catalog lists text and image only for this model.
 schema = 2
