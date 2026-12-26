@@ -1,0 +1,13 @@
+# Velqa: an OpenAI-compatible gateway to open-weight models, billed in USD.
+# Models listed here passed a live tool-call round trip (read a file, return the
+# result, quote it) in opencode, Claude Code and Codex on 2026-12-05.
+# Limits are those Velqa publishes for its clients; models it serves under
+# another model's name (glm-4.7-flash, hy3, mimo-v2.5) are left out.
+# https://velqa.dev/docs/en/integrations-overview
+# https://velqa.dev/models
+name = "Velqa"
+env = ["VELQA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.velqa.dev/v1"
+doc = "https://velqa.dev/models"

@@ -1,0 +1,22 @@
+# Served by DeepInfra through the Velqa gateway (LiteLLM).
+# Limits: as published by Velqa for its clients (https://velqa.dev/docs/en/continue).
+# Prices: public pay-as-you-go prices, USD per million tokens (https://velqa.dev/models, 2026-12-06);
+# cached input is billed at the full input price.
+# Tools: live tool-call round trip (read a file, return the result, quote it) passed in
+# opencode, Claude Code and Codex on 2026-12-05.
+# Reasoning: on, no caller control through the gateway.
+schema = 2
+base_model = "zhipuai/glm-4.7"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+output = 16_384
+
+[cost.text.input]
+price = 0.47
+
+[cost.text.output]
+price = 2.056
