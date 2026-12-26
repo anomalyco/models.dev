@@ -1,0 +1,36 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/grok-4.7
+#   (Input $1.9 / Cached input $0.475 / Output $5.7), accessed 2026-12-15.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peer aihubmix/models/grok-4.7.toml (same chat-completions surface).
+# APIMart token limits from the model page above, checked 2026-12-24.
+# Starting at 200,000 prompt tokens, input, cache reads and output cost 2x for the entire request.
+# Source: long-context pricing FAQ on the model page above, checked 2026-12-24.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.9
+cache = { read = 0.475 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 3.8
+cache = { read = 0.95 }
+
+[cost.text.output]
+price = 5.7
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 11.4

@@ -1,0 +1,31 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/qwen3.8-max
+#   (Input $1.3714 / Cached input $0.1714 / Output $4.1143), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = none also disables) (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+#   Note: on APIMart any enable_thinking value turns thinking off, and thinking_budget had no effect, so no budget is published.
+# Effort: reasoning_effort = low|medium|xhigh (low and xhigh returned reasoning; set copied from relay peer 302ai/models/qwen3.8-max.toml).
+# Cache: implicit; a repeated 7.8k-token prompt returned cached_tokens = 7168 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# APIMart token limits from the model page above, checked 2026-12-24.
+# Structured output: tested POST /api/v1/chat/completions on 2026-12-24 with thinking.type=disabled.
+# With strict json_schema and a prompt requesting plain text, the response matched the schema,
+# including a random enum value supplied only in the schema. The gpt-5.5 control also matched.
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+input = 983_616
+
+[cost.text.input]
+price = 1.3714
+cache = { read = 0.1714 }
+
+[cost.text.output]
+price = 4.1143
