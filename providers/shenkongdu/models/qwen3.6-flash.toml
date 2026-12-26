@@ -1,0 +1,22 @@
+# Source: https://shenkongdu.com/models (2026-12-12)
+# Costs are USD (catalog USD fields on /models; not CNY list prices).
+# Toggle: enable_thinking true|false
+# Budget: thinking_budget (integer reasoning tokens)
+# OpenAI-compat relay: same surface as alibaba/qwen3.6-flash.
+schema = 2
+base_model = "alibaba/qwen3.6-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.89
