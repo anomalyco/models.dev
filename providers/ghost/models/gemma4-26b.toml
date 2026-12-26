@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-01):
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `gemma4-26b`: provider_name: featherless, upstream_model "TrevorJS/gemma-4-26B-A4B-it-uncensored", native_tools: false,
+#   chat_only: true, image_input: true, strip_thought: gemma, max_model_len 32768
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: https://huggingface.co/TrevorJS/gemma-4-26B-A4B-it-uncensored (refusal-removed google/gemma-4-26B-A4B-it).
+# - Tools: native_tools: false and chat_only: true. The gateway never sends an OpenAI tools array to this row, and
+#   /v1/messages and /v1/responses answer 400 model_chat_only, so tool calling is not available.
+# - Images: image_input: true passes OpenAI image_url parts through unchanged (live 2026-11-12: a solid red and a solid
+#   blue PNG were named correctly). Types listed are the lab's that the relay accepted in Ghost's tests.
+# - Reasoning: off through Ghost. Gemma 4 thinks only when its chat template is asked to, and the gateway sends no
+#   thinking switch to this row (no hosted_reasoning). Live 2026-12-01: answered in 2 completion tokens with no reasoning,
+#   both without reasoning_effort and with reasoning_effort "low".
+schema = 2
+v2_only = true
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 Uncensored"
+description = "Uncensored Gemma 4 26B-A4B for everyday chat with image input"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.25

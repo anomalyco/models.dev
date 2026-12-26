@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-01):
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `cyberheabsy`: provider_name: heabsy, upstream_model "heabsy/cyberheabsy", native_tools: true,
+#   no image_input, max_model_len 262144
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Model: Heabsy's own CyberHeabsy (models/heabsy/cyberheabsy.toml).
+# - Limits: Ghost caps the window at 262,144 tokens (max_model_len).
+# - Reasoning: off through Ghost. The row has no hosted_reasoning or reasoning_parser, so the gateway sends no thinking
+#   switch, and reasoning_effort is not forwarded (see above). Heabsy's own catalog lists this build with Reasoning
+#   (https://heabsy.com/models), but only when the caller asks for it, which Ghost does not pass on. Live 2026-12-01:
+#   answered in 3 completion tokens with no reasoning, both without reasoning_effort and with reasoning_effort "low".
+schema = 2
+v2_only = true
+base_model = "heabsy/cyberheabsy"
+
+[capabilities]
+reasoning = { supported = false }
+top_p = false
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 2.25
+
+[cost.text.output]
+price = 6.75
