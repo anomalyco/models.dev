@@ -4,9 +4,10 @@
 # identical to the lab file, so limits are inherited from base_model.
 # Supported parameters include tools, tool_choice, structured_outputs and response_format.
 # The feed's supported_parameters (read 2026-12-25): include_reasoning, max_tokens, reasoning_effort,
-# response_format, stop, structured_outputs, temperature, tool_choice, tools, top_p. reasoning_effort is new
-# since 2026-12-09 and the levels the host accepts have not been probed, so no effort control is asserted.
-# Do not inherit peer controls.
+# response_format, stop, structured_outputs, temperature, tool_choice, tools, top_p.
+# Effort: probed on https://synap402.com/v1/chat/completions on 2026-12-26 (10:05Z). reasoning_effort low, medium and
+# high each returned 200 with reasoning_tokens 8 / 52 / 64 on the same prompt; "minimal" returned 400 ("not supported
+# by Harmony. Supported values are: high, medium, low"). These match the gpt-oss lab levels and the OpenRouter peer file.
 # The host does not advertise top_k in its supported_parameters, so do not inherit it.
 # Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
 # batch_prompt/batch_completion prices 0.0085 / 0.0425 (exactly half). No batch cached-input
@@ -18,8 +19,7 @@ base_model = "openai/gpt-oss-20b"
 compatibility = { max_tokens_field = "max_tokens" }
 
 [capabilities]
-# Reasoning is supported; no effort levels are asserted until the host's are probed (see above).
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
