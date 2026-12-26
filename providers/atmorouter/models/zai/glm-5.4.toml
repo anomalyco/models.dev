@@ -1,0 +1,22 @@
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 1,000,000, output 131,072 (same as lab), input text+image.
+# Input: the lab's image MIME types; AtmoRouter lists no video or PDF input for this model.
+# Effort: reasoning_effort = low|high|max, the set peers serve (zai-coding-plan, kenari, vivgrid); low and max returned 200
+#   live 2026-12-01 (max: 90 reasoning tokens vs 22 at low). Reasoning comes back in message.reasoning_content.
+# Structured output: strict json_schema response_format returned schema-valid JSON live 2026-12-01; tool calls worked.
+# max_tokens: max_completion_tokens = 64 was ignored (279 tokens), max_tokens = 64 stopped at 64, live 2026-12-01.
+# Cache: the catalog reports supports_cache = true (no cache price is published per tier).
+# Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

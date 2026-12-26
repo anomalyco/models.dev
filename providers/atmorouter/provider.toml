@@ -1,0 +1,13 @@
+# AtmoRouter is a multi-model relay with an OpenAI-compatible Chat Completions API and bearer-key auth.
+# Docs: https://atmorouter.dev/docs; public catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01).
+# Model IDs are <route>/<model>: the prefix names the upstream route AtmoRouter serves the model through
+#   (zai = Z.ai, ds = DeepSeek, grok = xAI), and the catalog lists each route separately.
+# Billing: prepaid balance. Each request is billed at the price tier of the offer that serves it (the catalog's
+#   price_tiers); the catalog's "pricing" is only the lowest tier, and tiers change continuously, so model files
+#   carry no cost (a live call on 2026-12-01 was billed at the second of three tiers, not the listed "from" price).
+name = "AtmoRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ATMOROUTER_API_KEY"]
+api = "https://atmorouter.dev/v1"
+doc = "https://atmorouter.dev/docs"
