@@ -664,5 +664,6 @@ export type ModelFamily =
   | "wizardlm"
   | "xiaomi-ocr"
   | "yi"
+  | "z-anime"
   | "z-image-turbo"
   | "zephyr"

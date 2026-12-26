@@ -1,0 +1,34 @@
+# Model card: https://huggingface.co/Qwen/Qwen-Image-Edit-2509 (Apache-2.0; image editing with 1 to 3 input images;
+#   loaded with diffusers QwenImageEditPlusPipeline, hence the "Plus" name hosts use).
+# Released 2025-09-22: "2025.09.22: ... Qwen-Image-Edit-2509, the monthly iteration of Qwen-Image-Edit"
+#   (https://github.com/QwenLM/Qwen-Image#news).
+# Takes images as input, so it is attachment-capable. Formats stay generic: the open weights take and produce pixels.
+# No sampling temperature; prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "image"
+name = "Qwen-Image-Edit-2509"
+description = "Instruction-based image editing model with multi-image input (1 to 3 images) and text editing"
+family = "qwen-image"
+open_weights = true
+release_date = "2025-09-22"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen-Image-Edit-2509"
