@@ -1,0 +1,9 @@
+# airub.ru: one API key for GPT, Claude, Gemini, Grok and other models, available from Russia.
+# Clients pay in roubles; USD prices here are the rouble prices converted at the Bank of Russia rate.
+# OpenAI-compatible Chat Completions and Responses, and the Anthropic Messages API, at https://api.airub.ru/v1.
+name = "airub"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AIRUB_API_KEY"]
+api = "https://api.airub.ru/v1"
+doc = "https://airub.ru/docs"
