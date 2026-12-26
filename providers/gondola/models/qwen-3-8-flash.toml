@@ -1,12 +1,8 @@
-# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Price: 75% of Venice's list price in providers/venice/models/qwen-3-8-flash.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
 # Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }

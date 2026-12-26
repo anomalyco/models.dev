@@ -1,12 +1,13 @@
-# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Price: 75% of Venice's list price in providers/venice/models/gemini-4-neon.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
 # Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
+# Input formats: the lab's list for this model. PDF is left out.
 schema = 2
 base_model = "google/gemini-4-neon"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"]
 output = ["text"]
 
 [capabilities]

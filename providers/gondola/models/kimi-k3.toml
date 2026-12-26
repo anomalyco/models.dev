@@ -1,11 +1,12 @@
-# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Price: 75% of Venice's list price in providers/venice/models/kimi-k3.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
 # Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+# Input formats: Venice's list for this model.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]

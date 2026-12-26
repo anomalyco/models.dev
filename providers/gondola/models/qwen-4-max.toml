@@ -1,12 +1,13 @@
-# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Price: 75% of Venice's list price in providers/venice/models/qwen-4-max.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
 # Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
+# Input formats: the lab's list for this model. PDF is left out.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
@@ -19,7 +20,7 @@ output = 65_536
 
 [cost.text.input]
 price = 1.40625
-cache = { read = 0.070312 }
+cache = { read = 0.0703125 }
 
 [cost.text.output]
 price = 4.21875

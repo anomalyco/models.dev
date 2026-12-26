@@ -1,4 +1,4 @@
-# Price: 75% of Venice's list price, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
+# Price: 75% of Venice's list price in providers/venice/models/deepseek-v4-1-flash-1214.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
 # Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
 schema = 2
