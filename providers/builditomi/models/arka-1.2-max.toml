@@ -1,8 +1,9 @@
 # Sources (accessed 2026-12-26):
 # - Request fields, thinking, images, tools, JSON: https://arka.builditomi.com/docs
 # - Context, output, image and body limits, price: https://arka.builditomi.com/limits
-# Toggle: thinking = true|false (top-level boolean)
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max (none turns thinking off)
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, each documented with its own budget: none turns
+# thinking off, minimal 256 tokens, low about 1,000, medium about 4,000, high about 16,000, xhigh all of max_tokens but
+# the room for the answer, max four attempts and a check.
 # No default is set: with neither field sent, the API decides by the request (a short thought with tools or a system
 # message, none for a plain question). Thoughts the caller asks for are billed as output; they are never in the
 # response, so there is no reasoning_field.
@@ -20,7 +21,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, toggle = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 temperature = true
 top_p = true
