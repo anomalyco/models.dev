@@ -1,0 +1,8 @@
+# LLMGW: OpenAI-compatible gateway billed in RUB, available from Russia.
+# Prices: https://llmgw.ru/models. OpenCode setup: https://docs.llmgw.ru/guides/ide
+name = "llmgw.ru"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LLMGW_API_KEY"]
+api = "https://api.llmgw.ru/v1"
+doc = "https://docs.llmgw.ru"
