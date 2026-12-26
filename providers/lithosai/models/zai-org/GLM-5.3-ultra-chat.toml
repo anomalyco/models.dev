@@ -1,0 +1,36 @@
+# LithosAI Chat Completions (https://api.lithosai.cloud/v1), model "zai-org/GLM-5.3-ultra-chat".
+# Model docs: https://docs.lithosai.com/models/glm-5-3 (family; docs do not list this ID)
+# Console lists "GLM-5.3 (Ultra Chat)" (released 2026-08-25); tuned for short-context chat applications,
+# not coding agents (FP4).
+# Pricing (https://console.lithosai.cloud/models, accessed 2026-12-16): $3.15 input, $0.585 cached input,
+# $9.90 output per 1M tokens; no discounted pair is shown. Cached input is implicit, with no write price.
+# Thinking is always on. reasoning_effort defaults to max and maps minimal, medium and xhigh to max; live
+# 2026-12-16: none and thinking.type=disabled are accepted but do not turn thinking off, so they are omitted.
+# Live 2026-12-16: strict json_schema enforced (a prompt asking for plain APPLE under an enum ["BANANA"]
+# schema returned {"answer":"BANANA"}); tool_choice auto/none/required and named all worked.
+# Image input was rejected with HTTP 400 ("Model only supports text input"), matching the lab's text-only modalities.
+# Context: console lists 1,048,576; output limit inherits from the lab file (131,072 per family docs).
+# API reference: https://docs.lithosai.com/openapi.yaml
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Ultra Chat"
+description = "GLM-5.3, tuned for short-context chat applications, not coding agents (FP4)"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.15
+cache = { read = 0.585 }
+
+[cost.text.output]
+price = 9.9

@@ -1,0 +1,40 @@
+# LithosAI Chat Completions (https://api.lithosai.cloud/v1), model "deepseek-ai/DeepSeek-V4.1-Flash-ultra-chat".
+# Same 1214 model as Base/Fast/Ultra, tuned for short-context chat applications, not coding agents (console).
+# Console lists "DeepSeek V4.1 Flash 1214 (Ultra Chat)", released 2026-12-14; GET /v1/models reports
+# created 2026-12-14.
+# Pricing (https://console.lithosai.cloud/models, accessed 2026-12-16): $1.05 input, $0.021 cached input,
+# $4.20 output per 1M tokens; no discounted pair is shown for this ID. No cache-write or reasoning surcharge.
+# API reference: https://docs.lithosai.com/openapi.yaml (reasoning_effort; reasoning returned in reasoning_content)
+# Model docs: https://docs.lithosai.com/models/deepseek-v4-1-flash (family limits and thinking syntax)
+# Effort: reasoning_effort = none|low|high|max; "none" turns thinking off, low/high/max turn it on.
+# Default (live 2026-12-16): reasoning is off (no reasoning_content or reasoning_tokens without a setting);
+# thinking.type=disabled also turns it off; invalid values return HTTP 400.
+# Live 2026-12-16: image input (PNG) read; strict json_schema response_format enforced (a prompt asking for
+# plain APPLE under an enum ["BANANA"] schema returned {"answer":"BANANA"}); tool_choice auto/none/required/named
+# all worked; reasoning arrives in reasoning_content and reasoning_tokens.
+# Context: console lists 1,048,576; the DeepSeek model docs list a 393,216-token output cap.
+# Cache: implicit prompt caching; cached input billed at $0.021 per 1M (console pricing).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Ultra Chat"
+description = "DeepSeek V4.1 Flash, tuned for short-context chat applications, not coding agents"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 4.2
