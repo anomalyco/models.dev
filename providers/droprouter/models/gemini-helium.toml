@@ -1,0 +1,20 @@
+schema = 2
+base_model = "google/gemini-helium"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.345
+cache = { read = 0.01725 }
+
+[cost.text.output]
+price = 1.725

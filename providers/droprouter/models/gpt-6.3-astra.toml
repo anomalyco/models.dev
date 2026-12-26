@@ -1,0 +1,17 @@
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[cost.text.input]
+price = 2.08
+cache = { read = 0.104 }
+
+[cost.text.output]
+price = 10.4

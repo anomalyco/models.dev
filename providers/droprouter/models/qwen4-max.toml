@@ -1,0 +1,20 @@
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.355095
+cache = { read = 0.0177547 }
+
+[cost.text.output]
+price = 1.06528

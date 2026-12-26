@@ -1,0 +1,8 @@
+# Prices, limits, reasoning efforts and inputs: https://droprouter.com/v1/models (public, no key)
+# Setup and endpoints: https://droprouter.com/docs and https://droprouter.com/docs/opencode
+name = "DropRouter"
+npm = "@ai-sdk/anthropic"
+opencodeai = "@opencode/ai/providers/anthropic-compatible"
+env = ["DROPROUTER_API_KEY"]
+api = "https://droprouter.com/v1"
+doc = "https://droprouter.com/docs"
