@@ -1,0 +1,6 @@
+name = "Muna"
+env = ["MUNA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.muna.ai/v1"
+doc = "https://docs.muna.ai/inference/quickstart"
