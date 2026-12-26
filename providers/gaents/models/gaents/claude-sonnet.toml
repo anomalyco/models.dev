@@ -1,0 +1,20 @@
+# Price, limits, underlying model: https://api.gaents.com/v1/models (accessed 2026-12-24)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Controls copied from the OpenRouter entry for the same model
+# Input: text and images only; other file types are not documented by this host
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2.638125
+
+[cost.text.output]
+price = 13.190625
