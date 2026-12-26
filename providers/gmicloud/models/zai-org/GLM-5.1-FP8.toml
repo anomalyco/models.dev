@@ -1,3 +1,8 @@
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifacts 4e4d2e35-34ff-45dc-b09f-c50d464d3464 and 7c24b593-2c99-4439-a9c4-fc4849e36760
+# (zai-org/GLM-5.1-FP8) both list context_length=202752 and $1.40 input,
+# $0.26 cached input and $4.40 output, with no discount.
 schema = 2
 base_model = "zhipuai/glm-5.1"
 
@@ -12,8 +17,8 @@ context = 202_752
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.98
-cache = { read = 0.182 }
+price = 1.4
+cache = { read = 0.26 }
 
 [cost.text.output]
-price = 3.08
+price = 4.4

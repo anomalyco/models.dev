@@ -1,0 +1,68 @@
+# Sources (accessed 2026-12-25):
+# - Model ID, capabilities, and output specs (720p 8-bit, 1080p 10-bit, 4K 10-bit; no 480p;
+#   4-30 s at 24 fps; .mp4 and .mov output; no offline/flex inference):
+#   https://docs.byteplus.com/docs/en/modelark/model-list.md
+#   https://ai.byteplus.com/ark/region:ap-southeast-1/docs/seedance-2-5-and-2-6.md
+# - USD list prices (ap-southeast-1, online inference, per million tokens):
+#   https://docs.byteplus.com/docs/en/modelark/model-pricing.md
+#   720p $11.70 ($7.00 with input video), 1080p $12.80 ($7.70 with input video),
+#   4K $5.20 ($3.20 with input video). No 480p output, so the base price is 720p without input video.
+# - API: async POST https://ark.ap-southeast.bytepluses.com/api/v3/contents/generations/tasks, then poll
+#   GET .../tasks/{id}: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/create-video-generation-task-api.md
+#   @ai-sdk/bytedance posts to contents/generations/tasks and defaults to this base URL; it reads
+#   ARK_API_KEY rather than BYTEPLUS_API_KEY.
+# - Billed per million tokens; tokens ~= (input video seconds + output seconds) x width x height x fps / 1024,
+#   exact count in usage.completion_tokens. With video input there is a minimum token charge, not modelled here.
+# - Activation requires a BytePlus balance above USD 30, an AI Savings Plan at USD 30+, or a resource pack:
+#   https://ai.byteplus.com/ark/region:ap-southeast-1/docs/seedance-model-activation-usage-and-refund.md
+# - Output formats mp4 (default) and mov via output_format. Keeps the lab's generic audio entry for the
+#   synchronized sound track inside the generated video (no separate audio file/MIME type applies).
+#   input repeats the lab list only because the schema requires input whenever [modalities] is overridden.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/quicktime",
+  "audio/wav",
+  "audio/mpeg",
+]
+output = ["video/mp4", "video/quicktime", "audio"]
+
+[api.videos]
+base_url = "https://ark.ap-southeast.bytepluses.com/api/v3"
+sdk = { aisdk = "@ai-sdk/bytedance", opencodeai = "@opencode/ai/providers/byteplus/videos" }
+
+[cost.video.output]
+price = 11.7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 12.8
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 5.2
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 7.7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" }, input_video = { equals = true } }
+price = 3.2

@@ -64,6 +64,52 @@ test("Azure reads GPT-6.2's ShCo/LoCo meters but not its 12-hour cache writes", 
   expect(parseMeter("6.2-sol LoCo Cd Inp Std Gl")).toEqual({ key: "62sol", kind: "cache_read", longContext: true, tier: "standard", global: true });
   expect(parseMeter("6.2-astra ShCo Opt Std Gl")).toMatchObject({ key: "62astra", kind: "output", longContext: false, tier: "standard" });
   expect(parseMeter("6.2 astra ShCo Cd Wr 12hr Gl")).toBeUndefined();
+  expect(parseMeter("6.3 astra ShortCo Inp Std Gl 1M Tokens")).toEqual({ key: "63astra", kind: "input", longContext: false, tier: "standard", global: true });
+  expect(parseMeter("6.3 astra ShCo Cd Wr 12hr Std Gl 1M Tokens")).toBeUndefined();
+});
+
+test("Azure resolves GPT-6.3 Astra from meterName when skuName is a reused placeholder, without misattributing to the placeholder key", () => {
+  // eastus2 rows from https://prices.azure.com/api/retail/prices, product Azure OpenAI GPT6 (2026-12-21).
+  const item = (skuName: string, unitPrice: number, meterName?: string) => ({
+    productName: "Azure OpenAI GPT6",
+    skuName,
+    ...(meterName === undefined ? {} : { meterName }),
+    unitPrice,
+    unitOfMeasure: "1M",
+    type: "Consumption",
+  });
+  const rows = priceRows([
+    item("61 terra ShortCo Inp Flex Gl", 8, "6.3 astra ShortCo Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Opt Flex Gl", 40, "6.3 astra ShortCo Opt Std Gl 1M Tokens"),
+    item("61 terra ShortCo Cd Inp Flex Gl", 0.4, "6.3 astra ShortCo Cd Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Cd Wr Flex Gl", 10, "6.3 astra ShortCo Cd Wr Std Gl 1M Tokens"),
+    item("61 terra ShortCo Inp Flex DZ", 8.8, "6.3 astra ShortCo Inp Std DZ 1M Tokens"),
+    item("61 terra LongCo Inp Flex Gl", 16, "6.3 astra LongCo Inp Std Gl 1M Tokens"),
+    item("61 terra LongCo Opt Flex Gl", 60, "6.3 astra LongCo Opt Std Gl 1M Tokens"),
+    item("61 terra LongCo Cd Inp Flex Gl", 0.8, "6.3 astra LongCo Cd Inp Std Gl 1M Tokens"),
+    item("61 terra LongCo Cd Wr Flex Gl", 20, "6.3 astra LongCo Cd Wr Std Gl 1M Tokens"),
+    // 12hr cache writes reuse 6-astraMI Flex DZ skuNames; must be ignored rather than falling back to skuName.
+    item("6-astraMI ShCo Cd Inp Flex DZ", 20, "6.3 astra ShCo Cd Wr 12hr Std Gl 1M Tokens"),
+    item("6-astraMI LoCo Cd Inp Flex DZ", 40, "6.3 astra LoCo Cd Wr 12hr Std Gl 1M Tokens"),
+    // Real 6.1-terra standard rows (with matching meterName, omitted meterName, or blank placeholder meterName).
+    item("61 terra ShortCo Inp Std Gl", 1, "61 terra ShortCo Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Opt Std Gl", 5),
+    item("61 terra ShortCo Cd Inp Std Gl", 0.05, "- 1M Tokens"),
+  ]);
+  expect(rows.has("6astrami")).toBe(false);
+  expect(rows.get("61terra")).toEqual([
+    { kind: "input", longContext: false, tier: "standard", global: true, usd: 1 },
+    { kind: "output", longContext: false, tier: "standard", global: true, usd: 5 },
+    { kind: "cache_read", longContext: false, tier: "standard", global: true, usd: 0.05 },
+  ]);
+  const authored = {
+    cost: { input: 9, output: 9, cache_read: 9, cache_write: 9, tiers: [{ tier: { type: "context", size: 272_000 }, input: 9, output: 9, cache_read: 9, cache_write: 9 }] },
+  } as unknown as ExistingModel;
+  const built = buildAzureModel({ id: "gpt-6.3-astra", prices: rows.get("63astra")! }, authored) as unknown as ExistingModel;
+  expect(built.cost).toEqual({
+    input: 8, output: 40, cache_read: 0.4, cache_write: 10,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 16, output: 60, cache_read: 0.8, cache_write: 20 }],
+  });
 });
 
 test("Azure prices Kimi K2.5 from its Thinking and cached meters", () => {
@@ -98,6 +144,8 @@ test("Azure reads Fireworks meters with the route before, after or as a suffix",
   expect(parseFireworksMeter("Kimi K3.1 Pro Opt- Global")).toMatchObject({ label: "kimik31pro", kind: "output", global: true });
   expect(parseFireworksMeter("Kimi K3.1 Pro Cd inp - Global")).toMatchObject({ label: "kimik31pro", kind: "cache_read", global: true });
   expect(parseFireworksMeter("FW NVIDIA Nemotron 3.5 LN Cd In DZ")).toMatchObject({ label: "fwnvidianemotron35ln", kind: "cache_read", global: false });
+  expect(parseFireworksMeter("FW Kimi K3.1 Pro Inp - USA DZ 1M Tokens")).toEqual({ label: "fwkimik31pro", kind: "input", longContext: false, tier: "standard", global: false });
+  expect(parseFireworksMeter("FW GLM 5.4 Cd Inp- Global 1M Tokens")).toEqual({ label: "fwglm54", kind: "cache_read", longContext: false, tier: "standard", global: true });
   expect(parseFireworksMeter("Provisioned Managed Global")).toBeUndefined();
   expect(parseFireworksMeter("FW MiniMax 3 Outp DZ")).toBeUndefined();
 });
@@ -171,6 +219,8 @@ test("Azure reports priced global token meters no file uses, but not ignored, im
   const items = [
     item("MAI Models", "MAI-Thinking-1 Inp glbl", 2), item("MAI Models", "MAI-Thinking-1 Cd Inp glbl", 0.2), item("MAI Models", "MAI-Thinking-1 Opt glbl", 8),
     item("MAI Models", "Image 2.6 Text Input Glbl", 5), item("MAI Models", "Img 2.6 Flash Text In Glbl", 1.75), item("MAI Models", "Provisioned Managed Global", 1, "1/Hour"),
+    item("MAI Models", "MAI-Cyber-1-Flash Inp glbl", 0.6), item("MAI Models", "MAI-Code-2-Flash Inp glbl", 0.05),
+    item("MAI Models", "Cyber 1.1 Inp glbl"), item("MAI Models", "Cyber-2-Flash Input glbl"),
     item("Azure Mistral Models", "Large 4 Inp Glbl", 0.7), item("Azure Mistral Models", "Large 5 Inp Glbl", 1),
     item("Azure Grok Models", "Grok-4 Inp glbl", 0.003, "1K"), item("Azure Grok Models", "4.8 Inp Glbl L", 4),
     item("Azure Deepseek Models", "R1 Inp glbl", 0.00135, "1K"),
@@ -190,5 +240,49 @@ test("Azure reports priced global token meters no file uses, but not ignored, im
     'Azure Grok Models has priced token meters no file uses (label "4.8": 4.8 Inp Glbl L); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
     'Azure Mistral Models has priced token meters no file uses (label "large 5": Large 5 Inp Glbl); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
     'MAI Models has priced token meters no file uses (label "mai-thinking-1": MAI-Thinking-1 Inp glbl, MAI-Thinking-1 Cd Inp glbl, MAI-Thinking-1 Opt glbl); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
+  ]);
+});
+
+test("Azure resolves partner and Fireworks meters from meterName when skuName is a placeholder", () => {
+  // eastus2 rows from https://prices.azure.com/api/retail/prices, product Azure Fireworks Models (2026-12-22).
+  const item = (productName: string, skuName: string, unitPrice: number, meterName?: string) => ({
+    productName,
+    skuName,
+    ...(meterName === undefined ? {} : { meterName }),
+    unitPrice,
+    unitOfMeasure: "1M",
+    type: "Consumption",
+  });
+  const items = [
+    // Placeholder skuNames with real Fireworks meterNames (including USA DZ suffix).
+    item("Azure Fireworks Models", "Fireworks Model al", 2.5, "FW Kimi K3.1 Pro Inp - USA DZ 1M Tokens"),
+    item("Azure Fireworks Models", "Fireworks Model am", 0.25, "FW Kimi K3.1 Pro Cd inp - USA DZ 1M Tokens"),
+    item("Azure Fireworks Models", "Fireworks Model an", 12.5, "FW Kimi K3.1 Pro Opt - USA DZ 1M Tokens"),
+    item("Azure Fireworks Models", "Kimi K3.1 Pro Inp - Global", 2.5, "Kimi K3.1 Pro Inp - Global 1M Tokens"),
+    item("Azure Fireworks Models", "Kimi K3.1 Pro Opt- Global", 12.5, "Kimi K3.1 Pro Opt- Global 1M Tokens"),
+    // Held/unlisted Fireworks meters should be suppressed via IGNORED_LABELS.
+    item("Azure Fireworks Models", "Fireworks Model bc", 1.4, "FW GLM 5.4 Inp - Global 1M Tokens"),
+    item("Azure Fireworks Models", "Fireworks Model bd", 0.18, "FW GLM 5.4 Cd Inp- Global 1M Tokens"),
+    item("Azure Fireworks Models", "Fireworks Model be", 4.4, "FW GLM 5.4 Opt - Global 1M Tokens"),
+    // A truly new placeholder-sku Fireworks model and partner model should surface by real meterName.
+    item("Azure Fireworks Models", "Fireworks Model zz", 0.9, "FW NewModel 2 Inp - Global 1M Tokens"),
+    item("Azure Mistral Models", "Mistral Model zz", 0.8, "Large 6 Inp Glbl Tokens"),
+    // Placeholder meterName "-" falls back to skuName.
+    item("Azure Deepseek Models", "V4.1 Flash Input Glbl", 0.3, "- 1M Tokens"),
+  ];
+  const rows = partnerRows(items);
+  expect(rows.get("fw-kimi-k3.1-pro")).toEqual([
+    { kind: "input", longContext: false, tier: "standard", global: false, usd: 2.5 },
+    { kind: "cache_read", longContext: false, tier: "standard", global: false, usd: 0.25 },
+    { kind: "output", longContext: false, tier: "standard", global: false, usd: 12.5 },
+    { kind: "input", longContext: false, tier: "standard", global: true, usd: 2.5 },
+    { kind: "output", longContext: false, tier: "standard", global: true, usd: 12.5 },
+  ]);
+  expect(rows.get("deepseek-v4.1-flash")).toEqual([
+    { kind: "input", longContext: false, tier: "standard", global: true, usd: 0.3 },
+  ]);
+  expect(unmatchedPartnerLabels(items, ["fw-kimi-k3.1-pro", "deepseek-v4.1-flash"])).toEqual([
+    { product: "Azure Fireworks Models", label: "fwnewmodel2", meters: ["FW NewModel 2 Inp - Global"] },
+    { product: "Azure Mistral Models", label: "large 6", meters: ["Large 6 Inp Glbl"] },
   ]);
 });

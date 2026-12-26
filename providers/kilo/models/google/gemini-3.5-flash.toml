@@ -10,13 +10,17 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 
+[limit]
+context = 1_000_000
+output = 64_000
+
 [cost.text.input]
 price = 1.5
-cache = { read = 0.15, write = 0.041667 }
+cache = { read = 0.15, write = 0.083333 }
 
 [cost.text.output]
 price = 9
-reasoning = 4.5
+reasoning = 9
 
 [cost.web_search]
 price = 14

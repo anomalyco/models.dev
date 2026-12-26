@@ -7,6 +7,9 @@
 # - https://docs.x.ai/developers/models/grok-4.5
 # Limits (372,000 prompt / 128,000 output): GitHub Copilot GET /models, as recorded by the catalog refresh in
 #   https://github.com/anomalyco/models.dev/pull/3979.
+# Mid-conversation flags: left out. Grok 4.6 and 4.7 were probed live 2026-11-26 on api.individual.githubcopilot.com/responses
+#   (https://github.com/anomalyco/models.dev/pull/14800), not 4.5 itself: a late developer message was ignored, and additional_tools and configuration_update
+#   returned 400 "upstream_request_rejected".
 schema = 2
 base_model = "xai/grok-4.5"
 

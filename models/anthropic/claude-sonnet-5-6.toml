@@ -1,0 +1,26 @@
+# Specs (name, description, 1M context, 128K max output, Oct 2026 knowledge cutoff, 2026-12-21 release): https://platform.claude.com/docs/en/models/sonnet-5-6/overview and https://platform.claude.com/docs/en/about-claude/models/overview
+# Image and PDF input: https://platform.claude.com/docs/en/build-with-claude/vision and https://platform.claude.com/docs/en/build-with-claude/pdf-support list claude-sonnet-5-6; GET /v1/models/claude-sonnet-5-6 reports image_input and pdf_input (2026-12-21).
+# Sampling parameters: temperature, top_p, and top_k return a 400 on Claude Sonnet 5.6: https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide#request-requirements (confirmed live 2026-12-21).
+# tools.choice: forced tool use (any/tool) returns a 400 on every host: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use and https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide#forced-tool-use (confirmed live 2026-12-21).
+schema = 2
+name = "Claude Sonnet 5.6"
+description = "Fast Claude model for well-scoped coding, agent, and enterprise workloads"
+family = "claude-sonnet"
+open_weights = false
+knowledge = "2026-10"
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 128_000

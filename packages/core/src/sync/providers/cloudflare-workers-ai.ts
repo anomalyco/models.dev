@@ -2,6 +2,7 @@ import { z } from "zod";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { DateString } from "../../schema.js";
 import { ToolChoiceV2 } from "../../schema-v2.js";
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
@@ -32,17 +33,27 @@ const SERVED_CONTEXT = new Map([
   ["@cf/zai-org/glm-5.3", 1_048_576],
 ]);
 // Search reports only text and image input for Clef Omni, but its request schema also takes `audio` and `videos`
-// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic's takes embedded PDFs in `documents`
-// (https://developers.cloudflare.com/workers-ai/models/clairic/). The sync adds the kinds search leaves out.
+// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic / Clairic Flash take embedded PDFs in
+// `documents` (https://developers.cloudflare.com/workers-ai/models/clairic/,
+// https://developers.cloudflare.com/workers-ai/models/clairic-flash/). The sync adds the kinds search leaves out.
 const EXTRA_INPUTS = new Map([
   ["@cf/cloudflare/clef-omni", ["audio", "video"]],
   ["@cf/cloudflare/clairic", ["file"]],
+  ["@cf/cloudflare/clairic-flash", ["file"]],
 ]);
-// Search still reports Clairic at $0.10 per M input tokens, but Cloudflare has billed $0.24 since 2026-12-01 per its
-// model page (https://developers.cloudflare.com/workers-ai/models/clairic/) and the pricing page
-// (https://developers.cloudflare.com/workers-ai/platform/pricing/). Search prices are per token.
-const PRICE_OVERRIDES = new Map([
+// Search still reports Clairic at $0.10 per M input tokens (Cloudflare has billed $0.24 since 2026-12-01 per
+// https://developers.cloudflare.com/workers-ai/models/clairic/ and https://developers.cloudflare.com/workers-ai/platform/pricing/),
+// and reports PhoneLLM Mini Alpha 2 at $0.0011/$0.0011 per M tokens while both its model page
+// (https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/) and the pricing page publish
+// $0.06 input / $0.24 output per M tokens. Search prices are per token.
+const PRICE_OVERRIDES = new Map<string, { prompt?: string; completion?: string }>([
   ["@cf/cloudflare/clairic", { prompt: "0.00000024" }],
+  ["@cf/daily-co/phonellm-mini-alpha-2", { prompt: "0.00000006", completion: "0.00000024" }],
+]);
+// Models returned by Workers AI Search with placeholder prices that have no published pricing on
+// https://developers.cloudflare.com/workers-ai/platform/pricing/ or their model pages (legacy LoRA-only IDs).
+const SKIP_MODELS = new Set([
+  "@cf/mistral/mistral-7b-instruct-v0.2-lora",
 ]);
 const ROOT_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT_DIR, "models");
@@ -117,6 +128,12 @@ function validPrice(value: string) {
 
 type CloudflareModel = z.infer<typeof CloudflareModel>;
 
+function deprecationState(date: unknown, today = new Date().toISOString().slice(0, 10)) {
+  // DateString also accepts YYYY-MM. Search needs a specific UTC day.
+  if (typeof date !== "string" || date.length !== 10 || !DateString.safeParse(date).success) return;
+  return date <= today ? "deprecated" : "scheduled";
+}
+
 export const cloudflareWorkersAi = {
   id: "cloudflare-workers-ai",
   name: "Cloudflare Workers AI",
@@ -144,12 +161,13 @@ export const cloudflareWorkersAi = {
     // Search has no API list; a model's request schema shows whether it takes a Responses body.
     for (let index = 0; index < rows.length; index += 6) {
       await Promise.all(rows.slice(index, index + 6).map(async (row) => {
-        const id = (row as { id?: unknown }).id;
-        if (typeof id !== "string") return;
+        if (!isRecord(row)) return;
+        const { id, deprecation_date } = row;
+        if (typeof id !== "string" || SKIP_MODELS.has(id.replace(/^workers-ai\//, "")) || deprecationState(deprecation_date) === "deprecated") return;
         const input = await fetchSchemaInput(accountID, token, id);
         if (input === undefined) return;
-        (row as Record<string, unknown>).responses_api = takesResponsesBody(input);
-        (row as Record<string, unknown>).tool_choice = schemaToolChoice(input);
+        row.responses_api = takesResponsesBody(input);
+        row.tool_choice = schemaToolChoice(input);
       }));
     }
 
@@ -162,7 +180,10 @@ export const cloudflareWorkersAi = {
   },
   translateModel(model, context) {
     const id = model.id;
+    if (SKIP_MODELS.has(id)) return;
     const existing = context.existing(id);
+    // include_deprecated also returns retired IDs already removed from the catalog.
+    if (!existing && deprecationState(model.deprecation_date) === "deprecated") return;
     if (existing === undefined && hasReasoning(model) && workersAiReasoningOptions(model) === undefined) {
       throw new MissingReasoningOptionsError(id, "Workers AI Search does not specify concrete reasoning controls; manual authoring is needed");
     }
@@ -358,6 +379,7 @@ function modelHeader(file: string) {
 export function buildWorkersAiModel(
   model: WorkersAiModel,
   existing: ExistingModel | undefined,
+  today?: string,
 ): SyncedModel {
   const reasoningOptions = workersAiReasoningOptions(model);
   const reasoning = reasoningOptions !== undefined
@@ -393,13 +415,15 @@ export function buildWorkersAiModel(
     existingWithReasoningOptions,
     existing?.base_model ?? resolveCloudflareBaseModel(model),
   );
-  // A scheduled retirement marks the model deprecated; otherwise the file's own status is kept.
-  const lifecycle = model.deprecation_date == null ? synced : { ...synced, status: "deprecated" as const };
+  const state = deprecationState(model.deprecation_date, today);
+  if (state === "deprecated") synced.status = "deprecated";
+  // Undo an early deprecation from an older sync or a postponed retirement.
+  if (state === "scheduled" && synced.status === "deprecated") delete synced.status;
   const type = DECISION_MODELS.has(model.id) ? "decision" : existing?.type;
   // A base_model file inherits a type its lab file already sets, so it isn't restated as an override.
-  const inherited = "base_model" in lifecycle && lifecycle.base_model !== undefined
-    && modelMetadata(lifecycle.base_model).type === type;
-  const decision = type === undefined || inherited ? lifecycle : { ...lifecycle, type };
+  const inherited = "base_model" in synced && synced.base_model !== undefined
+    && modelMetadata(synced.base_model).type === type;
+  const decision = type === undefined || inherited ? synced : { ...synced, type };
   // Workers AI search has no API address, so the file's own one (v1 `provider`) is kept.
   const typed = existing?.provider === undefined ? decision : { ...decision, provider: existing.provider };
   if ("base_model" in typed) return typed;
@@ -501,6 +525,8 @@ function identityTokens(value: string) {
 async function fetchPage(accountID: string, token: string, page: number) {
   const url = new URL(`${API_BASE}/${accountID}/ai/models/search`);
   url.searchParams.set("format", "openrouter");
+  // Search hides past dates by default. Catch up if sync missed the effective day.
+  url.searchParams.set("include_deprecated", "true");
   url.searchParams.set("per_page", "1000");
   url.searchParams.set("page", String(page));
 

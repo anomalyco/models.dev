@@ -1,28 +1,19 @@
 # Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
 # https://vercel.com/docs/ai-gateway/modalities/realtime
 # Price: session duration billed as audio input per second
+# Reasoning: the catalog lists reasoning_options effort low|medium|high and the reasoning parameter (https://ai-gateway.vercel.sh/v1/models, 2026-12-19)
 schema = 2
 v2_only = true
-type = "realtime"
-name = "Gemini Live Duplex 1"
-description = "Realtime voice model for low-latency spoken conversations"
-family = "gemini-live"
-open_weights = false
-release_date = "2026-12-16"
+base_model = "google/gemini-live-duplex-1"
 
 [modalities]
 input = ["text", "audio/pcm"]
 output = ["text", "audio/pcm"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 temperature = true
 cache = { implicit = true }
-
-[limit]
-context = 0
-output = 0
 
 [api.realtime]
 base_url = "https://ai-gateway.vercel.sh/v4/ai"

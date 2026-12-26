@@ -6,6 +6,7 @@
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 15616/15816 -> 0/15830; 15616/15816 -> 0/15830]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 15616/15751 -> 256/15802; 15616/15751 -> 256/15802]
+# Output cap: max_output_tokens = 262144 on https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp (checked 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-vision-exp"
 
@@ -19,6 +20,7 @@ service_tier = ["flex", "priority"]
 
 [limit]
 context = 1_048_576
+output = 262_144
 
 [cost.text.input]
 price = 0.2156

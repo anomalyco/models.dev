@@ -1,9 +1,11 @@
 # Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
+# License: Mistral Research License (https://huggingface.co/mistralai/Pixtral-Large-Instruct-2411 and https://mistral.ai/licenses/MRL-0.1.md, accessed 2026-12-21).
 schema = 2
 name = "Pixtral Large (latest)"
 description = "Mistral's larger vision model for document-heavy image understanding and chat"
 family = "pixtral-large"
 open_weights = true
+license = "Mistral Research License"
 knowledge = "2024-11"
 release_date = "2024-11-01"
 last_updated = "2024-11-04"

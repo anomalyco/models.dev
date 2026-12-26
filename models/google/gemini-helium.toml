@@ -1,0 +1,87 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-helium (inputs text, image, video, audio and documents; output text;
+#   1,048,576-token unified context window; max output 65,536 per request, up to the full window with background execution)
+# - https://ai.google.dev/gemini-api/docs/whats-new-gemini-helium (succeeds Gemini 4 Hydrogen; thinking levels minimal, low,
+#   medium, high (default), xhigh; temperature/top_p ignored and top_k rejected, so sampling parameters are off)
+# - https://ai.google.dev/gemini-api/docs/changelog#12-18-2026 (GA 2026-12-18)
+# - https://ai.google.dev/gemini-api/docs/deprecations#gemini-4-models (release date December 18, 2026)
+# - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/ (benchmarks)
+# Input MIME types follow Gemini 4 Hydrogen (same core request schema per the migration guide). Office and OpenDocument
+# inputs are left out, as on the Gemini 4 models.
+# Knowledge cutoff: March 2026 per https://deepmind.google/models/model-cards/gemini-helium/ (accessed 2026-12-23).
+schema = 2
+name = "Gemini Helium"
+description = "Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding, with five thinking levels and a 1M-token context window"
+family = "gemini"
+open_weights = false
+knowledge = "2026-03"
+release_date = "2026-12-18"
+
+[modalities]
+input = [
+  "text",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/mpeg",
+  "video/mov",
+  "video/avi",
+  "video/x-flv",
+  "video/mpg",
+  "video/webm",
+  "video/wmv",
+  "video/3gpp",
+  "audio/wav",
+  "audio/mp3",
+  "audio/aiff",
+  "audio/aac",
+  "audio/ogg",
+  "audio/flac",
+  "audio/mpeg",
+  "audio/m4a",
+  "audio/l16",
+  "audio/opus",
+  "audio/alaw",
+  "audio/mulaw",
+  "audio/webm",
+  "application/pdf",
+]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 52.0
+metric = "%"
+version = "1.5"
+source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Artificial Analysis Intelligence Index"
+score = 55
+metric = "index score"
+variant = "xhigh"
+version = "5.1"
+source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Code Arena: WebDev"
+score = 1755
+metric = "Elo"
+source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+date = "2026-12-18"

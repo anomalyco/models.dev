@@ -1,10 +1,10 @@
-# Listed as retired; the plans now include only MiniMax-M3.1-Flash
-#   (https://platform.minimaxi.com/docs/faq/models, https://platform.minimaxi.com/docs/m-plan/intro).
+# Listed as retired; M Plan includes MiniMax-M4, MiniMax-M3.1-Flash and DeepSeek-Flash
+#   (https://platform.minimax.cn/docs/faq/models, https://platform.minimax.cn/docs/m-plan/intro).
 # Thinking is always on; thinking.type = disabled is accepted and ignored.
 # Caching: same endpoint as pay-as-you-go, where M2.1 caches implicitly (the caching doc, https://platform.minimax.io/docs/api-reference/text-prompt-caching, states no minimum prompt length, accessed 2026-12-15) and
 #   with cache_control (checked live 2026-10-19 with a pay-as-you-go key).
 # Tools: tool_choice supports only auto (ToolChoice schema); no strict tool mode documented
-#   (https://platform.minimaxi.com/docs/api-reference/text-chat-anthropic).
+#   (https://platform.minimax.cn/docs/api-reference/text-chat-anthropic).
 schema = 2
 name = "MiniMax-M2.1"
 description = "MiniMax model for chat, coding, office work, and agentic tasks"

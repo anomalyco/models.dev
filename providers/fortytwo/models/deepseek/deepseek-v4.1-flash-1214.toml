@@ -1,0 +1,29 @@
+# https://platform.fortytwo.network/api/v1/public/catalog/models (2026-12-24)
+# https://docs.fortytwo.network/docs/models
+# https://docs.fortytwo.network/docs/pricing (standard rates before promotions)
+# reasoning_effort: minimal aliases low and max aliases xhigh.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6

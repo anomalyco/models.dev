@@ -1,0 +1,61 @@
+# Nemotron 3.5 Super VL on Ollama Cloud (model ID `nemotron-3.5-super`, library tag `nemotron-3.5-super:cloud`).
+# Sources (accessed 2026-12-24):
+# - https://ollama.com/pricing — nemotron-3.5-super: $0.19 input, $0.025 cached input, $0.63 output per 1M tokens (no off-peak tier).
+# - https://ollama.com/library/nemotron-3.5-super and https://ollama.com/library/nemotron-3.5-super:cloud — 120B total / 12B active
+#   VL model (links NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 and -NVFP4), 256K context window on `:cloud`, Text + Image input,
+#   vision, tools, thinking, $0.19/$0.025/$0.63 per 1M tokens.
+# - POST https://ollama.com/api/show (model `nemotron-3.5-super`): capabilities `["completion", "thinking", "tools", "vision"]`,
+#   family `nemotron_h_moe`, 124,453,395,976 parameters, NVFP4, `nemotron_h_moe.context_length = 262144`,
+#   `thinking = { values: [false, true, "medium"], default: true }`.
+# Toggle: native POST /api/chat and /api/generate `think = true|false` (default `true`); OpenAI POST /v1/chat/completions maps
+#   `reasoning_effort` / `reasoning.effort = "none"` to `false`; Anthropic POST /v1/messages uses `thinking.type = "enabled"|"disabled"`
+#   (https://docs.ollama.com/capabilities/thinking, https://docs.ollama.com/api/openai-compatibility,
+#   https://docs.ollama.com/api/anthropic-compatibility).
+# Effort: `thinking.values` in `/api/show` lists one named level, `"medium"` (`think = "medium"`, `reasoning_effort = "medium"`,
+#   `output_config.effort = "medium"`), matching the model card's reduced-effort mode alongside off (`false`) and full thinking
+#   (`true`, the default). Unsupported effort names resolve to the default (`true`).
+# Modalities: Ollama lists "Text, Image" (`vision` capability in `/api/show`) and Chat Completions accepts text and images only
+#   (https://docs.ollama.com/api/openai-compatibility), so `video/mp4` from the lab file is dropped, keeping its image MIME types.
+# Limits: `context = 262_144` from `/api/show` (`nemotron_h_moe.context_length`) and the `:cloud` library page (256K); Ollama
+#   publishes no separate output cap, so `limit.output` inherits from the lab file.
+# Structured output: false. "Ollama's cloud currently does not support structured outputs"
+#   (https://docs.ollama.com/capabilities/structured-outputs, verified 2026-12-24).
+# Cache: implicit. Ollama prices cached input (https://ollama.com/pricing) and reports `prompt_eval_cached_count` /
+#   `cached_input_tokens` (https://docs.ollama.com/api/usage); there is no request field, and Anthropic `cache_control` is unsupported
+#   (https://docs.ollama.com/api/anthropic-compatibility).
+# Mid-conversation flags unset: Ollama doesn't document them and no OLLAMA_API_KEY was available to test. Ollama Cloud serves
+#   Chat Completions, Responses (stateless) and Completions under /v1, Anthropic Messages at /v1/messages, and native /api/chat
+#   and /api/generate.
+# max_tokens_field: set to "max_tokens" to match all peer ollama-cloud models (2026-10-24 live probe against Ollama Cloud
+#   ignored max_completion_tokens; although https://docs.ollama.com/api/openai-compatibility accessed 2026-12-24 now lists both
+#   max_tokens and max_completion_tokens, no OLLAMA_API_KEY was available to re-verify Ollama Cloud behavior).
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["medium"] }
+structured_output = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.63

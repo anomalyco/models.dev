@@ -1,0 +1,26 @@
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions], resting on tencent/hy4-flash.toml, this host's previous Hy flash model on the same API (backfilled from tencent/hy4.toml and hy4-preview, which kept the cached prefix on Tencent and DeepInfra in a live probe on 2026-10-19). Served by Tencent and DeepInfra (https://openrouter.ai/api/v1/models/tencent/hy4.1-flash/endpoints, accessed 2026-12-25).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "tencent/hy4.1-flash"
+description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 0.1405

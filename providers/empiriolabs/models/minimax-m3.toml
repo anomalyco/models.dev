@@ -12,6 +12,8 @@ name = "MiniMax M3"
 reasoning = { supported = true, toggle = true }
 structured_output = false
 cache = { implicit = true }
+temperature = false
+top_p = false
 
 [cost.text.input]
 price = 0.225

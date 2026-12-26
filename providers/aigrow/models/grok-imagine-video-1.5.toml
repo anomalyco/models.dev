@@ -1,0 +1,26 @@
+# Prices: GET https://aigrow.gg/v1/pricing (public, no key, read 2026-12-22), "video_models", row "grok-imagine-video-1.5": USD per second of generated video, 480p 0.048, 720p 0.084, 1080p 0.15; "input_image" is 0, so an input image is not billed.
+# The base price is the 480p rate, the host's default: a POST /v1/videos that named no resolution came back with "resolution": "480p", both when it was created and when it completed (probed 2026-12-22). 720p and 1080p are overrides.
+# API: AIGROW's own jobs endpoint (https://aigrow.gg/ai-api/guide): POST /v1/videos (JSON: model, prompt, seconds, resolution, input_reference), GET /v1/videos/{id} until the status is completed, then GET /v1/videos/{id}/content within the hour. A video is 1 to 15 seconds long, 8 when the request names no length. No listed SDK speaks this job format, so both are "none".
+# Input: a prompt, or a prompt with one image sent in input_reference as an https URL or a data URL of a PNG, JPEG or WebP file (https://aigrow.gg/ai-api/video, read 2026-12-22). The lab's reference voices are not among this host's request fields, so audio is left out.
+schema = 2
+v2_only = true
+base_model = "xai/grok-imagine-video-1.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["video/mp4"]
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.048
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.084
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.15

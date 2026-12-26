@@ -1,4 +1,5 @@
 # Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/go/.
+# Tencent renamed Hy4 flash to Hy4.1 flash on 2026-12-24 03:00Z; OpenCode keeps its model IDs.
 # Prices from Tencent TokenHub's list price for Hy4 flash (accessed 2026-11-30).
 # Effort: reasoning_effort = high|no_think (no_think maps to none here), as on Tencent TokenHub
 #   (https://cloud.tencent.com/document/product/1823/131208), which this host proxies.
@@ -8,6 +9,7 @@
 #   (https://cloud.tencent.com/document/product/1823/131208).
 schema = 2
 base_model = "tencent/hy4-flash"
+name = "Hy4.1 flash"
 release_date = "2026-11-30"
 
 [capabilities]
