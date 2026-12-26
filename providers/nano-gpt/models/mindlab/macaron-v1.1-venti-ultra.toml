@@ -1,0 +1,26 @@
+schema = 2
+name = "Macaron V1.1 Venti Ultra"
+description = "Macaron V1.1 Venti Ultra is MindLab's flagship multimodal reasoning model for complex coding, analysis, and tool-based workflows. It accepts text and image input and returns text, with always-on reasoning, tool calling, and structured JSON output. Choose low, medium, high, xhigh, or max reasoning effort (max by default). It supports a 1,048,576-token context window and up to 131,072 output tokens."
+open_weights = false
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20
