@@ -1,0 +1,23 @@
+# API: moderations, the API Pendra documents for guard models. A request there takes the content to check, with no sampling settings, and gets back a verdict per category: https://pendra.ai/docs/api/moderations/
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+v2_only = true
+base_model = "meta/llama-guard-3-8b"
+
+[capabilities]
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+output = 0
+
+[api.moderations]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

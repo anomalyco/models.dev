@@ -1,0 +1,33 @@
+# Input: text and PNG, JPEG, GIF, BMP or WebP images. Pendra's workers decode the image for every vision model, so other formats (TIFF, animated WebP) fail, and take no audio or video.
+# Tool choice: auto, none, required or a named tool. Pendra forces required and named calls with a grammar.
+# Toggle: enable_thinking = true|false; reasoning_effort none or minimal also turns thinking off
+# Effort: reasoning_effort = low|high|xhigh. In the prompt Pendra maps the other words: medium → high, max → xhigh. The default thinking budget follows the word sent.
+# Default: a request that sends no reasoning_effort gets the high level with the default thinking budget, not that level's (catalogue reasoning_controls).
+# Budget: reasoning.max_tokens. Pendra closes the thinking itself at the budget and the model moves on to its answer: a host control, not the lab's API. With no reasoning.max_tokens current workers apply a default budget sized by reasoning_effort: https://pendra.ai/docs/capabilities/chat/#thinking-budget
+# Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/bmp", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "xhigh"], toggle = true, default = { type = "effort", value = "high" }, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

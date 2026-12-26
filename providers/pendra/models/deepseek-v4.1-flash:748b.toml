@@ -1,0 +1,33 @@
+# Input: text and PNG, JPEG, GIF, BMP or WebP images. Pendra's workers decode the image for every vision model, so other formats (TIFF, animated WebP) fail, and take no audio or video.
+# Tool choice: auto, none, required or a named tool. Pendra forces required and named calls with a grammar.
+# Toggle: enable_thinking = true|false; reasoning_effort none or minimal also turns thinking off
+# Effort: reasoning_effort = low|high|max. In the prompt Pendra maps the other words: medium → high, xhigh → high.
+# Default: a request that sends no reasoning_effort gets the high level (catalogue reasoning_controls).
+# Budget: none listed, as on the lab's own listing (effort levels, no budget field). So a reply can't think forever, current workers stop thinking at a default length set by the reasoning_effort sent (8,192 tokens when the request leaves it out): https://pendra.ai/docs/capabilities/chat/#thinking-budget
+# Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/bmp", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], toggle = true, default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

@@ -1,12 +1,25 @@
-# Pendra forwards OpenAI `reasoning_effort` (low|high|max) on chat completions.
-# Effort-only: no thinking on/off toggle is surfaced through Pendra.
-# Self-hosted on your own workers — no per-token charge at the API.
+# Tool choice: auto, none, required or a named tool. Pendra forces required and named calls with a grammar.
+# Toggle: enable_thinking = true|false; reasoning_effort none or minimal also turns thinking off
+# Effort: reasoning_effort = low|high|max. In the prompt Pendra maps the other words: medium → high, xhigh → max.
+# Default: thinking on when a request does not say (catalogue reasoning_controls).
+# Budget: none listed, as on the lab's own listing (effort levels, no budget field). So a reply can't think forever, current workers stop thinking at a default length set by the reasoning_effort sent (8,192 tokens when the request leaves it out): https://pendra.ai/docs/capabilities/chat/#thinking-budget
+# Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
 schema = 2
-base_model = "deepseek/deepseek-v4-flash"
+base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], toggle = true, default = { type = "toggle", value = true } }
 structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0

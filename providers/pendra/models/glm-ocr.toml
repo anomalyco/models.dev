@@ -1,0 +1,32 @@
+# Input: text and PNG, JPEG, GIF, BMP or WebP images. Pendra's workers decode the image for every vision model, so other formats (TIFF, animated WebP) fail, and take no audio or video.
+# Sampling: temperature, top_p and top_k work on Pendra, whose workers sample every model themselves from the request's values: https://pendra.ai/docs/capabilities/chat/
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Output: 32,768, the context window: the lab states no limit and Pendra sets no reply cap below the serving worker's window (each worker sizes it to its memory). Pendra takes max_tokens and max_completion_tokens (which wins if both are sent); a request with neither stops at 32,768 tokens, thinking included: https://pendra.ai/docs/api/chat-completions/
+# Limits: the lab's image and pdf limits are its own API's, so they are left out.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-ocr"
+base_model_omit = ["limit.image", "limit.pdf"]
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/bmp", "image/webp"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
