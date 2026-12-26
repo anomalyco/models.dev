@@ -1,0 +1,21 @@
+# Generated on 2026-12-26 from https://backend.sovereigneg.com/v1/models.
+# SovereignEG bills in EGP. Prices are the EGP list prices (https://sovereigneg.com/pricing) converted to USD
+# at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
+# Effort, where listed: top-level reasoning_effort on Chat Completions.
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+
+[limit]
+output = 943_718
+
+[cost.text.input]
+price = 4.39
+cache = { read = 0.219 }
+
+[cost.text.output]
+price = 21.9

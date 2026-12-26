@@ -1,0 +1,21 @@
+# Generated on 2026-12-26 from https://backend.sovereigneg.com/v1/models.
+# SovereignEG bills in EGP. Prices are the EGP list prices (https://sovereigneg.com/pricing) converted to USD
+# at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
+# Effort, where listed: top-level reasoning_effort on Chat Completions.
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from glm-5.3-flash, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.406
+cache = { read = 0.0823 }
+
+[cost.text.output]
+price = 1.37

@@ -1,0 +1,19 @@
+# Generated on 2026-12-26 from https://backend.sovereigneg.com/v1/models.
+# SovereignEG bills in EGP. Prices are the EGP list prices (https://sovereigneg.com/pricing) converted to USD
+# at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
+# Effort, where listed: top-level reasoning_effort on Chat Completions.
+schema = 2
+base_model = "thinkingmachines/inkling"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+
+[limit]
+output = 262_144
+
+[cost.text.input]
+price = 1.32
+cache = { read = 0.296 }
+
+[cost.text.output]
+price = 5.49
