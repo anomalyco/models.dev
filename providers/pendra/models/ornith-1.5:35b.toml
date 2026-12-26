@@ -7,7 +7,7 @@
 # Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
 # Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
 # Context: the lab's window; a worker may run a smaller one sized to its memory.
-# Output: 262,144, the context window: the lab states no limit and Pendra sets no reply cap below the serving worker's window (each worker sizes it to its memory). A request that sends no max_tokens stops at 32,768 tokens, thinking included.
+# Output: 262,144, the context window: the lab states no limit and Pendra sets no reply cap below the serving worker's window (each worker sizes it to its memory). Pendra takes max_tokens and max_completion_tokens (which wins if both are sent); a request with neither stops at 32,768 tokens, thinking included: https://pendra.ai/docs/api/chat-completions/
 # Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
 # Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
 # Self-hosted on your own workers: no per-token or per-request charge at the API.
