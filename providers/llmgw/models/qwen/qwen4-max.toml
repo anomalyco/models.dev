@@ -4,6 +4,7 @@
 # Effort: reasoning_effort = none|low|high|xhigh, as providers/openrouter/models/qwen/qwen4-max.toml. Not tested on this host.
 # Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
 # Input: the LLMGW catalog lists text and image only for this model.
+# limit.output: 131_072 in the LLMGW catalog (max_output_tokens); the lab entry lists 262_144.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
