@@ -1,8 +1,10 @@
+# Toggle: thinking.type = disabled turns reasoning off on /v1/messages
+# Effort: output_config.effort = low|medium|high
 schema = 2
 base_model = "baidu/ernie-5.5-flash-preview"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 
 [limit]

@@ -1,20 +1,20 @@
 schema = 2
 base_model = "stepfun/step-5"
 
-[capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { implicit = true }
-
 [modalities]
 input = ["text"]
 output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 
 [limit]
 output = 8_192
 
 [cost.text.input]
-price = 0.686486
-cache = { read = 0.0686486 }
+price = 0.683784
+cache = { read = 0.0683784 }
 
 [cost.text.output]
-price = 1.85351
+price = 1.84622
