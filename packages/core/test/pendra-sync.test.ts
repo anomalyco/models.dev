@@ -88,26 +88,47 @@ price = 0
 test("follows header edits, new models and removals", async () => {
   await syncModels(listing(31));
   const [first, , ...rest] = listing(31);
-  const next = [{ ...first!, header: "# Toggle: reworded" }, ...rest, entry("qwen4:35b")];
+  const next = [{ ...first!, header: "# Toggle: enable_thinking = reworded" }, ...rest, entry("qwen4:35b")];
   expect(await syncModels(next)).toMatchObject({ created: 1, updated: 1, deleted: 1, unchanged: 29 });
-  expect(await read("qwen3.6:1b")).toStartWith("# Toggle: reworded\nschema = 2\n");
+  expect(await read("qwen3.6:1b")).toStartWith("# Toggle: enable_thinking = reworded\nschema = 2\n");
 });
 
 test("a model whose lab entry was renamed keeps its file, and the rest still sync", async () => {
   await syncModels(listing());
   const [first, second, ...rest] = listing();
   const moved = { ...first!, v2: { ...first!.v2, base_model: "alibaba/renamed" } };
-  const result = await syncModels([moved, { ...second!, header: "# Toggle: reworded" }, ...rest]);
+  const result = await syncModels([moved, { ...second!, header: "# Toggle: enable_thinking = reworded" }, ...rest]);
   expect(result).toMatchObject({ created: 0, updated: 1, deleted: 0 });
   expect(result.notices.join()).toContain("qwen3.6:1b): no lab entry alibaba/renamed");
   expect(await read("qwen3.6:1b")).toContain('base_model = "alibaba/qwen3.6-27b"');
+});
+
+test("a model on another API can name its entry point, or none", async () => {
+  const [first, second, ...rest] = listing();
+  const withAPI = (model: typeof first, api: unknown) => ({ ...model!, v2: { ...model!.v2, api } });
+  const images = { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } };
+  await syncModels([withAPI(first, { images }), withAPI(second, { rerank: { sdk: { aisdk: "none", opencodeai: "none" } } }), ...rest]);
+  expect(await read("qwen3.6:1b")).toContain('opencodeai = "@opencode/ai/providers/openai-compatible/images"');
+  expect(await read("qwen3.6:2b")).toContain('aisdk = "none"');
+});
+
+test("a reasoning toggle without its wire comment is not written", async () => {
+  await syncModels(listing());
+  const before = await read("qwen3.6:1b");
+  const [first, second, ...rest] = listing();
+  for (const header of ["# Reasoning field: reasoning_content in replies.", "# Toggle: none"]) {
+    const result = await syncModels([{ ...first!, header }, second, ...rest]);
+    expect(result).toMatchObject({ updated: 0, deleted: 0 });
+    expect(result.notices.join()).toContain("qwen3.6:1b): reasoning toggle without a # Toggle comment");
+    expect(await read("qwen3.6:1b")).toBe(before);
+  }
 });
 
 test("a broken listing fails the sync and leaves every model in place", async () => {
   await syncModels(listing());
   const body = JSON.stringify({ models: listing() });
   const before = await read("qwen3.6:1b");
-  const reworded = entry("qwen3.6:1b", { header: "# Toggle: reworded" });
+  const reworded = entry("qwen3.6:1b", { header: "# Toggle: enable_thinking = reworded" });
   const [first, ...rest] = listing().reverse();
   const swap = (change: Record<string, unknown>) =>
     () => Response.json({ models: [reworded, ...rest.slice(0, -1), { ...first, ...change }] });
@@ -128,6 +149,18 @@ test("a broken listing fails the sync and leaves every model in place", async ()
     "lab path outside the labs": swapV2({ base_model: "../providers/pendra/provider" }),
     "API address": swapV2({ api: { "chat-completions": { base_url: "https://example.com/v1" } } }),
     "API path": swapV2({ api: { "chat-completions": { path: "//example.com/v1" } } }),
+    "AI SDK package next to a valid entry point": swapV2({
+      api: { images: { sdk: { aisdk: "example", opencodeai: "@opencode/ai/providers/openai-compatible/images" } } },
+    }),
+    "another provider's entry point": swapV2({ api: { "chat-completions": { sdk: { opencodeai: "@opencode/ai/providers/openai/chat" } } } }),
+    "unknown SDK": swapV2({ api: { "chat-completions": { sdk: { other: "example" } } } }),
+    "chat model on the images entry point": swapV2({
+      api: { "chat-completions": { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } } },
+    }),
+    "API Pendra doesn't serve": swapV2({ api: { messages: {} } }),
+    "toggle on one API": swapV2({ api: { "chat-completions": { capabilities: { reasoning: { toggle: true } } } } }),
+    "v1-only model": swapV2({ v1_only: true }),
+    "ID in the v2 body": swapV2({ id: "other" }),
     "experimental mode": swapV2({ experimental: { modes: { fast: {} } } }),
     "AI SDK package": swapV2({ api: { "chat-completions": { sdk: { aisdk: "example" } } } }),
     "empty header": swap({ header: "" }),

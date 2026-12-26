@@ -562,8 +562,8 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Source: the public `https://pendra.ai/models-dev.json` (no API key), which Pendra generates from its model catalog for this sync.
 - Each entry is a finished file: `id`, the `header` comments and the `v2` body. The module copies all three and adds nothing, so the listing is the place to fix a wrong value; edits to the files here are overwritten.
 - Models missing from the listing are removed. The sync fails, and removes nothing, when the listing is unreachable, malformed, has duplicate IDs or holds fewer than 30 models.
-- A model whose `base_model` has no lab file here keeps its current file and is reported, so renaming a lab entry doesn't stop the rest. Nothing is removed on that run.
-- `provider.toml` and the logo are not synced. The API address and AI SDK package live there, and a listing that sets its own is rejected, as is one with experimental modes.
+- A model whose `base_model` has no lab file here, or whose reasoning toggle has no `# Toggle:` comment, keeps its current file and is reported, so renaming a lab entry doesn't stop the rest. Nothing is removed on that run.
+- `provider.toml` and the logo are not synced. The API address and chat SDK packages live there. Models on another API name that API's `@opencode/ai/providers/openai-compatible/...` entry point, or `"none"`. A listing with any other field is rejected.
 
 ## Phala Notes
 
