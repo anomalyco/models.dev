@@ -1,0 +1,20 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Chat Completions; custom free-form tool formats are not documented in the catalog.
+schema = 2
+base_model = "openai/gpt-5"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal","low","medium","high"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 10

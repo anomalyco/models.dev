@@ -1,0 +1,20 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/xiaomi/mimo-v2.6-flash.toml
+# Toggle: reasoning.enabled = true|false on the referenced relay; not live-tested on this host.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4","audio/wav","audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.14
+
+[cost.text.output]
+price = 0.28

@@ -1,0 +1,20 @@
+# Effort baseline: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/google/gemini-4-hydrogen.toml
+# Chat Completions reasoning_effort; the option set is sourced from the matching relay, not a live host probe.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4","audio/wav","audio/mpeg","application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 6

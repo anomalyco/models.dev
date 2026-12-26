@@ -1,0 +1,18 @@
+# Toggle: reasoning.enabled = true|false (OpenRouter Chat Completions peer; not live-tested on InferencePort).
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen3-32b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 128000
+
+[cost.text.input]
+price = 1.2
+
+[cost.text.output]
+price = 1.2

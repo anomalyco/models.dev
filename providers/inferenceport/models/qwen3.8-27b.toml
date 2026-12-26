@@ -1,0 +1,19 @@
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","low","medium","xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 2.9
+
+[cost.text.output]
+price = 2.9
