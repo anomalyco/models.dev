@@ -1,0 +1,37 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models and
+# https://api.trustedrouter.com/v1/models/subquadratic/subq-savant-1.4/endpoints (accessed 2026-12-26).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Effort: reasoning_effort = low|high|max (or reasoning.effort; always on, no toggle, none returns 400).
+# TrustedRouter omits the top-level `reasoning` object for this row, so controls come from
+# trustedrouter.capabilities.reasoning_effort = ["low", "high", "max"] on the sole route
+# (subquadratic/subq-savant-1.4@subquadratic/prepaid, upstream subq-savant-1.4; https://trustedrouter.com/docs)
+# and Subquadratic's docs (https://docs.subq.ai/using-the-api/models/#subq-savant-14,
+# https://docs.subq.ai/endpoints/chat-completions-api/#reasoning-effort; default high; minimal/medium/xhigh alias to low/high/max).
+# Status: Subquadratic lists SubQ Savant 1.4 as Preview, marked beta per catalog policy (matching providers/subq/models/subq-savant-1.4.toml).
+# Note on pricing: Subquadratic's docs advertise 50% off until 2026-12-27 11:59 PM PST; TrustedRouter publishes
+# $0.05275 / $0.26375 / $0.01 with no pricing_schedule or discount field, so the catalog's published rates are recorded for sync.
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "subquadratic/subq-savant-1.4"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 4_000_000
+output = 4_000_000
+
+[cost.text.input]
+price = 0.05275
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.26375
