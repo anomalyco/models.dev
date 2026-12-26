@@ -83,7 +83,6 @@ import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
-import { sovereigneg } from "./providers/sovereigneg.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
 import { munito, munitoEu } from "./providers/munito.js";
@@ -307,7 +306,6 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
-  sovereigneg: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   munito: SyncProvider<any>;
@@ -388,7 +386,6 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
-  sovereigneg,
   morph,
   moonshotai,
   munito,
@@ -435,7 +432,6 @@ export const groups = {
     "prime",
     "respan",
     "trustedrouter",
-    "sovereigneg",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
