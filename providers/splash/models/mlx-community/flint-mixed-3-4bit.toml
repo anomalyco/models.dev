@@ -1,0 +1,40 @@
+# Splash serves this model under its Hugging Face repo ID — the exact string
+# Chat Completions and Responses accept as `model` and /v1/models lists; the
+# MLX example ID from the README Models table (docs/api.md, accessed
+# 2026-12-19).
+# Reasoning: no caller control reaches it — the MLX repo's chat template
+# carries no effort or enable_thinking handling (checked 2026-12-19), and
+# docs/server.md says both "reach its template and change nothing"; the model
+# decides each turn whether to reason. So reasoning is supported with no
+# toggle, effort or budget. Flint is text-only: the MLX repo ships no vision
+# tower. Limits stay the lab's architectural maxima; the served window depends
+# on the Mac's memory, /v1/models reports it, and `splash opencode` passes it
+# at launch.
+# Anthropic Messages: POST http://127.0.0.1:8000/v1/messages verified live
+# 2026-12-19; [api.messages] omits base_url and inherits the provider's api,
+# the Messages client appends /messages. Structured output holds on it too:
+# output_config.format json_schema, always strict (docs/api.md "Structured
+# output"), verified live the same day — a schema-conforming answer, and a 400
+# naming an unenforced keyword — so structured_output covers all three APIs.
+schema = 2
+v2_only = true
+base_model = "recursive/flint"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
