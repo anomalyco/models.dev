@@ -4,6 +4,7 @@
 # Lineage: page "Qwen4 35B Uncensored by Alibaba Qwen": "refusal behaviour removed from the weights. Results can differ from the original model."
 # Reasoning levels on the model page: off, low, high, xhigh, max (medium is sent as high). reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
+#   Declared levels follow the lab (providers/alibaba/models/qwen4-35b-a3b.toml): max is also accepted by the API, but not verified as distinct.
 #   Off: reasoning_effort "none" on Chat Completions; Anthropic Messages thinking {type: "disabled"} maps to it.
 # Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
 #   Formats beyond the data-URL requirement are not documented, so the generic `image` modality is declared.
@@ -18,7 +19,7 @@ output = ["text"]
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 
 [limit]
 output = 131_072

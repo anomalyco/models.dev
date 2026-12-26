@@ -4,6 +4,7 @@
 # Lineage: page "GLM-5.3 Uncensored by Z.ai. Uncensored: refusal behaviour removed from the weights. Results can differ from the original model."
 # Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
+#   Declared levels follow the lab (providers/zhipuai/models/glm-5.3.toml): medium and xhigh are also accepted by the API, but not verified as distinct.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Uncensored"
@@ -11,7 +12,7 @@ description = "GLM-5.3 with refusal behaviour removed from the weights, served b
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]
 context = 1_048_576

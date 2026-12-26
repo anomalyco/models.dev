@@ -4,6 +4,7 @@
 # Lineage: page "GLM-5.3 Flash Uncensored by Z.ai. Uncensored: refusal behaviour removed from the weights. Results can differ from the original model."
 # Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
+#   Declared levels follow the lab (providers/zhipuai/models/glm-5.3-flash.toml): medium and xhigh are also accepted by the API, but not verified as distinct.
 # Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
 #   Formats beyond the data-URL requirement are not documented, so the generic `image` modality is declared.
 schema = 2
@@ -17,7 +18,7 @@ output = ["text"]
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]
 context = 1_048_576
