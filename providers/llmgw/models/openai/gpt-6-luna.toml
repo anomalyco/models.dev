@@ -1,0 +1,34 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-26) / Bank of Russia official rate 81.9040 RUB/USD (2026-12-26), rounded to 4 decimals.
+# RUB/MTok: input 18.72125, output 93.60625, cache read 1.95925, cache write 23.003125.
+# RUB/MTok over 272_000 input tokens: input 34, output 136.425, cache read 3.4, cache write 42.5.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max, as providers/openrouter/models/openai/gpt-6-luna.toml. Not tested on this host.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# Input: the LLMGW catalog lists text and image only for this model.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.2286
+cache = { read = 0.0239, write = 0.2809 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.4151
+cache = { read = 0.0415, write = 0.5189 }
+
+[cost.text.output]
+price = 1.1429
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.6657
