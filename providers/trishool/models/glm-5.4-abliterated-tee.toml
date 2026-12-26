@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-25):
+# - https://api.trishool.ai/v1/public/models and https://api.trishool.ai/gamma/models (no key): model ID, context 327,680,
+#   USD per 1M tokens input 0.98 / cached input 0.18 / output 3.08.
+# - https://trishool.ai/docs/providers/models: max output 131,072 (as in the lab file); tools and tool_choice
+#   auto|required|none|function; reasoning text in reasoning_content.
+# - Weights: https://huggingface.co/trishool-ai/GLM-5.4-Abliterated-NVFP4 (open weights). A weight edit (no fine-tune) of
+#   zai-org/GLM-5.4, by way of the NVFP4 build RadixArk/GLM-5.4-NVFP4, that removes refusals. Served in NVFP4 on confidential compute (TEE).
+# Input: text only. The model card's serving command sets image and video inputs to 0, unlike the lab file.
+# Reasoning: always on. none and minimal return 400 unsupported_value ("this model always thinks and can't switch it off");
+#   max returns 400 invalid_request. Live check 2026-12-25, 9 requests per level, median reasoning tokens:
+#   low 65, medium 107, high 177, not set 185 (not set runs the same setting as high).
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4 Abliterated TEE"
+description = "Abliterated GLM-5.4 with refusals removed, served in NVFP4 on confidential compute by Trishool"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "required", "none", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.98
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 3.08
