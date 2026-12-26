@@ -1,0 +1,27 @@
+# Tool choices: https://docs.scaledown.ai/api-reference/toolcall
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Any LLM enforces max_output_tokens = 900,000 at admission for this route.
+schema = 2
+base_model = "scaledown/toolcall"
+name = "Toolcall (free)"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "required", "tool"] }
+structured_output = false
+
+[limit]
+output = 900_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

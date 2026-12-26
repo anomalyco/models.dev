@@ -1,0 +1,29 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Budget: reasoning.max_tokens on Chat Completions.
+# Effort: reasoning.effort on Chat Completions.
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nemotron 3 Ultra (free)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium", "high"], budget = {} }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = false
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

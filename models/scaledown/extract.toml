@@ -1,0 +1,22 @@
+# Model and release metadata: https://openrouter.ai/scaledown/extract
+# https://docs.scaledown.ai/api-reference/extract lists no separate output token limit, so output uses the full context.
+schema = 2
+name = "Extract"
+description = "ScaleDown Extract returns entities described by the caller from a source text."
+open_weights = false
+release_date = "2026-10-13"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/tiff", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 1_000_000
