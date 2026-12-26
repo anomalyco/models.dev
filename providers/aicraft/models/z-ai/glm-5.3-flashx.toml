@@ -1,0 +1,14 @@
+# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-12-19), USD per million tokens.
+# Model id as published in the AICraft Model Catalog.
+# Thinking is always on: reasoning_effort = low|high|max (no toggle on this model).
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.3203
+
+[cost.text.output]
+price = 1.121
