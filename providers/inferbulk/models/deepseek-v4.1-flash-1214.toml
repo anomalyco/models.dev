@@ -1,0 +1,28 @@
+# Pricing: https://inferbulk-web.chensean403.workers.dev/pricing (checked 2026-12-24 UTC).
+# Model catalog: https://inferbulk-web.chensean403.workers.dev/models
+# Chat Completions, streaming, tools, text-only input and 8192 output cap:
+# https://inferbulk-web.chensean403.workers.dev/docs
+# Only documented capabilities; host does not document custom reasoning controls.
+# Early pilot: 2 concurrent requests, 30 requests/min, and per-request cost cap.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+stream_usage = true
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.22
+cache = { read = 0.005, write = 0.0 }
+
+[cost.text.output]
+price = 0.85
+
+[limit]
+output = 8192
