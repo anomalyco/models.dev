@@ -1,0 +1,22 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id cohere/command-a-plus, accessed 2026-12-13)
+# and https://wowrouter.org/models/cohere/command-a-plus
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/cohere/command-a-plus.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+name = "Command A+"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 192_000
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.165 }
+
+[cost.text.output]
+price = 1.65

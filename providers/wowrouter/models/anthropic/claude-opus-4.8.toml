@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id anthropic/claude-opus-4.8, accessed 2026-12-13)
+# and https://wowrouter.org/models/anthropic/claude-opus-4.8
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/claude-opus-4.8.toml.
+# Cache: Anthropic cache_control is passed through; cache-read and 5-minute cache-write prices from the catalog.
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = { "5m" = 6.25 } }
+
+[cost.text.output]
+price = 25
