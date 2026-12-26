@@ -1,0 +1,22 @@
+# Pricing: https://dl.new/pricing (accessed 2026-12-06).
+# Cost: Plus is $20/month. 90M tokens/week = 390M/month = $0.0513 blended; input = output = 0.80;
+# cache_read = cache_write = 2% of input = 0.016.
+# Effort: reasoning_effort = low|high|max (default max, as on providers/zai); always-on, no toggle.
+# Limits: max_output_tokens is 32,768, as GET https://api.dl.new/v1/models publishes for this id
+#   (accessed 2026-12-06); context is inherited from the lab entry.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.80
+cache = { read = 0.016, write = 0.016 }
+
+[cost.text.output]
+price = 0.80
