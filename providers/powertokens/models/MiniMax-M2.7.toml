@@ -1,0 +1,23 @@
+# Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
+# Request fields: https://docs.powertokens.ai/en/zmodelChat/minimax/miniMax-M2.7.md
+# Always reasons; no caller control (same as providers/minimax)
+# Caching: automatic prefix cache from 512 input tokens plus cache_control (relayed to MiniMax; same as providers/minimax); the pricing page bills cache creation.
+# Status: still listed by GET /v1/models and priced on 2026-12-01, but MiniMax retired the model
+# on 2026-11-18 (see providers/minimax), so it is marked deprecated here too.
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
+status = "deprecated"
+
+[capabilities]
+cache = { implicit = { min_tokens = 512 }, explicit = true }
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06, write = 0.375 }
+
+[cost.text.output]
+price = 1.2
