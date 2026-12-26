@@ -3,6 +3,7 @@
 # Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
 # Effort: reasoning_effort = none|low|high|max, as providers/openrouter/models/deepseek/deepseek-v4.1-flash.toml. Checked live on this host 2026-12-26 (Chat Completions, one request per level): every level accepted; none returned 0 reasoning tokens, low/high/max returned 19/32/19. Off is effort none, so no toggle.
 # Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# limit.context: 1_048_576 in the LLMGW catalog (context_tokens); the lab entry lists 1_000_000.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
