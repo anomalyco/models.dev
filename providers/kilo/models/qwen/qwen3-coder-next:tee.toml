@@ -1,0 +1,14 @@
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+name = "Qwen: Qwen3 Coder Next (TEE)"
+description = "Qwen3-Coder-Next is an open-weight causal language model optimized for coding agents and local development workflows. It uses a sparse MoE design with 80B total parameters and only 3B activated per..."
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.11
+cache = { read = 0.0495 }
+
+[cost.text.output]
+price = 0.8

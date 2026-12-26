@@ -6,10 +6,11 @@ description = "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal re
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+temperature = true
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4 }
+price = 2
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 20
+price = 10
