@@ -1,0 +1,10 @@
+# Sources (accessed 2026-11-09):
+# - https://zergrouter.com/docs (base URL https://zergrouter.com/v1, key env ZERGROUTER_API_KEY,
+#   OpenAI-compatible Chat Completions; OpenCode example uses @ai-sdk/openai-compatible)
+# - https://zergrouter.com/pricing (platform-funded models and rates)
+name = "ZergRouter"
+env = ["ZERGROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://zergrouter.com/v1"
+doc = "https://zergrouter.com/docs"
