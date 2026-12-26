@@ -1,0 +1,15 @@
+# Pricing: https://brocod.ing/api/pricing (fetched 2026-12-03).
+# input = model_ratio * 2, output = input * completion_ratio, cache read = input * cache_ratio (USD per 1M tokens).
+# Effort: mapped from providers/xai/models/grok-4.7.toml (gateway, not probed here).
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 0.0409
+cache = { read = 0.0118 }
+
+[cost.text.output]
+price = 0.0865
