@@ -1,0 +1,9 @@
+# API and models: https://www.qubrid.com/docs/chat-completions, https://www.qubrid.com/docs/models (accessed 2026-12-20).
+# Prices: https://www.qubrid.com/pricing
+# Output cap: max_completion_tokens and max_tokens both work, so max_tokens_field is left out (live on api.qubrid.com 2026-12-20: all ten models stopped at the cap under either name).
+name = "Qubrid AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["QUBRID_API_KEY"]
+api = "https://api.qubrid.com/v1"
+doc = "https://www.qubrid.com/docs/models"

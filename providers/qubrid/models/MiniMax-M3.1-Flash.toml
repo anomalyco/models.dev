@@ -1,0 +1,23 @@
+# Prices, context and output: https://www.qubrid.com/models/minimax-m3.1-flash (accessed 2026-12-20).
+# Effort: reasoning_effort = low|medium|high|xhigh|max. Live on api.qubrid.com 2026-12-20: all five accepted; none returns 400.
+# Input: text and images only; no video or files (https://www.qubrid.com/docs/images).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.75
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,21 @@
+# Prices, context and output: https://www.qubrid.com/models/nemotron-3.5-lightning (accessed 2026-12-20).
+# Toggle: reasoning_effort = "none" turns thinking off; leaving it out keeps it on.
+#   Live on api.qubrid.com 2026-12-20: low, medium, high, xhigh and max are accepted but change nothing (three calls each at low, medium and high: low never thought less than high), so they aren't listed.
+# Reasoning text: this deployment returns it in `reasoning`, not `reasoning_content` like this host's other models (live 2026-12-20, normal and streamed).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details, so it is left out rather than set wrong.
+# Cache: repeated prompts are cached (live 2026-12-20: first token of the same 35,000-token prompt after 4.0 to 5.6 s, then 0.4 to 0.5 s), but not reported in usage or discounted, so there is no cached price.
+# top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.12
