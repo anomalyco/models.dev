@@ -1,0 +1,29 @@
+# Effort: reasoning_effort = low|high|max
+# GLM 5.3 Uncensored — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "glm-5.3-uncensored" (https://heabsy.com/models lists it as GLM 5.3 Uncensored).
+# API reference: https://api.heabsy.com/docs
+# Weights: https://huggingface.co/dealignai/GLM-5.3-UNCENSORED-NVFP4 (community build; its card names zai-org/GLM-5.3 as the base).
+# Dates are the base model file's: the build is a relay of third-party weights, so only real deltas are set here.
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.3-uncensored"): context 1,048,576, max output 131,072; $1.575 input, $0.378 cached input, $2.835 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons; disabling is rejected (HTTP 400).
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.575
+cache = { read = 0.378 }
+
+[cost.text.output]
+price = 2.835

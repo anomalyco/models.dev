@@ -1,0 +1,43 @@
+# Qwen3.8 27B served by Heabsy on dedicated GPUs in the EEA (EEA tier, zero data retention).
+# Model ID: requests use model = "qwen38" (https://heabsy.com/models/qwen38, "model id: qwen38").
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38"):
+# max_context_length 1,048,576; max_tokens 32,768; image formats image/png, image/jpeg, image/webp;
+# prices $1.05 input, $0.08 cached input, $3.15 output per 1M tokens (same on https://heabsy.com/models/qwen38).
+# Context: 1,048,576 tokens on this host per the feed, so limit.context is overridden; the base model file lists 262,144.
+# Max output 32,768 per the feed (max_tokens); the base model file lists 131,072, so limit.output is overridden.
+# Modalities: text and the three image formats the feed lists (image input checked live on 2026-10-29).
+# Video is not listed for this endpoint, so the inherited video MIME types are overridden.
+# Effort: reasoning_effort = none|low|medium|xhigh; thinking is off unless reasoning_effort asks for it.
+# Probed live against api.heabsy.com/v1/chat/completions on 2026-11-07 (temperature 0, max_tokens 1000):
+# omitted and none -> 0 reasoning tokens; low/medium/high/xhigh -> reasoning text returned
+# present; chat_template_kwargs.enable_thinking=false and thinking.type=disabled also turn it off.
+# Graded levels from the 2026-10-21 probe (fixed prompt, three runs per level): low 90, medium 95, xhigh 123;
+# high is accepted and folded to xhigh, so it is not listed. Requests with max_tokens < 256 run without thinking.
+# Re-probed on 2026-12-09: same behaviour.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Sampling: the feed's supported_parameters for this entry list temperature, top_p but not top_k, so top_k = false is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 3.15

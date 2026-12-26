@@ -1,0 +1,38 @@
+# Effort: reasoning_effort = none|low|medium|xhigh
+# Qwen3.8 27B Fable — served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "qwen38-fable" (https://heabsy.com/models lists it as Qwen3.8 27B Fable).
+# API reference: https://api.heabsy.com/docs
+# Weights: https://huggingface.co/TeichAI/Qwen3.8-27B-Fable-Distill (community build; its card names Qwen/Qwen3.8-27B as the base).
+# Dates are the base model file's: the build is a relay of third-party weights, so only real deltas are set here.
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38-fable"): context 1,048,576, max output 32,768; $0.1 input, $0.05 cached input, $0.61 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 262,144), so limit.context is overridden.
+# Max output 32,768 on this host (base model file lists 131,072), so limit.output is overridden.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls or with reasoning_effort=none; low|medium|xhigh turn it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+# Sampling: the feed's supported_parameters for this entry list temperature, top_p but not top_k, so top_k = false is set.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Fable"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.61

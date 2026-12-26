@@ -1,0 +1,28 @@
+# Effort: reasoning_effort = low|medium|high
+# GPT OSS 120B — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "gpt-oss-120b" (https://heabsy.com/models lists it as GPT OSS 120B).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gpt-oss-120b"): context 128,000, max output 16,384; $0.7 input, $0.525 cached input, $1.5 output per 1M tokens.
+# Context 128,000 on this host (base model file lists 131,072), so limit.context is overridden.
+# Max output 16,384 on this host (base model file lists 131,072), so limit.output is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons (none and minimal are accepted but still reason), levels as in the openai lab entry.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[limit]
+context = 128_000
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.525 }
+
+[cost.text.output]
+price = 1.5
