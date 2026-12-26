@@ -44,6 +44,7 @@ const searchTrigger = document.getElementById("search-trigger");
 const searchInput = document.getElementById(
   "search-input",
 ) as HTMLInputElement | null;
+const searchClose = document.getElementById("search-close");
 const searchResults = document.getElementById("search-results");
 const searchCount = document.getElementById("search-count");
 const searchEmpty = document.getElementById("search-empty");
@@ -467,6 +468,7 @@ function closestSearchResult(target: EventTarget | null) {
 
 searchTrigger?.addEventListener("click", openSearchModal);
 mobileSearchTrigger?.addEventListener("click", openSearchModal);
+searchClose?.addEventListener("click", closeSearchModal);
 for (const trigger of [searchTrigger, mobileSearchTrigger, mobileMenuTrigger]) {
   trigger?.addEventListener("pointerenter", () => void loadSearchIndex());
   trigger?.addEventListener("focus", () => void loadSearchIndex());
@@ -778,6 +780,8 @@ function copyFromEventTarget(target: EventTarget | null) {
 }
 
 document.addEventListener("pointerdown", (event) => {
+  // A touch may be the start of a scroll, so it copies on click instead.
+  if (event.pointerType !== "mouse") return;
   const copy = copyFromEventTarget(event.target);
   if (!copy) return;
   pointerCopyTimes.set(copy.button, Date.now());
