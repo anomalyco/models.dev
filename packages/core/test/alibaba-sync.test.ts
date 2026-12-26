@@ -65,6 +65,40 @@ test("Alibaba reads implicit and explicit cache rows per band", () => {
   expect(built.cost?.tiers?.[0]?.cache_read).toBe(0.24);
 });
 
+test("Alibaba falls back to thinking_input_token_cache_* only when input_token_cache_* is absent", () => {
+  const thinkingOnly = { model: "mindlab/macaron-v1.1-venti-max", prices: [{
+    range_name: "Default",
+    prices: [
+      row("input_token", "4", null),
+      row("output_token", "20", null),
+      row("input_token_cache", "0.2", null),
+      row("thinking_input_token_cache_read", "0.2", null),
+      row("thinking_input_token_cache_creation_5m", "4", null),
+      row("thinking_input_token_cache_creation_1h", "8", null),
+    ],
+  }] } as AlibabaModel;
+  expect(flatPrice(thinkingOnly)).toEqual({
+    input: 4, output: 20, cacheRead: 0.2, explicitRead: 0.2, explicitWrite: { "5m": 4, "1h": 8 }, bands: [],
+  });
+
+  const bothPresent = { model: "qwen-plus", prices: [{
+    range_name: "Default",
+    prices: [
+      row("input_token", "0.4"),
+      row("output_token", "1.2"),
+      row("input_token_cache_read", "0.04"),
+      row("input_token_cache_creation_5m", "0.5"),
+      row("input_token_cache_creation_1h", "0.8"),
+      row("thinking_input_token_cache_read", "0.09"),
+      row("thinking_input_token_cache_creation_5m", "0.9"),
+      row("thinking_input_token_cache_creation_1h", "1.6"),
+    ],
+  }] } as AlibabaModel;
+  expect(flatPrice(bothPresent)).toEqual({
+    input: 0.4, output: 1.2, explicitRead: 0.04, explicitWrite: { "5m": 0.5, "1h": 0.8 }, bands: [],
+  });
+});
+
 test("Alibaba patches only the explicit cache keys the file has", () => {
   const price: AlibabaPrice = { input: 1.5, output: 4.5, explicitRead: 0.075, explicitWrite: { "5m": 1.875, "1h": 3 }, bands: [{ above: 256_000, input: 2, output: 6, explicitRead: 0.2, explicitWrite: { "5m": 2.5 } }] };
   const set = explicitCacheV2Set(price);
