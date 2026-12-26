@@ -456,6 +456,7 @@ export type ModelFamily =
   | "omnivoice"
   | "openchat"
   | "opengvlab"
+  | "openjev"
   | "orion-plus"
   | "orion-pro"
   | "ornith"

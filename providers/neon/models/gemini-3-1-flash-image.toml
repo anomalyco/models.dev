@@ -1,0 +1,33 @@
+# Catalog and cost: https://neon.com/models.json gemini-3-1-flash-image (USD / 1M tokens, accessed 2026-12-25).
+# APIs: Gemini generateContent and Chat Completions; AI SDK generateImage() is not supported on Neon AI Gateway
+# (https://neon.com/docs/ai-gateway/recipes/image-generation, accessed 2026-12-25).
+# Thinking: thinkingLevel minimal|high, matching providers/google and the Databricks host entry for this model.
+# Tools and structured outputs are not supported (lab file; Databricks host entry).
+# Cache: Neon publishes no cache_read price and Google does not cache prompts for this image model, so cache = false.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.1-flash-image"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "high"] }
+structured_output = false
+cache = false
+
+[api.generate-content]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 3
+
+[cost.image.output]
+price = 60

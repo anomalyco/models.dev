@@ -1,0 +1,24 @@
+# Catalog and cost: https://neon.com/models.json typesafeai-jev-1-14-0 (USD / 1M input tokens, accessed 2026-12-25).
+# Limit: Neon's decisions docs list a 65,536-token context window (the lab file says 64,000)
+# (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-25).
+# API: System One body on /typesafe/v1/systemone; @ai-sdk/typesafe-ai appends /systemone to base_url.
+# Image requests need the TypeSafe-Danger-Zone-Images: true header (https://neon.com/docs/ai-gateway/decisions).
+schema = 2
+v2_only = true
+base_model = "typesafe/jev-1.14.0"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 65_536
+
+[api.systemone]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0
