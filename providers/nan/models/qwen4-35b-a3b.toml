@@ -1,0 +1,22 @@
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
+# Text + image input on this host, 262K context, 65,536 max answer. Included in
+# NaN memberships like gemma4 and qwen3.6. Reasons by default;
+# reasoning_effort none turns it off.
+# Pricing: not listed. Credit rates are at https://cloud.nan.builders/tokens
+# (behind login).
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
