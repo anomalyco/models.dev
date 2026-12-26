@@ -420,9 +420,14 @@ test("Munito keeps documented input formats the feed omits", () => {
 });
 
 test("Munito does not report a catalogued feed model as missing", () => {
-  const models = munito.parseModels({ data: [row("qwen/qwen3.8-27b"), row("newlab/unknown-chat")] });
+  const models = munito.parseModels({
+    data: [row("qwen/qwen3.8-27b"), row("deepseek-ai/deepseek-v4-flash"), row("newlab/unknown-chat")],
+  });
+  const context = { existing: () => undefined, authored: () => undefined };
   expect(munito.missingModelID?.(models[0]!)).toBeUndefined();
-  expect(munito.missingModelID?.(models[1]!)).toBe("newlab/unknown-chat");
+  expect(munito.missingModelID?.(models[1]!)).toBeUndefined();
+  expect(munito.translateModel(models[1]!, context)).toBeUndefined();
+  expect(munito.missingModelID?.(models[2]!)).toBe("newlab/unknown-chat");
 });
 
 test("Munito keeps a generic kind for a modality without MIME formats", () => {

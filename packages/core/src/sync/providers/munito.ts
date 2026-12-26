@@ -38,10 +38,10 @@ const INFERENCE_BASES = {
 // A new ID without an entry here is reported as a missing model instead of being guessed.
 // The locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
 // kolibri-1, retired 2026-12-10; qwen4-35b-a3b, molmo3-4b and mechvl-4b-rl, retired
-// 2026-12-22) are retained with `status = "deprecated"` for v1 compatibility.
+// 2026-12-22; deepseek-v4-flash, replaced by an alias of deepseek-v4.1-flash-1214 on
+// 2026-12-26) are retained with `status = "deprecated"` for v1 compatibility.
 // Gemma 4 12B is audio-only on this host (https://docs.munito.ai/features/vision).
 const BASE_MODELS: Record<string, string> = {
-  "deepseek-ai/deepseek-v4-flash": "deepseek/deepseek-v4-flash-0731",
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-ai/deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "google/gemma-4-12b": "google/gemma-4-12b-it",
@@ -58,15 +58,12 @@ const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
 const BETA_MODELS = new Set<string>();
 // Deprecated status the feed does not carry (https://docs.munito.ai/changelog,
 // https://docs.munito.ai/deprecations):
-// - DeepSeek-V4-Flash deprecated 2026-12-12, aliasing V4.1-Flash-1214 from
-//   2026-12-26 and billing at the old prices until 2027-01-08;
 // - GLM-5.3-Flash deprecated 2026-12-15, aliasing V4.1-Flash-1214 from
 //   2026-12-29 and billing at the old prices until 2027-01-11;
 // - DeepSeek-V4.1-Flash-1017, Inkling 2 Mini and Gemma 4 12B deprecated
 //   2026-12-22, aliasing V4.1-Flash-1214 from 2027-01-05 and billing at their
 //   old prices until 2027-01-18.
 const DEPRECATED_MODELS = new Set([
-  "deepseek-ai/deepseek-v4-flash",
   "zai-org/glm-5.3-flash",
   "deepseek-ai/deepseek-v4.1-flash-1017",
   "thinkingmachines/inkling-2-mini",
@@ -109,10 +106,6 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
     "# The model page (https://docs.munito.ai/models/munito-deepseek-v4-1-flash-1017-abliterated) documents Responses and",
     "# Anthropic Messages, the 943,718-token maximum output, and paid-tier-only GA access",
     "# (open to all orgs with credits since 2026-12-21: https://docs.munito.ai/changelog).",
-  ],
-  "deepseek-ai/deepseek-v4-flash": [
-    "# Deprecated 2026-12-12 (https://docs.munito.ai/changelog); from 2026-12-26 the ID aliases",
-    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-08.",
   ],
   "zai-org/glm-5.3-flash": [
     "# Deprecated 2026-12-15 (https://docs.munito.ai/changelog); from 2026-12-29 the ID aliases",
