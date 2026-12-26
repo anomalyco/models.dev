@@ -78,3 +78,10 @@ cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.281
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }
