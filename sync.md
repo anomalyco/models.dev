@@ -17,6 +17,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync closerouter` syncs CloseRouter prices and limits for existing models.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
@@ -740,6 +741,18 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Reasoning follows the feed's `thinking` flag: an explicit `false` clears reasoning support, and a silent value keeps the authored value. A reasoner on this host is always-on with no caller control; an authored `[]` is kept and a new reasoner gets `reasoning_options = []`.
 - Input modalities are the lab's MIME list filtered to the kinds RouteLLM accepts, so a narrower RouteLLM surface does not widen the model or fall back to generic `image`. An authored MIME list (its order, variants and any narrower MIME set) survives when it covers the same accepted kinds; otherwise the lab's accepted MIME list replaces it.
 - Local models absent from the feed are retained and reported for manual lifecycle review (`deleteMissing: false`): the feed is public and unauthenticated, so one response that drops a served model must not delete its file. A feed row with no lab metadata and no local file is returned from `missingModelID` so the issue flow can author its lab definition instead of the sync inventing dates or weights. An empty feed fails the run.
+
+## CloseRouter Notes
+
+CloseRouter is implemented in `packages/core/src/sync/providers/closerouter.ts`.
+
+- Run it with `bun models:sync closerouter` or `bun closerouter:sync`.
+- Source endpoint: `https://closerouter.dev/v1/public/models`; no auth required. Prices are USD per 1M tokens.
+- Prices are for the default Auto: Cheap routing, the cheapest route available at that moment. They change when that route changes. Other routing modes and pinned providers can cost more, and some routes have a small minimum charge per request that the schema can't express.
+- Existing files only: input, output and cache read prices, context tiers, cache write prices per TTL on files with explicit caching, and context/output limits. A limit at or above the lab's is inherited, never written.
+- Reasoning controls, modalities, cache kinds, API tables and headers are hand-authored and preserved.
+- New models are not created and don't open issues. Models missing from the catalog are retained and reported (`deleteMissing: false`), since a model leaves the catalog while it has no working route.
+- A malformed price, a duplicate ID or an empty catalog fails before any file is written.
 
 ## Entrim Notes
 

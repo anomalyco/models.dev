@@ -1,0 +1,34 @@
+# Prices and limits: synced from https://closerouter.dev/v1/public/models, for the default Auto: Cheap routing.
+# Not modeled: some routes have a small minimum charge per request.
+# Modalities and APIs: the same catalog (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/zhipuai/models/glm-5.3-flash.toml.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[limit]
+output = 128000
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.01125
+cache = { read = 0.01125 }
+
+[cost.text.output]
+price = 0.01125
