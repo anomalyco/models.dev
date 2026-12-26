@@ -1,0 +1,22 @@
+# Prices: https://you.com/product/inference-router/models (accessed 2026-12-09)
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# Amazon's levels (low/medium/high/xhigh/max); none disables thinking (0 reasoning tokens), and minimal is rejected (400). Tested live 2026-12-09.
+# Context: GET https://api.you.com/v1/models reports context_size = max_input_tokens = 1000000 for ergo-1.0 (checked 2026-12-09), below the lab's 1048576.
+# Snapshot: You.com's model page (https://you.com/product/inference-router/models/ergo-1.0) lists release Dec 1, 2026, matching this base_model.
+# Cache: automatic prefix caching, no markers; a repeated ~13k-token prompt returned usage.prompt_tokens_details.cached_tokens on the next request (tested live 2026-12-09).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3
