@@ -41,6 +41,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Oathbreaker DeepSeek V4.1 Flash 1214 Abliterated"
 description = "DeepSeek V4.1 Flash 1214 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
+last_updated = "2026-12-25"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

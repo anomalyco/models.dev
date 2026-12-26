@@ -50,6 +50,7 @@ name = "Oathbreaker DeepSeek V4.1 Flash Abliterated Fast"
 description = "DeepSeek V4.1 Flash 1017 Abliterated on a separate Oathbreaker serving route, through its OpenAI-compatible Chat Completions API"
 open_weights = false
 release_date = "2026-11-16"
+last_updated = "2026-12-25"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
