@@ -1,11 +1,14 @@
 # Toggle: reasoning_effort = "none" switches thinking off; any other value (or omitting it) leaves it on. The gateway also maps
 #   reasoning.enabled = false and thinking.type = "disabled" onto the same switch, but reasoning_effort is the canonical field.
 # Effort: reasoning_effort = low|high|max, forwarded to the host unchanged (DeepSeek maps xhigh -> high, so it is not listed).
-# Prices and limits: https://inferenceapis.com/pricing and https://inferenceapis.com/models (accessed 2026-10-21)
+# Prices and limits: https://inferenceapis.com/pricing and https://inferenceapis.com/models (accessed 2026-12-24)
+# Cache: implicit, automatic cached-input billing (https://inferenceapis.com/pricing); exact prices from GET https://api.inferenceapis.com/v1/models;
+#   cached reads observed in usage.prompt_tokens_details.cached_tokens (2026-12-24)
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 
 [limit]
@@ -15,8 +18,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.4
-cache = { read = 0.01 }
+price = 0.13
+cache = { read = 0.004 }
 
 [cost.text.output]
-price = 1.6
+price = 0.39

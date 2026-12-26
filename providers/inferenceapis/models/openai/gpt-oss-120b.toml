@@ -1,13 +1,17 @@
-# Prices and limits: https://inferenceapis.com/pricing and https://inferenceapis.com/models (accessed 2026-10-21)
+# Prices and limits: https://inferenceapis.com/pricing and https://inferenceapis.com/models (accessed 2026-12-24)
 # Thinking cannot be disabled on this model; reasoning_effort = "low" is the minimum.
+# Cache: implicit, automatic cached-input billing (https://inferenceapis.com/pricing); exact prices from GET https://api.inferenceapis.com/v1/models;
+#   cached reads observed in usage.prompt_tokens_details.cached_tokens (2026-12-24)
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.2
+price = 0.05
+cache = { read = 0.025 }
 
 [cost.text.output]
-price = 0.8
+price = 0.22
