@@ -7,6 +7,10 @@ description = "Kimi multimodal agent model for visual understanding, coding, and
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+temperature = true
+
+[limit]
+output = 65_535
 
 [api.chat-completions]
 
@@ -17,8 +21,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4 }
+price = 2
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 20
+price = 10
