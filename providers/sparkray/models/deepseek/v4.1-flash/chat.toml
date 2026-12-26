@@ -1,0 +1,17 @@
+# Pricing & model metadata: https://sparkray.ai/models/deepseek-v4-1-flash and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (follows first-party DeepSeek V4 controls and providers/tokenharbor/models/deepseek-v4.1-flash.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.091
+cache = { read = 0.0026 }
+
+[cost.text.output]
+price = 0.364

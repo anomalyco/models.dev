@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/gemini-3-5-flash-lite and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = minimal|low|medium|high (follows providers/google/models/gemini-3.5-flash-lite.toml and providers/openrouter/models/google/gemini-3.5-flash-lite.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 1.25

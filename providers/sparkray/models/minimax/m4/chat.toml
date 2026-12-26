@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/minimax-m4 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|medium|high|xhigh|max (follows providers/minimax/models/MiniMax-M4.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.768
+cache = { read = 0.048 }
+
+[cost.text.output]
+price = 2.976

@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/mistral-5-nano and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|high|max (follows providers/mistral/models/mistral-5-nano.toml and providers/openrouter/models/mistralai/mistral-5-nano.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "mistral/mistral-5-nano"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.0085 }
+
+[cost.text.output]
+price = 0.2

@@ -1,0 +1,17 @@
+# Pricing & model metadata: https://sparkray.ai/models/glm-5-2 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max (follows providers/zhipuai/models/glm-5.2.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.2425
+cache = { read = 0.217 }
+
+[cost.text.output]
+price = 4.0425

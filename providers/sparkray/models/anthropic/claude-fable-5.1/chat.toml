@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/claude-fable-5-1 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|medium|high|xhigh|max (adaptive thinking always on, no toggle; follows providers/anthropic/models/claude-fable-5-1.toml and providers/openrouter/models/anthropic/claude-fable-5.1.toml).
+# Cache: explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates; no per-host breakpoint/TTL overrides are documented).
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 9
+cache = { read = 0.225, write = 11.25 }
+
+[cost.text.output]
+price = 45

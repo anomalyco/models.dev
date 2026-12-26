@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/claude-sonnet-4-5 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Toggle: thinking.type = enabled|disabled (follows providers/openrouter/models/anthropic/claude-sonnet-4.5.toml).
+# Cache: explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates; no per-host breakpoint/TTL overrides are documented).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 2.7
+cache = { read = 0.27, write = 3.3 }
+
+[cost.text.output]
+price = 13.5

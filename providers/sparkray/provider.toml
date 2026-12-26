@@ -1,0 +1,12 @@
+# SparkRay is an OpenAI- and Anthropic-compatible multi-model API (text, image, video, audio).
+# Docs: https://sparkray.ai/docs/openai-compatible (accessed 2026-12-26)
+# Live public catalog & USD pricing: https://sparkray.ai/api/agent and https://sparkray.ai/models (accessed 2026-12-26)
+# Hand-authored, no sync module: GET https://api.sparkray.ai/v1/models requires an API key,
+# while https://sparkray.ai/api/agent publishes live USD token rates without full per-API
+# reasoning control metadata.
+name = "SparkRay"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.sparkray.ai/v1"
+env = ["SPARKRAY_API_KEY"]
+doc = "https://sparkray.ai/docs/openai-compatible"

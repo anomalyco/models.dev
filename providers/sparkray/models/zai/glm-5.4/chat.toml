@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/glm-5-4 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|high|max (follows providers/zhipuai/models/glm-5.4.toml and providers/openrouter/models/z-ai/glm-5.4.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.559712
+cache = { read = 0.289696 }
+
+[cost.text.output]
+price = 4.901952
