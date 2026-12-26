@@ -12,6 +12,9 @@ cache = { implicit = true }
 temperature = false
 top_p = false
 
+[limit]
+input = 1_050_000
+
 [api.chat-completions]
 
 [cost.text.input]
@@ -20,3 +23,4 @@ cache = { read = 0.211, write = 2.11 }
 
 [cost.text.output]
 price = 10.55
+reasoning = 10.55

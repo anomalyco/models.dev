@@ -12,6 +12,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync ppq` syncs only PPQ.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
@@ -782,3 +783,12 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## PPQ Notes
+
+PPQ is implemented in `packages/core/src/sync/providers/ppq.ts`.
+
+- Run it with `bun models:sync ppq` or `bun ppq:sync`. Source: the public `https://api.ppq.ai/v1/models` endpoint (override with `PPQ_MODELS_URL`); no API key or workflow secret is needed.
+- Prices are already USD per 1M tokens. `-1` and `null` prices are sentinels and are skipped; `0` is kept.
+- `supported_parameters` is authoritative for `temperature`, `top_p`, `top_k`, `reasoning`, `tool_call` and `structured_output`. PPQ publishes no effort levels, so `reasoning_options` is always preserved from the file.
+- IDs resolve to lab files by full ID, then dot-to-dash, then the slash-less slug (unique suffix match). IDs without a lab file are skipped (`skipCreates`) and reported as missing-model issues.

@@ -9,6 +9,9 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+input = 1_000_000
+
 [api.chat-completions]
 
 [cost.text.input]
@@ -17,3 +20,4 @@ cache = { read = 0.1055, write = 2.6375 }
 
 [cost.text.output]
 price = 10.55
+reasoning = 10.55
