@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
+import { onboardNebius } from "./nebius-onboarding.js";
 
 // Token Factory's public catalog, no key. Each model lists one or more flavors (serving tiers), each with its own model ID
 // and prices.
@@ -20,7 +21,10 @@ export const NebiusFlavor = z.object({
 export const NebiusModel = z.object({
   name: z.string(),
   flavors: z.array(NebiusFlavor),
-}).passthrough();
+}).passthrough().transform((model) => ({
+  ...model,
+  flavors: model.flavors.map((flavor) => ({ ...flavor, catalog_status: model.status })),
+}));
 
 export type NebiusFlavor = z.infer<typeof NebiusFlavor>;
 
@@ -41,15 +45,19 @@ export const nebius = {
   id: "nebius",
   name: "Nebius Token Factory",
   modelsDir: "providers/nebius/models",
-  // New models need hand-written controls and limits, so they're reported instead of created.
-  skipCreates: true,
+  // New files use only the controls checked by onboardNebius. Unresolved IDs still get issues.
+  inheritPredecessorCapabilities: false,
+  missingModelID(flavor) {
+    if (!("model_id" in flavor) || flavor.deprecated || flavor.external_provider) return undefined;
+    return flavor.model_id;
+  },
   deleteMissing: false,
   sourceID(flavor) {
     return flavor.deprecated === true || flavor.external_provider === true ? undefined : flavor.model_id;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
-    return [`${ids.length} Token Factory models have no local file: ${ids.map((id) => `\`${id}\``).join(", ")}`];
+    return [`Review lab identity, API support and reasoning controls for ${ids.length} unlisted Token Factory models — ${ids.map((id) => `\`${id}\``).join(", ")}`];
   },
   missingNotice(paths) {
     if (paths.length === 0) return [];
@@ -70,6 +78,8 @@ export const nebius = {
   },
   translateModel(flavor, context) {
     if (flavor.deprecated === true || flavor.external_provider === true) return undefined;
+    // Only propose files that are missing from the raw v2 catalog.
+    if (context.v2 && context.v2(flavor.model_id) === undefined) return onboardNebius(flavor, context);
     const authored = context.authored(flavor.model_id);
     if (authored === undefined) return undefined;
     return { id: flavor.model_id, model: buildNebiusModel(flavor, authored) };

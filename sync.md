@@ -97,6 +97,10 @@ Pioneer and Ofox track remote-only chat models as missing-model issues. Their AP
 
 Ollama Cloud tracks every remote-only ID from its public `/v1/models` endpoint as a missing-model issue. Existing provider TOMLs and entries absent from the endpoint are preserved because the inventory does not provide enough metadata to author complete entries or determine removals safely.
 
+Nebius Token Factory can propose a new reasoning model in the regular provider sync PR in two cases. A `-fast` tier needs a matching standard entry for the same lab model. A minor version such as `GLM-5.4` needs both the preceding Nebius entry and matching effort levels in the new model's first-party provider file. Both paths require an active [catalog](https://tokenfactory.nebius.com/api/public/models_info) entry, an exact lab file, compatible text or image inputs, tools and Responses API support. Prices and context come from the new flavor. The output limit comes from the lab.
+
+These additions require review under the sync's reasoning rules. Unresolved IDs stay on the missing-model issue path. To preview both outcomes without writing catalog files or opening issues, run `bun models:sync nebius --dry-run --open-issues`.
+
 NVIDIA tracks remote-only IDs from its public `/v1/models` endpoint as missing-model issues, but only those the public catalog page (`https://build.nvidia.com/models.md`) also lists: the endpoint alone keeps retired IDs and omits live ones (see `providers/nvidia/provider.toml`). Existing provider TOMLs and entries absent from the endpoint are preserved.
 
 OpenAI also sets `trackMissingModels: false`: `/v1/models` is scoped to the automation account and mixes public models with legacy, internal experiment, dated snapshot, and non-catalog IDs without lifecycle metadata. Existing OpenAI TOMLs are still preserved by the availability sync.
