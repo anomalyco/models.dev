@@ -1,0 +1,27 @@
+schema = 2
+name = "Mistral Nemo Instruct 2407 TEE"
+description = "Mistral model for multilingual chat, reasoning, and tool-assisted workflows"
+family = "mistral-nemo"
+open_weights = true
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.03
