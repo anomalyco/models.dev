@@ -1,0 +1,23 @@
+# Source: https://api.outrcore.com/v1/models and https://api.outrcore.com/v1/pricing
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+name = "Inkling 2 Mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.5
