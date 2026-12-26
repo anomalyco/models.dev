@@ -1,3 +1,4 @@
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Haiku 4.5"
 description = "Fast Claude model for responsive assistance, classification, and lightweight agents"
@@ -13,6 +14,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+citations = true
 temperature = true
 top_p = true
 top_k = true
