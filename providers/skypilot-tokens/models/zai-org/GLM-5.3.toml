@@ -1,0 +1,28 @@
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
+# Effort: reasoning_effort = low|high|max. Thinking cannot be turned off on this model.
+# Text only: a request with an image part returns HTTP 400.
+# Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
+# later turns, every effort level below, a prompt over 160k tokens, and cached_tokens reported on
+# follow-up turns with no cache markers sent. A strict json_schema response_format with a string
+# pattern was honored on 2026-12-18.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.156 }
+
+[cost.text.output]
+price = 2.64

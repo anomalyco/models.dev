@@ -1,0 +1,6 @@
+name = "SkyPilot Tokens"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SKYPILOT_TOKENS_API_KEY"]
+api = "https://tokens.skypilot.ai/v1"
+doc = "https://tokens.skypilot.ai/opencode.md"

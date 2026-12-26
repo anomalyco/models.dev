@@ -1,0 +1,34 @@
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
+# Effort: reasoning_effort = none|low|high|max. none turns thinking off (0 reasoning tokens on a direct request, 2026-12-18).
+# Input: text and image (jpeg, png, gif, webp). Video parts are not accepted. HEIC and HEIF image
+# parts returned 400 (live 2026-12-22). BMP is not listed: it was read on one request, but the
+# host does not guarantee it.
+# Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
+# later turns, every effort level below, a prompt over 160k tokens, and cached_tokens reported on
+# follow-up turns with no cache markers sent. A strict json_schema response_format with a string
+# pattern was honored on 2026-12-18.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 6
