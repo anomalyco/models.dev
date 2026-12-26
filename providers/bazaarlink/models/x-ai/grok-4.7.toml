@@ -1,0 +1,29 @@
+# Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
+# Modalities / parameters: https://bazaarlink.ai/api/models/x-ai-grok-4.7.
+# Reasoning levels and structured outputs: providers/xai/models/grok-4.7.toml (the lab's own API).
+# Effort: reasoning_effort = low|medium|high|xhigh on POST /v1/chat/completions (BazaarLink passes it through to the serving model).
+# Long-context tier: BazaarLink bills it for prompts strictly above the threshold (gt); a tier field left out (e.g. cache) keeps the base price.
+# Tier prices (cache included where listed) as published on the model page: https://bazaarlink.ai/models/x-ai-grok-4.7.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 4
+cache = { read = 1 }
+
+[cost.text.output]
+price = 6
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 12
