@@ -1,0 +1,30 @@
+# Lab entry for Venice's own model, taken from providers/venice/models/venice-uncensored-1-2.toml (Venice is the first-party host).
+# Sampling: Venice's chat completions API takes temperature, top_p and top_k (https://docs.venice.ai/api-reference/endpoint/chat/completions).
+# Weights: Venice's model page (https://docs.venice.ai/models/venice-uncensored-1-2) names cognitivecomputations/Dolphin-Mistral-24B-Venice-Edition,
+# now at dphn/Dolphin-Mistral-24B-Venice-Edition after the org rename.
+schema = 2
+name = "Venice Uncensored 1.2"
+description = "Multimodal model for analyzing text, images, documents, and rich media"
+family = "venice"
+open_weights = true
+release_date = "2026-04-01"
+last_updated = "2026-06-11"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 128_000
+output = 8_192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/dphn/Dolphin-Mistral-24B-Venice-Edition"

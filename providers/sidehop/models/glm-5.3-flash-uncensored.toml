@@ -1,0 +1,33 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.12, output 0.4,
+# context_length 262,144.
+# Identity: GLM-5.3-Flash with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
+# Weights: Sidehop names no published checkpoint for this variant, so open_weights = false.
+# Effort: reasoning_effort = low|high|max on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: low 687, high 1,435, max over
+# 3,500. none is accepted but does not reliably turn reasoning off, so it is not listed.
+# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
+# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (no top_k).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash Uncensored"
+description = "GLM-5.3-Flash with refusals removed from the weights, for authorised security work, red-teaming and fiction"
+open_weights = false
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.4

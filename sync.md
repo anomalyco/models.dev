@@ -24,6 +24,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync sidehop` syncs Sidehop prices and context windows for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -578,6 +579,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Required auth: `OPENAI_API_KEY` from an automation account with access to the full first-party catalog.
 - The endpoint is used only to monitor catalog availability. Existing TOMLs are preserved byte-for-byte, including models absent from the response, because model access can be scoped to the API project.
 - Fine-tuned and customer-owned models are excluded. Unknown first-party models are ignored because the endpoint does not provide enough lifecycle or visibility metadata to distinguish public catalog additions.
+
+## Sidehop Notes
+
+- Sidehop is implemented in `packages/core/src/sync/providers/sidehop.ts`.
+- Source endpoint: the public `https://api.sidehop.com/v1/models` (no API key).
+- The sync owns input and output prices (stated in USD per 1M tokens) and the context window, which it writes only when it differs from the base model's.
+- Reasoning controls, output limits, tool details, names and `open_weights` stay hand-authored: the endpoint doesn't state them, and the reasoning controls come from the live probes in each file's header.
+- New models go through the missing-model issue flow. Models missing from a response are kept and reported for review.
 
 ## Respan Notes
 

@@ -1,0 +1,28 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.81, output 4.01,
+# context_length 1,048,576; also listed on https://sidehop.com/models/.
+# Structured output: response_format json_schema is listed for this model in /v1/models and documented at
+# https://sidehop.com/docs/api/chat-completions/.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 748, high 1,124, max
+# over 1,500. none turns reasoning off.
+# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
+# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (temperature and top_p are accepted, unlike on the lab's own API).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.81
+
+[cost.text.output]
+price = 4.01

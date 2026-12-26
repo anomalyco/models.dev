@@ -1,0 +1,6 @@
+name = "Sidehop"
+env = ["SIDEHOP_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.sidehop.com/v1"
+doc = "https://sidehop.com/docs/"
