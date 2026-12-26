@@ -97,6 +97,7 @@ import { volcengine } from "./providers/volcengine.js";
 import { waferAi } from "./providers/wafer.ai.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
+import { xapikey } from "./providers/x-apikey.js";
 
 const ExistingModelType = AuthoredModelShape.partial()
   .extend({
@@ -166,7 +167,7 @@ export interface SyncProvider<SourceModel> {
   /** Notices about the source list as a whole, such as a model the module expects but the source lacks. */
   sourceNotices?(models: SourceModel[]): string[];
   fetchModels(): Promise<unknown>;
-  parseModels(raw: unknown): SourceModel[];
+  parseModels(raw: unknown, existingCount?: number): SourceModel[];
   translateModel(
     model: SourceModel,
     context: {
@@ -321,6 +322,7 @@ export const providers: {
   "wafer.ai": SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
+  "x-apikey": SyncProvider<any>;
 } = {
   abacus,
   aiand,
@@ -401,6 +403,7 @@ export const providers: {
   "wafer.ai": waferAi,
   wandb,
   xai,
+  "x-apikey": xapikey,
 };
 
 export const groups = {
@@ -433,6 +436,7 @@ export const groups = {
     "respan",
     "trustedrouter",
     "vercel",
+    "x-apikey",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
   direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
@@ -462,7 +466,7 @@ export async function syncProvider<SourceModel>(
   const existingState = await readExisting(provider.modelsDir, npm);
   const { models: existing, brokenSymlinks } = existingState;
   let { modelMetadata } = existingState;
-  const sourceModels = provider.parseModels(await provider.fetchModels());
+  const sourceModels = provider.parseModels(await provider.fetchModels(), existing.size);
   const desired = new Map<string, {
     model: z.infer<typeof SyncedAuthoredModel>;
     header: string;
