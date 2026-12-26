@@ -1,0 +1,15 @@
+schema = 2
+base_model = "tencent/hy4.1-flash"
+name = "Hy4.1 Flash TEE"
+description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6
