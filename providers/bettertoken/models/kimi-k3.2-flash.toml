@@ -1,0 +1,37 @@
+# Prices from https://bettertoken.ai/api/pricing, checked 2026-12-24. USD per 1M tokens.
+# Host setup & capabilities doc: https://docs.bettertoken.ai/en/model-updates/kimi-k3-2-flash
+# OpenAI-compatible Chat Completions: POST https://bettertoken.ai/v1/chat/completions
+# BetterToken currently accepts text and image inputs on this route (video input is not enabled).
+# Reasoning: effort = ["low", "high", "max"] per Kimi Code model docs; BetterToken gateway injects default
+#   reasoning_effort = "max" when omitted (documented at https://docs.bettertoken.ai/en/model-updates/kimi-k3-2-flash
+#   and live-verified on https://bettertoken.ai/v1/chat/completions on 2026-12-24).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
+]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.204
+cache = { read = 0.00408 }
+
+[cost.text.output]
+price = 0.816
