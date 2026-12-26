@@ -1,0 +1,8 @@
+# Availability and limits: https://moreunix.com/docs
+# Moreunix AI sells subscription plans, not per-token prices, so cost is intentionally omitted.
+# Reasoning probed on Chat Completions 2026-12-06: no reasoning returned for default, none, low or high.
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = false }
