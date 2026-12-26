@@ -11,11 +11,12 @@
 # 393216 max output); limit.output is cap-1 on purpose: the Umans API 400s
 # max_tokens >= max_completion_tokens (393216), so 393215 is the largest
 # value that serves (its advertised `recommended_max_tokens`).
-# Since 2026-10-20 this id serves the 1017 weights: the live card lists
-# base_model DeepSeek-V4.1-Flash-1017 (lifecycle update "1017"), so it links to
-# that lab and keeps its display name (checked 2026-10-21).
+# Since 2026-12-16 this id serves the 1214 weights (it served 1017 from
+# 2026-10-20): the live card lists base_model DeepSeek-V4.1-Flash-1214
+# (lifecycle update "1214"), so it links to that lab and keeps its display
+# name (checked 2026-12-25).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash"
 
 [capabilities]
