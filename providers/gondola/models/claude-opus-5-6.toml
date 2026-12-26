@@ -1,7 +1,6 @@
-# Price: 75% of Venice's list price in providers/venice/models/claude-opus-5-6.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
-# Input formats: the lab's list for this model. PDF is left out.
+# Input formats: the lab's image list. PDF input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "anthropic/claude-opus-5-6"
 
@@ -16,8 +15,8 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targe
 prompt_cache_key = true
 
 [cost.text.input]
-price = 3
-cache = { read = 0.15, write = 3.75 }
+price = 1.632
+cache = { read = 0.0816, write = 2.04 }
 
 [cost.text.output]
-price = 15
+price = 8.16

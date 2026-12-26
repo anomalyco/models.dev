@@ -1,7 +1,6 @@
-# Price: 75% of Venice's list price in providers/venice/models/z-ai-glm-5-4.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
-# Input formats: the common image formats. Venice only says `image`.
+# Input formats: the lab's image list. PDF and video input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -16,8 +15,8 @@ cache = { implicit = true }
 prompt_cache_key = true
 
 [cost.text.input]
-price = 1.05
-cache = { read = 0.195 }
+price = 0.5712
+cache = { read = 0.10608 }
 
 [cost.text.output]
-price = 3.3
+price = 1.7952

@@ -1,8 +1,7 @@
-# Price: 75% of Venice's list price in providers/venice/models/gemini-4-neon.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
-# Input formats: the lab's list for this model. PDF is left out.
+# Input formats: the lab's image list. PDF input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "google/gemini-4-neon"
 
@@ -19,8 +18,8 @@ cache = { implicit = true }
 context = 1_000_000
 
 [cost.text.input]
-price = 2.8125
-cache = { read = 0.140625 }
+price = 1.53
+cache = { read = 0.0765 }
 
 [cost.text.output]
-price = 14.0625
+price = 7.65

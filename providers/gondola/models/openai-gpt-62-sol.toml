@@ -1,8 +1,9 @@
-# Price: 75% of Venice's list price in providers/venice/models/openai-gpt-62-sol.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Long-context prices: that list has none. They keep Venice's multiple of the base price.
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
-# Input formats: the lab's list for this model. PDF is left out.
+# Input formats: the lab's image list. PDF input is left out: /v1/models doesn't list it.
+# Freeform: left out. Venice's /chat/completions rejects custom tools (probe noted in providers/venice/models/openai-gpt-6-luna.toml).
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
@@ -19,17 +20,17 @@ cache = { implicit = true }
 context = 1_000_000
 
 [cost.text.input]
-price = 1.5
-cache = { read = 0.075, write = 1.875 }
+price = 0.816
+cache = { read = 0.0408, write = 1.02 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 3
-cache = { read = 0.15, write = 3.75 }
+price = 1.632
+cache = { read = 0.0816, write = 2.04 }
 
 [cost.text.output]
-price = 7.5
+price = 4.08
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 11.25
+price = 6.12

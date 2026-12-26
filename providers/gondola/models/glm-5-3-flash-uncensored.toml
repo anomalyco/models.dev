@@ -1,8 +1,7 @@
-# Price: 75% of Venice's list price in providers/venice/models/glm-5-3-flash-uncensored.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
-# Input formats: the common image formats. Venice only says `image`.
+# Input formats: the lab's image list. PDF and video input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
@@ -18,8 +17,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.061875
-cache = { read = 0.012375 }
+price = 0.03366
+cache = { read = 0.006732 }
 
 [cost.text.output]
-price = 0.20625
+price = 0.1122

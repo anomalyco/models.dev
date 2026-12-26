@@ -1,15 +1,14 @@
-# Price: 75% of Venice's list price in providers/venice/models/obliteratus-kimi-k3-1-pro.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
 # Reasoning levels are copied from providers/venice. Venice serves these requests.
 # Cache: /v1/models lists a cached input price for this model.
-# Input formats: the common image formats. Venice only says `image`.
+# Input formats: the lab's image list. Video input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Obliteratus Kimi K3.1 Pro"
 description = "Kimi K3.1 Pro modified to refuse far less"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
@@ -25,8 +24,8 @@ output = 131_072
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 0.408
+cache = { read = 0.0408 }
 
 [cost.text.output]
-price = 3.75
+price = 2.04

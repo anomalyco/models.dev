@@ -1,4 +1,3 @@
-# Prices move during the day, so the model files hold a weekly median. It is refreshed monthly.
 name = "Gondola"
 env = ["GONDOLA_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

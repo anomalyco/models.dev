@@ -1,5 +1,5 @@
-# Price: 75% of Venice's list price in providers/venice/models/grok-4-7.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Long-context prices: that list has none. They keep Venice's multiple of the base price.
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
 schema = 2
 base_model = "xai/grok-4.7"
@@ -14,17 +14,17 @@ prompt_cache_key = true
 output = 131_072
 
 [cost.text.input]
-price = 1.7025
-cache = { read = 0.4275 }
+price = 0.92616
+cache = { read = 0.23256 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 200_000 } }
-price = 3.3975
-cache = { read = 0.8475 }
+price = 1.848245
+cache = { read = 0.46105 }
 
 [cost.text.output]
-price = 5.1
+price = 2.7744
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_000 } }
-price = 10.2
+price = 5.5488

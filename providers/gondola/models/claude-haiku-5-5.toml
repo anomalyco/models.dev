@@ -1,7 +1,7 @@
-# Price: 75% of Venice's list price in providers/venice/models/claude-haiku-5-5.toml, the median hourly price paid on Gondola from 2026-12-18 to 2026-12-25.
-# Sellers set prices, so the live price differs: https://api.gondola-ai.com/v1/models (limits are from there too).
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Long-context prices: that list has none. They keep Venice's multiple of the base price.
 # Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
-# Input formats: Venice's list for this model. PDF is left out.
+# Input formats: Venice's image list. PDF input is left out: /v1/models doesn't list it.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -16,17 +16,17 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targe
 prompt_cache_key = true
 
 [cost.text.input]
-price = 0.075
-cache = { read = 0.0075, write = 0.09375 }
+price = 0.0408
+cache = { read = 0.00408, write = 0.051 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.375
-cache = { read = 0.0375, write = 0.46875 }
+price = 0.204
+cache = { read = 0.0204, write = 0.255 }
 
 [cost.text.output]
-price = 0.375
+price = 0.204
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 1.875
+price = 1.02
