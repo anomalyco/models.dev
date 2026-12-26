@@ -1,0 +1,26 @@
+# Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
+# Capability tags: https://inworld.ai/models/openai-gpt-6-1-terra (accessed 2026-12-21).
+# Inworld serves this on Chat Completions but sends a request upstream on OpenAI's Responses API when
+# it asks for reasoning_effort "max", so max works here although OpenAI's own Chat Completions rejects
+# it; a level a model lacks is mapped, not rejected
+# (https://docs.inworld.ai/router/capabilities/reasoning). Effort levels follow OpenAI's entry.
+# Tools: https://docs.inworld.ai/router/capabilities/tool-calling. Custom tools are forwarded with
+# their name and description only, without a grammar format, so freeform is text only.
+# function.strict reaches only models whose Inworld catalog entry enables strict tools ("enforced on
+# some models", per the same page), so strict is left out.
+# Structured output: https://docs.inworld.ai/router/capabilities/structured-outputs
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 5
