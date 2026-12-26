@@ -1,0 +1,25 @@
+# OpenAI-compatible inference host for open-weight checkpoints (DeepSeek, Zhipu GLM, ...).
+# Catalog: GET https://api.sference.com/v1/models is public (auth-optional); it publishes
+# per-1M-token USD prices, context, modalities and `thinking.mandatory` /
+# `thinking.supported_efforts` with OpenRouter's semantics, which the sync
+# (packages/core/src/sync/providers/sference.ts) turns into `capabilities.reasoning`.
+# Chat: POST https://api.sference.com/v1/chat/completions; Responses: POST https://api.sference.com/v1/responses.
+# Reasoning control (verified against sference-platform's thinking_policy, 2026-12-27):
+# `reasoning_effort` (chat) / `reasoning.effort` (responses) takes OpenAI's enum plus
+# `max`: none|minimal|low|medium|high|xhigh|max. `none` disables thinking and any other
+# level enables it and is forwarded to the model's template, so an effort list that
+# contains `none` needs no separate toggle. `enable_thinking` is also accepted.
+# The GLM-5.3 family (GLM-5.3, GLM-5.3-Flash, GLM-5.4 and the GLM-5.2/GLM-5.3 aliases)
+# always reasons: its template has no enable_thinking handling, so thinking-off requests
+# (`none`, enable_thinking=false, thinking.type=disabled) are rejected with a 400 and the
+# catalog marks it `mandatory`.
+# DeepSeek-V4.1 additionally accepts an integer reasoning_effort in [1, 100]: an effort
+# scale rendered into the prompt (low=50, high=75, max=100), not a reasoning-token
+# budget, so it is not published as one. Other families refuse an integer with a 400.
+# Sources: https://sference.com/docs/models, https://sference.com/docs/quickstart
+name = "sference"
+env = ["SFERENCE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.sference.com/v1"
+doc = "https://sference.com/docs/models"

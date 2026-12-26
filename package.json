@@ -53,6 +53,7 @@
     "aiand:sync": "bun ./packages/core/script/sync-models.ts aiand",
     "fireworks:sync": "bun ./packages/core/script/sync-models.ts fireworks-ai",
     "ambient:sync": "bun ./packages/core/script/sync-models.ts ambient",
+    "sference:sync": "bun ./packages/core/script/sync-models.ts sference",
     "models:sync": "bun ./packages/core/script/sync-models.ts",
     "prime:sync": "bun ./packages/core/script/sync-models.ts prime",
     "keln:sync": "bun ./packages/core/script/sync-models.ts keln",
