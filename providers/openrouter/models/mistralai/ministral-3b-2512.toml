@@ -17,6 +17,9 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
+[limit]
+context = 131_072
+
 [cost.text.input]
 price = 0.1
 cache = { read = 0.01 }

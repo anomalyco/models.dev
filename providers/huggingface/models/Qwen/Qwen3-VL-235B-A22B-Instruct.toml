@@ -9,9 +9,6 @@ tools = { supported = true }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 262_144
-
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
 

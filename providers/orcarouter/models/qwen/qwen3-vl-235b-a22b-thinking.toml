@@ -7,6 +7,7 @@ reasoning = { supported = true, budget = { min = 1_024, max = 81_920 } }
 structured_output = true
 
 [limit]
+context = 131_072
 output = 40_960
 
 [cost.text.input]
