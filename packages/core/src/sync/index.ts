@@ -67,6 +67,7 @@ import { mistral } from "./providers/mistral.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
+import { neon } from "./providers/neon.js";
 import { nodecode } from "./providers/nodecode.js";
 import { novitaAi } from "./providers/novita-ai.js";
 import { nvidia } from "./providers/nvidia.js";
@@ -289,6 +290,7 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  neon: SyncProvider<any>;
   nodecode: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
@@ -369,6 +371,7 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  neon,
   nodecode,
   "novita-ai": novitaAi,
   nvidia,
@@ -423,6 +426,7 @@ export const groups = {
     "llmgateway",
     "llmgateway-providers",
     "merge-gateway",
+    "neon",
     "nano-gpt",
     "novita-ai",
     "ofox",

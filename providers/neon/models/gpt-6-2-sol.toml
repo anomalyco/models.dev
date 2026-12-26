@@ -1,0 +1,46 @@
+# Modalities: Neon lists text and image inputs only (models.json and the overview table), so PDF is dropped from the lab.
+# Effort: Chat Completions stays low..xhigh (OpenAI's first-party chat set); max is on Responses per models.json.
+# tools.freeform: left out; Neon's docs don't document custom-tool grammar formats and no same-host GPT model lists
+# freeform (checked 2026-12-24).
+# Cache: implicit. neon.com/models.json publishes cache_read and cache_write prices for this model (accessed 2026-12-22),
+# and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
+# /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[api.messages]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15

@@ -653,6 +653,14 @@ Chutes is implemented in `packages/core/src/sync/providers/chutes.ts`.
 - `attachment` is derived from non-text `input_modalities`, and all models are `open_weights`.
 - `release_date`/`last_updated` default to the API `created` timestamp but preserve existing hand-authored dates; `knowledge`, `family`, `status`, `interleaved`, and `limit.input` are preserved when present.
 
+## Neon Notes
+
+- Neon is implemented in `packages/core/src/sync/providers/neon.ts`.
+- `https://neon.com/models.json` owns catalog membership, prices, limits and context tiers; IDs absent from the catalog are removed (`deleteMissing: true`). The sync fails closed when the static catalog returns fewer than 20 rows, so a truncated response cannot stage deletions.
+- Reasoning controls, cache details, API tables, modalities and leading headers stay hand-authored from dated probes; new remote IDs are skipped and tracked through the missing-model issue flow because they need a `base_model` and capability tables authored by hand.
+- A catalog row that omits `cost.output` or carries a `{ input: 0, output: 0 }` placeholder keeps the file's authored prices and reports a notice instead of writing a fabricated zero; zero-placeholder rows with no local file are skipped rather than created.
+- A row that omits `limit` entirely, or omits individual limit keys, keeps the file's authored `[limit]` table/keys instead of stripping them; catalog values equal to the lab's inherited limits are dropped rather than restated.
+
 ## Requesty Notes
 
 Requesty is implemented in `packages/core/src/sync/providers/requesty.ts`.

@@ -1,0 +1,38 @@
+# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint; neon.com/models.json reasoning_options
+# (accessed 2026-12-22) lists toggle + effort low|medium|high|xhigh|max. Neon's docs don't document a toggle wire field,
+# so only effort is published.
+# Image output: Neon bills generated images as image output tokens at $120 / 1M (models.json cost.output_image;
+# https://neon.com/docs/ai-gateway/models#image-output-pricing). Chat completions returns an image_url content block.
+# Modalities: Neon lists text, image and PDF inputs; the lab image formats are kept and PDF is added.
+# structured_output: neon.com/models.json structured_output is true (accessed 2026-12-22).
+# Temperature: neon.com/models.json temperature is true (accessed 2026-12-24); inherited from the lab.
+# Image API: Neon exposes Gemini image models only through /gemini/v1beta :generateContent / :streamGenerateContent and
+# chat completions; AI SDK generateImage() isn't supported (https://neon.com/docs/ai-gateway/recipes/image-generation,
+# https://neon.com/docs/ai-gateway/gemini, checked 2026-12-25), so no [api.images] route is listed.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "google/gemini-3-pro-image"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true } }
+
+[api.generate-content]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 12
+
+[cost.image.output]
+price = 120

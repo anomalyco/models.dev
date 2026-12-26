@@ -1,0 +1,39 @@
+# Modalities: the lab's. Image generation through the Responses `image_generation` tool doesn't make the model an
+# image-output model, so output is the lab's text.
+# tools.freeform: left out; Neon's docs don't document custom-tool grammar formats and no same-host GPT model lists
+# freeform (checked 2026-12-24).
+# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists none|low|medium|high|xhigh and omits max;
+# OpenAI's Responses set has max, but Neon's catalog omits it for this ID.
+# Cache: implicit. neon.com/models.json publishes cache_read and cache_write prices for this model (accessed 2026-12-22),
+# and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
+# /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5

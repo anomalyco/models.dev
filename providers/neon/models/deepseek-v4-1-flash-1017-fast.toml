@@ -1,0 +1,32 @@
+# Effort: {"reasoning_effort": <v>}; none|low|high|xhigh|max.
+# Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|xhigh|max;
+# the deleted predecessor deepseek-v4-1-flash recorded 2026-10-13 that thinking.type=disabled is ignored, so off is
+# effort none per the Databricks upstream (providers/databricks/models/databricks-deepseek-v4-1-flash-1017-fast.toml).
+# Serves the same model as DeepSeek V4.1 Flash (1017) on a separate endpoint, like the lab's 1017 Fast.
+# Limits: neon.com/models.json limit.context is 1_048_576 (lab 1_000_000); output 384_000 is inherited.
+# Cost: neon.com/models.json (accessed 2026-12-24) lists input $0.60, output $2.40 and cache_read $0.014 / 1M tokens.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
+# Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
+# so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+# Status: deprecated. Neon serves Databricks-hosted models (https://neon.com/docs/ai-gateway/models), and Databricks
+# retires DeepSeek V4.1 Flash (1017) Fast on 2027-01-22 (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, checked 2026-12-25).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Fast"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.014 }
+
+[cost.text.output]
+price = 2.4
