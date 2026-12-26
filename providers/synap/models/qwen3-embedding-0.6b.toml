@@ -4,6 +4,8 @@
 # Served on POST /v1/embeddings (OpenAI-shaped): confirmed by the operator (Synap402) on 2026-12-09.
 # Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
 # batch_prompt price 0.0045 (exactly half).
+# No cache read price: the feed lists cached_prompt_per_million 0.0045, but POST /v1/embeddings bills every input
+# token at the list price, with no cached-input discount (confirmed by the operator on 2026-12-26).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3-embedding-0.6b"

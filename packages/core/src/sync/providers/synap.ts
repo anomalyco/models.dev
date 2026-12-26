@@ -151,6 +151,8 @@ export function buildSynapModel(model: SynapModel, existing: ExistingModel): Syn
 }
 
 // Embedding rows carry only an input price: no limits, and no output to bill.
+// POST /v1/embeddings bills every input token at the list price and has no cached-input
+// discount, so the feed's cached_prompt_per_million is deliberately not synced here.
 export function buildSynapEmbeddingModel(model: SynapModel, existing: ExistingModel): SyncedModel {
   if (model.pricing === undefined) {
     throw new Error(`Synap402 model ${model.id} is missing a price in the feed`);
