@@ -1,6 +1,9 @@
 # FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-26) / Bank of Russia official rate 81.9040 RUB/USD (2026-12-26), rounded to 4 decimals.
 # RUB/MTok: input 418.455, output 2092.02, cache read 34, cache write 514.335.
 # RUB/MTok over 272_000 input tokens: input 799, output 3060, cache read 40.8, cache write 850.
+# RUB/MTok at exactly 272_000 input tokens: input 615.485, output 2439.84, cache read 34, cache write 514.335. This one-token band is left out on purpose:
+# v1 cost tiers only support context gt|gte (packages/core/src/translate.ts), so equals can't be published, and gte would
+# repeat the 272_000 threshold. The base price is therefore published for that single prompt size; every other size is exact.
 # Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
 # Effort: reasoning_effort = low|medium|high|xhigh|max, as providers/openrouter/models/openai/gpt-6.2-sol.toml. Not tested on this host.
 # Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
