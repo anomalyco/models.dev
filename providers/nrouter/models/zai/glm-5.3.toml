@@ -1,0 +1,14 @@
+# Price from https://app.nrouter.ai/api/public/models (accessed 2026-12-17)
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+# nRouter documents no reasoning-effort parameter (https://nrouter.ai/docs/guides/reasoning)
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.848
+cache = { read = 0.3432 }
+
+[cost.text.output]
+price = 5.808

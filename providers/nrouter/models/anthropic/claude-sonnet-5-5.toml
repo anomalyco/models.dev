@@ -1,0 +1,14 @@
+# Price from https://app.nrouter.ai/api/public/models (accessed 2026-12-17)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+# nRouter documents no reasoning-effort parameter (https://nrouter.ai/docs/guides/reasoning)
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 10
