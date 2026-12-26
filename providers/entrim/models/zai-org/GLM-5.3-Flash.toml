@@ -10,21 +10,12 @@
 #   square answered "Red"); implicit KV-cache hits.
 # - strict plus tool_choice required together make the model emit the tool call as text content
 #   instead of tool_calls (3/3 runs); each works alone.
-# - No PDF input on Entrim: their spec lists Text, Image and Video only (the lab file's PDF path
-#   is Z.AI-specific), so application/pdf is dropped from the inherited input list.
+# - PDF input: /v1/models lists "pdf" in input_modalities and capabilities.pdf_input = true (accessed
+#   2026-12-21). The gateway replaces each PDF file part (base64 file_data) with its text layer before the
+#   model sees it (pages without text add nothing). Live 2026-12-21: a one-page PDF sent as a file part
+#   on GLM-5.3 and DeepSeek-V4.1-Flash-1214 was read correctly.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-
-[modalities]
-input = [
-  "text",
-  "image/jpeg",
-  "image/png",
-  "video/mp4",
-  "video/x-matroska",
-  "video/quicktime",
-]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }
