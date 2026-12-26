@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/voxtral-mini-3b-2507 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Audio input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "mistral/voxtral-mini-3b-2507"
+name = "Voxtral Mini 3B"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 32_000
+output = 32_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.046
+
+[cost.text.output]
+price = 0.046

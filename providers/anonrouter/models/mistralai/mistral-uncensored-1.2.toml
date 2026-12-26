@@ -1,0 +1,21 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/mistral-uncensored-1.2 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Identity: served by Venice as venice-uncensored-1-2, whose modelSource is the Dolphin Mistral 24B Venice Edition repository: https://api.venice.ai/api/v1/models?type=text
+# Image input: listed by Venice for this model, and was also verified on this host (live 2026-12-23).
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Tools: the default route returned the call as text, not as tool_calls, even with tool_choice = required (live 2026-12-23), so tools are off.
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+name = "Mistral Uncensored 1.2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.115
+
+[cost.text.output]
+price = 0.52

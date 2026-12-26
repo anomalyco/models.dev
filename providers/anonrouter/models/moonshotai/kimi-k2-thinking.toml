@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id moonshotai/kimi-k2-thinking (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: every reasoning_effort from minimal to max was accepted but made no consistent difference in reasoning length, and none was rejected (live 2026-12-23).
+# The default route returns reasoning text in "reasoning", not "reasoning_content" (live 2026-12-23).
+# reasoning_field is not set: v1 interleaved.field cannot hold "reasoning".
+schema = 2
+base_model = "moonshotai/kimi-k2-thinking"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 256_000
+output = 16_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.69
+
+[cost.text.output]
+price = 2.9

@@ -1,0 +1,18 @@
+# Source: https://api.anonrouter.ai/v1/models, id tencent/hy4 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|medium|high. https://docs.anonrouter.ai/reasoning
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.96
+
+[cost.text.output]
+price = 2.9

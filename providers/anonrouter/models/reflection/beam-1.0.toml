@@ -1,0 +1,17 @@
+# Source: https://api.anonrouter.ai/v1/models, id reflection/beam-1.0 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: every reasoning_effort from minimal to max was accepted but made no consistent difference in reasoning length, and none was rejected (live 2026-12-23).
+schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.46
+
+[cost.text.output]
+price = 1.4

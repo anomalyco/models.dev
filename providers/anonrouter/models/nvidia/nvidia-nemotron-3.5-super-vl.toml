@@ -1,0 +1,28 @@
+# Source: https://api.anonrouter.ai/v1/models, id nvidia/nvidia-nemotron-3.5-super-vl (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high. https://docs.anonrouter.ai/reasoning
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Video input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "NVIDIA Nemotron 3.5 Super VL"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.173
+
+[cost.text.output]
+price = 0.58

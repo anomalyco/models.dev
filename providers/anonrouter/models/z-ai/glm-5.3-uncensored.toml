@@ -1,0 +1,21 @@
+# Source: https://api.anonrouter.ai/v1/models, id z-ai/glm-5.3-uncensored (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = low|high|max. https://docs.anonrouter.ai/reasoning
+# reasoning_effort = none still returned some reasoning (live 2026-12-23), so off is not listed.
+# Uncensored variant of GLM 5.3, linked to models/zhipuai/glm-5.3.toml.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "Uncensored variant of GLM 5.3 for chat, coding, and tool use"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.105
+
+[cost.text.output]
+price = 2.25

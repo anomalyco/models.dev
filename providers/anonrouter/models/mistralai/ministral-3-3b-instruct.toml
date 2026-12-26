@@ -1,0 +1,17 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/ministral-3-3b-instruct (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "mistral/ministral-3-3b-instruct-2512"
+name = "Ministral 3 3B Instruct"
+
+[limit]
+context = 128_000
+output = 8_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.115
+
+[cost.text.output]
+price = 0.115

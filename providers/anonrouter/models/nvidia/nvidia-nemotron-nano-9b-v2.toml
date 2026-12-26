@@ -1,0 +1,21 @@
+# Source: https://api.anonrouter.ai/v1/models, id nvidia/nvidia-nemotron-nano-9b-v2 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text (live 2026-12-23).
+schema = 2
+base_model = "nvidia/nemotron-nano-9b-v2"
+name = "NVIDIA Nemotron Nano 9B v2"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 8_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.069
+
+[cost.text.output]
+price = 0.265

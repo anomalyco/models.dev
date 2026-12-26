@@ -1,0 +1,23 @@
+# Source: https://api.anonrouter.ai/v1/models, id nvidia/nvidia-nemotron-3-ultra (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = medium|high. https://docs.anonrouter.ai/reasoning
+# reasoning_effort = none was rejected (live 2026-12-23), so off is not listed.
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "NVIDIA Nemotron 3 Ultra 550B A55B"
+
+[capabilities]
+reasoning = { supported = true, effort = ["medium", "high"] }
+
+[limit]
+context = 262_144
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.58
+
+[cost.text.output]
+price = 2.55

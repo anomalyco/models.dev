@@ -1,0 +1,30 @@
+# Source: https://api.anonrouter.ai/v1/models, id minimax/minimax-m3.1-flash (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = low|high|max. https://docs.anonrouter.ai/reasoning
+# Not listed: reasoning_effort none was rejected (live 2026-12-23).
+# Not listed: reasoning_effort medium and xhigh are accepted, but the catalog does not list them for this route (live 2026-12-23).
+# Baseline for controls: providers/minimax/models/MiniMax-M3.1-Flash.toml
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Video input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "MiniMax M3.1 Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.021
+
+[cost.text.output]
+price = 0.084

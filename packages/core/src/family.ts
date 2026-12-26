@@ -91,6 +91,7 @@ export const ModelFamilyValues = [
   "glm-air",
   "glm-flash",
   "glm-flash-legal",
+  "glm-flash-heretic",
   "cogvideox",
   "cogview",
   "glmv-flash",
@@ -224,6 +225,7 @@ export const ModelFamilyValues = [
   "gemma",
   "gemma-embedding",
   "gemma-diffusion",
+  "gemma-heretic",
 
   // Amazon Ergo
   "ergo",

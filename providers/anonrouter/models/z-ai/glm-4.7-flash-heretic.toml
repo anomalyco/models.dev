@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id z-ai/glm-4.7-flash-heretic (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|medium|high. https://docs.anonrouter.ai/reasoning
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+schema = 2
+base_model = "olafangensan/glm-4.7-flash-heretic"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[limit]
+context = 200_000
+output = 24_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.041
+
+[cost.text.output]
+price = 0.23
