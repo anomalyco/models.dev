@@ -1,0 +1,10 @@
+# OpenAI-compatible multi-model gateway (400+ models behind one key), prepaid wallet.
+# Model list, context windows and prices: GET https://api.uttapen.com/v1/models (public, no key), synced by `bun models:sync uttapen`.
+# Chat Completions forwards OpenRouter-style reasoning: `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`.
+# Keys (sk-up-...) are created at https://uttapen.com; docs: https://uttapen.com/en/docs
+name = "Uttapen"
+env = ["UTTAPEN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.uttapen.com/v1"
+doc = "https://uttapen.com/en/docs"

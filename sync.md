@@ -24,6 +24,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync uttapen` syncs Uttapen prices and context windows for existing models, and removes models it no longer serves.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -587,6 +588,16 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 - Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
 - The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
 - New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
+
+## Uttapen Notes
+
+Uttapen is implemented in `packages/core/src/sync/providers/uttapen.ts`.
+
+- Run it with `bun models:sync uttapen`. The source, `https://api.uttapen.com/v1/models`, is public; no API key or workflow secret is needed.
+- The sync owns input, output and cache prices and `limit.context` of files already in `providers/uttapen/models`. Names, reasoning controls, cache kinds and output limits stay hand-authored. New models are counted in a notice, not created, because the list doesn't state their reasoning controls.
+- Prices are listed in the wallet currency (`pricing_currency` in the response), as vendor USD list price times one exchange rate that moves daily. The rate isn't a field, so the sync derives it from the web search fee, which is $10 per 1,000 searches at both OpenAI and Anthropic. It fails if any fee of those two labs disagrees, rather than convert at a wrong rate. If either lab changes that fee, update `WEB_SEARCH_USD` and `RATE_LABS`.
+- Free, variable-price and Uttapen's own routed models (`pricing: null`) keep their authored cost.
+- Files missing from the list are removed (`deleteMissing`). A response under 300 models fails the sync instead.
 
 ## Meta Notes
 

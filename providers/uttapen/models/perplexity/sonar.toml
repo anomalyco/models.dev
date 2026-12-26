@@ -1,0 +1,13 @@
+# Prices and context window: `bun models:sync uttapen` from GET https://api.uttapen.com/v1/models (public, no key).
+# Uttapen lists prices in its wallet currency; the sync converts to USD at the rate implied by the same response (Uttapen Notes in sync.md).
+schema = 2
+base_model = "perplexity/sonar"
+
+[limit]
+context = 127_072
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 1
