@@ -1,0 +1,30 @@
+# Served by OpenUncensored. Price as listed on https://openuncensored.com/models/muse-glimmer-1.5-30b-uncensored-thinking
+# and in https://api.openuncensored.com/v1/models (USD per token there, per million here; 2026-12-21).
+# OpenUncensored made these weights and hosts them itself with vLLM.
+# Input is text only: the router replaces image parts with a note for text models.
+# Effort: reasoning_effort = low|medium|high|xhigh, the levels Meta's chat template takes
+# (https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5). There is no off level.
+# Limits: a 262,144-token context on this host.
+# Cache: automatic prefix caching (vLLM). The cached input price is on the model's page, not in the list.
+schema = 2
+base_model = "openuncensored/muse-glimmer-1.5-30b-uncensored"
+name = "Muse Glimmer 1.5 30B Uncensored Thinking"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.6

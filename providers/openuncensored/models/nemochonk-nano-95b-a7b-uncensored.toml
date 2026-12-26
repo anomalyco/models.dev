@@ -1,0 +1,28 @@
+# Served by OpenUncensored. Price as listed on https://openuncensored.com/models/nemochonk-nano-95b-a7b-uncensored
+# and in https://api.openuncensored.com/v1/models (USD per token there, per million here; 2026-12-21).
+# OpenUncensored made these weights and hosts them itself with vLLM.
+# Input is text only: the router replaces image parts with a note for text models.
+# Effort: reasoning_effort = low|high|max, the levels Mistral's model card documents
+# (https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview). There is no off level.
+# Limits: a 262,144-token context on this host.
+# Cache: automatic prefix caching (vLLM). The cached input price is on the model's page, not in the list.
+schema = 2
+base_model = "openuncensored/nemochonk-nano-95b-a7b-uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.6

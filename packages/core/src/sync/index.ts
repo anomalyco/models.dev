@@ -72,6 +72,7 @@ import { novitaAi } from "./providers/novita-ai.js";
 import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
+import { openuncensored } from "./providers/openuncensored.js";
 import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
 import { orcarouter } from "./providers/orcarouter.js";
@@ -296,6 +297,7 @@ export const providers: {
   ofox: SyncProvider<any>;
   "ollama-cloud": SyncProvider<any>;
   openai: SyncProvider<any>;
+  openuncensored: SyncProvider<any>;
   orcarouter: SyncProvider<any>;
   openrouter: SyncProvider<any>;
   ovhcloud: SyncProvider<any>;
@@ -376,6 +378,7 @@ export const providers: {
   ofox,
   "ollama-cloud": ollamaCloud,
   openai,
+  openuncensored,
   orcarouter,
   openrouter,
   ovhcloud,
@@ -429,6 +432,7 @@ export const groups = {
     "requesty",
     "orcarouter",
     "openrouter",
+    "openuncensored",
     "prime",
     "respan",
     "trustedrouter",
