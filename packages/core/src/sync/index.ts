@@ -60,6 +60,7 @@ import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
 import { kilo } from "./providers/kilo.js";
+import { linkrraAi } from "./providers/linkrra-ai.js";
 import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
 import { mergeGateway } from "./providers/merge-gateway.js";
 import { meta } from "./providers/meta.js";
@@ -281,6 +282,7 @@ export const providers: {
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
   kilo: SyncProvider<any>;
+  "linkrra-ai": SyncProvider<any>;
   llmgateway: SyncProvider<any>;
   "llmgateway-providers": SyncProvider<any>;
   "merge-gateway": SyncProvider<any>;
@@ -361,6 +363,7 @@ export const providers: {
   kenari,
   kimchi,
   kilo,
+  "linkrra-ai": linkrraAi,
   llmgateway,
   "llmgateway-providers": llmgatewayProviders,
   "merge-gateway": mergeGateway,
@@ -420,6 +423,7 @@ export const groups = {
     "kenari",
     "kimchi",
     "kilo",
+    "linkrra-ai",
     "llmgateway",
     "llmgateway-providers",
     "merge-gateway",

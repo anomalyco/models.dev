@@ -1,0 +1,24 @@
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
+# USD 0.017 input / 0.008 cached input / 0.085 output per 1M tokens; context 131072, max_tokens up to 131072
+# (same as the lab file, so limits are inherited). Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
+# output_modalities[0].supported_parameters.reasoning_effort is an enum of low, medium, high.
+# The feed does not list top_k, so it is not inherited.
+# Self-hosted on the operator's GPUs. Batch pricing appears in the feed, but GET /v1/batches returns 404, so batch is not asserted.
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.017
+cache = { read = 0.008 }
+
+[cost.text.output]
+price = 0.085

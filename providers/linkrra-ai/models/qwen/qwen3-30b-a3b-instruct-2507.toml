@@ -1,0 +1,27 @@
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
+# USD 0.081267 input / 0.040634 cached input / 0.2438 output per 1M tokens; context 131072, max_tokens up to 131072.
+# Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
+# supported_parameters: max_tokens, stop, temperature, tool_choice, tools, top_p. No response_format/structured_outputs
+# (structured_output = false) and no top_k. The lab model is non-thinking.
+# Self-hosted on the operator's GPUs. Batch pricing appears in the feed, but GET /v1/batches returns 404, so batch is not asserted.
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[capabilities]
+structured_output = false
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 131_072
+
+[cost.text.input]
+price = 0.081267
+cache = { read = 0.040634 }
+
+[cost.text.output]
+price = 0.2438
