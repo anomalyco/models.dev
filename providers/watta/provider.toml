@@ -1,0 +1,6 @@
+name = "Watta"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["WATTA_API_KEY"]
+api = "https://app.watta.io/api/v1"
+doc = "https://watta.io/docs"
