@@ -1,8 +1,12 @@
-# Sources (accessed 2026-10-22):
-# https://api.iteracompute.com/v1/models (served ID, retail USD/MTok prices, limits and reasoning)
+# Sources (rechecked 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog ($0.75 input, $0.075 cache read, $3.75 output per 1M tokens)
 # https://iteracompute.com/models/gemini-3-8-flash/ (host capabilities and pricing)
 # Effort wire path: reasoning_effort = low|medium|high; reasoning.effort is also accepted.
-# The host advertises mandatory reasoning and no enable/disable control.
+# Exact /v1/models record advertises mandatory=true, supports_enable_disable=false,
+# supported_efforts=["low","medium","high"], default_effort="medium".
+# Implicit prompt caching applies automatically at the published cache-read rate.
+# Only text and image inputs are advertised on this host; video, audio and PDF inputs are omitted.
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
@@ -11,12 +15,13 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.06 }
+price = 0.75
+cache = { read = 0.075 }
 
 [cost.text.output]
-price = 3
+price = 3.75

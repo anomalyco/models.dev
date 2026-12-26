@@ -1,0 +1,52 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, >272K rates, limits and features)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card)
+# https://iteracompute.com/models/gpt-6-1-terra/ (host capabilities, limitations and pricing)
+# Freeform custom tools: checked host docs and /v1/models on 2026-12-25; only standard JSON function tools
+# are documented and no grammar-enforced freeform (text/lark/regex) tool support is advertised on Chat Completions
+# or Responses, so freeform is omitted.
+# Reasoning: /v1/models omits the reasoning extension for this ID; host model page notes
+# "Official reasoning efforts are none, low, medium, high, xhigh and max" and tool calling uses /v1/responses.
+# Matching first-party providers/openai/models/gpt-6.1-terra.toml, Responses exposes none|low|medium|high|xhigh|max
+# while Chat Completions exposes none|low|medium|high|xhigh (off is effort=none, so no toggle).
+# Limits: host model page explicitly states the platform configures a 922,000-token context window (narrower than the
+# lab's 1,050,000 combined window) with 128,000 max output tokens (inherited along with 922,000 input limit).
+# Caching: host page states custom cache lifetimes, explicit breakpoints and cache_control are disabled;
+# implicit caching applies with $0.05/$0.10 read and $1.25/$2.50 write across the <=272K / >272K tiers.
+# PDF input is not advertised on this host; the model page lists text and image inputs only.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 922_000
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5

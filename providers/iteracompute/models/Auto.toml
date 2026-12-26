@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID "Auto", retail USD/MTok prices, limits, parameters and reasoning)
+# https://iteracompute.com/api/public/model-catalog ($0.10 input, $0.01 cache read, $0.50 output per 1M tokens)
+# https://iteracompute.com/models/auto/ (host summary, release date 2026-11-10, capabilities and pricing)
+# Host-unique router model (standalone definition; no shared upstream lab base_model).
+# Effort wire path: reasoning_effort = low; reasoning.effort is also accepted.
+# Exact /v1/models record advertises mandatory=true, supports_enable_disable=false, supported_efforts=["low"],
+# and marks temperature and top_p unsupported (ignored).
+# Host model page states cache writes use the input rate and implicit prompt caching applies at $0.01/MTok read.
+schema = 2
+name = "Auto"
+description = "Auto matches each request with spare capacity across listed models, using current demand and cost to select an OpenAI-compatible route"
+family = "auto"
+open_weights = false
+release_date = "2026-11-10"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low"] }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.5

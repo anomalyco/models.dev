@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog ($0.80 input, $0.05 cache read, $3.10 output per 1M tokens)
+# https://iteracompute.com/models/minimax-m4/ (host capabilities, limitations and pricing)
+# Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
+# Exact /v1/models record advertises mandatory=true, supports_enable_disable=false,
+# supported_efforts=["low","medium","high","xhigh","max"], default_effort="max"; host page confirms disabling reasoning is rejected.
+# Host model page confirms json_mode (response_format) is disabled and prompt caching uses automatic implicit prefix matching.
+# Only text and image inputs are advertised on this host; video inputs are omitted.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

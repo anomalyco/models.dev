@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and features)
+# https://iteracompute.com/api/public/model-catalog ($1.50 text/image in, $7.50 text/thinking out, $30 image out per 1M tokens)
+# https://iteracompute.com/models/gemini-nano-banana-2-1/ (host endpoint /v1/images/generations, capabilities and pricing)
+# Reasoning: host model page documents thinkingConfig.thinkingLevel MINIMAL, MEDIUM or HIGH (matching
+# providers/google/models/gemini-nano-banana-2.1.toml, default medium).
+# Host model page explicitly states caching, tools and JSON structured output are unavailable on this image endpoint.
+# Only text and image inputs are advertised on this route; video and PDF inputs are omitted.
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-2.1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+structured_output = false
+cache = false
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.input]
+price = 1.5
+
+[cost.image.output]
+price = 30

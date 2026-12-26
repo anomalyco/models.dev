@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and features)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card: $8 in / $0.20 read / $10 5m / $16 1h / $40 out)
+# https://iteracompute.com/models/claude-fable-5-2/ (host capabilities, limitations and pricing)
+# Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
+# /v1/models omits the reasoning extension for this newly onboarded ID, so effort levels follow the host model page
+# ("Official adaptive reasoning is always on with high default effort", cannot be disabled), the first-party
+# providers/anthropic/models/claude-fable-5-2.toml entry, and this host's claude-fable-5-1 entry.
+# Explicit prompt caching supports 5m ($10/MTok) and 1h ($16/MTok) write TTLs per the host model page and rate card.
+# PDF input is not advertised on this host; the model page lists text and image inputs only.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.2, write = { "5m" = 10, "1h" = 16 } }
+
+[cost.text.output]
+price = 40

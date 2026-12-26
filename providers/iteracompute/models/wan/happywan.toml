@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID and async endpoints /v1/videos, /v1/videos/{video_id}, /v1/videos/{video_id}/content)
+# https://iteracompute.com/api/public/model-pages (media_retail_rates: 480P $0.048/s, 720P $0.096/s, 1080P $0.192/s for input & output)
+# https://iteracompute.com/models/happywan/ (host video contract and per-second billing)
+# Base price is 1080P ($0.192/s); 720P and 480P are overrides. Reference video input and output seconds share the same per-resolution tariff.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.192
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.096
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.048
+
+[cost.video.input]
+unit = "second"
+price = 0.192
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.096
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.048

@@ -1,0 +1,47 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, >272K tiers, limits and features)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card with 30m and 12h cache-write TTLs)
+# https://iteracompute.com/models/gpt-6-2-sol/ (host capabilities, limitations and pricing)
+# Freeform custom tools: checked host docs and /v1/models on 2026-12-25; only standard JSON function tools
+# are documented and no grammar-enforced freeform (text/lark/regex) tool support is advertised on Chat Completions
+# or Responses, so freeform is omitted.
+# Reasoning: /v1/models omits the reasoning extension for this ID; following first-party
+# providers/openai/models/gpt-6.2-sol.toml, Responses exposes low|medium|high|xhigh|max while Chat Completions
+# exposes low|medium|high|xhigh (mandatory reasoning, no toggle).
+# Limits: host model page cites OpenAI's 1,050,000 context, 922,000 input and 128,000 output limits; inherited from lab.
+# Caching: host model page confirms Responses returned both 30m and 12h cache-write counters matching the rate card
+# ($2.50/$5 <=272K; $5/$10 >272K).
+# PDF input is not advertised on this host; the model page lists text and image inputs only.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "30m" = 2.5, "12h" = 5 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = { "30m" = 5, "12h" = 10 } }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15

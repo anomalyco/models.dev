@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog ($1.26 input, $0.234 cache read, $3.96 output per 1M tokens)
+# https://iteracompute.com/models/glm-5-4/ (host capabilities, limitations and pricing)
+# Effort wire path: reasoning_effort = low|high|max; reasoning.effort is also accepted.
+# Exact /v1/models record advertises mandatory=true, supports_enable_disable=false,
+# supported_efforts=["low","high","max"], default_effort="max".
+# Limits: /v1/models and host page configure context=1,048,576; output=131,072 matches lab and is inherited.
+# Caching: host page states explicit cache-write lifetimes are not exposed; automatic implicit caching applies at $0.234/MTok.
+# Only text and image inputs are advertised on this host; video and PDF inputs are omitted.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.26
+cache = { read = 0.234 }
+
+[cost.text.output]
+price = 3.96
