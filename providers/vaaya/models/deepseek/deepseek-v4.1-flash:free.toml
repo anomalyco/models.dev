@@ -1,0 +1,24 @@
+# Free up to 200,000 tokens a day and 30 requests a minute per account: https://vaaya.ai/free-llm-api (accessed 2026-12-23)
+# Limits: request bodies are capped at 512 KB, so 100,000 tokens of context, and a free call returns at most 8,192 tokens:
+#   https://vaaya.ai/blog/opencode-free-models
+# Effort: reasoning_effort = none|low|high|max; none disables reasoning, as on other relays of this model
+#   (providers/openrouter/models/deepseek/deepseek-v4.1-flash.toml).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash (free)"
+family = "deepseek-flash-free"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 100_000
+output = 8_192
+request_bytes = 524_288
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

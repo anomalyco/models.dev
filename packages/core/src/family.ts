@@ -643,6 +643,7 @@ export const ModelFamilyValues = [
   "glm-free",
   "glmv-flash-free",
   "gpt-free",
+  "gpt-oss-free",
   "heygen-voice-turbo-free",
   "hy-flash-free",
   "hy-free",
