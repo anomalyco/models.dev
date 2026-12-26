@@ -1,0 +1,9 @@
+# bun models:sync ppio tracks available IDs and token limits from https://api.ppio.com/openai/v1/models.
+# Prices in USD, API mappings and reasoning controls are curated per route.
+# Chat Completions reasoning controls: https://ppio.com/docs/model/llm-thinking-mode
+name = "PPIO"
+env = ["PPIO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://ppio.com/docs/models/reference-llm-create-chat-completion"
+api = "https://api.ppio.com/openai/v1"
