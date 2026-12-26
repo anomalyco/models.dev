@@ -1,0 +1,6 @@
+name = "PayPerQ"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["PPQ_API_KEY"]
+api = "https://api.ppq.ai/v1"
+doc = "https://ppq.ai/api-docs/overview"

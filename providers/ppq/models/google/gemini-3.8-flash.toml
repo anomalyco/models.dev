@@ -1,0 +1,21 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (google/gemini-3.8-flash, fetched 2026-12-26)
+# Effort: reasoning_effort = low|medium|high (cf. Google gemini-3.8-flash)
+# Cache: PPQ publishes cache read/write prices but no TTL docs, so implicit (AGENTS.md default)
+# Sampling: PPQ supported_parameters lists temperature and top_p but not top_k, so top_k is false here
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+top_k = false
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.79125
+cache = { read = 0.079125, write = 0.8352083333333333 }
+
+[cost.text.output]
+price = 3.95625

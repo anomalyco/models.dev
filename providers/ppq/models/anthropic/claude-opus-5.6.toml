@@ -1,0 +1,19 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (anthropic/claude-opus-5.6, fetched 2026-12-26)
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (relay of the Anthropic model; cf. OpenRouter claude-opus-4.6)
+# Cache: PPQ publishes cache read/write prices but no TTL docs, so implicit (AGENTS.md default)
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4.22
+cache = { read = 0.211, write = 5.275 }
+
+[cost.text.output]
+price = 21.1
