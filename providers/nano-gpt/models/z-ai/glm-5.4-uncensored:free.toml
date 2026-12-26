@@ -1,0 +1,27 @@
+schema = 2
+name = "GLM 5.4 Uncensored (Free)"
+description = "An uncensored variant of Z.ai's GLM 5.4, free for a limited time. The promotion is expected to last about a day from December 26. Offers a 1,048,576-token context window, up to 131,072 output tokens, image input, always-on reasoning with low to max effort, tool calling, parallel tools, structured output, and prompt caching. Requests pin the :free version and automatically stop if free pricing ends. Does not support zero data retention, EU routing, or Private Mode."
+family = "glm"
+open_weights = false
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
