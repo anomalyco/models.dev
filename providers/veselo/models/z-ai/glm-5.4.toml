@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/z-ai/glm-5.4
+# - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
+# - Reasoning: Chat Completions forwards reasoning_effort to the model (always-on native GLM-5.4 levels low|high|max; medium is rejected by the model). ChatResponse returns reasoning in message.reasoning (not reasoning_content/reasoning_details, so compatibility.reasoning_field is omitted for v1 compatibility). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
+# - Modalities: /v1/models lists input_modalities = ["text"] only for this host (output = ["text"] is required by ModalitiesV2 in packages/core/src/schema-v2.ts:80-85,980 whenever [modalities] is overridden).
+# - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens: input 160.13, output 503.25, cached_input 29.74
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://veselo.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 1.928009
+cache = { read = 0.358078 }
+
+[cost.text.output]
+price = 6.059267
