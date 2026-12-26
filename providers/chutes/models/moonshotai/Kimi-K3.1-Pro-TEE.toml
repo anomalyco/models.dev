@@ -1,0 +1,46 @@
+# Chutes catalog (accessed 2026-12-26): https://llm.chutes.ai/v1/models, id moonshotai/Kimi-K3.1-Pro-TEE
+#   (chute https://api.chutes.ai/chutes/fc087156-7968-52d0-9b3c-c441b93d1277, source
+#   https://api.chutes.ai/chutes/code/fc087156-7968-52d0-9b3c-c441b93d1277, execution_backend hosted, TEE, vLLM 0.35.0,
+#   MXFP4, moonshotai/Kimi-K3.1-Pro @ c51ef0766d2cef8b78c972f97710245f9866c939):
+#   USD per 1M tokens input 2 / cached input 0.2 / output 10, context_length 1048576 (inherited),
+#   max_output_length 65535, input_modalities text, image (no video), features json_mode, structured_outputs, tools,
+#   reasoning, supported_sampling_parameters includes temperature (chute sets default temperature 1.0, top_p 0.95 via
+#   --override-generation-config for requests that omit them; overrides lab temperature = false, matching Kimi-K3-TEE).
+# Input MIME types: the lab's image list; Chutes' catalog reports text and image input without formats and no video
+#   (https://chutes.ai/docs/inference/vision/).
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+# Effort: reasoning_effort (or chat_template_kwargs.reasoning_effort) = none|low|high|max (default max; no separate
+#   toggle because off is effort none). In vLLM 0.35.0 (vllm/renderers/kimi_k3.py, _apply_k3_thinking_kwargs),
+#   reasoning_effort = "none" (or chat_template_kwargs.thinking / enable_thinking = false, per
+#   https://chutes.ai/docs/inference/reasoning/) sets thinking = False; the chute passes
+#   --reasoning-effort-map {"minimal":"low","xhigh":"max"} so minimal/xhigh are aliases of low/max. Although vLLM's
+#   renderer allows "medium" for model_type kimi_k31, the pinned checkpoint's encoder
+#   (https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/encoding_k3.py)
+#   asserts thinking_effort in {"low", "high", "max"} (default "max" in tokenization_kimi.py), so medium is omitted.
+#   (Unlike this host's SGLang-served moonshotai/Kimi-K3-TEE, which only lists toggle = true.)
+#   [api.chat-completions] reasoning_field is omitted to match this host's Kimi-K3-TEE and Kimi-K2.7-Code.
+#   Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro TEE"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[limit]
+output = 65_535
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
