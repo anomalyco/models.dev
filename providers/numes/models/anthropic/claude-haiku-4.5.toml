@@ -1,0 +1,20 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/anthropic/claude-haiku-4.5 (Numes forwards the OpenRouter reasoning object).
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[modalities]
+input = ["text", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1055, write = 1.31875 }
+
+[cost.text.output]
+price = 5

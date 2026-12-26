@@ -1,0 +1,13 @@
+schema = 2
+base_model = "alibaba/qwen3-next-80b-a3b-instruct"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.07385, write = 0.1055 }
+
+[cost.text.output]
+price = 1.1

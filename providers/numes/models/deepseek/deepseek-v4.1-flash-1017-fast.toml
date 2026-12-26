@@ -1,0 +1,24 @@
+# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
+# Effort: reasoning.effort = none|low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Fast"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.014
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.09

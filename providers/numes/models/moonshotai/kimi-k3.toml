@@ -1,0 +1,23 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/moonshotai/kimi-k3 (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|low|high|max
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.192
+cache = { read = 0.182, write = 3 }
+
+[cost.text.output]
+price = 14.25

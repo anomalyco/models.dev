@@ -1,0 +1,17 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/z-ai/glm-4.7-flash (Numes forwards the OpenRouter reasoning object).
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.063827
+
+[cost.text.output]
+price = 0.422

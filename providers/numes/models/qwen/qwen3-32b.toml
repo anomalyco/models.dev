@@ -1,0 +1,14 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/qwen/qwen3-32b (Numes forwards the OpenRouter reasoning object).
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "alibaba/qwen3-32b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.08
+
+[cost.text.output]
+price = 0.28
