@@ -1,0 +1,11 @@
+# ImagineArt developer API (sources accessed 2026-12-17):
+# - https://platform.imagine.art/docs (base URL https://api.imagine.art/v1, Bearer API key,
+#   IMAGINE_API_KEY; asynchronous submit-then-poll generation)
+# - https://www.imagine.art/api (model list and per-result pricing)
+# npm / opencodeai = "none": no @ai-sdk or @opencode/ai package supports this API yet;
+# it is plain JSON over HTTPS, so each model sets sdk = { aisdk = "none", opencodeai = "none" }.
+name = "ImagineArt"
+npm = "none"
+opencodeai = "none"
+env = ["IMAGINE_API_KEY"]
+doc = "https://platform.imagine.art/docs"

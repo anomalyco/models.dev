@@ -1,0 +1,17 @@
+# Sources (accessed 2026-12-17):
+# - API: POST https://api.imagine.art/v1/image/generate with model = "imagineart-2.0",
+#   then poll GET /generations/{id}/status (https://platform.imagine.art/docs)
+# - Pricing: https://www.imagine.art/api ($0.045 per image)
+# sdk = "none": no @ai-sdk or @opencode/ai package supports this API yet.
+schema = 2
+v2_only = true
+base_model = "imagineart/imagineart-2.0"
+
+[api.images]
+base_url = "https://api.imagine.art/v1"
+path = "/image/generate"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.image.output]
+unit = "image"
+price = 0.045
