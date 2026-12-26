@@ -1,0 +1,24 @@
+# Prices: GET https://api.martllm.com/v1/models (accessed 2026-12-26), USD per 1M tokens for google/gemini-3.1-pro-preview:
+# input_usd 1.244755, output_usd 7.46853, cache_read_usd 0.124475. MartLLM is an open market:
+# the price is the cheapest live offer at that time and changes as sellers post offers.
+# Model facts inherited via base_model. Reasoning controls, cache and limits follow the same-surface
+# TrustedRouter entry for this model id (multi-model OpenAI-compatible gateway).
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+description = "Advanced Gemini model for complex reasoning, coding, and multimodal analysis"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.244755
+cache = { read = 0.124475}
+
+[cost.text.output]
+price = 7.46853
