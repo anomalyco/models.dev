@@ -1,0 +1,22 @@
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="cohere/command-a-plus-05-2026" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (cohere); model page https://wireseal.dev/models/cohere/command-a-plus-05-2026 shows $0.00 / 1M input & output.
+# Toggle: reasoning.enabled = true | false (accepted on POST /v1/chat/completions; see https://wireseal.dev/llms-full.txt)
+# Catalog entry: https://wireseal.dev/models/cohere/command-a-plus-05-2026 (accessed 2026-12-24)
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

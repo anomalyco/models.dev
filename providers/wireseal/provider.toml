@@ -1,0 +1,11 @@
+# Wireseal is an open-source OpenAI-, Anthropic-, Responses-, and MCP-compatible gateway
+# unifying 41 recurring $0.00 zero-card free BYOK/OAuth providers with 0% markup and Ed25519 receipts.
+# Developer Portal: https://wireseal.dev/developers (accessed 2026-12-24)
+# Pricing: https://wireseal.dev/pricing.md (accessed 2026-12-24)
+# Live catalog: https://api.wireseal.dev/v1/models (accessed 2026-12-24)
+name = "Wireseal"
+env = ["WIRESEAL_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.wireseal.dev/v1"
+doc = "https://wireseal.dev/developers"

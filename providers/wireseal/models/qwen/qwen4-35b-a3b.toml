@@ -1,0 +1,21 @@
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="qwen/qwen4-35b-a3b" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (nvidia-nim, freeinference, kitani, aihorde); model page https://wireseal.dev/models/qwen/qwen4-35b-a3b shows $0.00 / 1M input & output.
+# Catalog entry: https://wireseal.dev/models/qwen/qwen4-35b-a3b (accessed 2026-12-24)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
