@@ -1,0 +1,6 @@
+name = "DrakeAPI"
+env = ["DRAKE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://drakeapi.cyou/v1"
+doc = "https://drakeapi.cyou/docs"
