@@ -1,0 +1,22 @@
+# https://platform.acedata.cloud/api/v1/apis/6b2b437b-b6d5-466c-8750-b16650072593/
+# The host's Chat Completions reasoning_effort enum overlaps Opus 5.5 at low, medium and high.
+# USD per million tokens at $7 per 40 credits (2026-12-06).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.47173145
+cache = { read = 0.073586625, write = { "5m" = 1.839664225, "1h" = 2.9434629 } }
+
+[cost.text.output]
+price = 7.35865725
+
+[api.chat-completions]
