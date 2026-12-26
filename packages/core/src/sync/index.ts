@@ -45,6 +45,7 @@ import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
+import { synap } from "./providers/synap.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
@@ -306,6 +307,7 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  synap: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   munito: SyncProvider<any>;
@@ -386,6 +388,7 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  synap,
   morph,
   moonshotai,
   munito,
@@ -431,6 +434,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "synap",
     "trustedrouter",
     "vercel",
   ],

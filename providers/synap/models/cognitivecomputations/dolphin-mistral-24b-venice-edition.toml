@@ -1,0 +1,21 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, USD 0.22 input /
+# 0.99 output per 1M tokens, top_provider context 128000 / max_completion_tokens 8192.
+# The entry is brokered and does not expose an is_ready flag, so none is asserted.
+# Upstream: https://openrouter.ai/api/v1/models/cognitivecomputations/dolphin-mistral-24b-venice-edition/endpoints
+# Host limits match the lab file, so they are inherited from base_model.
+# Gateway openrouter-proxy.js FORWARDED_FIELDS preserves temperature/top_p/top_k.
+# No tools, reasoning controls, caching or JSON-schema output is asserted.
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[capabilities]
+structured_output = false
+
+[cost.text.input]
+price = 0.22
+
+[cost.text.output]
+price = 0.99
