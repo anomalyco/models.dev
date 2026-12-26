@@ -17,10 +17,11 @@ const api = <T extends z.ZodRawShape>(sdk: T) => z.object({ sdk: z.object(sdk).s
 const served = (name: string) => api({ opencodeai: z.literal(`@opencode/ai/providers/openai-compatible/${name}`) });
 const unserved = api({ aisdk: z.literal("none"), opencodeai: z.literal("none") });
 
-// Only the fields Pendra lists. The runner checks their contents against the v2 schema.
+// Only the v2 fields Pendra may list. The runner checks their contents against the v2 schema.
 const PendraModel = z.object({
   id: z.string().regex(/^\w[\w.:-]*$/),
-  header: z.string().regex(/^#.*(\n#.*)*$/),
+  // Comment lines only, with no control characters.
+  header: z.string().regex(/^#[^\p{Cc}\u2028\u2029]*(\n#[^\p{Cc}\u2028\u2029]*)*$/u),
   v2: z.object({
     schema: z.literal(2),
     v2_only: z.boolean().optional(),
@@ -76,6 +77,9 @@ export const pendra = {
     }
     const reasoning = v2.capabilities?.reasoning as { toggle?: boolean } | undefined;
     if (reasoning?.toggle && !/^# Toggle: [\w.]+ = \S/m.test(header)) throw new Error("reasoning toggle without a # Toggle comment");
+    // v2_only decides whether the v1 API lists a model, and auto-merge would count a change as an ordinary update.
+    const current = context.v2?.(id);
+    if (current && Boolean(current.v2_only) !== Boolean(v2.v2_only)) throw new Error("v2_only changed, so edit the file by hand");
     return { id, header, v2 };
   },
 } satisfies SyncProvider<PendraModel>;

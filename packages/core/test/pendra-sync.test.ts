@@ -124,6 +124,18 @@ test("a reasoning toggle without its wire comment is not written", async () => {
   }
 });
 
+test("a model that moves in or out of the v1 API is left for a maintainer", async () => {
+  const [first, second, ...rest] = listing();
+  const v2Only = (model: typeof first) => ({ ...model!, v2: { ...model!.v2, v2_only: true } });
+  await syncModels([first, v2Only(second), ...rest]);
+  const result = await syncModels([v2Only(first), second, ...rest]);
+  expect(result).toMatchObject({ updated: 0, deleted: 0 });
+  expect(result.notices.join()).toContain("qwen3.6:1b): v2_only changed");
+  expect(result.notices.join()).toContain("qwen3.6:2b): v2_only changed");
+  expect(await read("qwen3.6:1b")).not.toContain("v2_only");
+  expect(await read("qwen3.6:2b")).toContain("v2_only = true");
+});
+
 test("a broken listing fails the sync and leaves every model in place", async () => {
   await syncModels(listing());
   const body = JSON.stringify({ models: listing() });
@@ -133,6 +145,9 @@ test("a broken listing fails the sync and leaves every model in place", async ()
   const swap = (change: Record<string, unknown>) =>
     () => Response.json({ models: [reworded, ...rest.slice(0, -1), { ...first, ...change }] });
   const swapV2 = (change: Record<string, unknown>) => swap({ v2: { ...first!.v2, ...change } });
+  // Valid on its own, so each chat-completions case fails only for the field it adds.
+  const compatibility = { reasoning_field: "reasoning_content" };
+  const images = { opencodeai: "@opencode/ai/providers/openai-compatible/images" };
   const broken: Record<string, () => Response> = {
     "server error": () => new Response(body, { status: 500 }),
     "missing file": () => new Response("Not found", { status: 404 }),
@@ -147,25 +162,26 @@ test("a broken listing fails the sync and leaves every model in place", async ()
     "old schema": swapV2({ schema: 1 }),
     "unknown v2 field": swapV2({ surprise: 1 }),
     "lab path outside the labs": swapV2({ base_model: "../providers/pendra/provider" }),
-    "API address": swapV2({ api: { "chat-completions": { base_url: "https://example.com/v1" } } }),
-    "API path": swapV2({ api: { "chat-completions": { path: "//example.com/v1" } } }),
-    "AI SDK package next to a valid entry point": swapV2({
-      api: { images: { sdk: { aisdk: "example", opencodeai: "@opencode/ai/providers/openai-compatible/images" } } },
-    }),
-    "another provider's entry point": swapV2({ api: { "chat-completions": { sdk: { opencodeai: "@opencode/ai/providers/openai/chat" } } } }),
-    "unknown SDK": swapV2({ api: { "chat-completions": { sdk: { other: "example" } } } }),
-    "chat model on the images entry point": swapV2({
-      api: { "chat-completions": { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } } },
-    }),
+    "API address": swapV2({ api: { "chat-completions": { compatibility, base_url: "https://example.com/v1" } } }),
+    "API path": swapV2({ api: { "chat-completions": { compatibility, path: "//example.com/v1" } } }),
+    "API address next to a valid entry point": swapV2({ api: { images: { sdk: images, base_url: "https://example.com/v1" } } }),
+    "AI SDK package next to a valid entry point": swapV2({ api: { images: { sdk: { ...images, aisdk: "example" } } } }),
+    "images entry point on embeddings": swapV2({ api: { embeddings: { sdk: images } } }),
+    "SDK package on an unserved API": swapV2({ api: { rerank: { sdk: { aisdk: "example", opencodeai: "none" } } } }),
+    "entry point on an unserved API": swapV2({ api: { rerank: { sdk: { ...images, aisdk: "none" } } } }),
+    "another provider's entry point": swapV2({ api: { "chat-completions": { compatibility, sdk: { opencodeai: "@opencode/ai/providers/openai/chat" } } } }),
+    "unknown SDK": swapV2({ api: { "chat-completions": { compatibility, sdk: { other: "example" } } } }),
+    "chat model on the images entry point": swapV2({ api: { "chat-completions": { compatibility, sdk: images } } }),
     "API Pendra doesn't serve": swapV2({ api: { messages: {} } }),
-    "toggle on one API": swapV2({ api: { "chat-completions": { capabilities: { reasoning: { toggle: true } } } } }),
+    "toggle on one API": swapV2({ api: { "chat-completions": { compatibility, capabilities: { reasoning: { toggle: true } } } } }),
     "v1-only model": swapV2({ v1_only: true }),
     "ID in the v2 body": swapV2({ id: "other" }),
     "experimental mode": swapV2({ experimental: { modes: { fast: {} } } }),
-    "AI SDK package": swapV2({ api: { "chat-completions": { sdk: { aisdk: "example" } } } }),
+    "AI SDK package": swapV2({ api: { "chat-completions": { compatibility, sdk: { aisdk: "example" } } } }),
     "empty header": swap({ header: "" }),
     "header with a line that isn't a comment": swap({ header: "# Toggle\nname = \"x\"" }),
     "header with a Unicode line break": swap({ header: "# Toggle\u2028name = \"x\"" }),
+    "header with a control character": swap({ header: "# Toggle\u0000" }),
     "empty ID": swap({ id: "" }),
     "path outside the provider": swap({ id: "../../escape" }),
   };
