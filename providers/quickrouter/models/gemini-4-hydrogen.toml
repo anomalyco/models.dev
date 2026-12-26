@@ -1,0 +1,24 @@
+# Pricing: https://quickrouter.ai/api/model-pricing (2026-12-04).
+# 优质官转gemini group, USD per 1M text tokens. Other groups can differ.
+# Native key header: https://doc.quickrouter.ai/docs/tutorial-gemini-cli.html.
+# Thinking levels follow the first-party Google GenerateContent definitions.
+# Input types are limited to the relay catalog’s advertised text and image input.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 1.32354
+
+[cost.text.output]
+price = 6.6177
+
+[api.generate-content]
+base_url = "https://api.quickrouter.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }

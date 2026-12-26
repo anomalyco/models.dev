@@ -1,0 +1,16 @@
+# Pricing: https://quickrouter.ai/api/model-pricing (2026-12-04).
+# Cli-Grok-2 group, USD per 1M text tokens. Other groups can differ.
+# Chat effort subset follows the same-protocol Token Harbor grok-4.7 entry.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+
+[cost.text.input]
+price = 0.4118
+
+[cost.text.output]
+price = 1.2354
+
+[api.chat-completions]
