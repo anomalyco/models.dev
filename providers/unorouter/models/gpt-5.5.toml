@@ -1,12 +1,17 @@
+# Effort: reasoning_effort = low|medium|high|xhigh, the lab's levels without none; none still returned 36 reasoning tokens
+#   and xhigh 42 (live 2026-12-24 on /v1/chat/completions).
+# freeform left out: custom tools haven't been checked on this host.
 schema = 2
 base_model = "openai/gpt-5.5"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.1875
+price = 0.75
+cache = { read = 0.075 }
 
 [cost.text.output]
-price = 1.125
+price = 4.5
