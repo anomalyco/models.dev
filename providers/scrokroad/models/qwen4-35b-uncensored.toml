@@ -7,14 +7,15 @@
 #   Declared levels follow the lab (providers/alibaba/models/qwen4-35b-a3b.toml): max is also accepted by the API, but not verified as distinct.
 #   Off: reasoning_effort "none" on Chat Completions; Anthropic Messages thinking {type: "disabled"} maps to it.
 # Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
-#   Formats beyond the data-URL requirement are not documented, so the generic `image` modality is declared.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B Uncensored"
 description = "Qwen4 35B with refusal behaviour removed from the weights, served by Scrokroad; results can differ from the original model"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png"]
 output = ["text"]
 
 [capabilities]

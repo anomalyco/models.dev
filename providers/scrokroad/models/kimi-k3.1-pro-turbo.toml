@@ -5,13 +5,14 @@
 # Reasoning levels on the model page: low, high, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
 # Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
-#   Formats beyond the data-URL requirement are not documented, so the generic `image` modality is declared.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Turbo"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png"]
 output = ["text"]
 
 [capabilities]

@@ -5,14 +5,15 @@
 # Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
 #   Declared levels follow the lab (providers/deepseek/models/deepseek-flash.toml): medium and xhigh are also accepted by the API, but not verified as distinct.
-#   No off level: the page lists none, and reasoning_effort "none" is accepted but runs at the lowest listed level, so it is not declared.
+#   No off level is declared because the model page doesn't list one.
 # Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
-#   Formats beyond the data-URL requirement are not documented, so the generic `image` modality is declared.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png"]
 output = ["text"]
 
 [capabilities]
