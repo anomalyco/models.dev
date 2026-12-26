@@ -1,6 +1,6 @@
-# Sources (accessed 2026-12-17): https://scrokroad.com/models/kimi-k3.1-pro-turbo and https://scrokroad.com/pricing
+# Sources (accessed 2026-12-26): https://scrokroad.com/models/kimi-k3.1-pro-turbo and https://scrokroad.com/pricing
 #   context 1,048,576 tokens; max output 131,072 tokens (reasoning included);
-#   USD per 1M tokens: input 2.20, cached input 0.32, output 9.80; APIs: OpenAI chat, Anthropic messages.
+#   USD per 1M tokens: input 2.20, cached input 0.32, output 9.80; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
 # Lineage: page "Kimi K3.1 Pro Turbo by Moonshot AI. Original vendor weights, unmodified." Separate id with its own price; same model family.
 # Reasoning levels on the model page: low, high, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
@@ -23,6 +23,9 @@ output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
