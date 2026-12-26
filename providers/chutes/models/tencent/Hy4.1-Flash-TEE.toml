@@ -1,0 +1,35 @@
+# Chutes catalog (accessed 2026-12-26): https://llm.chutes.ai/v1/models, id tencent/Hy4.1-Flash-TEE
+#   (chute https://api.chutes.ai/chutes/9cc337f5-986e-56da-9841-ef2be117bef7, source
+#   https://api.chutes.ai/chutes/code/9cc337f5-986e-56da-9841-ef2be117bef7, execution_backend hosted, TEE, vLLM,
+#   INT4, root tencent/Hy4.1-flash-INT4 @ 511b3709fccd1889fbc2f5abb8b957fbdbaf1872):
+#   USD per 1M tokens input 0.15 / cached input 0.015 / output 0.6, context_length 1048576, max_output_length 65536,
+#   input_modalities text, image (--limit-mm-per-prompt {"image":8,"video":0}), features json_mode, structured_outputs,
+#   tools, reasoning. Modalities (image MIME types) and limits match the lab file and are inherited.
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+# Effort: reasoning_effort (or chat_template_kwargs.reasoning_effort) = none|high (default high; no separate toggle
+#   because off is effort none). The repo's chat template
+#   (https://huggingface.co/tencent/Hy4.1-flash/blob/main/chat_template.jinja) accepts only no_think and high (default
+#   high); the chute passes --reasoning-effort-map
+#   {"none":"no_think","minimal":"no_think","low":"high","medium":"high","xhigh":"high","max":"high"} and patches vLLM
+#   so chat_template_kwargs.thinking / enable_thinking = false also map to no_think (per
+#   https://chutes.ai/docs/inference/reasoning/). Matches providers/tencent-tokenhub/models/hy4-flash.toml and
+#   hy4.1-flash peers (openrouter, deepinfra, fireworks-ai, vercel).
+#   [api.chat-completions] reasoning_field is omitted: Chutes has no prior tencent/* peer and
+#   https://chutes.ai/docs/inference/reasoning/ notes reasoning may be returned in reasoning_content or reasoning.
+#   Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "tencent/hy4.1-flash"
+name = "Hy4.1 Flash TEE"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6
