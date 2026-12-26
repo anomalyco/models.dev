@@ -1,0 +1,45 @@
+# Serves Kimi K3.1 Pro on the Pro plan ($99 a month per stream), from Baudwell's Microsoft Azure
+# deployment (https://baudwell.com/docs, "Models and Pro"). The $25 plan gets 403 for this model.
+# Pro includes $300 of Kimi usage a month and $50 a day per stream, counted at Azure list price;
+# past it this model name gets 429 until the allowance renews. No per-token billing, so cost is 0
+# (the coding-plan convention).
+# Effort: reasoning_effort = minimal|low|medium|high|max, passed to Azure's Kimi deployment as sent
+# (xhigh is an alias for max). When the request sets no effort, Baudwell sends low instead of the lab's
+# default max ("Reasoning on Kimi", https://baudwell.com/docs). Azure also accepts reasoning_effort = none,
+# but Kimi K3.x has no documented off switch, so none is left out. Reasoning streams on reasoning_content.
+# Usage: stream_options.include_usage adds a final usage chunk ("OpenAI parameters",
+# https://baudwell.com/docs); the gateway requests usage from the backend on every streamed request.
+# Cache: implicit. The gateway sends a per-conversation prompt_cache_key to Azure's Kimi deployment, and
+# cached input is reported in usage.prompt_tokens_details.cached_tokens and counted at the cached rate
+# ($0.23 per 1M) against the Kimi allowance ("Models and Pro", "Response format", https://baudwell.com/docs).
+# Modalities and output cap follow the Azure deployment (providers/azure/models/kimi-k3.1-pro.toml):
+# text and image input, 262,144 output tokens. Requests above 1,000,000 input tokens are refused
+# ("Limits", https://baudwell.com/docs).
+# Named tool_choice is left out: Kimi K3.x rejects a named tool while thinking.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["minimal", "low", "medium", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
