@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-26):
+# - Request fields, thinking, images, tools, JSON: https://arka.builditomi.com/docs
+# - Context, output, image and body limits, price: https://arka.builditomi.com/limits
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, each documented with its own budget: none turns
+# thinking off, minimal 256 tokens, low about 1,000, medium about 4,000, high about 16,000, xhigh all of max_tokens but
+# the room for the answer, max four attempts and a check.
+# No default is set: with neither field sent, the API decides by the request (a short thought with tools or a system
+# message, none for a plain question). Thoughts the caller asks for are billed as output; they are never in the
+# response, so there is no reasoning_field.
+# system_updates left out: system messages anywhere in the conversation are joined and read first.
+# max_tokens and max_completion_tokens are both accepted.
+schema = 2
+name = "Arka 1.2 Max"
+description = "A high-performance AI model designed for reasoning, software engineering and autonomous execution."
+open_weights = false
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+stream_usage = true
+
+[limit]
+context = 262_144
+output = 65_536
+request_bytes = 30_000_000
+image = { max_per_request = 10, max_bytes = 10_000_000 }
+
+[cost.text.input]
+price = 0.10
+
+[cost.text.output]
+price = 0.40
