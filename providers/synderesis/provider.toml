@@ -1,0 +1,6 @@
+name = "Synderesis"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://www.synderesis.eu/v1"
+doc = "https://www.synderesis.eu/docs"
+env = ["SYNDERESIS_API_KEY"]
