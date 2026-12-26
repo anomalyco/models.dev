@@ -1,0 +1,14 @@
+# Live pricing and capabilities from https://genmagic.co/api/v1/models (verified 2026-12-04).
+schema = 2
+base_model = "openai/gpt-5-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "medium", "low", "minimal"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 3
