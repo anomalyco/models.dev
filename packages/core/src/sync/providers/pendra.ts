@@ -84,6 +84,8 @@ export const pendra = {
     // v2_only decides whether the v1 API lists a model, and auto-merge would count a change as an ordinary update.
     const current = context.v2?.(id);
     if (current && Boolean(current.v2_only) !== Boolean(v2.v2_only)) throw new Error("v2_only changed, so edit the file by hand");
-    return { id, header, v2 };
+    // The listing never sends these, so ones set by hand stay.
+    const { name, status, experimental } = current ?? {};
+    return { id, header, v2: { ...v2, name, status, experimental } };
   },
 } satisfies SyncProvider<PendraModel>;

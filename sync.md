@@ -560,7 +560,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - Pendra is implemented in `packages/core/src/sync/providers/pendra.ts`.
 - Source: the public `https://pendra.ai/models-dev.json` (no API key), which Pendra generates from its model catalog for this sync.
-- Each entry is a finished file: `id`, the `header` comments and the `v2` body. The module copies all three and adds nothing, so the listing is the place to fix a wrong value; edits to the files here are overwritten.
+- Each entry is a finished file: `id`, the `header` comments and the `v2` body. The module copies all three, so the listing is the place to fix a wrong value; edits to the files here are overwritten, except `name`, `status` and `experimental`, which the listing never sends.
 - Models missing from the listing are kept and reported (`deleteMissing: false`): it is public and unauthenticated, so one response that omits a model must not delete its file. When Pendra retires a model, delete its file by hand once the listing has dropped it; before that, the next sync writes it again. The same goes for the old file when an ID changes.
 - The sync fails before any write when the listing is unreachable, malformed, empty or has duplicate IDs.
 - A model whose `base_model` has no lab file here, whose reasoning toggle has no `# Toggle:` comment, or whose `v2_only` changed, keeps its current file and is reported while the rest sync. The run fails if more than three models, and more than a fifth of those listed, are affected. A `v2_only` change adds or drops the model in v1, so a maintainer makes it by hand.

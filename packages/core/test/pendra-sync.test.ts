@@ -140,6 +140,19 @@ test("a model that moves in or out of the v1 API is left for a maintainer", asyn
   expect(await read("qwen3.6:2b")).toContain("v2_only = true");
 });
 
+test("fields the listing never sends are kept when set by hand, and the rest follow the listing", async () => {
+  await syncModels(listing());
+  const edited = `${(await read("qwen3.6:1b")).replace(/^base_model = .*$/m, '$&\nname = "Example"\nstatus = "deprecated"')}
+[experimental.modes.fast]
+body = { speed = "fast" }
+`;
+  await Bun.write(path.join(modelsDir, "qwen3.6:1b.toml"), edited);
+  expect(await syncModels(listing())).toMatchObject({ status: "unchanged", unchanged: 30 });
+  const [first, ...rest] = listing();
+  await syncModels([{ ...first!, v2: { ...first!.v2, limit: undefined } }, ...rest]);
+  expect(await read("qwen3.6:1b")).toBe(edited.replace("[limit]\ncontext = 8_192\n\n", ""));
+});
+
 test("a broken listing fails the sync and leaves every model in place", async () => {
   await syncModels(listing());
   const body = JSON.stringify({ models: listing() });
@@ -182,6 +195,8 @@ test("a broken listing fails the sync and leaves every model in place", async ()
     "toggle on one API": swapV2({ api: { "chat-completions": { compatibility, capabilities: { reasoning: { toggle: true } } } } }),
     "v1-only model": swapV2({ v1_only: true }),
     "ID in the v2 body": swapV2({ id: "other" }),
+    "status": swapV2({ status: "deprecated" }),
+    "display name": swapV2({ name: "Example" }),
     "experimental mode": swapV2({ experimental: { modes: { fast: {} } } }),
     "AI SDK package": swapV2({ api: { "chat-completions": { compatibility, sdk: { aisdk: "example" } } } }),
     "empty header": swap({ header: "" }),
