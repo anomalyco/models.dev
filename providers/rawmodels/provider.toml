@@ -1,0 +1,9 @@
+# API base and authentication: https://www.rawmodels.ai/docs
+# Chat Completions, Responses and Messages: https://www.rawmodels.ai/llms.txt
+# Logo: RawModels site mark, using currentColor.
+name = "RawModels"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["RAWMODELS_API_KEY"]
+api = "https://www.rawmodels.ai/v1"
+doc = "https://www.rawmodels.ai/docs"
