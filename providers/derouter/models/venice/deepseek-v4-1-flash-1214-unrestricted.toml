@@ -1,0 +1,30 @@
+# Source: GET https://api.derouter.app/v1/models (read 2026-12-24), id venice/deepseek-v4-1-flash-1214-unrestricted.
+# Prices: pricing.prompt_per_1m, pricing.input_cache_read_per_1m and pricing.completion_per_1m, USD per 1M tokens, with deRouter's 5% fee included.
+# Supplier: Venice only (the upstreams field of the row). deRouter passes request fields to the supplier unchanged
+#   (https://derouter.app/docs#chat), so reasoning controls, structured output and limits follow
+#   providers/venice/models/deepseek-v4-1-flash-1214-unrestricted.toml. A limit is the lower of that file and deRouter's list.
+# Name: as deRouter lists it. This build is a variant of the base model, as in the Venice file.
+# Effort: reasoning_effort = none|low|high|max (reasoning.effort is the same)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Unrestricted"
+release_date = "2026-12-16"
+last_updated = "2026-12-22"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.07875
+cache = { read = 0.003938 }
+
+[cost.text.output]
+price = 0.315
