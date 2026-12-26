@@ -1,106 +1,136 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, mkdir, writeFile, rm, readFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { syncProvider, type SyncProvider } from "../src/sync/index.js";
-import { sference, type SferenceModel } from "../src/sync/providers/sference.js";
 
-const mockCatalog: SferenceModel[] = [
-  {
-    id: "Qwen/Qwen3.6-35B-A3B", object: "model", created: 1712345678, owned_by: "sference",
-    display_name: "Qwen3.6 35B", provider: "Qwen", modality: "text_generation",
-    context_tokens: 262144,
-    capabilities: { thinking: { supported: false }, tools: { supported: true }, image_input: { supported: false }, pdf_input: { supported: false } },
-    pricing: { input_per_million_usd: 0, output_per_million_usd: 0, cached_input_per_million_usd: null },
+import { groups, providers, syncProvider, type SyncProvider } from "../src/sync/index.js";
+import { SferenceModel, sference, type SferenceModel as SferenceModelType } from "../src/sync/providers/sference.js";
+
+const REPO = path.join(import.meta.dirname, "..", "..", "..");
+const SHIPPED_DIR = path.join(REPO, "providers", "sference", "models");
+const LAB_DIR = path.join(REPO, "models");
+
+// A snapshot of the public catalog's chat rows (fixtures/sference-models.json).
+const catalog: SferenceModelType[] = SferenceModel.array().parse(
+  ((await Bun.file(path.join(import.meta.dirname, "fixtures/sference-models.json")).json()) as { data: unknown[] }).data,
+);
+const shippedIds = catalog.map((model) => model.id);
+
+const shippedPath = (root: string, id: string) => path.join(root, ...`${id}.toml`.split("/"));
+const shippedText = (id: string) => readFile(shippedPath(SHIPPED_DIR, id), "utf8");
+
+// A repo-shaped temp root: providers/sference/models with the real provider.toml
+// (the runner resolves the API protocol from it) and the lab file each shipped
+// model factors onto under models/.
+async function inRoot(run: (modelsDir: string) => Promise<void>) {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-sference-"));
+  try {
+    const modelsDir = path.join(root, "providers", "sference", "models");
+    await mkdir(modelsDir, { recursive: true });
+    await copyFile(path.join(SHIPPED_DIR, "..", "provider.toml"), path.join(modelsDir, "..", "provider.toml"));
+    for (const id of shippedIds) {
+      const { base_model } = Bun.TOML.parse(await shippedText(id)) as { base_model?: string };
+      if (base_model === undefined) continue;
+      await mkdir(path.dirname(path.join(root, "models", `${base_model}.toml`)), { recursive: true });
+      await copyFile(path.join(LAB_DIR, `${base_model}.toml`), path.join(root, "models", `${base_model}.toml`));
+    }
+    await run(modelsDir);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+const providerAt = (modelsDir: string): SyncProvider<SferenceModelType> => ({
+  ...sference,
+  modelsDir,
+  async fetchModels() {
+    return { object: "list" as const, data: catalog };
   },
-  {
-    id: "zai-org/GLM-5.2", object: "model", created: 1712345678, owned_by: "sference",
-    display_name: "GLM 5.2", provider: "Zhipu", modality: "text_generation",
-    context_tokens: 1048576,
-    capabilities: { thinking: { supported: true, types: { enabled: { supported: true } } }, tools: { supported: true }, image_input: { supported: false }, pdf_input: { supported: false } },
-    pricing: { input_per_million_usd: 1.2, output_per_million_usd: 4.2, cached_input_per_million_usd: 0.26 },
-  },
-  {
-    id: "deepseek-ai/DeepSeek-V4-Flash", object: "model", created: 1712345678, owned_by: "sference",
-    display_name: "DeepSeek V4 Flash", provider: "DeepSeek", modality: "text_generation",
-    context_tokens: 1048576,
-    capabilities: { thinking: { supported: false }, tools: { supported: true }, image_input: { supported: false }, pdf_input: { supported: false } },
-    pricing: { input_per_million_usd: 0.08, output_per_million_usd: 0.2, cached_input_per_million_usd: 0.02 },
-  },
-  {
-    id: "bottlecapai/ThinkingCap-Qwen3.6-27B", object: "model", created: 1712345678, owned_by: "sference",
-    display_name: "ThinkingCap Qwen3.6 27B", provider: "BottleCap AI", modality: "text_generation",
-    context_tokens: 262144,
-    capabilities: { thinking: { supported: false }, tools: { supported: true }, image_input: { supported: false }, pdf_input: { supported: false } },
-    pricing: { input_per_million_usd: 0.4, output_per_million_usd: 2.6, cached_input_per_million_usd: null },
-  },
-];
+});
 
-test("syncProvider writes factored TOMLs from the public /v1/models shape", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "sference-sync-"));
-  const modelsDir = path.join(dir, "providers", "sference", "models");
-  const metadataDir = path.join(dir, "models");
-  // Seed canonical metadata so base_model resolves.
-  await mkdir(path.join(metadataDir, "alibaba"), { recursive: true });
-  await mkdir(path.join(metadataDir, "zhipuai"), { recursive: true });
-  await mkdir(path.join(metadataDir, "deepseek"), { recursive: true });
-  await mkdir(path.join(metadataDir, "bottlecapai"), { recursive: true });
-  await writeFile(path.join(metadataDir, "alibaba", "qwen3.6-35b-a3b.toml"), 'name = "Qwen3.6 35B-A3B"\nfamily = "qwen"\nreasoning = true\nopen_weights = true\nattachment = true\ntool_call = true\n[limit]\ncontext = 262144\noutput = 65536\n[modalities]\ninput = ["text", "image", "video", "audio"]\noutput = ["text"]\n');
-  await writeFile(path.join(metadataDir, "zhipuai", "glm-5.2.toml"), 'name = "GLM-5.2"\nfamily = "glm"\nreasoning = true\nopen_weights = true\ntool_call = true\nattachment = false\n[limit]\ncontext = 1000000\noutput = 131072\n[modalities]\ninput = ["text"]\noutput = ["text"]\n');
-  await writeFile(path.join(metadataDir, "deepseek", "deepseek-v4-flash.toml"), 'name = "DeepSeek V4 Flash"\nfamily = "deepseek-flash"\nreasoning = true\nopen_weights = true\ntool_call = true\nattachment = false\n[limit]\ncontext = 1000000\noutput = 384000\n[modalities]\ninput = ["text"]\noutput = ["text"]\n');
-  await writeFile(path.join(metadataDir, "bottlecapai", "thinkingcap-qwen3.6-27b.toml"), 'name = "ThinkingCap Qwen3.6 27B"\nfamily = "qwen"\nreasoning = true\nopen_weights = true\ntool_call = true\nattachment = true\n[limit]\ncontext = 262144\noutput = 65536\n[modalities]\ninput = ["text", "image", "video", "audio"]\noutput = ["text"]\n');
-  await mkdir(modelsDir, { recursive: true });
+test("sference is registered and runs with the direct providers", () => {
+  expect(providers.sference).toBe(sference);
+  expect(groups.direct).toContain("sference");
+});
 
-  const provider: SyncProvider<SferenceModel> = {
-    ...sference,
-    modelsDir,
-    async fetchModels() {
-      return { object: "list" as const, data: mockCatalog };
-    },
-  };
+test("the sync writes every catalog model as a factored v2 file", async () => {
+  await inRoot(async (modelsDir) => {
+    const result = await syncProvider(providerAt(modelsDir), { dryRun: false });
+    expect(result.created).toBe(shippedIds.length);
+    expect(result.deleted).toBe(0);
 
-  // GLM-5.2 is the only thinking model with hand-authored reasoning_options,
-  // so it is the only thinking model the sync may write; the other three
-  // catalog entries are non-thinking (a new reasoning model without authored
-  // controls is skipped via MissingReasoningOptionsError, covered in the
-  // unit tests).
-  await mkdir(path.join(modelsDir, "zai-org"), { recursive: true });
-  await writeFile(
-    path.join(modelsDir, "zai-org", "GLM-5.2.toml"),
-    '# Toggle: enable_thinking = true|false\nbase_model = "zhipuai/glm-5.2"\nreasoning_options = []\n',
-  );
+    const deepseek = await readFile(shippedPath(modelsDir, "deepseek-ai/DeepSeek-V4.1-Flash"), "utf8");
+    expect(deepseek).toContain('base_model = "deepseek/deepseek-v4.1-flash"');
+    expect(deepseek).toContain("price = 0.35");
+    expect(deepseek).toContain("read = 0.03");
+    expect(deepseek).toContain("price = 1.32");
+    // The catalog's effort list has `none`, so effort is the off switch and no
+    // toggle is written.
+    expect(deepseek).toContain('effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]');
+    expect(deepseek).not.toContain("toggle = true");
+    // Reasoning arrives via reasoning_content on chat completions.
+    expect(deepseek).toContain('reasoning_field = "reasoning_content"');
+    // sference serves the full 1 MiB window where the lab file says 1_000_000.
+    expect(deepseek).toContain("[limit]\ncontext = 1_048_576");
 
-  const result = await syncProvider(provider, { dryRun: false });
-  expect(result.created).toBe(3);
-  expect(result.deleted).toBe(0);
+    const glm = await readFile(shippedPath(modelsDir, "zai-org/GLM-5.4"), "utf8");
+    expect(glm).toContain('base_model = "zhipuai/glm-5.4"');
+    // Mandatory: effort only, `none` filtered out, low to high.
+    expect(glm).toContain('effort = ["minimal", "low", "medium", "high", "xhigh", "max"]');
+    expect(glm).not.toContain("toggle = true");
+    expect(glm).not.toContain('"none"');
 
-  const glm = await readFile(path.join(modelsDir, "zai-org", "GLM-5.2.toml"), "utf8");
-  expect(glm).toContain('base_model = "zhipuai/glm-5.2"');
-  expect(glm).toContain("input = 1.2");
-  expect(glm).toContain("cache_read = 0.26");
-  // Hand-authored reasoning_options (here: verified no-control []) and the
-  // wire-path header survive the sync.
-  expect(glm).toContain("reasoning_options = []");
-  expect(glm).toContain("# Toggle: enable_thinking = true|false");
-  // Context overrides base (1M vs 1M); output inherits from base (131_072).
-  expect(glm).toContain("[limit]\ncontext = 1_048_576");
-  expect(glm).not.toContain("output = 1_048_576");
+    // Idempotent: a second sync changes nothing.
+    const second = await syncProvider(providerAt(modelsDir), { dryRun: false });
+    expect(second.created).toBe(0);
+    expect(second.updated).toBe(0);
+  });
+});
 
-  const qwen = await readFile(path.join(modelsDir, "Qwen", "Qwen3.6-35B-A3B.toml"), "utf8");
-  expect(qwen).toContain("input = 0");
-  expect(qwen).toContain("output = 0");
-  // Context matches base and is stripped; output inherits from base (65_536),
-  // so no [limit] section appears at all.
-  expect(qwen).not.toContain("[limit]");
+test("every shipped sference file is a fixed point of the sync", async () => {
+  // The committed files carry hand-authored data the sync doesn't own (headers,
+  // status, multipliers). Running the sync over them with the catalog snapshot
+  // must leave every file byte-identical: what the sync owns (cost, reasoning,
+  // modalities, limit, api table) already matches what it would write.
+  await inRoot(async (modelsDir) => {
+    for (const id of shippedIds) {
+      await mkdir(path.dirname(shippedPath(modelsDir, id)), { recursive: true });
+      await writeFile(shippedPath(modelsDir, id), await shippedText(id));
+    }
+    const result = await syncProvider(providerAt(modelsDir), { dryRun: false });
+    expect(result.updated).toBe(0);
+    expect(result.created).toBe(0);
+    expect(result.deleted).toBe(0);
+    for (const id of shippedIds) {
+      expect(await readFile(shippedPath(modelsDir, id), "utf8")).toBe(await shippedText(id));
+    }
+  });
+});
 
-  const ds = await readFile(path.join(modelsDir, "deepseek-ai", "DeepSeek-V4-Flash.toml"), "utf8");
-  expect(ds).toContain('base_model = "deepseek/deepseek-v4-flash"');
-  expect(ds).toContain("input = 0.08");
-
-  // A second sync should be a no-op (idempotent).
-  const result2 = await syncProvider(provider, { dryRun: false });
-  expect(result2.created).toBe(0);
-  expect(result2.updated).toBe(0);
-
-  await rm(dir, { recursive: true, force: true });
+test("the sync skips non-chat rows and never deletes chat files for them", async () => {
+  // The catalog also lists System One `decisions` rows (no chat API, priced per
+  // input token). They are not chat models and must not be written or count
+  // as missing.
+  await inRoot(async (modelsDir) => {
+    for (const id of shippedIds) {
+      await mkdir(path.dirname(shippedPath(modelsDir, id)), { recursive: true });
+      await writeFile(shippedPath(modelsDir, id), await shippedText(id));
+    }
+    const withDecisions: SyncProvider<SferenceModelType> = {
+      ...providerAt(modelsDir),
+      async fetchModels() {
+        return {
+          object: "list" as const,
+          data: [
+            ...catalog,
+            { ...catalog[0]!, id: "Cloudflare/clef", modality: "decisions" as never, display_name: "Clef 27B" },
+          ],
+        };
+      },
+    };
+    const result = await syncProvider(withDecisions, { dryRun: false });
+    expect(result.created).toBe(0);
+    expect(result.deleted).toBe(0);
+    await expect(readFile(shippedPath(modelsDir, "Cloudflare/clef"), "utf8")).rejects.toThrow();
+  });
 });

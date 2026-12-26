@@ -1,288 +1,252 @@
 import { expect, test } from "bun:test";
 
-import { formatToml, type ExistingModel } from "../src/sync/index.js";
-import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
-import { buildSferenceModel, sference, type SferenceModel } from "../src/sync/providers/sference.js";
+import type { ExistingModel } from "../src/sync/index.js";
+import { buildSferenceModel, reasoningOptionsFromCatalog, sference, type SferenceModel } from "../src/sync/providers/sference.js";
 
-const baseModel = (overrides: Partial<SferenceModel> = {}): SferenceModel => ({
-  id: "Qwen/Qwen3.6-35B-A3B",
+// Mirrors the public https://api.sference.com/v1/models shape. Effort lists
+// arrive highest first, like OpenRouter's `reasoning.supported_efforts`.
+const catalogModel = (overrides: Partial<SferenceModel> = {}): SferenceModel => ({
+  id: "deepseek-ai/DeepSeek-V4.1-Flash",
   object: "model",
   created: 1_712_345_678,
   owned_by: "sference",
-  display_name: "Qwen3.6 35B",
-  provider: "Qwen",
+  display_name: "DeepSeek V4.1 Flash",
+  provider: "DeepSeek",
   modality: "text_generation",
-  context_tokens: 262_144,
+  context_tokens: 1_048_576,
   capabilities: {
-    thinking: { supported: true, types: { enabled: { supported: true } } },
+    thinking: {
+      supported: true,
+      mandatory: false,
+      supported_efforts: ["max", "xhigh", "high", "medium", "low", "minimal", "none"],
+      types: { enabled: { supported: true } },
+    },
     tools: { supported: true },
-    image_input: { supported: false },
+    image_input: { supported: true },
     pdf_input: { supported: false },
   },
   pricing: {
-    input_per_million_usd: 0,
-    output_per_million_usd: 0,
-    cached_input_per_million_usd: null,
+    input_per_million_usd: 0.35,
+    output_per_million_usd: 1.32,
+    cached_input_per_million_usd: 0.03,
   },
   ...overrides,
 });
 
-test("buildSferenceModel factors a catalog model onto its base_model", () => {
-  const model = buildSferenceModel(baseModel(), undefined, "alibaba/qwen3.6-35b-a3b");
-  expect("base_model" in model && model.base_model).toBe("alibaba/qwen3.6-35b-a3b");
-  expect("name" in model ? model.name : undefined).toBe("Qwen3.6 35B");
-  // Pricing comes straight from the nested pricing object (already per-1M USD).
-  expect("cost" in model ? model.cost : undefined).toEqual({ input: 0, output: 0 });
-  // New reasoning models get no reasoning_options: the control surface is
-  // hand-authored after verification, not guessed by the sync.
-  expect("reasoning_options" in model ? model.reasoning_options : undefined).toBeUndefined();
+const glm = (overrides: Partial<SferenceModel> = {}) =>
+  catalogModel({
+    id: "zai-org/GLM-5.3",
+    display_name: "GLM 5.3",
+    provider: "Zhipu",
+    capabilities: {
+      // The GLM-5.3 family always reasons: thinking-off is rejected with a 400.
+      thinking: {
+        supported: true,
+        mandatory: true,
+        supported_efforts: ["max", "xhigh", "high", "medium", "low", "minimal"],
+        types: { enabled: { supported: true } },
+      },
+      tools: { supported: true },
+      image_input: { supported: false },
+      pdf_input: { supported: false },
+    },
+    pricing: { input_per_million_usd: 1.2, output_per_million_usd: 4.2, cached_input_per_million_usd: 0.26 },
+    ...overrides,
+  });
+
+test("reasoningOptionsFromCatalog: `none` in the effort list is the off switch, so no toggle", () => {
+  expect(
+    reasoningOptionsFromCatalog({
+      mandatory: false,
+      supported_efforts: ["max", "xhigh", "high", "medium", "low", "minimal", "none"],
+    }),
+  ).toEqual([{ type: "effort", values: ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }]);
 });
 
-test("buildSferenceModel overrides modalities when the catalog is narrower than base", () => {
-  // The base checkpoint metadata declares image/video/audio input, but the
-  // catalog reports image_input/pdf_input unsupported — the catalog flags are
-  // authoritative for what sference serves, so the factored model must write
-  // text-only overrides instead of inheriting the richer base arrays.
-  const model = buildSferenceModel(baseModel(), undefined, "alibaba/qwen3.6-35b-a3b") as Record<
+test("reasoningOptionsFromCatalog: mandatory models get effort only, without `none`", () => {
+  expect(
+    reasoningOptionsFromCatalog({
+      mandatory: true,
+      supported_efforts: ["max", "xhigh", "high", "medium", "low", "minimal"],
+    }),
+  ).toEqual([{ type: "effort", values: ["minimal", "low", "medium", "high", "xhigh", "max"] }]);
+});
+
+test("reasoningOptionsFromCatalog: a non-mandatory list without `none` keeps the enable_thinking toggle", () => {
+  expect(
+    reasoningOptionsFromCatalog({ mandatory: false, supported_efforts: ["max", "high", "low"] }),
+  ).toEqual([
+    { type: "toggle" },
+    { type: "effort", values: ["low", "high", "max"] },
+  ]);
+});
+
+test("reasoningOptionsFromCatalog: a null list falls back to every level, `none` included", () => {
+  // No allowlist means every level is accepted. The fallback list carries `none`,
+  // which is the off switch, so no separate toggle is published.
+  expect(reasoningOptionsFromCatalog({ mandatory: false, supported_efforts: null })).toEqual([
+    { type: "effort", values: ["none", "minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+});
+
+test("buildSferenceModel factors a catalog model onto its base_model", () => {
+  const model = buildSferenceModel(catalogModel(), undefined, "deepseek/deepseek-v4.1-flash") as Record<string, unknown>;
+  expect(model.base_model).toBe("deepseek/deepseek-v4.1-flash");
+  // `name` and `reasoning` equal the lab entry and are stripped from the override.
+  expect(model.name).toBeUndefined();
+  expect(model.reasoning).toBeUndefined();
+  // Pricing comes straight from the nested pricing object (already per-1M USD).
+  expect(model.cost).toEqual({ input: 0.35, output: 1.32, cache_read: 0.03 });
+  // Reasoning controls follow the catalog (`none` present => effort is the off switch).
+  expect(model.reasoning_options).toEqual([
+    { type: "effort", values: ["none", "minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // Reasoning arrives via the OpenAI-style reasoning_content field on chat.
+  expect(model.interleaved).toEqual({ field: "reasoning_content" });
+});
+
+test("buildSferenceModel publishes effort-only controls for the always-reasoning GLM family", () => {
+  const model = buildSferenceModel(glm(), undefined, "zhipuai/glm-5.3") as Record<string, unknown>;
+  // `reasoning` equals the lab entry (supported = true) and is stripped.
+  expect(model.reasoning).toBeUndefined();
+  expect(model.reasoning_options).toEqual([
+    { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+});
+
+test("buildSferenceModel does not publish a token budget for DeepSeek-V4.1's 1-100 effort scale", () => {
+  // The integer reasoning_effort on V4.1 is an effort scale rendered into the
+  // prompt, not a reasoning-token budget, so it stays out of reasoning_options.
+  const model = buildSferenceModel(catalogModel(), undefined, "deepseek/deepseek-v4.1-flash") as Record<
     string,
     unknown
   >;
-  expect(model.modalities).toEqual({ input: ["text"] });
-  expect(model.attachment).toBe(false);
+  const options = model.reasoning_options as Array<{ type: string }>;
+  expect(options.some((option) => option.type === "budget_tokens")).toBe(false);
 });
 
-test("buildSferenceModel inherits modalities when the catalog matches base", () => {
-  const model = buildSferenceModel(
-    {
-      ...baseModel(),
-      id: "deepseek-ai/DeepSeek-V4.1-Flash",
-      display_name: "DeepSeek V4.1 Flash",
-      capabilities: {
-        thinking: { supported: false },
-        tools: { supported: true },
-        image_input: { supported: true },
-        pdf_input: { supported: false },
-      },
-    },
+test("buildSferenceModel overrides modalities when the catalog is narrower than base", () => {
+  // GLM-5.3 metadata is text-only too, so nothing is written; a model whose
+  // base declares images but whose catalog flags say text-only must override.
+  const model = buildSferenceModel(glm(), undefined, "zhipuai/glm-5.3") as Record<string, unknown>;
+  expect(model.modalities).toBeUndefined();
+  expect(model.attachment).toBeUndefined();
+
+  const narrower = buildSferenceModel(
+    catalogModel({
+      capabilities: { ...catalogModel().capabilities, image_input: { supported: false } },
+    }),
     undefined,
     "deepseek/deepseek-v4.1-flash",
   ) as Record<string, unknown>;
-  // Base already declares text+image input and attachment, so no override.
-  expect(model.modalities).toBeUndefined();
-  expect(model.attachment).toBeUndefined();
-});
-
-test("buildSferenceModel reads the nested pricing object with cache_read", () => {
-  const model = buildSferenceModel(
-    {
-      ...baseModel(),
-      id: "zai-org/GLM-5.2",
-      display_name: "GLM 5.2",
-      pricing: {
-        input_per_million_usd: 1.2,
-        output_per_million_usd: 4.2,
-        cached_input_per_million_usd: 0.26,
-      },
-    },
-    undefined,
-    "zhipuai/glm-5.2",
-  ) as Record<string, unknown>;
-  const cost = model.cost as Record<string, unknown>;
-  expect(cost.input).toBe(1.2);
-  expect(cost.output).toBe(4.2);
-  expect(cost.cache_read).toBe(0.26);
+  expect(narrower.modalities).toEqual({ input: ["text"] });
+  expect(narrower.attachment).toBe(false);
 });
 
 test("buildSferenceModel writes a full inline model when no base_model matches", () => {
   const model = buildSferenceModel(
-    {
-      ...baseModel(),
-      id: "custom-org/Custom-Model",
-      display_name: "Custom Model",
-      provider: null,
-    },
+    catalogModel({ id: "custom-org/Custom-Model", display_name: "Custom Model", provider: null }),
     undefined,
     undefined,
   ) as Record<string, unknown>;
   expect(model.base_model).toBeUndefined();
   expect(model.name).toBe("Custom Model");
-  expect((model.cost as Record<string, unknown>).input).toBe(0);
+  expect((model.cost as Record<string, unknown>).input).toBe(0.35);
   expect(model.reasoning).toBe(true);
-  expect(model.reasoning_options).toBeUndefined();
+  expect(model.release_date).toBe(new Date().toISOString().slice(0, 10));
 });
 
-test("translateModel refuses to auto-create a reasoning model without hand-authored options", () => {
-  // The catalog exposes thinking support but not which controls the host
-  // honors, so a new reasoning model must be skipped (the runner opens a
-  // missing-model issue) until a human verifies and authors the controls.
-  const context = { existing: () => undefined, authored: () => undefined };
-  expect(() => sference.translateModel(baseModel(), context)).toThrow(MissingReasoningOptionsError);
-
-  // An existing file with hand-authored reasoning_options (even a verified
-  // no-control []) unblocks the sync.
-  const withAuthored = {
-    existing: (id: string) =>
-      id === "Qwen/Qwen3.6-35B-A3B"
-        ? ({ reasoning_options: [] } as unknown as ExistingModel)
-        : undefined,
-    authored: () => undefined,
-  };
-  const translated = sference.translateModel(baseModel(), withAuthored);
-  expect(translated?.id).toBe("Qwen/Qwen3.6-35B-A3B");
-
-  // Non-thinking models are created without ceremony.
-  const nonThinking = sference.translateModel(
-    baseModel({ capabilities: { thinking: { supported: false } } }),
-    context,
-  );
-  expect(nonThinking?.id).toBe("Qwen/Qwen3.6-35B-A3B");
-});
-
-test("buildSferenceModel skips reasoning_options for non-reasoning models", () => {
+test("buildSferenceModel skips reasoning controls for non-reasoning models", () => {
   const model = buildSferenceModel(
-    {
-      ...baseModel(),
+    catalogModel({
       capabilities: {
-        thinking: { supported: false },
+        thinking: { supported: false, mandatory: false, supported_efforts: null },
         tools: { supported: true },
         image_input: { supported: false },
         pdf_input: { supported: false },
       },
-    },
+    }),
     undefined,
-    "alibaba/qwen3.6-35b-a3b",
+    "deepseek/deepseek-v4.1-flash",
   ) as Record<string, unknown>;
   expect(model.reasoning_options).toBeUndefined();
   expect(model.reasoning).toBe(false);
+  expect(model.interleaved).toBeUndefined();
 });
 
 test("buildSferenceModel falls back to existing cost when pricing is absent", () => {
   const model = buildSferenceModel(
-    { ...baseModel(), pricing: null },
+    { ...catalogModel(), pricing: null },
     { cost: { input: 0.14, output: 1 } },
-    "alibaba/qwen3.6-35b-a3b",
+    "deepseek/deepseek-v4.1-flash",
   ) as Record<string, unknown>;
-  const cost = model.cost as Record<string, unknown>;
-  expect(cost.input).toBe(0.14);
-  expect(cost.output).toBe(1);
+  expect(model.cost).toEqual({ input: 0.14, output: 1 });
 });
 
 test("buildSferenceModel writes context but lets output inherit from base", () => {
-  // The platform publishes no per-model output cap (workers clamp max_tokens
-  // to context - prompt), and computing context - input here is not practical.
-  // Output is therefore left unset so factored models inherit the base
-  // checkpoint's output limit instead of publishing a misleading number.
-  const model = buildSferenceModel(
-    { ...baseModel(), context_tokens: 1_048_576, id: "zai-org/GLM-5.2" },
-    undefined,
-    "zhipuai/glm-5.2",
-  ) as Record<string, unknown>;
+  // The platform publishes no per-model output cap (workers clamp max_tokens to
+  // context - prompt), so output is left unset and inherits from the base.
+  const model = buildSferenceModel(glm(), undefined, "zhipuai/glm-5.3") as Record<string, unknown>;
   expect(model.limit).toEqual({ context: 1_048_576 });
 });
 
 test("buildSferenceModel leaves limit unset when the catalog omits context", () => {
-  // With no context from the API and none on the existing TOML there is no
-  // measured window, so limit inherits entirely from the base checkpoint
-  // instead of being written with zeros.
   const model = buildSferenceModel(
-    { ...baseModel(), context_tokens: null },
+    { ...catalogModel(), context_tokens: null },
     undefined,
-    "alibaba/qwen3.6-35b-a3b",
+    "deepseek/deepseek-v4.1-flash",
   ) as Record<string, unknown>;
   expect(model.limit).toBeUndefined();
 });
 
-test("buildSferenceModel ignores a stale hand-authored output and inherits from base", () => {
-  // A stale output cap on the existing TOML must not survive: the sync never
-  // writes output (the platform has no per-model cap), so it inherits from
-  // base metadata regardless of what the existing TOML says.
+test("buildSferenceModel writes sference's context when it exceeds the lab's", () => {
+  // The lab file says 1_000_000; sference serves the full 1 MiB window
+  // (context_tokens = 1_048_576), which is a real override and must be written.
   const model = buildSferenceModel(
-    baseModel(),
-    { limit: { context: 262_144, output: 32_768 } },
-    "alibaba/qwen3.6-35b-a3b",
+    catalogModel(),
+    { limit: { context: 1_048_576, output: 32_768 } },
+    "deepseek/deepseek-v4.1-flash",
   ) as Record<string, unknown>;
-  // Context matches base (262_144) so it is stripped; output is never written.
-  expect(model.limit).toBeUndefined();
-});
-
-test("buildSferenceModel preserves hand-authored reasoning_options (effort)", () => {
-  // The API accepts reasoning_effort but the catalog does not surface which
-  // effort levels each model acts on, and a silently-dropped level is not a
-  // supported control. Effort is therefore hand-authored per model and the
-  // sync preserves it instead of overwriting with the default toggle.
-  const existing = {
-    reasoning_options: [
-      { type: "toggle" as const },
-      { type: "effort" as const, values: ["high", "xhigh"] as ("high" | "xhigh")[] },
-    ],
-  } as Partial<ExistingModel>;
-  const model = buildSferenceModel(
-    { ...baseModel(), id: "deepseek-ai/DeepSeek-V4-Flash" },
-    existing,
-    "deepseek/deepseek-v4-flash",
-  ) as Record<string, unknown>;
-  expect(model.reasoning_options).toEqual([
-    { type: "toggle" },
-    { type: "effort", values: ["high", "xhigh"] },
-  ]);
+  // Output is never written (no per-model cap): it inherits from base.
+  expect(model.limit).toEqual({ context: 1_048_576 });
 });
 
 test("buildSferenceModel preserves existing hand-authored metadata", () => {
-  const existing = {
-    name: "Qwen3.6 35B",
-    knowledge: "2024-04",
-    limit: { context: 262_144, input: 200_000, output: 32_768 },
-    modalities: { input: ["text", "image", "video", "audio"] as ("text" | "image" | "video" | "audio")[], output: ["text"] as ["text"] },
-    interleaved: { field: "reasoning_content" as const },
+  const existing: Partial<ExistingModel> = {
+    knowledge: "2025-05",
+    limit: { context: 1_048_576, input: 900_000, output: 384_000 },
+    interleaved: { field: "reasoning_content" },
     base_model_omit: ["limit.input"],
   };
-  const model = buildSferenceModel(baseModel(), existing, "alibaba/qwen3.6-35b-a3b");
+  const model = buildSferenceModel(catalogModel(), existing, "deepseek/deepseek-v4.1-flash");
   expect("base_model_omit" in model && model.base_model_omit).toEqual(["limit.input"]);
   expect("interleaved" in model && model.interleaved).toEqual({ field: "reasoning_content" });
 });
 
-test("buildSferenceModel does not treat created as a release date", () => {
-  // `created` is int(time.time()) at request time, not the model release date,
-  // so it must not populate release_date. For a factored model the date is
-  // inherited from base metadata (undefined here); for an inline model it
-  // defaults to today.
+test("buildSferenceModel does not treat `created` as a release date", () => {
+  // `created` is int(time.time()) at request time. For a factored model the
+  // release date inherits from base metadata; for an inline model it is the
+  // catalog's `released`, else today.
   const factored = buildSferenceModel(
-    { ...baseModel(), created: 1_712_345_678 },
+    { ...catalogModel(), created: 1_712_345_678, released: "2026-09-10" },
     undefined,
-    "alibaba/qwen3.6-35b-a3b",
-    "2026-07-17",
+    "deepseek/deepseek-v4.1-flash",
+    "2026-12-27",
   ) as Record<string, unknown>;
   expect(factored.release_date).toBeUndefined();
 
-  // The catalog's `released` tracks the sference listing date, which can lag
-  // the canonical lab release — factored models must still inherit from base.
-  const factoredReleased = buildSferenceModel(
-    { ...baseModel(), released: "2026-07-20" },
-    undefined,
-    "alibaba/qwen3.6-35b-a3b",
-    "2026-07-17",
-  ) as Record<string, unknown>;
-  expect(factoredReleased.release_date).toBeUndefined();
-
   const inline = buildSferenceModel(
-    { ...baseModel(), id: "custom-org/Custom", created: 1_712_345_678 },
+    { ...catalogModel(), id: "custom-org/Custom", released: null },
     undefined,
     undefined,
-    "2026-07-17",
+    "2026-12-27",
   ) as Record<string, unknown>;
-  expect(inline.release_date).toBe("2026-07-17");
+  expect(inline.release_date).toBe("2026-12-27");
 });
 
-test("formatToml serializes a factored sference model deterministically", () => {
-  const model = buildSferenceModel(
-    baseModel(),
-    { reasoning_options: [{ type: "toggle" as const }] },
-    "alibaba/qwen3.6-35b-a3b",
-  );
-  // formatToml accepts the authored model shape; cast the SyncedModel union.
-  const toml = formatToml(model as Parameters<typeof formatToml>[0]);
-  expect(toml).toContain('base_model = "alibaba/qwen3.6-35b-a3b"');
-  expect(toml).toContain("input = 0");
-  expect(toml).toContain("[[reasoning_options]]");
-  expect(toml).toContain('type = "toggle"');
+test("buildSferenceModel skips embedding rows", () => {
+  const context = { existing: () => undefined, authored: () => undefined };
+  expect(sference.translateModel({ ...catalogModel(), modality: "text_embedding" }, context)).toBeUndefined();
+  // Reasoning models translate without ceremony now that controls are catalog-owned.
+  expect(sference.translateModel(glm(), context)?.id).toBe("zai-org/GLM-5.3");
 });

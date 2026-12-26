@@ -1,0 +1,38 @@
+# Source: https://api.sference.com/v1/models (public catalog, accessed 2026-12-27);
+# prices are USD per MTok, already in catalog units. Reasoning controls follow the
+# catalog's `thinking.mandatory` / `thinking.supported_efforts` (OpenRouter's semantics).
+# Chat: POST https://api.sference.com/v1/chat/completions; Responses: POST https://api.sference.com/v1/responses.
+# Reasoning arrives in the OpenAI-style `reasoning_content` field on chat completions.
+# Off-peak: 22:00-06:00 Europe/Berlin is half price (21:00-05:00 UTC in winter, 20:00-04:00 UTC
+# in summer); see the multiplier in this file.
+# Sources: https://sference.com/docs/models, https://sference.com/docs/pricing
+# The GLM-5.3 family always reasons: its chat template prefills an open think channel and
+# has no enable_thinking handling, so thinking-off requests (reasoning_effort = none,
+# enable_thinking = false, thinking.type = disabled) are rejected with a 400; the catalog
+# marks it `mandatory`, so no toggle and no `none` effort are offered.
+# Effort maps onto the template's three depths: minimal,low -> low; medium,high -> high; xhigh,max -> max.
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from zai-org/GLM-5.3, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.2

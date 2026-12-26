@@ -1,31 +1,42 @@
-# Synced from GET /v1/models.
-# Toggle: enable_thinking = true|false (verified live 2026-09-17: off → 200,
-# no reasoning pass).
-# Effort: reasoning_effort = low|high|xhigh (chat) / reasoning.effort
-# (responses) — V4.1's encoder aliases low=50, high=75, max=100 on its numeric
-# reasoning budget (minimal→50, medium→75, xhigh→100).
-# Budget: reasoning_effort = <integer 1-100> — the same field also takes the
-# raw numeric budget directly. Note the denomination is V4.1's 1-100 effort
-# scale (rendered into the prompt as "Reasoning Effort: {n} (range 1-100)"),
-# not a token count. Out-of-range values → 400; every other sference model
-# refuses budgets with a 400. Verified live 2026-09-17: budget 30 < low <
-# xhigh produce distinct reasoning depths.
+# Source: https://api.sference.com/v1/models (public catalog, accessed 2026-12-27);
+# prices are USD per MTok, already in catalog units. Reasoning controls follow the
+# catalog's `thinking.mandatory` / `thinking.supported_efforts` (OpenRouter's semantics).
+# Chat: POST https://api.sference.com/v1/chat/completions; Responses: POST https://api.sference.com/v1/responses.
+# Off is reasoning_effort = none (chat) / reasoning.effort = none (Responses), which disables
+# thinking; any other named level enables it. `enable_thinking` is also accepted, but
+# `none` already covers "off" so no separate toggle is published.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, sorted low to high.
+# DeepSeek-V4.1 also accepts an integer reasoning_effort in [1, 100]: its encoder renders
+# "Reasoning Effort: {n} (range 1-100)" into the prompt, an effort *scale* (low=50,
+# high=75, max=100), not a reasoning-token budget, so it is deliberately not typed as
+# `budget` here. The named levels map onto that scale exactly as vLLM 0.31 maps them
+# (xhigh = high = 75; vLLM rejects minimal/medium, sference aliases them to low/high).
+# Reasoning arrives in the OpenAI-style `reasoning_content` field on chat completions.
+# Off-peak: 22:00-06:00 Europe/Berlin is half price (that is 21:00-05:00 UTC in winter,
+# 20:00-04:00 UTC in summer; the multiplier below uses the winter UTC window, the wider
+# reading of the two, so summer off-peak requests are priced correctly and the hour
+# 20:00-21:00 UTC in summer is billed at the cheaper rate, matching the platform).
+# Sources: https://sference.com/docs/models, https://sference.com/docs/pricing
+schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
-[interleaved]
-field = "reasoning_content"
-
-[[reasoning_options]]
-type = "toggle"
-
-[[reasoning_options]]
-type = "effort"
-values = ["low", "high", "xhigh"]
-
-[cost]
-input = 0.5
-output = 1.5
-cache_read = 0.05
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 
 [limit]
 context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.32
+
+[[cost.multipliers]]
+when = { any = [{ utc_hours = { gte = "21:00" } }, { utc_hours = { lt = "05:00" } }] }
+factor = 0.5

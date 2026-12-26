@@ -5,8 +5,11 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel } from "./openrouter.js";
+
+// Wire levels low to high (v2 files keep them sorted low to high).
+const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
+type Effort = (typeof EFFORT_ORDER)[number];
 
 // The OpenAI-compatible /v1/models endpoint is public (auth-optional): anonymous
 // callers get the platform_status=available catalog with per-1M-token USD
@@ -32,9 +35,18 @@ const CapabilityFlag = z
   })
   .passthrough();
 
+// `mandatory` / `supported_efforts` are defined like OpenRouter's
+// `reasoning.mandatory` / `reasoning.supported_efforts` (SFE-309): the effort values this
+// model accepts, highest first, `none` included exactly when thinking is not mandatory.
+// Several wire levels may map onto the same template depth (see provider.toml).
+const EffortLevel = z.enum(EFFORT_ORDER);
+
 const ThinkingCapability = z
   .object({
     supported: z.boolean().default(false),
+    mandatory: z.boolean().default(false),
+    // null: no allowlist (every level accepted, it may have no effect).
+    supported_efforts: z.array(EffortLevel).nullable().optional(),
     types: z
       .object({
         enabled: CapabilityFlag.optional(),
@@ -70,7 +82,10 @@ export const SferenceModel = z
     owned_by: z.string().default("sference"),
     display_name: z.string(),
     provider: z.string().nullable().optional(),
-    modality: z.enum(["text_generation", "text_embedding"]).default("text_generation"),
+    // `decisions` rows (Cloudflare Clef, Base Labs Mammoth) are System One
+    // decision models with no chat API; the catalog may grow further modalities,
+    // so parse any string and let translateModel keep chat models only.
+    modality: z.string().default("text_generation"),
     capabilities: ModelCapabilities.optional(),
     context_tokens: z.number().int().nullable().optional(),
     // Per-1M-token USD pricing (nullable when a model has no list price).
@@ -109,29 +124,17 @@ export const sference = {
     return SferenceResponse.parse(raw).data;
   },
   translateModel(model, context) {
-    // The public endpoint already filters to available models and excludes
-    // embeddings from the chat catalog; skip any remaining embedding rows.
-    if (model.modality === "text_embedding") return undefined;
+    // Only chat models are synced: the public endpoint already filters to
+    // available models, but also lists embeddings and System One `decisions`
+    // rows (priced per input token, no chat API), which have no chat catalog entry.
+    if (model.modality !== "text_generation") return undefined;
 
     const existing = context.existing(model.id);
-    // Never auto-create a reasoning model: the catalog exposes thinking
-    // support but not which controls the checkpoint honors (the GLM-5.3
-    // family 400s on thinking-off; only some templates take effort levels;
-    // only DeepSeek-V4.1 takes a numeric budget). Guessing either way
-    // publishes a wrong control surface, so require hand-authored
-    // reasoning_options up front — the sync skips the model and opens a
-    // missing-model issue until a human verifies and authors them.
-    if (model.capabilities?.thinking?.supported === true && existing?.reasoning_options === undefined) {
-      throw new MissingReasoningOptionsError(
-        model.id,
-        "reasoning model without hand-authored reasoning_options: verify which thinking controls sference honors for it (enable_thinking toggle, reasoning_effort levels, numeric budget) and author them in the provider file",
-      );
-    }
     return {
       id: model.id,
       model: buildSferenceModel(model, existing, resolveBaseModel(model.id)),
-      // No default header: the wire-path comment is hand-authored alongside
-      // hand-authored reasoning_options (existing headers always win anyway).
+      // No default header: the wire-path comment is hand-authored (existing
+      // headers always win anyway).
     };
   },
 } satisfies SyncProvider<SferenceModel>;
@@ -148,16 +151,14 @@ export function buildSferenceModel(
   const imageInput = caps.image_input?.supported === true;
   const pdfInput = caps.pdf_input?.supported === true;
 
-  // The catalog exposes thinking support (capabilities.thinking) and the API
-  // accepts `enable_thinking` plus OpenAI `reasoning_effort` /
-  // `reasoning.effort`, but the catalog does not surface which controls each
-  // model actually honors — and a silently-dropped level (or a toggle the
-  // checkpoint ignores, like the GLM-5.3 family) is not a supported control.
-  // reasoning_options is therefore strictly hand-authored: preserve what the
-  // existing file declares and leave new reasoning models unset, so an
-  // auto-created file fails validation until a human verifies the control
-  // surface instead of shipping a guessed toggle-only entry.
-  const reasoningOptions = thinking ? existing?.reasoning_options : undefined;
+  // Reasoning controls are catalog-authoritative: the public endpoint publishes
+  // `thinking.mandatory` and `thinking.supported_efforts` with OpenRouter's semantics
+  // (SFE-309), so the toggle and effort list follow the catalog instead of a guess.
+  // A `none` effort is the off switch; `toggle` is only added when thinking can be
+  // disabled without it. DeepSeek-V4.1's integer 1-100 `reasoning_effort` is an
+  // effort scale, not a reasoning-token budget, so no `budget_tokens` is published
+  // (the wire form is documented in the model file header).
+  const reasoningOptions = thinking ? reasoningOptionsFromCatalog(caps.thinking!) : undefined;
 
   // The public /v1/models endpoint exposes context_tokens, released, and
   // capabilities. For factored models, only API-authoritative values are
@@ -267,6 +268,34 @@ export function buildSferenceModel(
   // input) inherit from base metadata instead of being overridden with zeros.
   const factored = { ...values, limit: valuesLimit } as Partial<SyncedFullModel>;
   return factorBaseModel(baseModel, factored, limit, existing?.base_model_omit);
+}
+
+/**
+ * Catalog `thinking` -> `reasoning_options`, with the same shape OpenRouter's sync
+ * derives from `reasoning.mandatory` / `supported_efforts`:
+ *
+ * - `mandatory` models (the GLM-5.3 family) reject thinking-off with a 400, so they
+ *   get effort only, with `none` removed from the list.
+ * - Otherwise `none` in the effort list is the off switch, so no separate toggle.
+ * - A non-mandatory model whose list omits `none` can still be turned off with
+ *   `enable_thinking`, so it gets `toggle` plus the graded levels.
+ * - A null list (no allowlist) means every level is accepted; it may have no effect.
+ */
+export function reasoningOptionsFromCatalog(
+  thinking: { mandatory?: boolean; supported_efforts?: readonly Effort[] | null },
+): NonNullable<SyncedFullModel["reasoning_options"]> {
+  const efforts: readonly Effort[] = thinking.supported_efforts ?? EFFORT_ORDER;
+  const mandatory = thinking.mandatory === true;
+  const options: NonNullable<SyncedFullModel["reasoning_options"]> = [];
+  if (!mandatory && !efforts.includes("none")) {
+    options.push({ type: "toggle" });
+  }
+  // A null list means every level is accepted (it may have no effect): publish the
+  // full wire vocabulary, as the OpenRouter sync does for a null supported_efforts.
+  const values = (mandatory ? efforts.filter((value) => value !== "none") : [...efforts])
+    .sort((a, b) => EFFORT_ORDER.indexOf(a) - EFFORT_ORDER.indexOf(b));
+  options.push({ type: "effort", values });
+  return options;
 }
 
 function resolveBaseModel(modelId: string): string | undefined {

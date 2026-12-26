@@ -1,0 +1,39 @@
+# Source: https://api.sference.com/v1/models (public catalog, accessed 2026-12-27);
+# prices are USD per MTok, already in catalog units. Reasoning controls follow the
+# catalog's `thinking.mandatory` / `thinking.supported_efforts` (OpenRouter's semantics).
+# Chat: POST https://api.sference.com/v1/chat/completions; Responses: POST https://api.sference.com/v1/responses.
+# Reasoning arrives in the OpenAI-style `reasoning_content` field on chat completions.
+# Off-peak: 22:00-06:00 Europe/Berlin is half price (21:00-05:00 UTC in winter, 20:00-04:00 UTC
+# in summer); see the multiplier in this file.
+# Sources: https://sference.com/docs/models, https://sference.com/docs/pricing
+# Off is reasoning_effort = none (chat) / reasoning.effort = none (Responses); any other
+# named level enables thinking. `enable_thinking` is also accepted; `none` already covers off,
+# so no separate toggle is published. DeepSeek-V4.1 also takes an integer reasoning_effort in
+# [1, 100], an effort scale (low=50, high=75, max=100) rendered into the prompt, not a
+# reasoning-token budget, so it is not typed as `budget`. V4 (non-V4.1) maps low levels to
+# no effort prompt and xhigh to max, as on a stock vLLM 0.31 DeepSeek host.
+# Dated snapshot: the catalog lists it as alias_of deepseek-ai/DeepSeek-V4.1-Flash-1214.
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from deepseek-ai/DeepSeek-V4.1-Flash, this host's previous model in the family.
+# The catalog's retires_on is 2026-12-16 (alias of DeepSeek-V4.1-Flash-1214); deprecated
+# so clients move to deepseek-ai/DeepSeek-V4.1-Flash, which serves these requests.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
+name = "DeepSeek V4.1 Flash (1017)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.32
