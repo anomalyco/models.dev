@@ -1,0 +1,17 @@
+# Toggle: reasoning_effort = none (off) | omitted (on), as on other OpenAI-compatible hosts of this model.
+# Sources (accessed 2026-12-17):
+# - Plans: https://inference.broadnet.ai/plans ("NVIDIA Nemotron 3.5 Lightning: text, 262K context, built for tool
+#   calling"; no per-token charges on a plan)
+# Plan subscribers are not metered per token, so cost is 0.
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
