@@ -1,0 +1,33 @@
+# bInference relays this model: each request is forwarded as sent to the host serving it.
+# Chat Completions returns reasoning in message.reasoning and honors max_completion_tokens
+# (checked live 2026-11-30), so no compatibility fields are set.
+# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30). Cache prices are what bInference
+# bills for cached tokens on this model.
+schema = 2
+base_model = "mistral/devstral-2512"
+
+[modalities]
+input = ["text", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 209_715
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.32
+cache = { read = 0.032 }
+
+[cost.text.output]
+price = 1.6

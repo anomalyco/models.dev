@@ -1,0 +1,31 @@
+# Served from the maker's own API. bInference takes reasoning.effort (Chat Completions and Responses)
+# and output_config.effort (Messages) and maps it onto the model's depths: always reasons,
+# low | high | max, default max. Chat Completions returns reasoning in message.reasoning_content
+# (checked live 2026-11-30). Output cap, prices and levels: GET https://binference.io/api/v1/models
+# (2026-11-30); cache prices are the maker's cache prices at the same rate as input.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.16, write = { "5m" = 1.6, "1h" = 3.2 } }
+
+[cost.text.output]
+price = 8
