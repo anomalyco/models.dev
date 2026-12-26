@@ -1,0 +1,20 @@
+# Flat-rate subscription host: subscribers reserve 8-hour daily time blocks on a pool and are not billed per
+# token inside them, so every model carries cost 0 (the plan convention used by the other subscription entries).
+#   https://cheapestinference.com/docs/pricing/plans/ ("you pay a flat monthly fee — not per-token charges")
+# Catalog (accessed 2026-12-25): https://cheapestinference.com/docs/getting-started/models/ ; the live list is
+#   GET https://api.cheapestinference.com/v1/models, which also publishes each model's `context_length` and,
+#   where set, `max_output_tokens`.
+# APIs: OpenAI Chat Completions at /v1/chat/completions and Anthropic Messages at /anthropic/v1/messages
+#   (https://cheapestinference.com/docs/api/chat-completions/, https://cheapestinference.com/docs/api/anthropic-messages/).
+# Reasoning HTTP format (https://cheapestinference.com/docs/api/reasoning/): off by default on every model;
+#   `thinking.type` = enabled|disabled on both endpoints. `reasoning_effort` is also read on Chat Completions:
+#   any level turns reasoning on and `none` turns it off; only kimi-k3.1-pro grades the levels (low|high|max).
+#   Chat returns `reasoning_content`; Messages returns `thinking` blocks.
+# Input: text and images. "Audio and video input are not accepted on the API"
+#   (https://cheapestinference.com/docs/models/mimo-v2-6-flash/).
+name = "CheapestInference"
+env = ["CHEAPESTINFERENCE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://cheapestinference.com/docs/getting-started/models/"
+api = "https://api.cheapestinference.com/v1"

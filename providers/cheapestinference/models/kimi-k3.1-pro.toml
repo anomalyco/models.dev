@@ -1,0 +1,32 @@
+# Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/kimi-k3-1-pro/
+#   Context 1,048,576 as served; input is "Text and image" (base64 data URLs only). The page lists no image
+#   formats, so the lab's image list is kept and only video, which the host API does not accept, is dropped.
+# Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
+#   https://cheapestinference.com/docs/api/reasoning/
+# Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
+# Effort (Chat Completions only): reasoning_effort = low|high|max; enabled without an effort runs at max
+#   (same page). Messages documents only the on/off switch.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, effort = ["low", "high", "max"] } }
+
+[api.messages]
+base_url = "https://api.cheapestinference.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
