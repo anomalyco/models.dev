@@ -1,0 +1,21 @@
+# Pricing: https://jzstoken.com/model-pricing/glm-5.4 (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: zhipuai/glm-5.4
+# Upstream control shape from providers/zhipuai/models/glm-5.4.toml on anomalyco/models.dev@ff1633ec (JZSTOKEN does not certify reasoning per model):
+# Effort: reasoning_effort = low|high|max (default max). Thinking is always on; thinking.type = disabled is rejected, so there is no toggle.
+# The lab file is copied from that commit because this branch predates it. Context and image input are not published on the JZSTOKEN page, so they are not overridden.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.775
+cache = { read = 0.0775, write = 0.775 }
+
+[cost.text.output]
+price = 3.8748

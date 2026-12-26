@@ -1,0 +1,21 @@
+# Pricing: https://jzstoken.com/model-pricing/claude-fable-5-1 (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: anthropic/claude-fable-5-1
+# Upstream control shape from providers/anthropic/models/claude-fable-5-1.toml (JZSTOKEN does not certify reasoning per model):
+# Effort: output_config.effort = low|medium|high|xhigh|max
+# Context window and image input are not published on the detail page, so this file does not override limit or modalities.
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.3249
+cache = { read = 0.2325, write = 2.9061 }
+
+[cost.text.output]
+price = 11.6244

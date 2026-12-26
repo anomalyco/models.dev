@@ -1,0 +1,23 @@
+# Pricing: https://jzstoken.com/model-pricing/MiniMax-M4 (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: minimax/MiniMax-M4
+# Upstream control shape from providers/minimax/models/MiniMax-M4.toml on anomalyco/models.dev@ff1633ec (JZSTOKEN does not certify reasoning per model):
+# Effort: output_config.effort / reasoning_effort = low|medium|high|xhigh|max (default max).
+# Thinking cannot be disabled, so there is no toggle and no effort=none.
+# structured_output is left unset: the first-party MiniMax entry sets it to false, and other JZSTOKEN MiniMax files leave it unset.
+# The lab file is copied from that commit because this branch predates it. family = "minimax-m" is dropped there; see that file.
+# Context window and image input are not published on the detail page, so this file does not override limit or modalities.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.775
+cache = { read = 0.0775, write = 0.775 }
+
+[cost.text.output]
+price = 3.8748
