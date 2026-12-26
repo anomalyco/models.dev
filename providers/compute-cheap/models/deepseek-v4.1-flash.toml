@@ -1,0 +1,40 @@
+# https://compute.cheap/models/deepseek-v4-1-flash identifies the self-serve abliterated 1214 build.
+# ID, modalities and list prices: https://compute.cheap/api/v1/inference/models
+# Limits, implicit prefix cache and streaming: https://compute.cheap/docs/features
+# Chat Completions: reasoning_effort = none (default off) | low | high | max.
+# Low/high/max follow DeepSeek Flash. The gateway also accepts thinking.type = enabled|disabled.
+# Messages uses thinking.type and budget_tokens. Both endpoints: https://compute.cheap/docs/quickstart
+# JSON mode is available but json_schema is not strictly enforced.
+# Batch Chat Completions: https://compute.cheap/docs/batch and https://compute.cheap/docs/pricing
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Abliterated"
+description = "Compute Cheap's abliterated variant of DeepSeek V4.1 Flash 1214 with text and image input, tool calling and optional reasoning."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "none" } }
+cache = { implicit = true }
+stream_usage = true
+batch = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://inference.compute.cheap/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.0938
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.375
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
