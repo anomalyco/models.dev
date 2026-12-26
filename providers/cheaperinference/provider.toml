@@ -1,0 +1,9 @@
+# OpenAI-compatible gateway (https://api.cheaperinference.com/v1); Anthropic-compatible Messages
+# endpoint at the base URL. One `ci_live_` key for both. Model IDs are exact ids from GET /v1/models.
+# Docs: https://www.cheaperinference.com/docs (accessed 2026-12-09)
+name = "Cheaper Inference"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.cheaperinference.com/v1"
+env = ["CHEAPERINFERENCE_API_KEY"]
+doc = "https://www.cheaperinference.com/docs"
