@@ -1,0 +1,30 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "ksyun/starflow/Kimi-K3"; multiplier: 0.88.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: tier("base", p * 3 + c * 15 + cr * 0.3 + cc * 3 + cc1h * 6)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = low|high|max; always-on reasoning, no toggle or budget.
+# Controls/cache baseline: providers/moonshotai/models/kimi-k3.toml and providers/tencent-tokenhub/models/kimi-k3.toml.
+# Implicit cache TTL uses prompt_cache_options.ttl = 5m|1h.
+# Live 2026-11-30: reasoning_effort=low returned reasoning_content and a text answer,
+# with response model kimi-k3-global (the host's Kimi K3 route).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.64
+cache = { read = 0.264, write = { "5m" = 2.64, "1h" = 5.28 } }
+
+[cost.text.output]
+price = 13.2

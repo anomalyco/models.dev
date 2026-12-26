@@ -1,0 +1,41 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "tencent/tokenhub/Hy4"; multiplier: 0.55.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: tier("base", p * 0.834 + c * 2.501 + cr * 0.042)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = none|high; native TokenHub calls the off value no_think.
+# Controls/cache baseline: providers/tencent-tokenhub/models/hy4.toml and providers/novita-ai/models/tencent/hy4.toml.
+# TokenValley lists only channel 25 (Tencent/Hy4, group tencent/tokenhub/Hy4).
+# The Hy guide applies the common Chat Completions rules to both HY4 models and
+# lists MP4, AVI, MKV and MOV under 视频理解.
+# https://cloud.tencent.com/document/product/1823/132252
+# TokenHub accepts video_url content parts (https://cloud.tencent.com/document/product/1823/136957).
+# Video input follows the listed Tencent route. Forwarding through TokenValley has not been tested.
+# Under 生成控制参数, TokenHub ignores client top_k. Only platform configuration can set it.
+# https://cloud.tencent.com/document/product/1823/135872
+# Live 2026-11-30: reasoning_effort=high returned reasoning_content and a text answer.
+schema = 2
+base_model = "tencent/hy4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.4587
+cache = { read = 0.0231 }
+
+[cost.text.output]
+price = 1.37555
