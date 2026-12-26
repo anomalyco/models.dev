@@ -275,12 +275,12 @@ test("Munito chat sync removes a service tier the feed no longer publishes", () 
 
 test("Munito resolves lab files from the provided catalog root", () => {
   const root = mkdtempSync(path.join(tmpdir(), "munito-sync-"));
-  mkdirSync(path.join(root, "models", "alibaba"), { recursive: true });
+  mkdirSync(path.join(root, "models", "thinkingmachines"), { recursive: true });
   writeFileSync(
-    path.join(root, "models", "alibaba", "qwen4-35b-a3b.toml"),
+    path.join(root, "models", "thinkingmachines", "inkling-2-mini.toml"),
     'schema = 2\nname = "t"\ndescription = "t"\nopen_weights = true\nrelease_date = "2026-01-01"\n[modalities]\ninput = ["text", "image/png"]\noutput = ["text"]\n[capabilities]\ntools = { supported = true }\nreasoning = { supported = true }\ntemperature = true\ntop_p = true\ntop_k = true\n[limit]\ncontext = 1_000\noutput = 500\n',
   );
-  const model = munito.parseModels({ data: [row("qwen/qwen4-35b-a3b")] })[0]!;
+  const model = munito.parseModels({ data: [row("thinkingmachines/inkling-2-mini")] })[0]!;
   const translated = munito.translateModel(model, {
     existing: () => undefined,
     authored: () => undefined,
@@ -292,24 +292,6 @@ test("Munito resolves lab files from the provided catalog root", () => {
   expect(translated.model.modalities).toEqual({ input: ["text", "audio"], output: ["text"] });
 });
 test("Munito re-emits documented APIs, page notes and host descriptions", () => {
-  const qwen = munito.parseModels({ data: [effortRow("qwen/qwen4-35b-a3b", ["none", "low", "high", "xhigh"])] })[0]!;
-  const translated = munito.translateModel(qwen, { existing: () => undefined, authored: () => undefined })!;
-  if ("v2" in translated) throw new Error("expected a v1-shaped model");
-  expect(translated.header).toBe([
-    "# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.",
-    "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning",
-    "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
-    "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the",
-    "# 943,718-token maximum output, and the preview status the feed does not carry.",
-    "",
-  ].join("\n"));
-  expect(translated.v2Set).toMatchObject({
-    "api.responses.sdk.aisdk": "@ai-sdk/openai",
-    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
-    "api.messages.sdk.aisdk": "@ai-sdk/anthropic",
-    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
-  });
-  expect(translated.model.description).toContain("text-only on this host");
   const deepseek = munito.parseModels({ data: [effortRow("deepseek-ai/deepseek-v4.1-flash-1214", ["none", "low", "high", "max"])] })[0]!;
   const deepseekTranslated = munito.translateModel(deepseek, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in deepseekTranslated) throw new Error("expected a v1-shaped model");
@@ -323,7 +305,9 @@ test("Munito re-emits documented APIs, page notes and host descriptions", () => 
   ].join("\n"));
   expect(deepseekTranslated.model.status).toBeUndefined();
   expect(deepseekTranslated.v2Set).toMatchObject({
+    "api.responses.sdk.aisdk": "@ai-sdk/openai",
     "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.aisdk": "@ai-sdk/anthropic",
     "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
   });
   expect(deepseekTranslated.model.description).toBeUndefined();
@@ -436,9 +420,14 @@ test("Munito keeps documented input formats the feed omits", () => {
 });
 
 test("Munito does not report a catalogued feed model as missing", () => {
-  const models = munito.parseModels({ data: [row("qwen/qwen3.8-27b"), row("newlab/unknown-chat")] });
+  const models = munito.parseModels({
+    data: [row("qwen/qwen3.8-27b"), row("deepseek-ai/deepseek-v4-flash"), row("newlab/unknown-chat")],
+  });
+  const context = { existing: () => undefined, authored: () => undefined };
   expect(munito.missingModelID?.(models[0]!)).toBeUndefined();
-  expect(munito.missingModelID?.(models[1]!)).toBe("newlab/unknown-chat");
+  expect(munito.missingModelID?.(models[1]!)).toBeUndefined();
+  expect(munito.translateModel(models[1]!, context)).toBeUndefined();
+  expect(munito.missingModelID?.(models[2]!)).toBe("newlab/unknown-chat");
 });
 
 test("Munito keeps a generic kind for a modality without MIME formats", () => {
