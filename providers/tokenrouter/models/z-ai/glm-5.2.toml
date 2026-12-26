@@ -4,7 +4,6 @@
 # Effort: reasoning_effort = high|max
 # Reasoning controls: copied from providers/zhipuai/models/glm-5.2.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]

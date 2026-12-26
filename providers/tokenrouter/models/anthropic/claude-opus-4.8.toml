@@ -9,7 +9,6 @@
 # Cache: cache_control on /v1/messages; on claude-haiku-5.5 the first call wrote 13233 cache tokens and an
 #   identical second call read 13233 (2026-12-02).
 schema = 2
-v2_only = true
 base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]

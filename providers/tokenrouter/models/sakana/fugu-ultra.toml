@@ -4,7 +4,6 @@
 #   (sakana first-party, vercel and llmgateway list 1M).
 # Reasoning controls: copied from providers/sakana/models/fugu-ultra-20260615.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "sakana/fugu-ultra"
 
 [limit]

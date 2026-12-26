@@ -2,7 +2,6 @@
 #   input = model_ratio x 2; output and cache scale off input
 # Controls: providers/mistral/models/mistral-medium-2604.toml
 schema = 2
-v2_only = true
 base_model = "mistral/mistral-medium-3-5"
 
 [capabilities]

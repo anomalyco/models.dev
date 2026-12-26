@@ -5,7 +5,6 @@
 # Reasoning controls: copied from providers/alibaba/models/qwen3.6-flash.toml; not probed on this host.
 # Reasoning field: reasoning_content (live chat-completions response on this host, 2026-12-02).
 schema = 2
-v2_only = true
 base_model = "alibaba/qwen3.6-flash"
 
 [capabilities]
