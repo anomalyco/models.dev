@@ -1,0 +1,41 @@
+# Pricing: https://api.malibu.tech/v1/rate-card
+# Docs: https://malibu.tech/docs
+# Standalone rationale: Uncensored fine-tune has modified weights and host-specific limits/modalities that differ from the base lab model (models/alibaba/qwen4-35b-a3b.toml).
+# Catalog & limits: Verified from https://api.malibu.tech/v1/models (2026-12-09, primary ID qwen/qwen-4-35b-a3b-uncensored): context_length=1048576, max_output_tokens=131072, tools=true, reasoning=true, response_format=true, vision=true.
+# Sampling: temperature/top_p/top_k = true aligned with underlying lab models/alibaba/qwen4-35b-a3b.toml.
+# Reasoning: Verified via live probe on https://api.malibu.tech/v1/chat/completions (2026-12-09): reasoning_effort="none" returns HTTP 200 with reasoning disabled; "low", "high", "xhigh", and "max" return HTTP 200 with reasoning_content; "medium" returns HTTP 400 invalid_request_error.
+# Release date: 2026-12-05 (Malibu catalog launch date at https://malibu.tech/models).
+schema = 2
+name = "Qwen 4 35B A3B Uncensored"
+description = "Uncensored fine-tune of Qwen 4 35B A3B MoE served on Malibu with text and image input, tool calling, structured output, and optional reasoning."
+family = "qwen"
+open_weights = true
+release_date = "2026-12-05"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.72
