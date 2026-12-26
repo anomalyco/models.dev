@@ -9,6 +9,7 @@ export type ModelFamily =
   | "aion-rp"
   | "allam"
   | "allenai"
+  | "amazon-rerank"
   | "ampersand"
   | "apertus"
   | "apodex-mini"
