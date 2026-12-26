@@ -1,0 +1,22 @@
+# Pricing and context: GET https://api.azet.io/v1/models (accessed 2026-12-22).
+# Chat API: https://api.azet.io/docs (OpenAI Chat Completions; tools passed through; image_url input forwarded,
+#   live 2026-12-22; max_completion_tokens honored, live 2026-12-22).
+# Reasoning: live POST /v1/chat/completions 2026-12-22 (a short word problem for every control, then a Pell-equation
+#   prompt with max_tokens 3000-4000 to confirm).
+#   reasoning_effort = low|high|max (default max; glm-5.4 low 399 / high 658 / max 2104 reasoning tokens, glm-5.3 high 473,
+#   max and the default run to the cap). thinking.type = disabled and enable_thinking = false return 502.
+# Limit: the lab's 1,000,000-token context is kept; GET /v1/models lists 1,048,576.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2863
+
+[cost.text.output]
+price = 4.0425
