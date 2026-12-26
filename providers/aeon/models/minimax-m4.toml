@@ -1,0 +1,31 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-25), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/minimax/models/MiniMax-M4.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for minimax-m4.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M4.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for minimax-m4.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[limit]
+output = 16_384
+
+[capabilities]
+structured_output = false
+system_updates = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.045, write = 0.75 }
+
+[cost.text.output]
+price = 3

@@ -1,0 +1,49 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/openai/models/gpt-6.1-sol.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models lists 922K under Context Window for gpt-6.1-sol.
+# The gateway window uses the exact /v1/pricing maxInputTokens value (922,000).
+# Treat 922K as the total host window. Omit lab limit.input so output shares the window.
+# Custom tools only. The native Chat Completions API rejects function tools with reasoning,
+# and this ID has no none effort. tool_choice selects among custom tools independently.
+# AEON forwards tools unchanged. OpenAI ChatCompletionCustomTool supports text and Lark/regex grammars:
+# https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+# Chat Completions effort stops at xhigh on the native API.
+# Chat Completions exposes the default 30m cache write. The longer rate is Responses-only:
+# https://developers.openai.com/api/docs/guides/prompt-caching
+# AEON forwards messages unchanged. See providers/openai/models/gpt-6.1-sol.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models enables JSON mode. AEON passes response_format through.
+# Native schema output: https://developers.openai.com/api/docs/guides/structured-outputs
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+base_model_omit = ["limit.input"]
+
+[limit]
+context = 922_000
+output = 16_384
+
+[capabilities]
+structured_output = true
+system_updates = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.117353
+cache = { read = 0.05594, write = 1.396692 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2.234707
+cache = { read = 0.111699, write = 2.793383 }
+
+[cost.text.output]
+price = 5.586767
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8.38015

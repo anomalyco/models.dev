@@ -1,0 +1,33 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/zhipuai/models/glm-5.4.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for glm-5.4.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# Use the native max_tokens field. AEON also defaults to it when no output limit is supplied.
+# AEON forwards messages unchanged. See providers/zhipuai/models/glm-5.4.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for glm-5.4.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[limit]
+output = 16_384
+
+[capabilities]
+structured_output = false
+top_k = false
+system_updates = true
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.154887
+cache = { read = 0.288722, write = 1.154887 }
+
+[cost.text.output]
+price = 4.042105
