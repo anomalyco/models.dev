@@ -1,0 +1,9 @@
+# Names, base URL, key variable, prices, limits and reasoning levels: https://aerless.ai/models/ and each
+# https://aerless.ai/models/<model-id>/ page (accessed 2026-12-15); API docs: https://aerless.ai/docs/
+# Submitted by the operator of Aerless.
+name = "Aerless"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AERLESS_API_KEY"]
+api = "https://api.aerless.ai/v1"
+doc = "https://aerless.ai/docs/"
