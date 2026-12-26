@@ -12,11 +12,9 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
-cache = { implicit = true }
 
 [cost.text.input]
-price = 0.722224
-cache = { read = 0.036111, write = 0.902781 }
+price = 0.66672
 
 [cost.text.output]
-price = 3.611122
+price = 3.3336

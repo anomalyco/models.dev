@@ -16,16 +16,17 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.88896
+price = 0.114
+cache = { read = 0.0057, write = 0.1425 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 2.88912
-cache = { read = 0.144456, write = 3.6114 }
+price = 3.11136
+cache = { read = 0.155568, write = 3.8892 }
 
 [cost.text.output]
-price = 4.4448
+price = 0.57
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 10.8342
+price = 11.6676
