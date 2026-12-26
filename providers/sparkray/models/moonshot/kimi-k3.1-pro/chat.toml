@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/kimi-k3-1-pro and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = none|low|high|max (off is effort=none, no toggle; follows providers/openrouter/models/moonshotai/kimi-k3.1-pro.toml and providers/moonshotai/models/kimi-k3.1-pro.toml).
+# Cache: implicit and explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true, explicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = 2 }
+
+[cost.text.output]
+price = 10

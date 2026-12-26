@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/qwen-4-max and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = none|low|high|xhigh (off is effort=none, no toggle; follows providers/alibaba/models/qwen4-max.toml and providers/openrouter/models/qwen/qwen4-max.toml).
+# Cache: implicit and explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates).
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true, explicit = true }
+
+[cost.text.input]
+price = 1.85
+cache = { read = 0.095, write = 2.3 }
+
+[cost.text.output]
+price = 5.5

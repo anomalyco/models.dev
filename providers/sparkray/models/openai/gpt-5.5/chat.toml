@@ -1,0 +1,27 @@
+# Pricing & model metadata: https://sparkray.ai/models/gpt-5-5 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Freeform: checked SparkRay OpenAI-compatible docs (https://sparkray.ai/docs/openai-compatible, accessed 2026-12-26); no evidence that custom (free-form text, lark, or regex) tools are accepted, so freeform is intentionally omitted.
+# Effort: reasoning_effort = none|low|medium|high|xhigh (off is effort=none, no toggle; follows providers/openrouter/models/openai/gpt-5.5.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+# Long context (> 272_000 tokens): $8 in / $36 out per MTok.
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8
+cache = { read = 0.8 }
+
+[cost.text.output]
+price = 24
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 36

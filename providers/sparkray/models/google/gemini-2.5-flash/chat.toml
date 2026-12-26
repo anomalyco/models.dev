@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/gemini-2-5-flash and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Toggle: reasoning.enabled = true|false (follows Google Gemini 2.5 Flash thinking toggle in providers/google/models/gemini-2.5-flash.toml and relay peers).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "google/gemini-2.5-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.036 }
+
+[cost.text.output]
+price = 3

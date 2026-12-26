@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/qwen-4-35b-a3b and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = none|low|high|xhigh (off is effort=none, no toggle; follows providers/alibaba/models/qwen4-35b-a3b.toml and providers/openrouter/models/qwen/qwen4-35b-a3b.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.076
+cache = { read = 0.0038 }
+
+[cost.text.output]
+price = 0.4558
