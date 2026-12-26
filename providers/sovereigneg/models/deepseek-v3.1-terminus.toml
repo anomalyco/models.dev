@@ -3,19 +3,17 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "inclusionai/ling-3.0-flash-vl"
+base_model = "deepseek/deepseek-v3.1-terminus"
 
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
 
 [limit]
-context = 131_072
-output = 16_384
+output = 147_456
 
 [cost.text.input]
-price = 0.0662
-cache = { read = 0.0132 }
+price = 0.296
 
 [cost.text.output]
-price = 0.199
+price = 1.1

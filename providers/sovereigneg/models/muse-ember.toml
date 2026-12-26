@@ -3,18 +3,15 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "inclusionai/ling-3.0-flash"
+base_model = "meta/muse-ember-1.0"
 
 [capabilities]
-reasoning = { supported = true }
-
-[limit]
-context = 131_072
-output = 16_384
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 
 [cost.text.input]
-price = 0.0662
-cache = { read = 0.0132 }
+price = 0.11
+cache = { read = 0.00439 }
 
 [cost.text.output]
-price = 0.199
+price = 0.549

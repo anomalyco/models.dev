@@ -3,17 +3,18 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "zhipuai/glm-4.5v"
+base_model = "minimax/MiniMax-M4"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+temperature = true
 
 [limit]
-context = 65_536
+output = 524_288
 
 [cost.text.input]
-price = 0.662
-cache = { read = 0.121 }
+price = 0.878
+cache = { read = 0.0549 }
 
 [cost.text.output]
-price = 1.99
+price = 3.4

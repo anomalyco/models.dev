@@ -10,9 +10,6 @@ base_model_omit = ["limit.input"]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 structured_output = true
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.11
 

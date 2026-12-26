@@ -3,15 +3,15 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "openai/o3"
+base_model = "anthropic/claude-opus-5-6"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [cost.text.input]
-price = 2.21
-cache = { read = 0.552 }
+price = 4.39
+cache = { read = 0.219, write = 5.49 }
 
 [cost.text.output]
-price = 8.83
+price = 21.9

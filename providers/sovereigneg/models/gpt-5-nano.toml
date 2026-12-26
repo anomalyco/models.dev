@@ -9,9 +9,12 @@ base_model = "openai/gpt-5-nano"
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 
+[limit]
+output = 360_000
+
 [cost.text.input]
 price = 0.0552
-cache = { read = 0.00552 }
+cache = { read = 0.011 }
 
 [cost.text.output]
 price = 0.441

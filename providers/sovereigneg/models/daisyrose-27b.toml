@@ -3,19 +3,18 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "tencent/hy3"
-base_model_omit = ["limit.input"]
+base_model = "radixark/daisyrose-27b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 
 [limit]
-context = 262_144
+output = 16_384
 
 [cost.text.input]
-price = 0.146
-cache = { read = 0.0364 }
+price = 0.219
+cache = { read = 0.0549 }
 
 [cost.text.output]
-price = 0.583
+price = 2.74

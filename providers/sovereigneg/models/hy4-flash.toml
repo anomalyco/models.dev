@@ -3,18 +3,18 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "nvidia/nemotron-3-nano-30b-a3b"
+base_model = "tencent/hy4-flash"
 
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
 
 [limit]
-output = 235_929
+output = 16_384
 
 [cost.text.input]
-price = 0.0662
-cache = { read = 0.0132 }
+price = 0.0768
+cache = { read = 0.00329 }
 
 [cost.text.output]
-price = 0.265
+price = 0.308

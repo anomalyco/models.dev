@@ -3,17 +3,19 @@
 # at the market rate from https://open.er-api.com/v6/latest/USD; lab facts are inherited via base_model.
 # Effort, where listed: top-level reasoning_effort on Chat Completions.
 schema = 2
-base_model = "openai/gpt-4"
+base_model = "zhipuai/glm-5.4"
 
 [capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
-context = 8_191
-output = 4_096
+context = 1_048_576
+output = 943_718
 
 [cost.text.input]
-price = 33.1
+price = 1.54
+cache = { read = 0.285 }
 
 [cost.text.output]
-price = 66.2
+price = 4.83
