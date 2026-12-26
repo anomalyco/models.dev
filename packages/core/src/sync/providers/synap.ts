@@ -176,15 +176,12 @@ export function synapBatch(model: SynapModel): { factor: CostFactorV2 | undefine
   const pricing = model.pricing;
   const batchInput = pricing?.batch_prompt_per_million;
   const batchOutput = pricing?.batch_completion_per_million;
+  // POST /v1/batches runs chat completions only, whatever the feed says on the embedding row.
+  if (!isChatRow(model)) return { factor: undefined };
   if (pricing === undefined || model.batch?.eligible !== true || batchInput === undefined || batchOutput === undefined) {
     return { factor: undefined };
   }
   const inputRatio = ratio(pricing.prompt_per_million, batchInput);
-  if (!isChatRow(model) && pricing.completion_per_million === null) {
-    return inputRatio === undefined
-      ? { reason: "no ratio of at most 8 decimals reproduces the batch input price" }
-      : { factor: { text: { input: { price: inputRatio } } } };
-  }
   if (pricing.completion_per_million === null) {
     return { reason: "chat model is missing an output price" };
   }

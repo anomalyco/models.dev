@@ -137,11 +137,11 @@ test("a null chat output price is unknown, never a free output price", () => {
   expect(synapBatch(model)).toHaveProperty("reason");
 });
 
-test("an input-only embedding batch never invents a billed output multiplier", () => {
+test("the embedding row gets no batch multiplier: the Batch API runs chat completions only", () => {
   const base = row("qwen3-embedding-0.6b");
   const model = { ...base, batch: { eligible: true }, pricing: {
     ...base.pricing!, completion_per_million: null,
     batch_prompt_per_million: 0.0045, batch_completion_per_million: 0.0045,
   } };
-  expect(synapBatch(model)).toEqual({ factor: { text: { input: { price: 0.5 } } } });
+  expect(synapBatch(model)).toEqual({ factor: undefined });
 });
