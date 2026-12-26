@@ -1,0 +1,19 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours: a model that one of the public catalogs it reads
+# (OpenRouter, DeepInfra, fal.ai, Deepgram) lists is kept at least 2x below that listing, and a
+# model none of them lists sells at the host's base price. Its export script rewrites this file
+# from that endpoint, and a pull request brings the change here.
+# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
+
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.0085
+
+[cost.text.output]
+price = 0.0425

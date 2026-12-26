@@ -1,0 +1,18 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours: a model that one of the public catalogs it reads
+# (OpenRouter, DeepInfra, fal.ai, Deepgram) lists is kept at least 2x below that listing, and a
+# model none of them lists sells at the host's base price. Its export script rewrites this file
+# from that endpoint, and a pull request brings the change here.
+
+schema = 2
+v2_only = true
+base_model = "baai/bge-m3"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.0032181
+
+[cost.text.output]
+price = 0

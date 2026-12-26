@@ -1,0 +1,9 @@
+# NexRoute: one OpenAI-compatible API for open models. Chat Completions with SSE streaming,
+# embeddings, image generation and audio transcriptions, one key for all of them.
+# Catalog and prices: GET https://nexroute.run/v1/models.
+name = "NexRoute"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NEXROUTE_API_KEY"]
+api = "https://nexroute.run/v1"
+doc = "https://nexroute.run/docs"
