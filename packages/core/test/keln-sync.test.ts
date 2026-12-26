@@ -160,22 +160,38 @@ test("a model note Keln states outside its catalog lands in the header", () => {
   expect(nemotron.header).toContain("Keln applies no thinking budget on this model");
 });
 
+function perMillionToPerToken(value: number): string {
+  const [integer = "0", fraction = ""] = value.toFixed(12).replace(/\.?0+$/, "").split(".");
+  const decimalPlaces = fraction.length + 6;
+  const padded = `${integer}${fraction}`.padStart(decimalPlaces + 1, "0");
+  return `${padded.slice(0, -decimalPlaces)}.${padded.slice(-decimalPlaces)}`.replace(/\.?0+$/, "") || "0";
+}
+
 test("amazon-fmr/ergo syncs to the authored Ergo file", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-keln-ergo-"));
   const modelsDir = path.join(root, "providers/keln/models");
   await mkdir(modelsDir, { recursive: true });
+  const authoredText = await Bun.file(
+    path.join(import.meta.dirname, "../../../providers/keln/models/amazon-fmr/ergo.toml"),
+  ).text();
+  const authored = Bun.TOML.parse(authoredText) as {
+    cost: { text: { input: { price: number; cache?: { read?: number } }; output: { price: number } } };
+  };
+  const cacheRead = authored.cost.text.input.cache?.read;
   const ergo = model({
     id: "amazon-fmr/ergo",
     input_modalities: ["text"],
-    pricing: { prompt: "0.000001", completion: "0.000003", input_cache_read: "0.000000036" },
+    pricing: {
+      prompt: perMillionToPerToken(authored.cost.text.input.price),
+      completion: perMillionToPerToken(authored.cost.text.output.price),
+      ...(cacheRead !== undefined && { input_cache_read: perMillionToPerToken(cacheRead) }),
+    },
     reasoning: { mandatory: true },
   });
   const provider = { ...keln, modelsDir, fetchModels: async () => ({ object: "list", data: [ergo] }) };
   try {
     expect((await syncProvider(provider, { openIssues: false })).created).toBe(1);
-    expect(await Bun.file(path.join(modelsDir, "amazon-fmr/ergo.toml")).text()).toBe(
-      await Bun.file(path.join(import.meta.dirname, "../../../providers/keln/models/amazon-fmr/ergo.toml")).text(),
-    );
+    expect(await Bun.file(path.join(modelsDir, "amazon-fmr/ergo.toml")).text()).toBe(authoredText);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
