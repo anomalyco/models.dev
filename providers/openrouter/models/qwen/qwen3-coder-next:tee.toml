@@ -1,0 +1,25 @@
+# Capabilities the catalog doesn't state (api.chat-completions.capabilities.system_updates) come from qwen/qwen3-coder-30b-a3b-instruct, this host's previous model in the family.
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+name = "Qwen3 Coder Next (TEE)"
+description = "Qwen coding model for software agents, repository edits, and code reasoning"
+
+[capabilities]
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.11
+cache = { read = 0.0495 }
+
+[cost.text.output]
+price = 0.8

@@ -1,0 +1,30 @@
+schema = 2
+base_model = "alibaba/qwen3-vl-30b-a3b-instruct"
+name = "Qwen3 VL 30B A3B Instruct (TEE)"
+description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.17
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 0.65
