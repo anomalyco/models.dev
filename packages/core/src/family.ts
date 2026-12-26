@@ -816,6 +816,7 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "monad",
   "moondream",
   "morph-fast",
   "morph-large",
