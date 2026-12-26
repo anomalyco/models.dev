@@ -1,0 +1,9 @@
+# https://apirefill.com/docs#opencode and https://apirefill.com/docs/opencode.json
+# EU VAT area, AU, CH, US states and DC, and select Canadian regions. Personal use outside Germany.
+# https://apirefill.com/offer#countries
+name = "APIRefill"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["APIREFILL_API_KEY"]
+api = "https://apirefill.com/v1"
+doc = "https://apirefill.com/docs#opencode"
