@@ -1,0 +1,34 @@
+# Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "gpt-plus-特惠" multiplier 0.5x).
+# Billing formula (API `formula` field): `gateway_cny_per_million = source_usd_per_million * 0.2 * rate_multiplier` (the anchor group `rate_multiplier` is ALREADY baked into `gateway_cny_per_million` — it is NOT applied a second time).
+# CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
+# Gateway CNY/MTok: input=0.5, output=3.0, cache_read=0.05; published long_context: threshold_tokens=272000, input_multiplier=2, output_multiplier=1.5.
+# Effort: reasoning_effort = none|low|medium|high|xhigh on Chat Completions; none..max on Responses (matches providers/openai/models/gpt-5.6-sol.toml).
+schema = 2
+base_model = "openai/gpt-5.6-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] } }
+
+[cost.text.input]
+price = 0.0694
+cache = { read = 0.0069 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.1389
+cache = { read = 0.0139 }
+
+[cost.text.output]
+price = 0.4167
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.625
