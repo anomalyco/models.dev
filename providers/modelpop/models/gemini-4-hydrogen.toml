@@ -1,0 +1,22 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gemini-4-hydrogen (2026-12-25)
+# Served via native Gemini /v1beta and OpenAI-compatible /v1/chat/completions; reasoning effort matches lab levels (low|medium|high|xhigh).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.generate-content]
+base_url = "https://modelpop.dev/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2
