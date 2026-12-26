@@ -1,0 +1,6 @@
+name = "XiuAI"
+env = ["XIUAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://router-api.xiu.ai/v1"
+doc = "https://docs.xiu.ai/en/router/integrations/"
