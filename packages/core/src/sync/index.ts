@@ -794,16 +794,18 @@ export async function syncProvider<SourceModel>(
     ...listNotices,
   ];
 
-  const issueModels = [...new Set([
-    ...missingRemote.values(),
-    ...(provider.skipCreates === true ? skippedRemote : []),
-    ...missingReasoning.keys(),
-  ])];
-  if (
-    provider.trackMissingModels !== false
-    && issueModels.length > 0
-    && options.openIssues === true
-  ) {
+  const issueModels = [...new Set(
+    provider.trackMissingModels === false
+      // Existing local files are already public, so reasoning-control drift on
+      // them still opens an issue when remote-only model tracking is disabled.
+      ? [...missingReasoning.keys()].filter((id) => existing.has(`${id}.toml`))
+      : [
+          ...missingRemote.values(),
+          ...(provider.skipCreates === true ? skippedRemote : []),
+          ...missingReasoning.keys(),
+        ],
+  )];
+  if (issueModels.length > 0 && options.openIssues === true) {
     try {
       notices.push(
         ...await openMissingModelIssues(

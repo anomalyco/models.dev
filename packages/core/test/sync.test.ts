@@ -1623,6 +1623,63 @@ test("Google sync does not emit unlisted remote IDs in notices, warnings, or mis
   }
 });
 
+test("trackMissingModels: false still opens reasoning-drift issues for existing local files only", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "sync-reasoning-drift-"));
+  const modelsDir = path.join(dir, "providers", "example", "models");
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await writeFile(
+      path.join(modelsDir, "public-existing.toml"),
+      [
+        "schema = 2",
+        'name = "Public Existing"',
+        'description = "Example model."',
+        "open_weights = false",
+        'release_date = "2026-01-01"',
+        "",
+        "[modalities]",
+        'input = ["text"]',
+        'output = ["text"]',
+        "",
+        "[capabilities]",
+        "tools = { supported = true }",
+        "reasoning = { supported = true }",
+        "temperature = true",
+        "top_p = true",
+        "top_k = false",
+        "",
+        "[limit]",
+        "context = 32768",
+        "output = 8192",
+        "",
+      ].join("\n"),
+    );
+    const provider: SyncProvider<{ id: string }> = {
+      id: "example",
+      name: "Example",
+      modelsDir,
+      skipCreates: true,
+      trackMissingModels: false,
+      deleteMissing: false,
+      sourceID: (m) => m.id,
+      skippedNotice: (ids) => (ids.length === 0 ? [] : [`${ids.length} skipped`]),
+      fetchModels: async () => [{ id: "public-existing" }, { id: "example-unlisted-remote" }],
+      parseModels: (raw) => raw as Array<{ id: string }>,
+      translateModel(model, context) {
+        if (context.existing(model.id) === undefined) return undefined;
+        throw new MissingReasoningOptionsError(model.id, "effort values drifted");
+      },
+    };
+    const result = await syncProvider(provider, { dryRun: true, openIssues: true });
+    const joined = result.notices.join("\n");
+    expect(joined).toContain("Would open GitHub issue for missing model `public-existing`");
+    expect(joined).not.toContain("example-unlisted-remote");
+    expect(joined).toContain("1 skipped");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 function pioneerCatalogModel(id: string, efforts: string[]) {
   const [model] = pioneer.parseModels({
     data: [{

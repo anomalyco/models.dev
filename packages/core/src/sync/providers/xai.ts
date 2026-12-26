@@ -47,7 +47,10 @@ export const xai = {
   name: "xAI",
   modelsDir: "providers/xai/models",
   skipCreates: true,
-  // Authenticated model endpoints are account-scoped and can include non-public or early-access IDs.
+  // Authenticated model endpoints return every model enabled for the key's
+  // team/account (api-key:model:* only disables per-key ACL filtering, and
+  // `unlisted` below is a synthetic flag for UNLISTED_MODELS, not an API
+  // visibility field), so they can include non-public or early-access IDs.
   trackMissingModels: false,
   sourceID(model) {
     // Alias rows (canonical_id set) exist only to update already-cataloged
