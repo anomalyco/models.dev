@@ -2,15 +2,11 @@
 # input_usd 0.075, output_usd 0.375, cache_read_usd 0.00375. MartLLM is an open market: the price is the
 # cheapest live offer at that time and moves as sellers post offers.
 # Inherited via base_model: name, description, family, dates, knowledge, open_weights and every field not overridden below.
-# Overrides: modalities and limit (where present) match GET https://api.martllm.com/v1/models (accessed 2026-12-26).
+# Overrides in this file: fields below match GET https://api.martllm.com/v1/models (accessed 2026-12-26) where present.
 # Capabilities (reasoning controls, structured_output, cache, temperature) follow the same-surface TrustedRouter
 # entry for this model id (multi-model OpenAI-compatible gateway).
 schema = 2
 base_model = "openai/gpt-6.1-sol"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
