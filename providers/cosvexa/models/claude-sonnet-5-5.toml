@@ -1,0 +1,20 @@
+# Source: https://cosvexa.ai/models/claude-sonnet-5-5 (read 2026-12-19): API id claude-sonnet-5-5,
+# 1M context, 128K max output, 600 credits in / 3000 credits out per 1M tokens (1 credit = US$0.01),
+# Pro plan and up. Runs on Anthropic's API.
+# Reasoning: the Chat Completions endpoint takes no reasoning_effort or thinking field, so there is no
+# caller control on this host. Input: text and images (image_url as data: URIs); no PDF/file parts.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 6
+
+[cost.text.output]
+price = 30
