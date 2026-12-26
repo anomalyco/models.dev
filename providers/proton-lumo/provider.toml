@@ -1,0 +1,7 @@
+# Lumo API: https://developer.proton.me/lumo-api
+name = "Proton Lumo"
+env = ["LUMO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://developer.proton.me/lumo-api"
+api = "https://lumo-api.proton.me/v1"
