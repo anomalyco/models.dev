@@ -1,0 +1,22 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+# Input formats: the lab's image list. PDF input is left out: /v1/models doesn't list it.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 1.632
+cache = { read = 0.0816, write = 2.04 }
+
+[cost.text.output]
+price = 8.16

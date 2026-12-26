@@ -1,0 +1,36 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Long-context prices: that list has none. They keep Venice's multiple of the base price.
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+# Input formats: Venice's image list. PDF input is left out: /v1/models doesn't list it.
+# Freeform: left out. Venice's /chat/completions rejects custom tools (probe noted in providers/venice/models/openai-gpt-6-luna.toml).
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.0867
+cache = { read = 0.00867, write = 0.108375 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.1734
+cache = { read = 0.01734, write = 0.21675 }
+
+[cost.text.output]
+price = 0.4335
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.65025

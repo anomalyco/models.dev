@@ -20,6 +20,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
+- `bun models:sync gondola` syncs only Gondola prices.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
@@ -570,6 +571,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
 - Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
+
+## Gondola Notes
+
+- Gondola is implemented in `packages/core/src/sync/providers/gondola.ts`.
+- Source endpoint: the public `https://api.gondola-ai.com/v1/models` (no API key), in USD per 1M tokens.
+- Only prices sync: input, output, cache read and cache write. Everything else stays hand-authored.
+- The endpoint has no long-context prices. Each one keeps its multiple of the base price, so a change to a multiple is made by hand from the matching `providers/venice` file.
+- New models are not created (`skipCreates`). Files the endpoint doesn't list are kept and reported.
 
 ## OpenAI Notes
 

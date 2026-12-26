@@ -1,0 +1,22 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+# Input formats: Venice's image list. PDF input is left out: /v1/models doesn't list it.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 0.11934
+cache = { read = 0.023868 }
+
+[cost.text.output]
+price = 0.3978

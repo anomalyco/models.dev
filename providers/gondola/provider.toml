@@ -1,0 +1,9 @@
+# Each seller sets one share of Venice's list price for every model they serve. /v1/models shows the cheapest
+# seller of each model, so many models are often at the same share of the providers/venice price.
+name = "Gondola"
+env = ["GONDOLA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# POST /v1/chat/completions takes `reasoning_effort`. `none` turns reasoning off on models that list it.
+api = "https://api.gondola-ai.com/v1"
+doc = "https://gondola-ai.com/guides"

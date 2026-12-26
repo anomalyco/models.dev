@@ -1,0 +1,30 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Long-context prices: that list has none. They keep Venice's multiple of the base price.
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 1.806012
+cache = { read = 0.453492 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 3.604078
+cache = { read = 0.899048 }
+
+[cost.text.output]
+price = 5.41008
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 10.82016

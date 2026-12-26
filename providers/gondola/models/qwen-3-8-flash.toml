@@ -1,0 +1,17 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels and cache support are copied from providers/venice. Venice serves these requests.
+schema = 2
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 0.11424
+cache = { read = 0.011424 }
+
+[cost.text.output]
+price = 0.39984

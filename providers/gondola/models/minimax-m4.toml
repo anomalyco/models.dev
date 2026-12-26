@@ -1,0 +1,19 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels are copied from providers/venice. Venice serves these requests.
+# Cache: /v1/models lists a cached input price for this model.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.816
+cache = { read = 0.051 }
+
+[cost.text.output]
+price = 3.162
