@@ -26,6 +26,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
+- `bun models:sync modelhub` syncs ModelHub video pricing and availability for existing models.
 - `bun models:sync mistral` syncs only Mistral.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
@@ -782,3 +783,13 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## ModelHub Notes
+
+ModelHub is implemented in `packages/core/src/sync/providers/modelhub.ts`.
+
+- Run it with `bun models:sync modelhub`. No API key or workflow secret is required.
+- Source endpoint: `https://modelhub.cc/api/pricing` (public unauthenticated JSON, `schema_version: "1.0"`). International prepaid USD packages convert at `1 USD = 600` platform credits (`currency.international.credits_per_unit`), and each video tier publishes its per-second USD rate (`usd_min`).
+- Existing video model files update `[cost.video.output]` (defaulting to `720p` as base price, omitting resolutions at the base price, and grouping identical-price overrides) while preserving hand-authored `base_model`, `[modalities]`, `[limit.image]`, `[api.videos]`, `status`, other cost sections, and leading comments.
+- New models are not auto-created (`skipCreates: true`, `trackMissingModels: false`): `/api/pricing` does not carry `base_model` lab mappings (ModelHub slugs omit lab namespaces and can differ from lab filenames), exact MIME lists, `[limit.image]` constraints, or `[api.videos]` tables. Uncataloged video slugs are listed as notices in the sync report until hand-authored in follow-up PRs.
+- Models absent from `/api/pricing` are removed (`deleteMissing: true`). Non-video rows already hand-authored are preserved while listed; malformed responses, duplicate slugs, count mismatches, or truncated video inventories fail before any write.

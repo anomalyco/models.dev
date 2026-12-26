@@ -64,6 +64,7 @@ import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
 import { mergeGateway } from "./providers/merge-gateway.js";
 import { meta } from "./providers/meta.js";
 import { mistral } from "./providers/mistral.js";
+import { modelhub } from "./providers/modelhub.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
@@ -286,6 +287,7 @@ export const providers: {
   "merge-gateway": SyncProvider<any>;
   meta: SyncProvider<any>;
   mistral: SyncProvider<any>;
+  modelhub: SyncProvider<any>;
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
@@ -366,6 +368,7 @@ export const providers: {
   "merge-gateway": mergeGateway,
   meta,
   mistral,
+  modelhub,
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
@@ -423,6 +426,7 @@ export const groups = {
     "llmgateway",
     "llmgateway-providers",
     "merge-gateway",
+    "modelhub",
     "nano-gpt",
     "novita-ai",
     "ofox",
