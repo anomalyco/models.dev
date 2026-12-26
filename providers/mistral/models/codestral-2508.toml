@@ -42,6 +42,7 @@ batch = true
 context = 256_000
 
 [api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 capabilities = { system_updates = true, tools = { strict = true, choice = ["auto", "none", "required", "tool"] } }
 
 [api.fim]

@@ -30,6 +30,9 @@ prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
 batch = true
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
 price = 0.7
 cache = { read = 0.07 }
