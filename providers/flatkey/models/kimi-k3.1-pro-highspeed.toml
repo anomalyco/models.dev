@@ -1,0 +1,21 @@
+# Price: https://flatkey.ai/models/kimi-k3.1-pro-highspeed (accessed 2026-12-23), USD per million tokens.
+# Controls follow the lab's entry (providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml).
+# Always thinks. Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.2
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 16

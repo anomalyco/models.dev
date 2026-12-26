@@ -1,0 +1,23 @@
+# Price: https://flatkey.ai/models/glm-5.3-flashx (accessed 2026-12-23), USD per million tokens.
+# Controls follow the lab's entry (providers/zai/models/glm-5.3-flashx.toml).
+# Always thinks. Effort: reasoning_effort = low|high|max
+# Checked live on this endpoint 2026-12-23: max_completion_tokens caps the output; a json_schema response_format is followed.
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.296
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1
