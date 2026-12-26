@@ -41,6 +41,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
+- `bun models:sync pendra` syncs only Pendra.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync wafer.ai` syncs Wafer list prices and limits for existing models.
@@ -556,6 +557,16 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - `context_length` only ever lowers the inherited context limit; it can report the lab's window rounded up (1048576 for 1M). Output limits, reasoning controls and other capabilities stay hand-authored.
 - `tools = false` overrides the lab's tool calling. Display names are not synced: the endpoint prefixes the lab name (`Z.ai: GLM 5.3`). Decision models (`decisions = true`) are skipped.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`): the endpoint lists hundreds of models the catalog does not carry. It lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+
+## Pendra Notes
+
+- Pendra is implemented in `packages/core/src/sync/providers/pendra.ts`.
+- Source: the public `https://pendra.ai/models-dev.json` (no API key), which Pendra generates from its model catalog for this sync.
+- Each entry is a finished file: `id`, the `header` comments and the `v2` body. The module copies all three, so the listing is the place to fix a wrong value; edits to the files here are overwritten, except `name`, `status` and `experimental`, which the listing never sends.
+- Models missing from the listing are kept and reported (`deleteMissing: false`): it is public and unauthenticated, so one response that omits a model must not delete its file. When Pendra retires a model, delete its file by hand once the listing has dropped it; before that, the next sync writes it again. The same goes for the old file when an ID changes.
+- The sync fails before any write when the listing is unreachable, malformed, empty or has duplicate IDs.
+- A model whose `base_model` has no lab file here, whose reasoning toggle has no `# Toggle:` comment, or whose `v2_only` changed, keeps its current file and is reported while the rest sync. The run fails if more than three models, and more than a fifth of those listed, are affected. A `v2_only` change adds or drops the model in v1, so a maintainer makes it by hand.
+- `provider.toml` and the logo are not synced. The API address and chat SDK packages live there. Embeddings and images models name that API's `@opencode/ai/providers/openai-compatible/...` entry point; rerank and moderation models set `"none"`. A listing whose `v2` body has any other API, SDK value or field is rejected.
 
 ## Phala Notes
 
