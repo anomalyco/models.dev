@@ -582,9 +582,9 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 
 Uttapen is implemented in `packages/core/src/sync/providers/uttapen.ts`.
 
-- Run it with `bun models:sync uttapen`. The source, `https://api.uttapen.ir/v1/models`, is public; no API key or workflow secret is needed.
+- Run it with `bun models:sync uttapen`. The source, `https://api.uttapen.com/v1/models`, is public; no API key or workflow secret is needed.
 - The sync owns input, output and cache prices and `limit.context` of files already in `providers/uttapen/models`. Names, reasoning controls, cache kinds and output limits stay hand-authored. New models are counted in a notice, not created, because the list doesn't state their reasoning controls.
-- Prices are listed in the wallet currency (`pricing_currency: "IRT"`), as vendor USD list price times one exchange rate that moves daily. The rate isn't a field, so the sync derives it from the web search fee, which is $10 per 1,000 searches at both OpenAI and Anthropic. It fails if any fee of those two labs disagrees, rather than convert at a wrong rate. If either lab changes that fee, update `WEB_SEARCH_USD` and `RATE_LABS`.
+- Prices are listed in the wallet currency (`pricing_currency` in the response), as vendor USD list price times one exchange rate that moves daily. The rate isn't a field, so the sync derives it from the web search fee, which is $10 per 1,000 searches at both OpenAI and Anthropic. It fails if any fee of those two labs disagrees, rather than convert at a wrong rate. If either lab changes that fee, update `WEB_SEARCH_USD` and `RATE_LABS`.
 - Free, variable-price and Uttapen's own routed models (`pricing: null`) keep their authored cost.
 - Files missing from the list are removed (`deleteMissing`). A response under 300 models fails the sync instead.
 

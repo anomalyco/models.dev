@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { ExistingModel, SyncedModel, SyncProvider } from "../index.js";
 
-const API_ENDPOINT = "https://api.uttapen.ir/v1/models";
+const API_ENDPOINT = "https://api.uttapen.com/v1/models";
 
 // Uttapen lists over 600 models. A much shorter list is a broken response, and
 // deleteMissing would remove most of the catalog on it.

@@ -1,5 +1,5 @@
-# Prices and context window: `bun models:sync uttapen` from GET https://api.uttapen.ir/v1/models (public, no key).
-# Uttapen bills in Toman; the sync converts to USD at the rate implied by the same response (Uttapen Notes in sync.md).
+# Prices and context window: `bun models:sync uttapen` from GET https://api.uttapen.com/v1/models (public, no key).
+# Uttapen lists prices in its wallet currency; the sync converts to USD at the rate implied by the same response (Uttapen Notes in sync.md).
 # Reasoning: Uttapen forwards OpenRouter-style `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`; controls copied from same-model relay peers (providers/openrouter first).
 schema = 2
 base_model = "anthropic/claude-opus-4-5"
