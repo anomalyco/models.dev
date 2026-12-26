@@ -1,0 +1,18 @@
+# Messages and customer prices in USD per million tokens: https://302api.com/models/claude-sonnet-5-6
+# https://302api.com/api/public/models (customer_* prices, 2026-12-26). Cache writes are priced by TTL.
+# Native Messages effort levels follow https://platform.claude.com/docs/en/build-with-claude/effort
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+
+[cost.text.input]
+price = 1.9
+cache = { read = 0.095, write = { "5m" = 2.375, "1h" = 3.8 } }
+
+[cost.text.output]
+price = 9.5
