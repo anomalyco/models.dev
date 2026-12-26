@@ -1,3 +1,8 @@
+# Messages API: Poe's Anthropic-compatible endpoint proxies Anthropic's Messages API
+# (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
+# https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
+# Messages reasoning: {"thinking": {"type": "enabled", "budget_tokens": <n>}} or
+# {"thinking": {"type": "disabled"}} on [api.messages] (native Anthropic syntax).
 # Status: https://poe.com/Claude-Opus-4 is titled "Claude-Opus-4_DEPRECATED" (2026-10-21).
 schema = 2
 base_model = "anthropic/claude-opus-4-0"
@@ -5,12 +10,17 @@ name = "Claude-Opus-4"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 temperature = false
 
 [limit]
 context = 192_512
 output = 28_672
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 13
