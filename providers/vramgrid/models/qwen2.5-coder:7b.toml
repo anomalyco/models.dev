@@ -1,0 +1,12 @@
+schema = 2
+base_model = "alibaba/qwen2.5-coder-7b-instruct"
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0.06
+
+[limit]
+context = 32_768
+output = 8_192

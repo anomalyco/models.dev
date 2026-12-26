@@ -1,0 +1,19 @@
+schema = 2
+base_model = "alibaba/qwen3.5-4b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0.06
+
+[limit]
+context = 32_768
+output = 8_192
