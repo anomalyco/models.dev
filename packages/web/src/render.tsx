@@ -28,8 +28,11 @@ export const Models = Catalog.models;
 export const Providers = Catalog.providers;
 
 const LabMetadata = loadLabMetadata(root);
-const ProviderLogoSvgs = new Map<string, string>();
-const LabLogoSvgs = new Map<string, string>();
+// Logos are served as cached <img> files, so resolve the fallback at build
+// time instead of inlining every logo into every row.
+const LabLogoIds = logoIds(path.join(root, "labs"));
+const ProviderLogoIds = logoIds(path.join(root, "providers"));
+checkLogo(path.join(root, "providers", "logo.svg"));
 
 type CatalogModel = ModelMetadata;
 type CatalogProvider = Provider;
@@ -692,7 +695,7 @@ function ProvidersPage(props: { providers: Array<[string, CatalogProvider]> }) {
         columns={5}
         hideHeading
       >
-        <table data-enhanced-table>
+        <table class="providers-table" data-enhanced-table>
           <caption class="sr-only">Providers</caption>
           <thead>
             <tr>
@@ -710,7 +713,7 @@ function ProvidersPage(props: { providers: Array<[string, CatalogProvider]> }) {
               );
 
               return (
-                <tr data-search={`${provider.name} ${providerId} ${provider.npm} ${provider.api ?? ""}`}>
+                <tr>
                   <th scope="row" data-sort={provider.name}>
                     <ProviderLink providerId={providerId} provider={provider} />
                   </th>
@@ -741,7 +744,7 @@ function ProvidersPage(props: { providers: Array<[string, CatalogProvider]> }) {
 function LabsPage(props: { labs: LabEntry[] }) {
   return (
       <TableSection title="Labs" count={props.labs.length} columns={5} hideHeading>
-        <table data-enhanced-table>
+        <table class="labs-table" data-enhanced-table>
           <caption class="sr-only">Labs</caption>
           <thead>
             <tr>
@@ -754,12 +757,12 @@ function LabsPage(props: { labs: LabEntry[] }) {
           </thead>
           <tbody>
             {props.labs.map((lab) => (
-              <tr data-search={`${lab.name} ${lab.description ?? ""} ${lab.id} ${lab.families.join(" ")}`}>
+              <tr>
                 <th scope="row" data-sort={lab.name}>
                   <LabLink labId={lab.id} labName={lab.name} />
                   <span class="subtle mono">{lab.id}</span>
                 </th>
-                <td data-sort={lab.description ?? ""}>{lab.description ?? "-"}</td>
+                <td class="description" data-sort={lab.description ?? ""}>{lab.description ?? "-"}</td>
                 <td class="numeric" data-sort={String(lab.models.length)}>{lab.models.length}</td>
                 <td class="numeric" data-sort={String(lab.providerCount)}>{lab.providerCount}</td>
                 <td data-sort={sortDate(lab.lastUpdated)}>{lab.lastUpdated ?? "-"}</td>
@@ -967,7 +970,7 @@ function ModelTable(props: {
       columns={columns}
       hideHeading={props.hideHeading}
     >
-      <table data-enhanced-table>
+      <table class="models-table" data-enhanced-table>
         <caption class="sr-only">{props.title}</caption>
         <thead>
           <tr>
@@ -992,9 +995,7 @@ function ModelTable(props: {
             const metadata = model.metadata;
 
             return (
-              <tr
-                data-search={`${metadata.name} ${metadata.description} ${model.id} ${model.labName} ${metadata.family ?? ""} ${weightsText(metadata.open_weights)} ${booleanText(metadata.reasoning)} ${booleanText(metadata.tool_call)} ${booleanText(metadata.structured_output)} ${booleanText(metadata.temperature)}`}
-              >
+              <tr>
                 <th scope="row" data-sort={metadata.name}>
                   <a class="primary-link" href={modelHref(model.id)}>
                     {metadata.name}
@@ -1066,7 +1067,7 @@ function ProviderModelsTable(props: {
   const columns = showLab ? 10 : 9;
 
   return (
-    <table data-enhanced-table>
+    <table class={`provider-models-table${showLab ? "" : " no-lab"}`} data-enhanced-table>
       <caption class="sr-only">{props.mode === "model" ? "Providers" : "Models"}</caption>
       <thead>
         <tr>
@@ -1096,9 +1097,7 @@ function ProviderModelsTable(props: {
           const deprecated = entry.model.status === "deprecated";
 
           return (
-            <tr
-              data-search={`${displayName} ${entry.model.description} ${entry.modelId} ${entry.provider.name} ${entry.providerId} ${lab?.name ?? ""} ${entry.model.family ?? ""} ${booleanText(entry.model.reasoning)} ${booleanText(entry.model.tool_call)} ${booleanText(entry.model.structured_output)} ${booleanText(entry.model.temperature)}`}
-            >
+            <tr>
               {props.mode === "model" ? (
                 <th scope="row" data-sort={entry.provider.name}>
                   <ProviderLink providerId={entry.providerId} provider={entry.provider} />
@@ -1256,10 +1255,16 @@ function ProviderLink(props: {
 }) {
   return (
     <a class="provider-link" href={providerHref(props.providerId)}>
-      <span
-        class="provider-logo"
-        dangerouslySetInnerHTML={{ __html: providerLogoSvg(props.providerId) }}
-      />
+      <span class="provider-logo">
+        <img
+          src={ProviderLogoIds.has(props.providerId) ? logoHref(props.providerId) : "/logos/default.svg"}
+          alt=""
+          width="16"
+          height="16"
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
       <span>{props.provider.name}</span>
     </a>
   );
@@ -1268,10 +1273,16 @@ function ProviderLink(props: {
 function LabLink(props: { labId: string; labName: string }) {
   return (
     <a class="lab-link" href={labHref(props.labId)}>
-      <span
-        class="lab-logo"
-        dangerouslySetInnerHTML={{ __html: labLogoSvg(props.labId) }}
-      />
+      <span class="lab-logo">
+        <img
+          src={LabLogoIds.has(props.labId) ? labLogoHref(props.labId) : "/logos/default.svg"}
+          alt=""
+          width="16"
+          height="16"
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
       <span>{props.labName}</span>
     </a>
   );
@@ -1418,7 +1429,15 @@ function SearchDialog() {
           aria-controls="search-results"
           aria-autocomplete="list"
         />
-        <span class="search-escape">Esc</span>
+        <button
+          type="button"
+          id="search-close"
+          class="search-escape"
+          aria-label="Close search"
+        >
+          <span class="key-label">Esc</span>
+          <span class="touch-label">Close</span>
+        </button>
       </div>
       <h2 id="search-modal-title" class="sr-only">
         Search
@@ -1645,49 +1664,20 @@ function labLogoHref(labId: string) {
   return `/logos/labs/${encodeURIComponent(labId)}.svg`;
 }
 
-function providerLogoSvg(providerId: string) {
-  const cached = ProviderLogoSvgs.get(providerId);
-  if (cached) return cached;
-
-  const logoPath = path.join(root, "providers", providerId, "logo.svg");
-  const rawSvg = readLogo(
-    existsSync(logoPath) ? logoPath : path.join(root, "providers", "logo.svg"),
-  );
-  const svg = rawSvg
-    .replace(/<svg\b([^>]*)>/i, (_, attributes: string) => {
-      const cleaned = attributes.replace(/\s(width|height)="[^"]*"/gi, "");
-      return `<svg${cleaned} aria-hidden="true" focusable="false">`;
-    })
-    .replace(/\sfill="(?!none|currentColor)[^"]*"/gi, ' fill="currentColor"')
-    .replace(/\sstroke="(?!none|currentColor)[^"]*"/gi, ' stroke="currentColor"');
-
-  ProviderLogoSvgs.set(providerId, svg);
-  return svg;
+function logoIds(dir: string) {
+  const ids = new Set<string>();
+  if (!existsSync(dir)) return ids;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const logoPath = path.join(dir, entry.name, "logo.svg");
+    if (!entry.isDirectory() || !existsSync(logoPath)) continue;
+    checkLogo(logoPath);
+    ids.add(entry.name);
+  }
+  return ids;
 }
 
-function labLogoSvg(labId: string) {
-  const cached = LabLogoSvgs.get(labId);
-  if (cached) return cached;
-
-  const logoPath = path.join(root, "labs", labId, "logo.svg");
-  const rawSvg = readLogo(
-    existsSync(logoPath) ? logoPath : path.join(root, "providers", "logo.svg"),
-  );
-  const svg = rawSvg
-    .replace(/<svg\b([^>]*)>/i, (_, attributes: string) => {
-      const cleaned = attributes.replace(/\s(width|height)="[^"]*"/gi, "");
-      return `<svg${cleaned} aria-hidden="true" focusable="false">`;
-    })
-    .replace(/\sfill="(?!none)[^"]*"/gi, ' fill="currentColor"')
-    .replace(/\sstroke="(?!none)[^"]*"/gi, ' stroke="currentColor"');
-
-  LabLogoSvgs.set(labId, svg);
-  return svg;
-}
-
-function readLogo(file: string) {
-  const svg = readFileSync(file, "utf8");
-  const errors = logoErrors(svg);
+// Logos are served from our own origin, so an unsafe one must fail the build.
+function checkLogo(file: string) {
+  const errors = logoErrors(readFileSync(file, "utf8"));
   if (errors.length > 0) throw new Error(`Unsafe logo ${file}: ${errors.join(", ")}`);
-  return svg;
 }
