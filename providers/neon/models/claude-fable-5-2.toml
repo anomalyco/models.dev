@@ -1,0 +1,31 @@
+# Effort: Anthropic Messages `thinking.type = "adaptive"` + `output_config.effort` = low|medium|high|xhigh|max;
+# `thinking.type = "disabled"` returns 400 (no toggle). Chat Completions accepts `reasoning_effort`.
+# Structured output: `/v1/chat/completions` rejects `response_format: json_schema` (400 INVALID_PARAMETER_VALUE:
+# "Structured output is not supported for this model because its translation requires forced tool use, which newer
+# Anthropic models reject."). Top-level flags must hold on every API listed, so `structured_output = false`.
+# Measured live 2026-12-09.
+# Cost: https://neon.com/models.json claude-fable-5-2 (USD / 1M tokens, accessed 2026-12-09).
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-09).
+# Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged and caching works as described in
+# Anthropic's docs (https://neon.com/docs/ai-gateway/anthropic-messages#prompt-caching); breakpoints, targets and
+# min_tokens follow providers/anthropic. Only 5m is listed because Neon publishes a single cache_write price.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.2, write = 10 }
+
+[cost.text.output]
+price = 40
