@@ -1,0 +1,15 @@
+# Source: GET https://api.kitani.ai/v1/models (accessed 2026-12-20): context_length, contract.max_output_tokens,
+# modalities, capabilities, and providers[].input/output_price_per_million and cache_pricing.read_per_million (USD per 1M tokens).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[cost.text.input]
+price = 0.045
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.3
