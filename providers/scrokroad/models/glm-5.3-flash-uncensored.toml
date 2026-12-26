@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-26): https://scrokroad.com/models/glm-5.3-flash-uncensored and https://scrokroad.com/pricing
+#   context 1,048,576 tokens; max output 131,072 tokens (reasoning included);
+#   USD per 1M tokens: input 0.25, cached input 0.055, output 1.03; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
+# Lineage: page "GLM-5.3 Flash Uncensored by Z.ai. Uncensored: refusal behaviour removed from the weights. Results can differ from the original model."
+# Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
+#   reasoning_content (https://scrokroad.com/docs/tools).
+#   Declared levels follow the lab (providers/zhipuai/models/glm-5.3-flash.toml): medium and xhigh are also accepted by the API, but not verified as distinct.
+# Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash Uncensored"
+description = "GLM-5.3 Flash with refusal behaviour removed from the weights, served by Scrokroad; results can differ from the original model"
+
+[modalities]
+input = ["text", "image/png"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.055 }
+
+[cost.text.output]
+price = 1.03
