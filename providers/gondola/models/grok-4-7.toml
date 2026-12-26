@@ -14,17 +14,17 @@ prompt_cache_key = true
 output = 131_072
 
 [cost.text.input]
-price = 0.92616
-cache = { read = 0.23256 }
+price = 1.806012
+cache = { read = 0.453492 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 200_000 } }
-price = 1.848245
-cache = { read = 0.46105 }
+price = 3.604078
+cache = { read = 0.899048 }
 
 [cost.text.output]
-price = 2.7744
+price = 5.41008
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_000 } }
-price = 5.5488
+price = 10.82016

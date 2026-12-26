@@ -16,17 +16,17 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targe
 prompt_cache_key = true
 
 [cost.text.input]
-price = 0.0408
-cache = { read = 0.00408, write = 0.051 }
+price = 0.0816
+cache = { read = 0.00816, write = 0.102 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.204
-cache = { read = 0.0204, write = 0.255 }
+price = 0.408
+cache = { read = 0.0408, write = 0.51 }
 
 [cost.text.output]
-price = 0.204
+price = 0.408
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 1.02
+price = 2.04

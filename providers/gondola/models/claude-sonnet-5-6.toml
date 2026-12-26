@@ -15,8 +15,8 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targe
 prompt_cache_key = true
 
 [cost.text.input]
-price = 0.816
-cache = { read = 0.0408, write = 1.02 }
+price = 1.632
+cache = { read = 0.0816, write = 2.04 }
 
 [cost.text.output]
-price = 4.08
+price = 8.16

@@ -22,8 +22,8 @@ output = 131_072
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.53
-cache = { read = 0.153 }
+price = 2.9835
+cache = { read = 0.29835 }
 
 [cost.text.output]
-price = 7.65
+price = 14.9175

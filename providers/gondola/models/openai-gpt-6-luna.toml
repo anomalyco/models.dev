@@ -20,17 +20,17 @@ prompt_cache_key = true
 context = 1_000_000
 
 [cost.text.input]
-price = 0.0408
-cache = { read = 0.00408, write = 0.051 }
+price = 0.0867
+cache = { read = 0.00867, write = 0.108375 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 0.0816
-cache = { read = 0.00816, write = 0.102 }
+price = 0.1734
+cache = { read = 0.01734, write = 0.21675 }
 
 [cost.text.output]
-price = 0.204
+price = 0.4335
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 0.306
+price = 0.65025
