@@ -1,0 +1,47 @@
+# Nexperon Code Pro: DeepSeek V4.1 Flash 1017 relayed through the
+# Nexperon gateway (which routes via OpenRouter) under the
+# nexperon-code-pro model ID.
+# Cost and context: https://api.nexperon.com/v1/models (accessed
+# 2026-12-23): $0.0585 input / $0.325 output per 1M tokens.
+# Prices auto-sync hourly from the backend rate + 30% commission,
+# so they move with the backend; values above are as of 2026-12-23,
+# context_length 262144 (host cap, below the lab model's 1M window).
+# Output cap 32768 confirmed in the gateway code (MAX_OUTPUT_TOKENS,
+# checked 2026-12-23); requests above it are clamped.
+# Reasoning controls and tool_choice values copied from the OpenRouter
+# entry for the same model (providers/openrouter/models/deepseek/
+# deepseek-v4.1-flash-1017.toml), since the gateway relays via
+# OpenRouter; effort passthrough confirmed in gateway code 2026-12-23
+# (only routing/search override fields are stripped).
+# Effort: reasoning_effort = none|low|high|max (none turns it off, so no
+# toggle). Reasoning arrives in the reasoning_content field and the
+# output cap field is max_tokens, per the host's tested OpenCode config.
+# Input restricted to text: the base model accepts images, but media
+# passthrough through this gateway is unverified.
+# Streaming, tool calling, a real coding task and balance deduction
+# verified live in OpenCode against this host on 2026-12-22.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "Nexperon Code Pro"
+description = "Stronger coding model served through the Nexperon API"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.0585
+
+[cost.text.output]
+price = 0.325
