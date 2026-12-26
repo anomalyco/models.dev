@@ -1,0 +1,31 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/seed-2.0-code (accessed 2026-12-11):
+# context 262144, max output 128000, input $0.625 / cached $0.15625 / output $3.75 per 1M.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seed-2.0-code"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.625
+cache = { read = 0.15625 }
+
+[cost.text.output]
+price = 3.75

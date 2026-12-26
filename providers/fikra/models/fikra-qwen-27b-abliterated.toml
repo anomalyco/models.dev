@@ -1,0 +1,24 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/fikra-qwen-27b-abliterated (accessed 2026-12-11).
+# An abliterated build served by Fikra; it is its own lab model (see models/fikra).
+schema = 2
+v2_only = true
+base_model = "fikra/fikra-qwen-27b-abliterated"
+
+[capabilities]
+reasoning = { supported = true }
+stream_usage = true
+
+[cost.text.input]
+price = 1.95
+
+[cost.text.output]
+price = 5.85
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
