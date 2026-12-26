@@ -1,0 +1,15 @@
+# ParamHub is a pay-per-token API gateway for Kimi and GLM models (prepaid credit, no subscription).
+# One key works on the OpenAI-compatible Chat Completions API and the Anthropic-compatible Messages API,
+# both under https://api.paramhub.com/v1. Reasoning fields are forwarded to the upstream unchanged and
+# reasoning text comes back in `reasoning_content`.
+# Sources (accessed 2026-11-29):
+#   https://paramhub.com/en/docs            (base URLs, auth, rate limits)
+#   https://paramhub.com/en/pricing         (USD prices per 1M tokens)
+#   https://paramhub.com/en/guides/opencode (tested OpenCode config: provider id, env var, package)
+# Logo: the ParamHub mark from https://paramhub.com, same path data, filled with currentColor.
+name = "ParamHub"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["PARAMHUB_API_KEY"]
+api = "https://api.paramhub.com/v1"
+doc = "https://paramhub.com/en/docs"
