@@ -1,0 +1,22 @@
+# Toggle: thinking.type = disabled turns reasoning off on /v1/messages
+# Effort: output_config.effort = low|high|max
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.46
+cache = { read = 0.23 }
+
+[cost.text.output]
+price = 2.3

@@ -1,0 +1,16 @@
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.0567568
+cache = { read = 0.0113514 }
+
+[cost.text.output]
+price = 0.189189

@@ -40,6 +40,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync droprouter` syncs only DropRouter prices.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
@@ -568,6 +569,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
 - Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
+
+## DropRouter Notes
+
+- DropRouter is implemented in `packages/core/src/sync/providers/droprouter.ts`.
+- Source endpoint: the public `https://droprouter.com/v1/models` (no API key).
+- Existing models are repriced from `pricing.input_per_million` and `pricing.output_per_million`. `pricing.cached_input_per_million` is synced only into files that already declare a cache price.
+- Limits, modalities and reasoning controls stay hand-authored.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). Local files missing from a response are kept (`deleteMissing: false`) and reported.
 
 ## OpenAI Notes
 

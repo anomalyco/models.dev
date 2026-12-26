@@ -1,0 +1,22 @@
+# Off is effort "none", sent as thinking.type = disabled on /v1/messages; graded levels, no toggle
+# Effort: output_config.effort = low|high|xhigh
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.355095
+cache = { read = 0.0177547 }
+
+[cost.text.output]
+price = 1.06528

@@ -1,0 +1,22 @@
+# Off is effort "none", sent as thinking.type = disabled on /v1/messages; graded levels, no toggle
+# Effort: output_config.effort = low|medium|high|max
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.0287886
+cache = { read = 0.0136803 }
+
+[cost.text.output]
+price = 0.115154
