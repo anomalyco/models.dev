@@ -1,0 +1,6 @@
+name = "Unassuming AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["UNASSUMING_API_KEY"]
+api = "https://unassuming.ai/v1"
+doc = "https://unassuming.ai"
