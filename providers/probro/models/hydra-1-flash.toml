@@ -1,0 +1,26 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-19).
+# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry when mapped (ProBro forwards Chat Completions request fields upstream).
+schema = 2
+name = "Hydra 1 Flash"
+description = "Hydra 1 Flash is a reasoning model with a 1,048,576-token context window, tool calling and configurable reasoning effort."
+open_weights = true
+release_date = "2026-12-17"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 1_048_576
+output = 8_192
+
+[cost.text.input]
+price = 0.183
+
+[cost.text.output]
+price = 0.61
