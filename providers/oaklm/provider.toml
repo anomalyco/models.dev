@@ -1,0 +1,6 @@
+name = "OakLM"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OAKLM_API_KEY"]
+api = "https://api.oaklm.com/v1"
+doc = "https://oaklm.com/docs"

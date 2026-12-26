@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-22):
+# - Model ID and 1M context: https://oaklm.com/models
+# - USD prices per 1M tokens (accessed 2026-12-24): https://oaklm.com/models
+# - Endpoint and authentication: https://oaklm.com/docs
+# - Request and response behavior below: the request validator of the OakLM API (from the provider).
+# Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
+# Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value is lowered to 8192.
+# Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
+# Cyber is the host's name for a modified version of GLM-5.3-Flash, not an official Z.ai release.
+# Effort: reasoning_effort is passed to the model. low|high|max are GLM-5.3-Flash's native levels
+# (https://docs.z.ai/guides/capabilities/thinking). The API has no thinking field, so there is no toggle.
+# none is accepted too but left out: the lab's API cannot turn GLM-5.3-Flash thinking off.
+# Reasoning text is left out of replies unless the client sends the header X-OakLM-Reasoning: text.
+# It then arrives in reasoning_content, in JSON replies and in stream deltas.
+# Cache: implicit. Hits are reported in usage.prompt_tokens_details.cached_tokens and billed at the cached rate.
+# Stream usage: stream_options.include_usage = true is accepted. The last chunk before [DONE] then has empty choices
+#   and the full usage object with the same counts OakLM bills. Without the option no usage is sent in the stream.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Cyber"
+description = "GLM-5.3-Flash variant for coding and security questions"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 0.27
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

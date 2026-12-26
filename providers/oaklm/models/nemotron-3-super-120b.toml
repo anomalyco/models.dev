@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-25):
+# - Model ID, USD prices per 1M tokens and 262,144-token context: https://oaklm.com/models
+# - Endpoint and authentication: https://oaklm.com/docs
+# - Request and response behavior below: the request validator of the OakLM API (from the provider).
+# Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
+# Output: max_tokens and max_completion_tokens are both accepted, up to 16384. A higher value is lowered to 16384.
+# Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
+# Reasoning: this host serves the model without thinking. Tested on 2026-12-23 at the model server itself, before the
+#   OakLM filter that leaves reasoning text out of replies, so the X-OakLM-Reasoning header plays no part in it.
+#   No reasoning field came back, also with reasoning_effort = high. The token counts agree: asked for 17 x 23, the
+#   full reply "17 times 23 is 391." was counted as 13 completion tokens, which leaves no room for hidden reasoning.
+# Cache: no hits are reported for this model and cached input costs the same, so no cache price is listed.
+# Stream usage: stream_options.include_usage = true is accepted. The last chunk before [DONE] then has empty choices
+#   and the full usage object with the same counts OakLM bills. Without the option no usage is sent in the stream.
+schema = 2
+base_model = "nvidia/nemotron-3-super-120b-a12b"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+top_k = false
+stream_usage = true
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.014
+
+[cost.text.output]
+price = 0.20
