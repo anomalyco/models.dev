@@ -1,0 +1,9 @@
+# OpenAI-compatible Chat Completions at https://api.himari.cc/v1 (pay-as-you-go, USD).
+# Setup guide for OpenCode: https://himari.cc/en/docs/clients/opencode
+# Prices: https://himari.cc/en/models (accessed 2026-12-05)
+name = "Himari"
+env = ["HIMARI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://himari.cc/en/docs/clients/opencode"
+api = "https://api.himari.cc/v1"
