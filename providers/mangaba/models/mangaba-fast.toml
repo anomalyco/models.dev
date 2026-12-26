@@ -1,0 +1,21 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Fast text and image answers; up to 10 images per request.
+schema = 2
+name = "Mangaba Fast"
+description = "Fast text and image answers with tool use"
+open_weights = false
+release_date = "2026-12-10"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+
+[limit]
+context = 131_072
+output = 32_768
