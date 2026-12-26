@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
+- `bun models:sync nebius --dry-run --no-issues` previews prices and reports capability differences in the log and `.sync/model-sync-report.md`. It compares each [Token Factory flavor](https://tokenfactory.nebius.com/api/public/models_info) with the resolved models.dev entry for image and video input, tool calling, reasoning, the Responses API and context length. Conflicting media tags need verification. Missing tags do not imply lost support, and `max_model_len` describes the context window. Capability checks never edit files or open issues.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
