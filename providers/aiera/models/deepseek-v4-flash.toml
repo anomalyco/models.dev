@@ -1,0 +1,9 @@
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[cost.text.input]
+price = 0.88
+cache = { read = 0.0176 }
+
+[cost.text.output]
+price = 2.64
