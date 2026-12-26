@@ -1,0 +1,6 @@
+name = "APIONE"
+env = ["APIONE_API_KEY"]
+npm = "@ai-sdk/anthropic"
+opencodeai = "@opencode/ai/providers/anthropic-compatible"
+api = "https://api.apione.ai/v1"
+doc = "https://apione.ai/docs/en/api/overview"

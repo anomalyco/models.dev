@@ -1,0 +1,21 @@
+# Standard USD prices: https://apione.ai/en/models/claude-opus-4-6
+# Actual rates depend on the API key group: https://apione.ai/docs/account/pricing-groups
+schema = 2
+base_model = "anthropic/claude-opus-4-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
+
+[api.messages]
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
+
+[cost.text.output]
+price = 25
