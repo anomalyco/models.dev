@@ -1,4 +1,16 @@
-# Source: https://www.synderesis.eu/v1/openrouter/models and https://www.synderesis.eu/docs/reference/
+# Sources:
+# - Prices (USD 2 input / 10 output / 0.20 cached input per million tokens), context 1,048,576,
+#   max output 32,768 and tools support: https://www.synderesis.eu/v1/openrouter/models
+# - Cached input: the feed prices cached prompt tokens separately (cached_prompt). Caching is
+#   automatic; the API documents no request field to control it.
+# - Request parameters: POST /v1/chat/completions accepts temperature (0-2) and tools; the API
+#   documents no top_p or top_k.
+# - Reasoning: the model reasons internally, but /v1/chat/completions accepts no request field
+#   that turns reasoning on or off or sets its effort, so reasoning is always-on with no
+#   caller control.
+# - Standalone file: Synderesis is the first-party host of its own Synderesis model
+#   (https://www.synderesis.eu/docs/), so there is no base_model.
+# - Release date: 2026-12-19.
 schema = 2
 name = "Synderesis"
 description = "EU AI assistant model that adapts to each user's or organisation's own values and beliefs, with Grounding and numbered citations"
@@ -15,6 +27,7 @@ reasoning = { supported = true }
 temperature = true
 top_p = false
 top_k = false
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
