@@ -1,0 +1,18 @@
+# Sources (accessed 2026-11-30):
+# - https://docs.openrelay.inc/docs/inference/models (catalog: modalities, context, APIs per model)
+# - https://docs.openrelay.inc/docs/inference/pricing and GET https://api.openrelay.inc/v1/public/pricing (USD per 1M tokens)
+# - Live requests to https://inference.openrelay.inc/v1 on 2026-11-30 for every capability below (counts in the PR body).
+# Modalities: image/jpeg, image/png, image/gif, image/bmp and image/webp accepted; image/heic returns 400.
+# Limit: 8,192-token context, as the lab.
+schema = 2
+base_model = "deepseek/deepseek-ocr-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.039
+
+[cost.text.output]
+price = 0.039
