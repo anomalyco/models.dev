@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-24):
+# Paid variant cedance-org/bullet-smart. Pricing is per decision, not per token:
+# USD 0.00994 per decision, output explanation included. We do not count tokens.
+# Catalog cost field is per 1M input tokens, so price 9.94 records the
+# USD 0.00994 decision price normalized at a 1,000-token reference decision.
+# POST https://key.cedance.org/v1/systemone.
+schema = 2
+v2_only = true
+base_model = "cedance-org/bullet-smart"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "https://key.cedance.org/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 9.94
+
+[cost.text.output]
+price = 0
