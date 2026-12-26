@@ -97,6 +97,21 @@ test("Alibaba falls back to thinking_input_token_cache_* only when input_token_c
   expect(flatPrice(bothPresent)).toEqual({
     input: 0.4, output: 1.2, explicitRead: 0.04, explicitWrite: { "5m": 0.5, "1h": 0.8 }, bands: [],
   });
+
+  // Duplicate or wrong-unit primary rows return null and must not silently fall back to thinking_* rows.
+  const malformedPrimary = { model: "qwen-malformed", prices: [{
+    range_name: "Default",
+    prices: [
+      row("input_token", "0.4"),
+      row("output_token", "1.2"),
+      row("input_token_cache_read", "0.04"),
+      row("input_token_cache_read", "0.05"),
+      { type: "input_token_cache_creation_5m", price: "0.5", price_unit: "Per 1K tokens", time_band: "standard" },
+      row("thinking_input_token_cache_read", "0.09"),
+      row("thinking_input_token_cache_creation_5m", "0.9"),
+    ],
+  }] } as AlibabaModel;
+  expect(flatPrice(malformedPrimary)).toEqual({ input: 0.4, output: 1.2, bands: [] });
 });
 
 test("Alibaba patches only the explicit cache keys the file has", () => {
