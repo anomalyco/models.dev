@@ -1,0 +1,27 @@
+# Live-probed on api.tiangangaitp.com 2026-12-24 (Token API key); reasoning controls below are measured.
+# Prices: https://www.tiangangaitp.com Token 工厂 catalog API
+#   GET /gateway/v1/modelGoods/getModelGoods4ConsolePage?categorySecondId=2 (public, accessed 2026-12-24;
+#   snapshot in docs/evidence/token-factory-catalog-2026-12-24.json). Effective pay-as-you-go price
+#   = direct discount price when present (6折); list price CNY 1.0/2.0 per M tokens.
+#   Published here: CNY 0.6 input / 1.2 output per M tokens, converted at the PBOC central parity
+#   rate USD/CNY 6.7040 of 2026-12-24 (http://www.pbc.gov.cn/zhengcehuobisi/125207/125217/125925/2026122409002184597/index.html).
+#   Cache read: CNY 0.02 per M tokens (cacheInputTokenPrice), same rate.
+# Context/tool/vision facts carried from tiangangai/dify-provider-plugin model-catalog/models.yaml
+# (main 5cb146f, verified 2026-12-10); lab metadata inherited via base_model.
+# Reasoning (live 2026-12-24): Live 2026-12-24: baseline does NOT reason (rt=0); chat_template_kwargs.enable_thinking true/false and thinking.type enabled/disabled both toggle; effort low/high/max grade (31/64/29 single-sample); effort none does NOT disable (still reasons, rt=40) so no none in list; minimal/xhigh accepted as aliases.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0895
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.179
