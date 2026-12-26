@@ -1,4 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# The free route caps output at 235,929 tokens and omits top_k from supported_parameters.
 schema = 2
 base_model = "recursive/flint-v1.1"
 name = "Flint 1.1 (free)"

@@ -1,4 +1,5 @@
 # Model and release metadata: https://openrouter.ai/qwen/qwen3.5-plus-20260420
+# Image and video formats for Qwen3.5 Plus: https://www.alibabacloud.com/help/en/model-studio/vision
 schema = 2
 name = "Qwen3.5 Plus 2026-04-20"
 description = "The April 20 snapshot of Alibaba’s Qwen3.5 Plus vision-language model."
@@ -7,7 +8,7 @@ open_weights = false
 release_date = "2026-04-27"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/mpeg", "video/mov", "video/webm"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
 output = ["text"]
 
 [capabilities]
