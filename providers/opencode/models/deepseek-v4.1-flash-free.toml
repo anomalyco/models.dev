@@ -4,7 +4,7 @@
 # Toggle: thinking.type = enabled|disabled (not re-verified on Zen: the free tier only serves OpenCode clients)
 # Effort: reasoning_effort = low|high|max (not re-verified on Zen: the free tier only serves OpenCode clients)
 # Mid-conversation flags (effort_updates, tools.updates) follow providers/deepseek/models/deepseek-v4-flash.toml (Zen passes requests through).
-# system_updates unset: Novita's router re-routes a mid-conversation system message to another replica and drops the prompt cache.
+# system_updates unset: an upstream route drops the prompt cache when a system message arrives mid-conversation.
 # Tools follow DeepSeek's API: https://api-docs.deepseek.com/api/create-chat-completion (tool_choice; strict needs DeepSeek's beta base URL, so it is left out); Zen passes requests through.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
