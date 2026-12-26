@@ -1,0 +1,18 @@
+# Prices/limits: https://spicygate.cc/api/pricing.json and https://spicygate.cc/models/glm-5.3-uncensored (2026-12-16)
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "Uncensored variant of GLM 5.3 hosted by SpicyGate."
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1.1
+
+[cost.text.output]
+price = 2.8
