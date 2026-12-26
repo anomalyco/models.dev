@@ -1,0 +1,24 @@
+# GLM 5.3 Flash relayed from BytePlus ModelArk. Price from
+# https://fikraapi.co.ke/models/glm-5.3-flash (accessed 2026-12-18).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash"
+status = "stable"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+output = 32_768
+
+[cost.text.input]
+price = 0.175
+
+[cost.text.output]
+price = 0.5625
