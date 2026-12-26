@@ -1,0 +1,20 @@
+# Exoscale On-Demand Inference (public preview, at-vie-2). Served in BF16 on POST /v1/embeddings.
+# Pricing (tentative): the docs give the same figure in EUR, CHF and USD. Thus there is no conversion.
+#   The docs show the output price as "Not applicable".
+# v2_only, as in providers/openrouter/models/qwen/qwen3-embedding-8b.toml.
+# Sources (accessed 2026-12-21):
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-embedding-8b"
+status = "beta"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.09
+
+[cost.text.output]
+price = 0
