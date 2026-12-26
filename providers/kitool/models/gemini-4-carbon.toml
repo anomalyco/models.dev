@@ -1,0 +1,31 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/gemini
+# Pricing group: Gemini (1x, lowest published tier — CNY ¥2/MTok input, ¥10/MTok output, ¥0.10/MTok cache read, i.e. 0.5x Google's current $4/$20/$0.20 standard list in CNY base before 6.65 conversion; other groups: Gemini - Official (5.5x))
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Effort: generationConfig.thinkingConfig.thinkingLevel = low|medium|high on Gemini Native API.
+# Output limit: 32,768 tokens per Kitool catalog and Google Gemini API synchronous segment limit.
+# Tools & mid-conversation: Kitool relays /v1beta generateContent and /v1/chat/completions to Google Gemini (strict tools and tool_choice auto|none|required|tool); mid-conversation flags apply only to Google's Interactions API, which Kitool does not expose.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+cache = { implicit = { min_tokens = 4_096 } }
+
+[limit]
+output = 32_768
+
+[api.generate-content]
+base_url = "https://kitool.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.3007518797
+cache = { read = 0.01503759398 }
+
+[cost.text.output]
+price = 1.503759398
