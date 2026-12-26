@@ -209,6 +209,20 @@ test("sync updates curated files, preserves reasoning controls and headers, and 
   expect(stale && "model" in stale ? stale.model : undefined).toEqual(authored as never);
   expect(stale && "notices" in stale ? stale.notices?.[0] : "").toContain('pricing_status="stale"');
 
+  // Inverted output-below-input quotes (base or tier) preserve the existing authored file with a notice.
+  const invertedBase = fluence.translateModel(
+    model({
+      id: "openai/gpt-5.4",
+      pricing: { input: "0.069514", output: "0.018958", cache_read: "0.007583" },
+    }),
+    {
+      existing: () => ({ ...authored, reasoning: true }) as never,
+      authored: () => authored as never,
+    },
+  );
+  expect(invertedBase && "model" in invertedBase ? invertedBase.model : undefined).toEqual(authored as never);
+  expect(invertedBase && "notices" in invertedBase ? invertedBase.notices?.[0] : "").toContain("inverted output-below-input");
+
   // Fresh update caps host limits at lab limits and syncs structured_output and tiers.
   const updated = fluence.translateModel(
     model({

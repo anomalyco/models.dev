@@ -309,6 +309,13 @@ export const fluence = {
     const nextOmit = labInput !== undefined && labInput > contextLimit ? [...otherOmits, "limit.input"] : otherOmits;
 
     const fullTiers = fluenceContextTiers(baseRates, block.tiers, contextLimit);
+    if (baseRates.output < baseRates.input || fullTiers.some((tier) => tier.output < tier.input)) {
+      return {
+        id: model.id,
+        model: authored as SyncedModel,
+        notices: [`Fluence ${model.id} returned inverted output-below-input pricing; kept existing file.`],
+      };
+    }
     const v1Tiers = fullTiers.map(({ cache_write_1h: _1h, ...tier }) => tier);
 
     const built = factorBaseModel(

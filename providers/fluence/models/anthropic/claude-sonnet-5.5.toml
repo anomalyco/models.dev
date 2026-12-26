@@ -17,8 +17,8 @@ cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
 structured_output = true
 
 [cost.text.input]
-price = 1.55568
-cache = { read = 0.077784, write = 1.9446 }
+price = 0.900072
+cache = { read = 0.090007, write = { "5m" = 1.12509, "1h" = 1.800144 } }
 
 [cost.text.output]
-price = 7.7784
+price = 4.50036

@@ -18,7 +18,7 @@ structured_output = true
 
 [cost.text.input]
 price = 7.7784
-cache = { read = 0.19446, write = { "5m" = 9.723, "1h" = 15.5568 } }
+cache = { read = 0.19446, write = 9.723 }
 
 [cost.text.output]
 price = 38.892

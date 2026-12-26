@@ -1,5 +1,6 @@
 # Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
 # Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Pricing bands: GET /v1/models quotes each context band from the cheapest admitted route covering that token window; routes capped at 272k input tokens serve the <=272k base band ($0.432 in / $2.16 out, 94.6% off $8 / $40 list_pricing), while >272k requests route to 1.05M-context routes ($12.44544 in / $46.6704 out).
 # Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
 # Custom tools (freeform): omitted; Fluence documents no custom-tool support on Chat Completions (https://inference.fluence.cloud/docs).
 # Modalities: Fluence refuses audio, video, and file/PDF inputs on Chat Completions (https://inference.fluence.cloud/docs#request-error-file_unsupported, https://inference.fluence.cloud/docs#request-error-text_only).
