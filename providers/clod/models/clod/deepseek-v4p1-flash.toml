@@ -1,0 +1,23 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Off is reasoning_effort = none; effort low|high|max (DeepSeek V4 baseline). Relays that don't forward
+# thinking.type author none|low|high|max (e.g. Respan). CLōD's only documented reasoning control is reasoning_effort = none|minimal|low|medium|high|xhigh|max (https://api.clod.io/openapi.json);
+# no separate on/off field is documented, so no toggle.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

@@ -1,0 +1,21 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Effort: reasoning_effort = none|low|medium|high, as the BytePlus Seed 2.0 entries (providers/volcengine). BytePlus/Ark accepts all
+# 7 values but maps none -> minimal (thinking off) and xhigh/max -> high, so only these four are distinct.
+# CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# structured_output: CLōD's catalog marks this model "No" for structured output, so it keeps the default.
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 6

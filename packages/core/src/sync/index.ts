@@ -31,6 +31,7 @@ import { anthropic } from "./providers/anthropic.js";
 import { azure } from "./providers/azure.js";
 import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
+import { clod } from "./providers/clod.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
 import { commandcode } from "./providers/commandcode.js";
@@ -253,6 +254,7 @@ export const providers: {
   anthropic: SyncProvider<any>;
   baseten: SyncProvider<any>;
   chutes: SyncProvider<any>;
+  clod: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
   "cloudflare-workers-ai": SyncProvider<any>;
   commandcode: SyncProvider<any>;
@@ -333,6 +335,7 @@ export const providers: {
   anthropic,
   baseten,
   chutes,
+  clod,
   "cloudflare-ai-gateway": cloudflareAiGateway,
   "cloudflare-workers-ai": cloudflareWorkersAi,
   commandcode,
@@ -408,6 +411,7 @@ export const groups = {
     "abacus",
     "aimlapi",
     "commandcode",
+    "clod",
     "concentrate",
     "crossmodel",
     "edenai",

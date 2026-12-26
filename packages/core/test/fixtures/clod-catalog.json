@@ -1,0 +1,1605 @@
+{
+ "schema_version": 1,
+ "name": "CLōD model catalog",
+ "url": "https://app.clod.io/models",
+ "api_base_url": "https://api.clod.io/v1",
+ "currency": "USD",
+ "count": 85,
+ "models": [
+  {
+   "id": "clod/beam-1-0-501b-a23b",
+   "display_name": "Beam 1.0 501B A23B",
+   "developer": "Reflection AI",
+   "url": "https://app.clod.io/models/clod%2Fbeam-1-0-501b-a23b",
+   "description": null,
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/bge-m3",
+   "display_name": "BGE-M3",
+   "developer": "BAAI",
+   "url": "https://app.clod.io/models/clod%2Fbge-m3",
+   "description": null,
+   "types": [
+    {
+     "key": "text-embedding",
+     "label": "Text to embeddings"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 8192,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": "FP16",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.01,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/deepseek-v4-1-flash-economy-261017",
+   "display_name": "DeepSeek V4.1 Flash Economy",
+   "developer": "DeepSeek",
+   "url": "https://app.clod.io/models/clod%2Fdeepseek-v4-1-flash-economy-261017",
+   "description": "DeepSeek V4.1 Flash Economy served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 393216,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.24,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.005,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.96,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/deepseek-v4-flash-ga-260731",
+   "display_name": "DeepSeek V4 Flash GA",
+   "developer": "DeepSeek",
+   "url": "https://app.clod.io/models/clod%2Fdeepseek-v4-flash-ga-260731",
+   "description": "DeepSeek V4 Flash GA served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 393216,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.44,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.014,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1.32,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/deepseek-v4-pro",
+   "display_name": "DeepSeek V4 Pro",
+   "developer": "DeepSeek",
+   "url": "https://app.clod.io/models/clod%2Fdeepseek-v4-pro",
+   "description": "DeepSeek V4 Pro is a highly efficient 1.6T MoE model with 1M context and strong coding, reasoning, and agent performance.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": true,
+    "json_mode": true,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1.32,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.13,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 3.96,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/deepseek-v4p1-flash",
+   "display_name": "DeepSeek V4.1 Flash",
+   "developer": "DeepSeek",
+   "url": "https://app.clod.io/models/clod%2Fdeepseek-v4p1-flash",
+   "description": "DeepSeek V4.1 Flash is a fast, low-cost MoE model for chat, coding and agents.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1000000,
+   "max_output_tokens": 32768,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP8",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.3,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.006,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/dola-seed-2-1-turbo-260628",
+   "display_name": "Seed 2.1 Turbo",
+   "developer": "ByteDance",
+   "url": "https://app.clod.io/models/clod%2Fdola-seed-2-1-turbo-260628",
+   "description": "Seed 2.1 Turbo served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": 262144,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 2.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/gemma-4-31b-it",
+   "display_name": "Gemma 4 31B IT",
+   "developer": "Google",
+   "url": "https://app.clod.io/models/clod%2Fgemma-4-31b-it",
+   "description": "Gemma 4 31B Instruct is a mid-size open Gemma variant for instruction following, light reasoning, and efficient deployment.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 256000,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP8",
+   "free": true,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.39,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.39,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.97,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/glm-5-4-261123",
+   "display_name": "GLM 5.4",
+   "developer": "ZAI",
+   "url": "https://app.clod.io/models/clod%2Fglm-5-4-261123",
+   "description": "GLM 5.4 served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.26,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 4.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/glm-5p2",
+   "display_name": "GLM 5.2",
+   "developer": "ZAI",
+   "url": "https://app.clod.io/models/clod%2Fglm-5p2",
+   "description": "GLM 5.2 is ZAI's flagship reasoning model for long-horizon coding agents, with configurable thinking effort, native function calling, and a 131K output budget.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 1048575,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": true,
+    "vision": false
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.26,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 4.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/glm-5p3",
+   "display_name": "GLM 5.3",
+   "developer": "ZAI",
+   "url": "https://app.clod.io/models/clod%2Fglm-5p3",
+   "description": "GLM 5.3 is ZAI's flagship open model for long-horizon engineering and agents.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 1048575,
+   "max_output_tokens": 32768,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.26,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 4.4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/glm-5p3-flash",
+   "display_name": "GLM 5.3 Flash",
+   "developer": "ZAI",
+   "url": "https://app.clod.io/models/clod%2Fglm-5p3-flash",
+   "description": "GLM 5.3 Flash is a fast, economical variant of GLM 5.3.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048575,
+   "max_output_tokens": 32768,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.03,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/gpt-oss-120b",
+   "display_name": "GPT OSS 120B",
+   "developer": "OpenAI",
+   "url": "https://app.clod.io/models/clod%2Fgpt-oss-120b",
+   "description": "Open-source large-scale language model for high-quality reasoning and generation.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 131072,
+   "max_output_tokens": 65536,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": true,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.6,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/gpt-oss-20b",
+   "display_name": "GPT OSS 20B",
+   "developer": "OpenAI",
+   "url": "https://app.clod.io/models/clod%2Fgpt-oss-20b",
+   "description": "GPT-OSS-20B is a 20B Apache 2.0 model delivering strong reasoning with efficient single-GPU performance.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 131072,
+   "max_output_tokens": 65536,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.075,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.075,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.3,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/inkling-2-small",
+   "display_name": "Inkling 2 Small",
+   "developer": "Thinking Machines",
+   "url": "https://app.clod.io/models/clod%2Finkling-2-small",
+   "description": null,
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.3,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.03,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/kimi-k3",
+   "display_name": "Kimi K3",
+   "developer": "Moonshot AI",
+   "url": "https://app.clod.io/models/clod%2Fkimi-k3",
+   "description": null,
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "MXFP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 3,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.3,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/kimi-k3p1-pro",
+   "display_name": "Kimi K3.1 Pro",
+   "developer": "Moonshot AI",
+   "url": "https://app.clod.io/models/clod%2Fkimi-k3p1-pro",
+   "description": "Kimi K3.1 Pro is Moonshot's long-context agentic and coding model.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 32768,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 10,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/llama-3p3-70b-instruct-turbo",
+   "display_name": "Llama 3.3 70B Instruct Turbo",
+   "developer": "Meta",
+   "url": "https://app.clod.io/models/clod%2Fllama-3p3-70b-instruct-turbo",
+   "description": "A Llama 3.3 instruct turbo model tailored for concise marketing applications, offering efficient generation and prompt responses.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 128000,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 1.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/llama3p1-8b",
+   "display_name": "Llama 3.1 8B",
+   "developer": "Meta",
+   "url": "https://app.clod.io/models/clod%2Fllama3p1-8b",
+   "description": "A high-throughput Llama 3.1 8B model by Cerebras, designed for trivia, rapid answer generation, and real-time question resolving.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 131072,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": false,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.18,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.18,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.18,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/minimax-m3p1-flash",
+   "display_name": "Minimax M3.1 Flash",
+   "developer": "MiniMax",
+   "url": "https://app.clod.io/models/clod%2Fminimax-m3p1-flash",
+   "description": "MiniMax M3.1 Flash is a fast agentic and coding model.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 32768,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.015,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.6,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/minimax-m4",
+   "display_name": "MiniMax M4",
+   "developer": "MiniMax",
+   "url": "https://app.clod.io/models/clod%2Fminimax-m4",
+   "description": "MiniMax M4 (MiniMax API) served by MiniMax.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 1048576,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.8,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.05,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 3.1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/muse-glimmer-30b",
+   "display_name": "Muse Glimmer 30B",
+   "developer": "Meta",
+   "url": "https://app.clod.io/models/clod%2Fmuse-glimmer-30b",
+   "description": null,
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 131072,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.35,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 1.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/nemotron-3p5-super-vl",
+   "display_name": "Nemotron 3.5 Super VL",
+   "developer": "NVIDIA",
+   "url": "https://app.clod.io/models/clod%2Fnemotron-3p5-super-vl",
+   "description": null,
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": "FP4",
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.02,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/qwen3-embedding-8b",
+   "display_name": "Qwen3 Embedding 8B",
+   "developer": "Qwen",
+   "url": "https://app.clod.io/models/clod%2Fqwen3-embedding-8b",
+   "description": "Qwen3 Embedding 8B produces multilingual text embeddings.",
+   "types": [
+    {
+     "key": "text-embedding",
+     "label": "Text to embeddings"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 32000,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": false,
+    "tools": false,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.01,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/qwen3p5-9b",
+   "display_name": "Qwen 3.5 9B",
+   "developer": "Qwen",
+   "url": "https://app.clod.io/models/clod%2Fqwen3p5-9b",
+   "description": "A multimodal AI with tool calling, reasoning mode, 201-language support.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": true,
+    "vision": true
+   },
+   "precision": null,
+   "free": true,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.17,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.17,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.25,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/seed-2-0-code-preview-260328",
+   "display_name": "Seed 2.0 Code Preview",
+   "developer": "ByteDance",
+   "url": "https://app.clod.io/models/clod%2Fseed-2-0-code-preview-260328",
+   "description": "Seed 2.0 Code Preview served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 6,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/seed-2-0-lite-260428",
+   "display_name": "Seed 2.0 Lite",
+   "developer": "ByteDance",
+   "url": "https://app.clod.io/models/clod%2Fseed-2-0-lite-260428",
+   "description": "Seed 2.0 Lite served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.5,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 4,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/seed-2-0-mini-260428",
+   "display_name": "Seed 2.0 Mini",
+   "developer": "ByteDance",
+   "url": "https://app.clod.io/models/clod%2Fseed-2-0-mini-260428",
+   "description": "Seed 2.0 Mini served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.04,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.8,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/seed-2-0-pro-260328",
+   "display_name": "Seed 2.0 Pro",
+   "developer": "ByteDance",
+   "url": "https://app.clod.io/models/clod%2Fseed-2-0-pro-260328",
+   "description": "Seed 2.0 Pro served by BytePlus.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    },
+    {
+     "key": "image-text",
+     "label": "Image to text"
+    }
+   ],
+   "multimodal": true,
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "context_size": 262144,
+   "max_output_tokens": 131072,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": true
+   },
+   "precision": null,
+   "free": false,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 1,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.2,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 6,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  },
+  {
+   "id": "clod/trinity-mini",
+   "display_name": "Trinity Mini",
+   "developer": "Arcee",
+   "url": "https://app.clod.io/models/clod%2Ftrinity-mini",
+   "description": "26B-parameter (3B active) sparse MoE model optimized for long-context inference, function calling, and multi-step agents.",
+   "types": [
+    {
+     "key": "text-text",
+     "label": "Text to text"
+    }
+   ],
+   "multimodal": false,
+   "input_modalities": [
+    "text"
+   ],
+   "context_size": 128000,
+   "max_output_tokens": null,
+   "capabilities": {
+    "reasoning": true,
+    "tools": true,
+    "json_mode": false,
+    "vision": false
+   },
+   "precision": "NVFP4",
+   "free": true,
+   "deprecated": false,
+   "pricing": {
+    "currency": "USD",
+    "prices": [
+     {
+      "key": "input_per_1m_tokens",
+      "price": 0.045,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "cached_input_per_1m_tokens",
+      "price": 0.045,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     },
+     {
+      "key": "output_per_1m_tokens",
+      "price": 0.15,
+      "unit": "tokens",
+      "per_quantity": 1000000
+     }
+    ]
+   }
+  }
+ ]
+}
