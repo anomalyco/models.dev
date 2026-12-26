@@ -1,5 +1,11 @@
 # Azure GA date, Standard prices and cache writes: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-3-astra-is-broadly-available-in-microsoft-foundry/4582566
-# Microsoft dates GA Dec 15; Dec 11 is the model version. All three Data Zones list $8.80 vs $8 global (+10%).
+# Microsoft dates GA Dec 15; Dec 11 is the model version.
+# Data Zone pricing (accessed 2026-12-26): US is 1.1x global ($8.80/$44 short, $17.60/$66 long, plus cache read/writes)
+# and EU and APAC are 1.2x global ($9.60/$48 short, $19.20/$72 long, $0.48/$0.96 cache read, $12/$24 30m and $24/$48 12h cache writes),
+# per the Azure OpenAI pricing page (GPT-6.3 Series table): https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/
+# and the Azure Retail Prices API (Azure OpenAI GPT6, 7 US regions at $8.80 vs 17 non-US regions incl. EU and APAC at $9.60):
+# https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview
+# (The Dec 15/16 launch blog above still prints $8.80/$44 for EU and APAC.)
 # The announcement marks audio as coming soon. Azure Responses returned 400 audio_input_unavailable for WAV
 # on 2026-12-16, so omit audio from both the base model's inputs and its description.
 # APIs and limits: https://ai.azure.com/catalog/models/gpt-6.3-astra
@@ -61,5 +67,9 @@ price = 60
 price = 7
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu", "apac"] } }
+when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "apac"] } }
+factor = { text = 1.2 }
