@@ -10,11 +10,11 @@
 #   Wafer self-hosts the model. Its docs say none turns reasoning off and single out GLM-5.3 and
 #   GLM-5.3-Flash as models where none doesn't fully stop reasoning.
 # Reasoning text is returned in reasoning_content.
-# List prices and limits re-read 2026-12-19 from GET https://pass.wafer.ai/v1/models (the microcents fields where set;
+# List prices and limits re-read 2026-12-24 from GET https://pass.wafer.ai/v1/models (the microcents fields where set;
 #   max_model_len and max_output_tokens).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-description = "Multimodal Kimi model with 770K context and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work"
+description = "Multimodal Kimi model with a 1M-token context window and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
@@ -29,7 +29,6 @@ top_p = true
 top_k = true
 
 [limit]
-context = 770_000
 output = 131_072
 
 [api.chat-completions]

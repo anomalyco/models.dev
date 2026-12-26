@@ -1,4 +1,4 @@
-# OpenAI-compatible host for open-weight models served through Swarm Inference.
+# OpenAI-compatible host for Fortytwo and third-party models.
 # Endpoint: POST https://api.fortytwo.network/v1/chat/completions (chat completions only; no Responses API).
 # Reasoning: top-level reasoning_effort = none|minimal|low|medium|high|xhigh|max,
 # Live SSE (2026-10-30) returns delta.reasoning. Prompt caching is automatic,

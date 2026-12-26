@@ -1,0 +1,32 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id zai-org/GLM-5.3-Prime
+#   (chute https://api.chutes.ai/chutes/04105e43-2379-5154-b37e-23f139d407ed, execution_backend external):
+#   USD per 1M tokens input 1.867 / cached input 0.374 / output 5.867, context_length 1048576, max_output_length 131072,
+#   input_modalities text, features json_mode, tools, reasoning (no structured_outputs listed, so structured_output is omitted).
+# High-speed serving variant of GLM-5.3 (1.5-2x output throughput, same capabilities, no separate weights;
+#   https://www.qwencloud.com/models/glm-5.3-prime, https://help.aliyun.com/en/model-studio/prime-mode).
+# Cache: implicit (Chutes bills cached_input with no cache-write price or cache_control parameter).
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max (always-on, no toggle; default max)
+#   From https://huggingface.co/zai-org/GLM-5.3/blob/main/chat_template.jinja, providers/zai/models/glm-5.3.toml,
+#   providers/alibaba/models/glm-5.3-prime.toml, and https://chutes.ai/docs/inference/reasoning/; matches this host's
+#   dealignai/GLM-5.3-Flash-UNCENSORED-TEE. reasoning_field matches this host's zai-org/GLM-5.1-TEE, GLM-5.2-TEE, and
+#   GLM-5.2-Fast. Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Prime"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.867
+cache = { read = 0.374 }
+
+[cost.text.output]
+price = 5.867

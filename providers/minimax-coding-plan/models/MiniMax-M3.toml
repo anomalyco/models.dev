@@ -6,8 +6,11 @@
 # - Caching: https://platform.minimax.io/docs/api-reference/text-prompt-caching
 # - Plan: https://platform.minimax.io/docs/m-plan/intro (subscription quota, no per-token price)
 # - Context: https://platform.minimax.io/docs/guides/text-generation lists 1,000,000 tokens; max_tokens up to 524,288.
-# Toggle: thinking.type = adaptive|disabled. On the Anthropic-compatible API thinking is off when
-#   `thinking` is omitted; output_config.effort is ignored.
+# Toggle: thinking.type = adaptive|disabled. When `thinking` is omitted, thinking is off on Messages and Responses
+#   and on on Chat Completions; output_config.effort is ignored (https://platform.minimax.io/docs/guides/text-models-matrix,
+#   https://platform.minimax.io/docs/api-reference/text-openai-api, accessed 2026-12-25). Live-checked 2026-12-25 on
+#   api.minimax.io pay-as-you-go only (not probed with an M Plan key): POST /v1/chat/completions with `thinking`
+#   omitted returned reasoning output.
 # Caching: automatic prefix cache; cache_control is not supported. The caching doc (https://platform.minimax.io/docs/api-reference/text-prompt-caching, accessed 2026-12-15) states no minimum prompt length, and ~330-token prompts read 320-332 cached tokens on their second call (Chat Completions on MiniMax-M3, MiniMax-M3.1-Flash and MiniMax-M4, live 2026-12-15), so min_tokens isn't set.
 # tool_choice: only auto (ToolChoice schema); any/tool/none are accepted and ignored.
 # Structured output: not documented; output_format/output_config.format are accepted but the
@@ -51,6 +54,7 @@ output = 524_288
 base_url = "https://api.minimax.io/v1"
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true } }
 
 [api.responses]
 base_url = "https://api.minimax.io/v1"

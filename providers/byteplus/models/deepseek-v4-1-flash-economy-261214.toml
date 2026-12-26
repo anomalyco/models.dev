@@ -1,0 +1,71 @@
+# Sources (accessed 2026-12-25):
+# - Model ID, capabilities, context caching, and limits (1024K context, 1024K max input, 384K max output;
+#   binary K per deepseek-v4-1-flash.md, e.g. 131072 = 128K):
+#   https://docs.byteplus.com/docs/en/modelark/model-list.md
+#   https://docs.byteplus.com/docs/en/modelark/deepseek-v4-1-flash.md
+# - Economy edition: ModelArk documents that it uses the exact same model weights as
+#   deepseek-v4-1-flash-261214 with identical capabilities, at a lower price and slightly slower speed.
+# - USD pricing (ap-southeast-1, Standard online inference, per million tokens):
+#   https://docs.byteplus.com/docs/en/modelark/model-pricing.md
+#   Off-peak: $0.12 input / $0.002 cached input / $0.48 output (cache storage $0.0083/M/hour not modelled).
+#   Peak: $0.24 input (2x) / $0.005 cached input (2.5x of $0.002) / $0.96 output (2x).
+#   Peak hours: Mon-Fri (UTC+8) 09:00-12:00 and 14:00-18:00, i.e. UTC 01:00-04:00 and 06:00-10:00;
+#   all other times are off-peak. No public-holiday exclusion is documented.
+# - Effort: reasoning_effort = none|low|high|max (default high). ModelArk maps none -> off, minimal -> low,
+#   medium/xhigh -> high, ultra -> max:
+#   https://ai.byteplus.com/ark/region:ap-southeast-1/docs/deep-thinking.md
+#   none is the off switch, so no separate toggle is declared (thinking.type enabled|disabled also works).
+# - Sampling: ModelArk Chat API exposes temperature and top_p, not top_k, so top_k is overridden to false:
+#   https://docs.byteplus.com/docs/en/modelark/chat-api.md
+# - Cache: implicit caching is supported on the Chat API (explicit caching is Responses API only).
+# - Video input: ModelArk adds video understanding to DeepSeek-V4.1-Flash (not on DeepSeek's own API);
+#   supported formats include mp4, avi (video/x-msvideo), and mov (video/quicktime):
+#   https://ai.byteplus.com/ark/region:ap-southeast-1/docs/video-understanding.md
+# - PDF input: ModelArk document understanding accepts PDF files on the Chat and Responses APIs for
+#   visual-understanding models (paginated into images server-side):
+#   https://docs.byteplus.com/docs/en/modelark/document-understanding.md
+# - Mid-conversation flags (system_updates, effort_updates, tools.updates): left out; BytePlus shares the
+#   Volcengine Ark serving stack, which does not document in-history updates that preserve the prefix cache.
+#   Not probed live (no BYTEPLUS_API_KEY).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Economy"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+  "application/pdf",
+]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.48
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = { input = { price = 2, cache = { read = 2.5 } }, output = 2 } }

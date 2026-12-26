@@ -9,8 +9,10 @@
 # Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false). Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 # system_updates on every API: follows deepseek-v4.1-flash on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-10-19/23); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
+# Snapshot (accessed 2026-12-24): undated deepseek-v4.1-flash switched to deepseek-v4.1-flash-1214 starting 2026-12-22 10:00 UTC+8 (https://platform.qianwenai.com/docs/changelog/model-updates/118997.md; confirmed current on https://platform.qianwenai.com/docs/models/deepseek-v4-1-flash.md). name stays "DeepSeek V4.1 Flash" to distinguish the rolling alias from deepseek-v4.1-flash-1214.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

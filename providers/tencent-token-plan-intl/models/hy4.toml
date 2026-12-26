@@ -11,8 +11,15 @@
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
 #   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Video input: TokenHub documents direct video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the international Hy calling guide (https://www.tencentcloud.com/document/product/1300/80695?lang=en,
+#   Video Understanding, updated 2026-12-18), matching tencent-tokenhub and tencent-token-plan.
 schema = 2
 base_model = "tencent/hy4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }

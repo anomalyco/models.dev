@@ -2,10 +2,6 @@
 schema = 2
 base_model = "anthropic/claude-sonnet-5-6"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false

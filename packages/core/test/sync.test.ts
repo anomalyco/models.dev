@@ -1702,6 +1702,52 @@ test("keeps the Models API output but the documented context for lyria-3-pro-pre
   expect(built).not.toHaveProperty("limit.context");
 });
 
+test("keeps the documented gemini-4-argon output over the Models API value", () => {
+  const existing: ExistingModel = {
+    base_model: "google/gemini-4-argon",
+    name: "Gemini 4 Argon",
+    release_date: "2026-10-13",
+    last_updated: "2026-10-13",
+    attachment: true,
+    reasoning: true,
+    tool_call: true,
+    open_weights: false,
+    limit: { context: 1_048_576, output: 65_536 },
+    modalities: { input: ["text", "image", "video", "audio", "pdf"], output: ["text"] },
+  };
+  const built = buildGoogleModel({
+    name: "models/gemini-4-argon",
+    inputTokenLimit: 1_048_576,
+    outputTokenLimit: 32_768,
+  }, existing);
+
+  expect(built).toMatchObject({ base_model: "google/gemini-4-argon" });
+  expect(built).not.toHaveProperty("limit");
+});
+
+test("keeps the documented gemini-4-carbon output over the Models API value", () => {
+  const existing: ExistingModel = {
+    base_model: "google/gemini-4-carbon",
+    name: "Gemini 4 Carbon",
+    release_date: "2026-11-10",
+    last_updated: "2026-11-10",
+    attachment: true,
+    reasoning: true,
+    tool_call: true,
+    open_weights: false,
+    limit: { context: 1_048_576, output: 65_536 },
+    modalities: { input: ["text", "image", "video", "audio", "pdf"], output: ["text"] },
+  };
+  const built = buildGoogleModel({
+    name: "models/gemini-4-carbon",
+    inputTokenLimit: 1_048_576,
+    outputTokenLimit: 32_768,
+  }, existing);
+
+  expect(built).toMatchObject({ base_model: "google/gemini-4-carbon" });
+  expect(built).not.toHaveProperty("limit");
+});
+
 function tinfoilModel(overrides: Partial<TinfoilModel> = {}): TinfoilModel {
   return {
     id: "glm-5-2",
@@ -4872,8 +4918,13 @@ test("base_model files from W&B, Hyper and Chutes leave model facts to the lab",
   }
 });
 
-test("Chutes links Alibaba's hosted Max models to their lab files instead of writing open-weight copies", () => {
-  for (const [id, base] of [["Qwen/Qwen4-Max", "alibaba/qwen4-max"], ["Qwen/Qwen3.8-Max-0902", "alibaba/qwen3.8-max-0902"]] as const) {
+test("Chutes links hosted closed-weight and variant models to their lab files instead of writing standalone copies", () => {
+  for (const [id, base] of [
+    ["Qwen/Qwen4-Max", "alibaba/qwen4-max"],
+    ["Qwen/Qwen3.8-Max-0902", "alibaba/qwen3.8-max-0902"],
+    ["Qwen/Qwen3.8-Flash", "alibaba/qwen3.8-flash"],
+    ["zai-org/GLM-5.3-Prime", "zhipuai/glm-5.3"],
+  ] as const) {
     const model = buildChutesModel({ id, created: 0, pricing: { prompt: 1.5, completion: 4.5 } }, undefined);
     expect(model).toMatchObject({ base_model: base });
     expect(model).not.toHaveProperty("open_weights");
@@ -7395,7 +7446,7 @@ test("skips Vercel models that are listed but retired upstream", () => {
     .toEqual(["bfl/flux-2-pro"]);
 });
 
-test("skips unauthored Vercel router entries and preserves hand-authored ones", () => {
+test("skips unauthored Vercel router entries and syncs existing hand-authored ones", () => {
   const [autoRouter, customRouter, normal] = vercel.parseModels({
     data: [
       {
@@ -7428,13 +7479,51 @@ test("skips unauthored Vercel router entries and preserves hand-authored ones", 
   expect(vercel.translateModel(customRouter!, emptyContext)).toBeUndefined();
   expect(vercel.translateModel(normal!, emptyContext)).toBeDefined();
 
-  const handAuthored = { schema: 2, name: "Auto", description: "Hand-authored router" };
-  const preserved = vercel.translateModel(autoRouter!, {
+  const existingAuto = {
+    id: "vercel/auto",
+    name: "Auto",
+    description: "Hand-authored router",
+    family: "auto",
+    release_date: "2026-11-25",
+    last_updated: "2026-11-25",
+    attachment: true,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "medium", "high", "xhigh"] }],
+    structured_output: true,
+    temperature: false,
+    tool_call: true,
+    open_weights: false,
+    limit: { context: 500_000, output: 65_536 },
+    modalities: { input: ["text" as const, "image" as const, "pdf" as const], output: ["text" as const] },
+  };
+  const updated = vercel.translateModel(
+    { ...autoRouter!, tags: ["reasoning", "vision", "file-input", "tool-use"] },
+    {
+      existing: (id) => (id === "vercel/auto" ? existingAuto : undefined),
+      authored: (id) => (id === "vercel/auto" ? existingAuto : undefined),
+      v2: () => undefined,
+    },
+  );
+  expect(updated).toBeDefined();
+  expect("model" in updated! && updated.model).toMatchObject({
+    name: "Auto",
+    description: "Hand-authored router",
+    family: "auto",
+    release_date: "2026-11-25",
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh"] }],
+    structured_output: true,
+    temperature: false,
+    limit: { context: 872_000, output: 128_000 },
+  });
+
+  const handAuthoredCustom = { schema: 2, name: "Production Chat", description: "Hand-authored custom router" };
+  const preservedCustom = vercel.translateModel(customRouter!, {
     existing: () => undefined,
     authored: () => undefined,
-    v2: (id) => (id === "vercel/auto" ? handAuthored : undefined),
+    v2: (id) => (id === "router/production-chat" ? handAuthoredCustom : undefined),
   });
-  expect(preserved).toEqual({ id: "vercel/auto", v2: handAuthored });
+  expect(preservedCustom).toEqual({ id: "router/production-chat", v2: handAuthoredCustom });
 });
 
 test("maps Vercel language models tagged video-generation to video output", () => {
@@ -11338,6 +11427,13 @@ test("Vercel media models with peak pricing keep their base prices and are repor
   });
   expect(vercelMediaCost(model!, "image")).toEqual({ cost: { image: { output: { unit: "image", price: 0.04 } } } });
   expect(vercel.sourceNotices!([model!])).toContain("x/img: peak prices of image models aren't synced");
+});
+
+test("Vercel media models with varies_by_provider keep their base prices", () => {
+  const [model] = vercel.parseModels({
+    data: [{ id: "alibaba/qwen3-embedding-8b", name: "Qwen3 Embedding 8B", created: 0, type: "embedding", pricing: { input: "0.00000001", varies_by_provider: true } }],
+  });
+  expect(vercelMediaCost(model!, "embedding")).toEqual({ cost: { text: { input: { price: 0.01 } } } });
 });
 
 test("OpenRouter media models resolve to their lab files", () => {

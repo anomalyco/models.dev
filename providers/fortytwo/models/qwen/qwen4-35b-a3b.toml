@@ -1,0 +1,29 @@
+# https://platform.fortytwo.network/api/v1/public/catalog/models (2026-12-24)
+# https://docs.fortytwo.network/docs/models
+# https://docs.fortytwo.network/docs/pricing (standard rates before promotions)
+# Fortytwo maps minimal to low, medium (API default) to high and max to xhigh.
+# The default below names the effective Qwen4 level.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

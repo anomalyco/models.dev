@@ -1,5 +1,5 @@
 schema = 2
-name = "Nex AGI: Nex-IC (new)"
+name = "Nex AGI: Nex-IC"
 description = "Nex-IC is a multimodal agentic model from Nex-AGI, built on [DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) for the semiconductor industry. Engineered to drive circuit simulators and EDA tools in long-horizon workflows, it supports analog circuit..."
 family = "agi"
 open_weights = false

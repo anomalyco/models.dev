@@ -1,6 +1,6 @@
 schema = 2
 base_model = "google/gemini-helium"
-name = "Google: Gemini Helium (new)"
+name = "Google: Gemini Helium"
 description = "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search."
 
 [capabilities]
