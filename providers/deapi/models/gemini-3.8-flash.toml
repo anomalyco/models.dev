@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-08):
+# - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
+#   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
+#   Image input; Reasoning; Usage and cost)
+# - GET https://oai.deapi.ai/v1/models (authenticated: context_length, top_provider.max_completion_tokens,
+#   architecture.input_modalities, supported_parameters, pricing per token; same values as the docs table)
+# - Live requests on 2026-12-08: every reasoning_effort value, tool_choice auto / none / required / named function,
+#   parallel tool calls with a full round trip, json_object, json_schema, stop, image input, streaming and cache.
+# Chat Completions only (POST /v1/responses answers 404). Reasoning text comes back in reasoning_content; the
+#   thought signature comes back in reasoning_details (type reasoning.encrypted) and can be sent back with the
+#   assistant message; a tool round trip also works without it.
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max; none answers 400, so thinking can't be turned
+#   off. minimal is the lowest level (0 reasoning tokens on short prompts in the live requests); low, medium and
+#   high are the lab's levels (providers/google); xhigh and max are accepted but add no distinct level.
+# Tools: tool_choice auto, none, required and a named function all work; several tool calls come back in one
+#   turn (parallel_tool_calls).
+# Modalities: input is text + image (image_url parts only: PNG, JPEG, WebP), so input is narrowed to text plus
+#   those image types.
+# stop: works with reasoning on and with minimal.
+# Limits: context 1,048,576 and max output 65,536, as the lab.
+# Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.7875
+cache = { read = 0.07875 }
+
+[cost.text.output]
+price = 3.9375
