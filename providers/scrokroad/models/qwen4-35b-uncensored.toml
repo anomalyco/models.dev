@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-26): https://scrokroad.com/models/qwen4-35b-uncensored and https://scrokroad.com/pricing
 #   context 1,048,576 tokens; max output 131,072 tokens (reasoning included);
-#   USD per 1M tokens: input 0.105, cached input 0.016, output 0.33; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
+#   USD per 1M tokens: input 0.105, cached input 0.020, output 0.33; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
 # Lineage: page "Qwen4 35B Uncensored by Alibaba Qwen": "refusal behaviour removed from the weights. Results can differ from the original model."
 # Reasoning levels on the model page: off, low, high, xhigh, max (medium is sent as high). reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
@@ -35,7 +35,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.105
-cache = { read = 0.016 }
+cache = { read = 0.02 }
 
 [cost.text.output]
 price = 0.33
