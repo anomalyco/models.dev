@@ -85,11 +85,15 @@ price = 0
   expect(await syncModels(listing())).toMatchObject({ status: "unchanged", unchanged: 30 });
 });
 
-test("follows header edits, new models and removals", async () => {
+test("follows header edits and new models, and keeps a model that leaves the listing", async () => {
   await syncModels(listing(31));
   const [first, , ...rest] = listing(31);
   const next = [{ ...first!, header: "# Toggle: enable_thinking = reworded" }, ...rest, entry("qwen4:35b")];
-  expect(await syncModels(next)).toMatchObject({ created: 1, updated: 1, deleted: 1, unchanged: 29 });
+  const result = await syncModels(next);
+  expect(result).toMatchObject({ created: 1, updated: 1, deleted: 0 });
+  expect(result.notices).toEqual([expect.stringContaining("1 local Pendra models are no longer listed and were retained")]);
+  expect(result.notices[0]).toEndWith(": `qwen3.6:2b.toml`");
+  expect(await read("qwen3.6:2b")).toContain("schema = 2");
   expect(await read("qwen3.6:1b")).toStartWith("# Toggle: enable_thinking = reworded\nschema = 2\n");
 });
 
@@ -99,7 +103,7 @@ test("a model whose lab entry was renamed keeps its file, and the rest still syn
   const moved = { ...first!, v2: { ...first!.v2, base_model: "alibaba/renamed" } };
   const result = await syncModels([moved, { ...second!, header: "# Toggle: enable_thinking = reworded" }, ...rest]);
   expect(result).toMatchObject({ created: 0, updated: 1, deleted: 0 });
-  expect(result.notices.join()).toContain("qwen3.6:1b): no lab entry alibaba/renamed");
+  expect(result.notices).toEqual([expect.stringContaining("qwen3.6:1b): no lab entry alibaba/renamed")]);
   expect(await read("qwen3.6:1b")).toContain('base_model = "alibaba/qwen3.6-27b"');
 });
 
@@ -156,7 +160,6 @@ test("a broken listing fails the sync and leaves every model in place", async ()
     "cut off": () => new Response(body.slice(0, body.length / 2)),
     "no models": () => Response.json({ models: [] }),
     "no models key": () => Response.json({}),
-    "too few models": () => Response.json({ models: listing(29) }),
     "duplicate ID": () => Response.json({ models: [reworded, ...rest, first] }),
     "missing v2 body": swap({ v2: undefined }),
     "old schema": swapV2({ schema: 1 }),
@@ -166,6 +169,9 @@ test("a broken listing fails the sync and leaves every model in place", async ()
     "API path": swapV2({ api: { "chat-completions": { compatibility, path: "//example.com/v1" } } }),
     "API address next to a valid entry point": swapV2({ api: { images: { sdk: images, base_url: "https://example.com/v1" } } }),
     "AI SDK package next to a valid entry point": swapV2({ api: { images: { sdk: { ...images, aisdk: "example" } } } }),
+    "API Pendra doesn't list": swapV2({
+      api: { speech: { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/speech" } } },
+    }),
     "images entry point on embeddings": swapV2({ api: { embeddings: { sdk: images } } }),
     "SDK package on an unserved API": swapV2({ api: { rerank: { sdk: { aisdk: "example", opencodeai: "none" } } } }),
     "entry point on an unserved API": swapV2({ api: { rerank: { sdk: { ...images, aisdk: "none" } } } }),

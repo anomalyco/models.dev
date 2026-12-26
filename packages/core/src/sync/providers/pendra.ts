@@ -8,11 +8,8 @@ import type { SyncProvider, SyncedV2Model } from "../index.js";
 // Pendra publishes its whole listing here, already written as v2 model files. No authentication.
 export const PENDRA_ENDPOINT = "https://pendra.ai/models-dev.json";
 
-// Models missing from the file are removed, so a file this short is treated as broken. Pendra listed 67 in December 2026.
-const MIN_MODELS = 30;
-
-// The API address and chat SDK packages stay in provider.toml. Each other API names its own openai-compatible entry
-// point, or "none" where no package serves it.
+// The API address and chat SDK packages stay in provider.toml. Every other API Pendra lists has one allowed value: its
+// openai-compatible entry point, or "none" where no package serves it.
 const api = <T extends z.ZodRawShape>(sdk: T) => z.object({ sdk: z.object(sdk).strict() }).strict().optional();
 const served = (name: string) => api({ opencodeai: z.literal(`@opencode/ai/providers/openai-compatible/${name}`) });
 const unserved = api({ aisdk: z.literal("none"), opencodeai: z.literal("none") });
@@ -34,8 +31,6 @@ const PendraModel = z.object({
       "chat-completions": z.object({ compatibility: z.record(z.unknown()) }).strict().optional(),
       embeddings: served("embeddings"),
       images: served("images"),
-      transcriptions: served("transcriptions"),
-      speech: served("speech"),
       rerank: unserved,
       moderations: unserved,
     }).strict().optional(),
@@ -44,7 +39,7 @@ const PendraModel = z.object({
 });
 
 export const PendraListing = z.object({
-  models: z.array(PendraModel).min(MIN_MODELS),
+  models: z.array(PendraModel).min(1),
 });
 
 export type PendraModel = z.infer<typeof PendraModel>;
@@ -63,6 +58,15 @@ export const pendra = {
   name: "Pendra",
   modelsDir: "providers/pendra/models",
   authoritativeHeaders: true,
+  // The listing is unauthenticated, so a model missing from one response keeps its file.
+  deleteMissing: false,
+  missingNotice(paths, models) {
+    // The runner also passes the files of listed models that translateModel rejected.
+    const listed = new Set(models.map((model) => `${model.id}.toml`));
+    const missing = paths.filter((file) => !listed.has(file));
+    if (missing.length === 0) return [];
+    return [`${missing.length} local Pendra models are no longer listed and were retained; a human removes retired models: ${missing.map((file) => `\`${file}\``).join(", ")}`];
+  },
   // The listing states every capability itself.
   inheritPredecessorCapabilities: false,
   fetchModels: fetchPendraListing,
