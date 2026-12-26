@@ -27,6 +27,10 @@ const ORG_TO_MODEL_PROVIDER: Record<string, string | undefined> = {
   MiniMaxAI: "minimax",
   "deepseek-ai": "deepseek",
   "meta-llama": "meta",
+  Cloudflare: "cloudflare",
+  // Base Labs publishes under its own org on Hugging Face; models.dev files its
+  // models under the provider id the first host used.
+  baselabs: "baseten",
 };
 
 const CapabilityFlag = z
@@ -105,6 +109,64 @@ export const SferenceResponse = z
 
 export type SferenceModel = z.infer<typeof SferenceModel>;
 
+// Decision rows are served on POST /v1/systemone with System One's {model, state,
+// questions} body and answer with probabilities, not generated text, so they have no
+// chat API, stay out of v1, and are written as a whole v2 document (the v1-shaped
+// path can't carry `type` or an API table). The lab entry (via base_model) supplies
+// type, modalities and limits; the catalog supplies the price and the API table.
+// Media goes in a top-level `images` list next to `state`, the placement the generic
+// decisions entry sends (sference-platform's DecisionTransport reads `request.images`),
+// so the default `assets` placement is overridden. Verified against
+// sference-platform 2026-12-27: apps/api/sference_api/decisions/controller.py,
+// sference_messaging/decision_transport.py.
+const DECISION_HEADER =
+  "# Decision model: POST https://api.sference.com/v1/systemone with a state and typed questions (choice, noul or score);\n" +
+  "# it returns probabilities and generates no text.\n" +
+  "# Source: https://api.sference.com/v1/models (public catalog, prices USD per MTok, accessed 2026-12-27).\n";
+
+export function buildSferenceDecisionModel(
+  model: SferenceModel,
+  existing: Record<string, unknown> | undefined,
+  baseModel: string | undefined,
+): Record<string, unknown> | undefined {
+  // Without a lab entry there is no source for the decision model's type,
+  // modalities or limits, so leave it to a human rather than guess.
+  if (baseModel === undefined) return undefined;
+  const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: baseModel };
+  if (model.display_name) doc.name = model.display_name;
+  // The catalog prices input tokens only (output_per_million_usd is 0: no text is
+  // generated). Write the output price too, so a later catalog price is picked up.
+  const pricing = model.pricing;
+  const input = pricing?.input_per_million_usd;
+  const output = pricing?.output_per_million_usd;
+  if (input !== undefined && input !== null && output !== undefined && output !== null) {
+    doc.cost = { text: { input: { price: input }, output: { price: output } } };
+  }
+  // Image input: the catalog's image_input flag matches the lab entry for every
+  // decision model served today, so modalities inherit from base. A row that
+  // takes no images where its lab entry does would override modalities.input
+  // here; none is served, so nothing is written.
+  doc.api = {
+    systemone: {
+      sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
+      compatibility: { media_input: "root" },
+    },
+  };
+  // Hand-authored fields the catalog doesn't state are kept.
+  for (const key of ["status", "structured_output"] as const) {
+    if (existing?.[key] !== undefined) doc[key] = existing[key];
+  }
+  for (const key of ["cache", "service_tier"] as const) {
+    const capabilities = existing?.capabilities as Record<string, unknown> | undefined;
+    if (capabilities?.[key] !== undefined) {
+      doc.capabilities = { ...(doc.capabilities as Record<string, unknown> | undefined), [key]: capabilities[key] };
+    }
+  }
+  const multipliers = (existing?.cost as Record<string, unknown> | undefined)?.multipliers;
+  if (multipliers !== undefined) doc.cost = { ...((doc.cost as Record<string, unknown> | undefined) ?? {}), multipliers };
+  return doc;
+}
+
 type Modality = "text" | "audio" | "image" | "video" | "pdf";
 
 export const sference = {
@@ -123,13 +185,24 @@ export const sference = {
   parseModels(raw) {
     return SferenceResponse.parse(raw).data;
   },
+  // A decision row with no lab entry to factor onto is skipped rather than
+  // guessed (see translateModel); report it for a human to author the lab file.
+  missingModelID(model) {
+    return model.modality === "decisions" && resolveBaseModel(model.id) === undefined ? model.id : undefined;
+  },
   translateModel(model, context) {
-    // Only chat models are synced: the public endpoint already filters to
-    // available models, but also lists embeddings and System One `decisions`
-    // rows (priced per input token, no chat API), which have no chat catalog entry.
-    if (model.modality !== "text_generation") return undefined;
+    // Only chat and decision models are synced. The public endpoint also lists
+    // embeddings, which have no catalog entry here.
+    if (model.modality !== "text_generation" && model.modality !== "decisions") return undefined;
 
     const existing = context.existing(model.id);
+    if (model.modality === "decisions") {
+      const v2 = buildSferenceDecisionModel(model, context.v2?.(model.id), resolveBaseModel(model.id));
+      // No lab entry to factor onto: skipped, and reported as a missing model
+      // (see missingModelID) so a human authors the lab file.
+      if (v2 === undefined) return undefined;
+      return { id: model.id, v2, header: DECISION_HEADER };
+    }
     return {
       id: model.id,
       model: buildSferenceModel(model, existing, resolveBaseModel(model.id)),
@@ -214,6 +287,7 @@ export function buildSferenceModel(
     ...(imageInput ? (["image"] as Modality[]) : []),
     ...(pdfInput ? (["pdf"] as Modality[]) : []),
   ];
+  const output: Modality[] = ["text"];
   const inheritedInput = existing?.modalities?.input ?? [];
   const input = baseModel == null
     ? [...new Set([...apiInput, ...inheritedInput.filter((m) => m !== "text")])]
@@ -241,7 +315,7 @@ export function buildSferenceModel(
       structured_output: existing?.structured_output,
       open_weights: openWeights,
       limit,
-      modalities: { input: apiInput, output: ["text"] },
+      modalities: { input: apiInput, output },
     }) : undefined),
     family: baseModel == null ? inferFamily(model.id, name) ?? existing?.family : existing?.family,
     release_date: baseModel == null ? (apiReleased ?? existing?.release_date ?? today) : undefined,
@@ -260,7 +334,7 @@ export function buildSferenceModel(
     interleaved: thinking ? (existing?.interleaved ?? { field: "reasoning_content" as const }) : existing?.interleaved,
     cost,
     limit,
-    modalities: input === undefined ? undefined : { input, output: ["text"] },
+    modalities: input === undefined ? undefined : { input, output },
   };
 
   if (baseModel == null) return values as SyncedFullModel;

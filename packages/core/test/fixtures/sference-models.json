@@ -1,6 +1,94 @@
 {
-  "note": "Snapshot of the chat rows of the public https://api.sference.com/v1/models catalog, 2026-12-27. Effort lists arrive highest first.",
+  "note": "Snapshot of the chat and decision rows of the public https://api.sference.com/v1/models catalog, 2026-12-27. Effort lists arrive highest first.",
   "data": [
+    {
+      "id": "Cloudflare/clef",
+      "object": "model",
+      "created": 1790899200,
+      "owned_by": "sference",
+      "display_name": "Clef 27B",
+      "modality": "decisions",
+      "capabilities": {
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": false
+        },
+        "thinking": {
+          "supported": false,
+          "mandatory": false,
+          "supported_efforts": null,
+          "types": {
+            "enabled": {
+              "supported": false
+            },
+            "adaptive": {
+              "supported": false
+            }
+          }
+        },
+        "tools": {
+          "supported": false
+        },
+        "dimensions": null
+      },
+      "context_tokens": 65536,
+      "provider": "Cloudflare",
+      "pricing": {
+        "input_per_million_usd": 0.24,
+        "output_per_million_usd": 0.0,
+        "cached_input_per_million_usd": null,
+        "off_peak": null
+      },
+      "released": "2026-10-01",
+      "alias_of": null,
+      "retires_on": null
+    },
+    {
+      "id": "baselabs/mammoth-1",
+      "object": "model",
+      "created": 1795996800,
+      "owned_by": "sference",
+      "display_name": "Mammoth 1 27B",
+      "modality": "decisions",
+      "capabilities": {
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": false
+        },
+        "thinking": {
+          "supported": false,
+          "mandatory": false,
+          "supported_efforts": null,
+          "types": {
+            "enabled": {
+              "supported": false
+            },
+            "adaptive": {
+              "supported": false
+            }
+          }
+        },
+        "tools": {
+          "supported": false
+        },
+        "dimensions": null
+      },
+      "context_tokens": 16384,
+      "provider": "Base Labs",
+      "pricing": {
+        "input_per_million_usd": 0.1,
+        "output_per_million_usd": 0.0,
+        "cached_input_per_million_usd": null,
+        "off_peak": null
+      },
+      "released": "2026-10-21",
+      "alias_of": null,
+      "retires_on": null
+    },
     {
       "id": "deepseek-ai/DeepSeek-V4-Flash",
       "object": "model",

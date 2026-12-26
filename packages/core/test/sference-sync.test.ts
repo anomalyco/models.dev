@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { buildSferenceModel, reasoningOptionsFromCatalog, sference, type SferenceModel } from "../src/sync/providers/sference.js";
+import { buildSferenceDecisionModel, buildSferenceModel, reasoningOptionsFromCatalog, sference, type SferenceModel } from "../src/sync/providers/sference.js";
 
 // Mirrors the public https://api.sference.com/v1/models shape. Effort lists
 // arrive highest first, like OpenRouter's `reasoning.supported_efforts`.
@@ -244,9 +244,43 @@ test("buildSferenceModel does not treat `created` as a release date", () => {
   expect(inline.release_date).toBe("2026-12-27");
 });
 
-test("buildSferenceModel skips embedding rows", () => {
-  const context = { existing: () => undefined, authored: () => undefined };
+test("translateModel skips rows that are neither chat nor decision models", () => {
+  const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   expect(sference.translateModel({ ...catalogModel(), modality: "text_embedding" }, context)).toBeUndefined();
   // Reasoning models translate without ceremony now that controls are catalog-owned.
   expect(sference.translateModel(glm(), context)?.id).toBe("zai-org/GLM-5.3");
+});
+
+test("buildSferenceDecisionModel writes a v2-only System One document from the catalog", () => {
+  const doc = buildSferenceDecisionModel(
+    { ...catalogModel(), id: "Cloudflare/clef", display_name: "Clef 27B", modality: "decisions", pricing: { input_per_million_usd: 0.24, output_per_million_usd: 0, cached_input_per_million_usd: null } },
+    undefined,
+    "cloudflare/clef",
+  )!;
+  expect(doc).toMatchObject({
+    schema: 2,
+    v2_only: true,
+    base_model: "cloudflare/clef",
+    name: "Clef 27B",
+    cost: { text: { input: { price: 0.24 }, output: { price: 0 } } },
+    api: { systemone: { compatibility: { media_input: "root" } } },
+  });
+  // type, modalities and limits come from the lab entry, not the host.
+  expect(doc.type).toBeUndefined();
+  expect(doc.modalities).toBeUndefined();
+  expect(doc.limit).toBeUndefined();
+});
+
+test("buildSferenceDecisionModel keeps hand-authored status and multipliers", () => {
+  const doc = buildSferenceDecisionModel(
+    { ...catalogModel(), id: "Cloudflare/clef", display_name: "Clef 27B", modality: "decisions", pricing: { input_per_million_usd: 0.24, output_per_million_usd: 0 } },
+    { status: "deprecated", cost: { multipliers: [{ when: { utc_hours: { gte: "21:00" } } }] } } as never,
+    "cloudflare/clef",
+  )!;
+  expect(doc.status).toBe("deprecated");
+  expect((doc.cost as { multipliers: unknown[] }).multipliers).toHaveLength(1);
+});
+
+test("buildSferenceDecisionModel refuses to guess a decision model with no lab entry", () => {
+  expect(buildSferenceDecisionModel({ ...catalogModel(), modality: "decisions" }, undefined, undefined)).toBeUndefined();
 });

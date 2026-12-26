@@ -10,11 +10,13 @@ const REPO = path.join(import.meta.dirname, "..", "..", "..");
 const SHIPPED_DIR = path.join(REPO, "providers", "sference", "models");
 const LAB_DIR = path.join(REPO, "models");
 
-// A snapshot of the public catalog's chat rows (fixtures/sference-models.json).
+// A snapshot of the public catalog's chat and decision rows (fixtures/sference-models.json).
 const catalog: SferenceModelType[] = SferenceModel.array().parse(
   ((await Bun.file(path.join(import.meta.dirname, "fixtures/sference-models.json")).json()) as { data: unknown[] }).data,
 );
 const shippedIds = catalog.map((model) => model.id);
+const chatIds = catalog.filter((model) => model.modality === "text_generation").map((model) => model.id);
+const decisionIds = catalog.filter((model) => model.modality === "decisions").map((model) => model.id);
 
 const shippedPath = (root: string, id: string) => path.join(root, ...`${id}.toml`.split("/"));
 const shippedText = (id: string) => readFile(shippedPath(SHIPPED_DIR, id), "utf8");
@@ -107,30 +109,41 @@ test("every shipped sference file is a fixed point of the sync", async () => {
   });
 });
 
-test("the sync skips non-chat rows and never deletes chat files for them", async () => {
-  // The catalog also lists System One `decisions` rows (no chat API, priced per
-  // input token). They are not chat models and must not be written or count
-  // as missing.
+test("decision models are written as v2-only System One entries", async () => {
   await inRoot(async (modelsDir) => {
-    for (const id of shippedIds) {
-      await mkdir(path.dirname(shippedPath(modelsDir, id)), { recursive: true });
-      await writeFile(shippedPath(modelsDir, id), await shippedText(id));
+    await syncProvider(providerAt(modelsDir), { dryRun: false });
+    for (const id of decisionIds) {
+      const text = await readFile(shippedPath(modelsDir, id), "utf8");
+      expect(text).toContain("v2_only = true");
+      // The lab entry (via base_model) supplies type = "decision"; the catalog
+      // supplies the price and the System One API table with media at the root.
+      expect(text).toMatch(/\[api\.systemone\]/);
+      expect(text).toContain('opencodeai = "@opencode/ai/providers/typesafe-ai/decisions"');
+      expect(text).toContain('media_input = "root"');
+      // Probabilities, not text: output is priced at 0.
+      expect(text).toContain("[cost.text.output]\nprice = 0");
+      expect(text).not.toContain("[api.chat-completions]");
     }
-    const withDecisions: SyncProvider<SferenceModelType> = {
-      ...providerAt(modelsDir),
-      async fetchModels() {
-        return {
-          object: "list" as const,
-          data: [
-            ...catalog,
-            { ...catalog[0]!, id: "Cloudflare/clef", modality: "decisions" as never, display_name: "Clef 27B" },
-          ],
-        };
-      },
-    };
-    const result = await syncProvider(withDecisions, { dryRun: false });
+  });
+});
+
+test("a decision row with no lab entry is skipped and reported as missing", async () => {
+  await inRoot(async (modelsDir) => {
+    const orphan = { ...catalog.find((m) => m.modality === "decisions")!, id: "acme/unknown-decider", display_name: "Unknown Decider" };
+    const result = await syncProvider({ ...providerAt(modelsDir), async fetchModels() { return { object: "list" as const, data: [orphan] }; } }, { dryRun: false });
     expect(result.created).toBe(0);
-    expect(result.deleted).toBe(0);
-    await expect(readFile(shippedPath(modelsDir, "Cloudflare/clef"), "utf8")).rejects.toThrow();
+    expect(sference.missingModelID?.(orphan)).toBe("acme/unknown-decider");
+    // A chat row is never reported missing this way.
+    expect(sference.missingModelID?.(catalog[0]!)).toBeUndefined();
+  });
+});
+
+test("a modality the sync doesn't know is skipped without failing the run", async () => {
+  // `modality` parses as any string: a new value on the platform must not crash
+  // the hourly sync, and must not create a file.
+  await inRoot(async (modelsDir) => {
+    const embed = { ...catalog[0]!, id: "acme/embed", modality: "text_embedding" as never, display_name: "Embed" };
+    const result = await syncProvider({ ...providerAt(modelsDir), async fetchModels() { return { object: "list" as const, data: [embed] }; } }, { dryRun: false });
+    expect(result.created).toBe(0);
   });
 });
