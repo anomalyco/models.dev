@@ -1,0 +1,6 @@
+name = "Mullvlad"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["MULLVLAD_API_KEY"]
+doc = "https://mullvlad.com"
+api = "https://api.mullvlad.com/v1"

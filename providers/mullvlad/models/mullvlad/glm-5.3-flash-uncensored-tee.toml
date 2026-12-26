@@ -1,0 +1,26 @@
+# Served by Mullvlad (https://mullvlad.com). Pricing and host caps: https://api.mullvlad.com/v1/models (read 2026-12-11).
+# Mullvlad is an OpenAI-compatible relay; request-body fields are forwarded to Chutes. Model facts inherit from the base lab file.
+# Text-only on Mullvlad: the model catalog does not list vision.
+# Reasoning: reasoning_effort = low|high|max (default max); no toggle.
+# Controls follow providers/zhipuai/models/glm-5.3-flash.toml.
+# structured_output: response_format is forwarded by the relay.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3-Flash Uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 1.2
