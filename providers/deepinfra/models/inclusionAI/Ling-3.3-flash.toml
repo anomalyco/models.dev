@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-26):
+# - Catalog & pricing: https://api.deepinfra.com/models/list, https://api.deepinfra.com/models/inclusionAI/Ling-3.3-flash,
+#   https://api.deepinfra.com/v1/openai/models, https://deepinfra.com/inclusionAI/Ling-3.3-flash ($0.30 input, $0.90 output,
+#   cached read 0.2x = $0.06 per 1M tokens; no discount, cache write, explicit cache retention, or service tier multipliers;
+#   fp4, is_partner = false, zdr = true; tags: openai, tools, json, structured-output, reasoning, can-disable-reasoning,
+#   multimodal, input-video, cc-native).
+# - Limits: max_tokens = 262,144 (smaller than the lab's 1,048,576 context). max_output_tokens is null; the schema
+#   (https://api.deepinfra.com/models/inclusionAI/Ling-3.3-flash/schema/openai-chat-completions) notes that when max_tokens
+#   is omitted/None it defaults to min(context - input, 65,536). output is capped at 262,144 because the lab's 1,048,576
+#   exceeds Deep Infra's served context.
+# - Modalities: text, image, and video input (catalog tags multimodal, input-video). Image formats jpg, png, webp from
+#   https://docs.deepinfra.com/chat/vision (Limitations); overrides the lab file because the lab omits image/webp. Deep Infra
+#   documents no specific video formats.
+# - Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning.
+#   Binary thinking switch, on by default (no graded effort), per the model readme
+#   (https://shared.deepinfra.com/models/inclusionAI/Ling-3.3-flash/readme.88346e15e755be4eb271b565759f30552b2d3740fa2c4e863d30e5cac8576903.md)
+#   and https://huggingface.co/inclusionAI/Ling-3.3-flash.
+# - Reasoning field: reasoning_content; the model readme states reasoning is returned in reasoning_content, separate from
+#   the answer.
+# - Mid-conversation: system_updates, effort_updates, and tools.updates left out, following this host's
+#   inclusionAI/Ling-3.2-flash (Deep Infra's docs don't say where a later system message goes, and most models probed on
+#   this host lost the cached prefix to one). Verified from docs and catalog API only (no live inference probes).
+schema = 2
+base_model = "inclusionai/ling-3.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9
