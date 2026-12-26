@@ -1,0 +1,24 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-24).
+# Reasoning: always on; Voight documents no caller control for this model.
+# Served by an upstream OpenAI-compatible inference host that Voight relays.
+# Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stream, tools, tool_choice (no reasoning control).
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+schema = 2
+base_model = "mistral/mistral-5-nano"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 200_000
+output = 16_384
+
+[cost.text.input]
+price = 0.08
+
+[cost.text.output]
+price = 0.24

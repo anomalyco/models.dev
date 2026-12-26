@@ -42,6 +42,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
+- `bun models:sync voight` syncs Voight prices and limits for existing models.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync wafer.ai` syncs Wafer list prices and limits for existing models.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -771,6 +772,19 @@ Nodecode is implemented in `packages/core/src/sync/providers/nodecode.ts`.
 - The long-context band comes from `/v1/models` `pricing.long_context`: cached input over `over_tokens` costs `cached_input_times` the cached price, while input and output keep the base price, so the file's context override stays cache-only. A `long_context` field the sync can't price fails the sync.
 - A chat model with no `pricing.md` row, or no pricing on `/v1/models`, keeps its file's prices and is named in the sync's notices.
 - Non-chat models (`nodecode-image-v1`) and classifier models (`nodecode-decide-v1`) are skipped; new chat models are reported rather than auto-created (`skipCreates: true`, `deleteMissing: false`) so reasoning probes, APIs, and `base_model` links stay hand-authored.
+
+## Voight Notes
+
+Voight is implemented in `packages/core/src/sync/providers/voight.ts`.
+
+- Run it with `bun models:sync voight`.
+- Source endpoint: `https://gateway.voight.xyz/v1/models`; no auth required.
+- Every model ID maps directly to its TOML path under `providers/voight/models`.
+- The catalog owns `cost` (input and output, in USD per token, already net of launch offers) and limits (`context_length`, `max_output_tokens`). A limit that matches the lab model's stays inherited.
+- Everything else is hand-authored and preserved: reasoning controls, modalities, API tables and headers. The catalog lists `image` without formats, so the reviewed MIME types stay in the files.
+- A model listed at $0 is accepted only with a `free_offer` object, which the catalog publishes while the offer runs. $0 without it, an empty list or a duplicate ID fails before any writes.
+- Models missing from the catalog are retained and reported for manual review (`deleteMissing: false`): Voight leaves a model out while no source serves it.
+- `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
 
 ## Wafer Notes
 

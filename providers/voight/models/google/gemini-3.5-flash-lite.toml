@@ -1,0 +1,24 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26).
+# Reasoning: Voight relays Google's OpenAI-compatible Chat Completions endpoint and passes reasoning_effort through; levels as documented for that endpoint (providers/google).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Images: the formats listed are the lab formats Voight accepted in live calls (2026-12-26). No video, audio or PDF input.
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 2.5

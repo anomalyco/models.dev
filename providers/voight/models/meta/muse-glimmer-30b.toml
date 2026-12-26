@@ -1,0 +1,22 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26).
+# Reasoning: always on; Voight documents no caller control for this model.
+# Served from open weights with Ollama on GPUs Voight operates.
+# Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+schema = 2
+base_model = "meta/muse-glimmer-30b"
+
+[capabilities]
+top_k = false
+reasoning = { supported = true }
+
+[limit]
+context = 32_768
+output = 8_192
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.6

@@ -1,0 +1,28 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-26).
+# Reasoning: Voight relays Z.ai's API and passes the request fields through; controls as on providers/zai.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Reasoning comes back in reasoning_content, as from Z.ai (Voight passes the stream through).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
+# Images: the formats listed are the lab formats Voight accepted in live calls (2026-12-26). No video, audio or PDF input.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.4
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
