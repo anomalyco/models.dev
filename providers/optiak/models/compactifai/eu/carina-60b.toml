@@ -1,0 +1,13 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/carina_60b/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+# The Optiak catalog sets a 100,000-token output cap for this route.
+schema = 2
+base_model = "multiverse-computing/carina-60b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[limit]
+output = 100_000

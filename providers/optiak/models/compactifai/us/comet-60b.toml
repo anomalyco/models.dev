@@ -1,0 +1,19 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/comet_60b/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+# This route inherits the canonical Comet 60B model's text, image, and video modalities.
+# CompactifAI documents supported media at https://docs.compactif.ai/features/multi-modality/
+# Chat Completions also accepts reasoning.effort through Optiak's request passthrough.
+# CompactifAI defines none, low, medium, high, and max for this model at https://docs.compactif.ai/models/comet_60b/#reasoning
+# The Optiak catalog caps output at 8,192 tokens for this route.
+schema = 2
+base_model = "multiverse-computing/comet-60b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+input = 262_000
+context = 262_000
+output = 8_192

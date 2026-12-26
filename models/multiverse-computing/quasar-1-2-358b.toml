@@ -1,0 +1,22 @@
+# Model metadata at https://docs.compactif.ai/models/#available-models
+# Model metadata at https://docs.compactif.ai/changelog/#2026-10-07
+# CompactifAI publishes a shared context of up to 1,000,000 tokens at https://docs.compactif.ai/models/quasar_1_2_358b/#specifications
+schema = 2
+name = "CompactifAI Quasar 1.2 358B"
+description = "A 358B reasoning model compressed by Multiverse Computing from GLM 5.3 for text generation and tool calling."
+open_weights = false
+release_date = "2026-10-07"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
