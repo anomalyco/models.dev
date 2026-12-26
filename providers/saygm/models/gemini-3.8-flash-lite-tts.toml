@@ -1,0 +1,17 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-20):
+# text input 386250000, audio output 4635000000. The model returns audio only, so
+# there is no text output price.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.8-flash-lite-tts"
+
+[api.speech]
+base_url = "https://api.saygm.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google/speech" }
+
+[cost.text.input]
+price = 0.38625
+
+[cost.audio.output]
+price = 4.635
