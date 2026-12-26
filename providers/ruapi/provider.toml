@@ -1,7 +1,8 @@
 # RuAPI: one API key for Claude, GPT, DeepSeek and other models, available from Russia.
 # Claude models are served over the native Anthropic Messages API (see each model's [api.messages] table),
 # everything else over the OpenAI-compatible Chat Completions API.
-# Prices from https://www.ruapi.ai/pricing (standard rate, USD per 1M tokens), checked 2026-10-23.
+# Prices are kept in sync from https://www.ruapi.ai/api/catalog/models by the scheduled bun models:sync ruapi:
+# the standard rate on https://www.ruapi.ai/pricing (the page rounds for display), USD per 1M tokens.
 name = "RuAPI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
