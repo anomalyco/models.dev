@@ -1,0 +1,38 @@
+# Price, limits and inputs: https://doanything.dev/models/qwen4-35b-abliterated and https://doanything.dev/pricing (accessed 2026-12-24)
+# Reasoning levels: https://doanything.dev/docs/reasoning
+# Effort: reasoning_effort (Chat Completions) / reasoning.effort (Responses) = none|low|medium|high|xhigh|max. Off is effort=none (docs call it off; the API takes both).
+# Live 2026-12-24: tool calls work, streamed reasoning arrives in reasoning_content, and Messages reasons but ignores output_config.effort, so it has no caller control.
+# Image input: https://doanything.dev/docs/images
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B, hosted by DoAnything."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.01125 }
+
+[cost.text.output]
+price = 0.192

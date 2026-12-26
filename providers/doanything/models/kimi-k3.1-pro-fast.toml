@@ -1,0 +1,37 @@
+# Price, limits and inputs: https://doanything.dev/models/kimi-k3.1-pro-fast and https://doanything.dev/pricing (accessed 2026-12-24)
+# Reasoning levels: https://doanything.dev/docs/reasoning
+# Effort: reasoning_effort (Chat Completions) / reasoning.effort (Responses) = low|high|max. Off is rejected with HTTP 400.
+# Live 2026-12-24: tool calls work, streamed reasoning arrives in reasoning_content, and Messages reasons but ignores output_config.effort, so it has no caller control.
+# Image input: https://doanything.dev/docs/images
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 9
