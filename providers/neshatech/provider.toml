@@ -1,0 +1,6 @@
+name = "NēshaTech"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NESHATECH_API_KEY"]
+api = "https://api.neshatech.com/api/v1"
+doc = "https://api.neshatech.com/docs"
