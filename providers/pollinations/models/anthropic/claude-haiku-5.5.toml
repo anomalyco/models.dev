@@ -1,0 +1,40 @@
+# Source: GET https://gen.pollinations.ai/models (accessed 2026-12-11): context length,
+# input modalities, supported parameters and prices. Prices are USD per token
+# (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
+# converted to USD per million tokens.
+# Modalities: the catalog lists text, image input; other lab inputs are left out.
+# Reasoning: `reasoning_effort` maps to Claude's adaptive effort; xhigh and max are sent as high:
+# https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/text/transforms/createClaudeThinkingTransform.ts
+# Cache: `cache_control` markers on Claude models (https://gen.pollinations.ai/docs, Prompt caching);
+# custom TTLs are not supported, so one write price applies.
+# Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
+# Long context: More than 100,000 prompt tokens; the higher rates apply to the whole request.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { explicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0075, write = 0.09375 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.375
+cache = { read = 0.0375, write = 0.46875 }
+
+[cost.text.output]
+price = 0.375
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 1.875

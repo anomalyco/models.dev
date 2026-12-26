@@ -1,0 +1,6 @@
+name = "Pollinations"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["POLLINATIONS_API_KEY"]
+api = "https://gen.pollinations.ai/v1"
+doc = "https://gen.pollinations.ai/docs"
