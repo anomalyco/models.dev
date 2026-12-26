@@ -1,0 +1,13 @@
+# Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[cost.text.input]
+price = 0.9529
+cache = { read = 0.09529 }
+
+[cost.text.output]
+price = 4.764
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
