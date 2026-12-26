@@ -106,6 +106,10 @@ import {
   resolveNanoGptBaseModel,
   type NanoGptModel,
 } from "../src/sync/providers/nano-gpt.js";
+import { deepseek } from "../src/sync/providers/deepseek.js";
+import { meta } from "../src/sync/providers/meta.js";
+import { mistral } from "../src/sync/providers/mistral.js";
+import { moonshotai } from "../src/sync/providers/moonshotai.js";
 import { openai, parseOpenAIModels } from "../src/sync/providers/openai.js";
 import { buildOfoxModel, ofox } from "../src/sync/providers/ofox.js";
 import { pioneer } from "../src/sync/providers/pioneer.js";
@@ -1548,19 +1552,132 @@ test("OpenAI availability sync retains models absent from a scoped response", as
   }
 });
 
-test("tracks missing models except for unreliable first-party inventories", () => {
+test("tracks missing models except for authenticated first-party inventories", () => {
   expect(google.skipCreates).toBe(true);
   expect(google.trackMissingModels).toBe(false);
   expect(openai.skipCreates).toBe(true);
   expect(openai.trackMissingModels).toBe(false);
+  expect(anthropic.trackMissingModels).toBe(false);
+  expect(xai.skipCreates).toBe(true);
+  expect(xai.trackMissingModels).toBe(false);
+  expect(mistral.skipCreates).toBe(true);
+  expect(mistral.trackMissingModels).toBe(false);
+  expect(deepseek.skipCreates).toBe(true);
+  expect(deepseek.trackMissingModels).toBe(false);
+  expect(moonshotai.skipCreates).toBe(true);
+  expect(moonshotai.trackMissingModels).toBe(false);
+  // Meta fetches only public docs without credentials.
+  expect(meta.skipCreates).toBe(true);
+  expect(meta.trackMissingModels).not.toBe(false);
   expect(pioneer.skipCreates).toBe(true);
   expect(pioneer.trackMissingModels).toBe(true);
   expect(ofox.skipCreates).toBe(true);
   expect(ofox.trackMissingModels).toBe(true);
   expect(tinfoil.skipCreates).toBe(true);
   expect(tinfoil.trackMissingModels).not.toBe(false);
-  expect(xai.skipCreates).toBe(true);
-  expect(xai.trackMissingModels).not.toBe(false);
+});
+
+test("first-party sync skippedNotice reports only the count and omits raw model IDs", () => {
+  const ids = ["example-unlisted-1", "example-unlisted-2"];
+  for (const provider of [google, openai, anthropic, xai, mistral, deepseek, moonshotai, meta]) {
+    expect(provider.skippedNotice([])).toEqual([]);
+    const notices = provider.skippedNotice(ids);
+    expect(notices.length).toBeGreaterThan(0);
+    const joined = notices.join("\n");
+    expect(joined).toContain("2");
+    for (const id of ids) expect(joined).not.toContain(id);
+  }
+});
+
+test("Google sync does not emit unlisted remote IDs in notices, warnings, or missing-model issues", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "sync-google-unlisted-"));
+  const modelsDir = path.join(dir, "providers", "google", "models");
+  const warnings: string[] = [];
+  const origWarn = console.warn;
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args.map(String).join(" "));
+  };
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    const result = await syncProvider(
+      {
+        ...google,
+        modelsDir,
+        async fetchModels() {
+          return {
+            models: [
+              { name: "models/gemini-unlisted-example", inputTokenLimit: 1_000_000, outputTokenLimit: 65_536 },
+            ],
+          };
+        },
+      },
+      { dryRun: true, openIssues: true },
+    );
+    const output = [...result.notices, ...warnings].join("\n");
+    expect(output).toContain("1 Google models");
+    expect(output).not.toContain("gemini-unlisted-example");
+    expect(output).not.toContain("Would open GitHub issue");
+  } finally {
+    console.warn = origWarn;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("trackMissingModels: false still opens reasoning-drift issues for existing local files only", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "sync-reasoning-drift-"));
+  const modelsDir = path.join(dir, "providers", "example", "models");
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await writeFile(
+      path.join(modelsDir, "public-existing.toml"),
+      [
+        "schema = 2",
+        'name = "Public Existing"',
+        'description = "Example model."',
+        "open_weights = false",
+        'release_date = "2026-01-01"',
+        "",
+        "[modalities]",
+        'input = ["text"]',
+        'output = ["text"]',
+        "",
+        "[capabilities]",
+        "tools = { supported = true }",
+        "reasoning = { supported = true }",
+        "temperature = true",
+        "top_p = true",
+        "top_k = false",
+        "",
+        "[limit]",
+        "context = 32768",
+        "output = 8192",
+        "",
+      ].join("\n"),
+    );
+    const provider: SyncProvider<{ id: string }> = {
+      id: "example",
+      name: "Example",
+      modelsDir,
+      skipCreates: true,
+      trackMissingModels: false,
+      deleteMissing: false,
+      sourceID: (m) => m.id,
+      skippedNotice: (ids) => (ids.length === 0 ? [] : [`${ids.length} skipped`]),
+      fetchModels: async () => [{ id: "public-existing" }, { id: "example-unlisted-remote" }],
+      parseModels: (raw) => raw as Array<{ id: string }>,
+      translateModel(model, context) {
+        if (context.existing(model.id) === undefined) return undefined;
+        throw new MissingReasoningOptionsError(model.id, "effort values drifted");
+      },
+    };
+    const result = await syncProvider(provider, { dryRun: true, openIssues: true });
+    const joined = result.notices.join("\n");
+    expect(joined).toContain("Would open GitHub issue for missing model `public-existing`");
+    expect(joined).not.toContain("example-unlisted-remote");
+    expect(joined).toContain("1 skipped");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 function pioneerCatalogModel(id: string, efforts: string[]) {

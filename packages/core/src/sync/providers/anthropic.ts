@@ -79,6 +79,8 @@ export const anthropic = {
   id: "anthropic",
   name: "Anthropic",
   modelsDir: "providers/anthropic/models",
+  // /v1/models is account-scoped and can include non-public or early-access IDs.
+  trackMissingModels: false,
   sourceID(model) {
     return model.id;
   },
@@ -86,7 +88,6 @@ export const anthropic = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} Anthropic models were not created because no matching canonical models/anthropic metadata entry exists.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   async fetchModels() {
@@ -188,7 +189,7 @@ async function fetchAliases(key: string, models: AnthropicModel[]) {
     });
     if (response.status === 404) return undefined;
     if (!response.ok) {
-      throw new Error(`Anthropic model alias request failed for ${id}: ${response.status} ${response.statusText}`);
+      throw new Error(`Anthropic model alias request failed: ${response.status} ${response.statusText}`);
     }
     const model = AnthropicModel.parse(await response.json());
     return { ...model, id, canonical_id: model.id };

@@ -238,7 +238,7 @@ export const meta = {
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [
-      `Meta's public docs list models requiring hand-authored metadata: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+      `${ids.length} Meta models listed in public docs require hand-authored metadata.`,
     ];
   },
   fetchModels: fetchMetaModels,

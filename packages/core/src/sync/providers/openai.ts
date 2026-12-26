@@ -67,7 +67,6 @@ export const openai = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} first-party OpenAI models returned by the API are missing from the local catalog and require hand-authored metadata.`,
-      `Missing remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   async fetchModels() {

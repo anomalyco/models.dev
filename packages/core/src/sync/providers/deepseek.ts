@@ -123,15 +123,17 @@ export const deepseek = {
   id: "deepseek",
   name: "DeepSeek",
   modelsDir: "providers/deepseek/models",
-  // New models need release dates, APIs and tool choices written by hand, so they're reported instead of created.
+  // New models need release dates, APIs and tool choices written by hand, so they're skipped instead of created.
+  // /models is authenticated and account-scoped, so unlisted IDs are not opened as public issues.
   skipCreates: true,
+  trackMissingModels: false,
   deleteMissing: false,
   sourceID(entry) {
     return entry.id;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
-    return [`${ids.length} DeepSeek models have no local file: ${ids.map((id) => `\`${id}\``).join(", ")}`];
+    return [`${ids.length} DeepSeek models have no local file and require hand-authored metadata.`];
   },
   missingNotice(paths) {
     if (paths.length === 0) return [];
