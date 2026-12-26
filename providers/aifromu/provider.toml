@@ -1,0 +1,6 @@
+name = "AI From U"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AI_FROM_U_API_KEY"]
+api = "https://api.aifromu.com/v1"
+doc = "https://aifromu.com/blog/opencode-custom-provider"
