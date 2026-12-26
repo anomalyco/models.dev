@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-24):
+# - GMI public catalog: https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+#   artifact b01bda40-03e7-41a1-a835-191ddee4ec97: context_length=1048576; model_price.tiers[0] list prices
+#   originInputPrice=1400000, originOutputPrice=4400000, originCacheReadPrice=260000 (USD per 1M tokens x 1e6).
+#   A 30% discount is currently applied (percentageDiscount=3000).
+# - Model page: https://docs.gmicloud.ai/model-quickstarts/text/zai-org-glm-5-4
+#   (always thinks, reasoning_effort = low|high|max, max recommended)
+# Input is text only: the catalog reports supports_image_input=false, although the model page lists Text, Image.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
