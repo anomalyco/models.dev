@@ -1,0 +1,18 @@
+# Structured output: response_format json_schema live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions (returned valid JSON).
+# Toggle: reasoning.enabled = true|false (live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions: reasoning.enabled=false returned reasoning_tokens=0; reasoning.enabled=true returned reasoning_tokens=64).
+# Context (163,840) and pricing from https://neurorouters.com/models/deepseek/deepseek-v3.2 (accessed 2026-12-09).
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 163_840
+
+[cost.text.input]
+price = 0.28
+
+[cost.text.output]
+price = 0.42
