@@ -97,6 +97,10 @@ export const SferenceModel = z
     // ISO 8601 release date (YYYY-MM-DD), curated per model; distinct from
     // `created`, which is just int(time.time()) for cache-busting.
     released: z.string().nullable().optional(),
+    // Lifecycle: the id this one is served by (an alias), and the date the
+    // platform retires this id on (YYYY-MM-DD), after which it stops resolving.
+    alias_of: z.string().nullable().optional(),
+    retires_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   })
   .passthrough();
 
@@ -133,7 +137,12 @@ export function buildSferenceDecisionModel(
   // modalities or limits, so leave it to a human rather than guess.
   if (baseModel === undefined) return undefined;
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: baseModel };
-  if (model.display_name) doc.name = model.display_name;
+  // `name` inherits from the lab entry. Every other host of these models (Clef on
+  // AMD, Baseten, Concentrate, DeepInfra, Melious, Sarvam, Vercel, OpenRouter;
+  // mammoth-1 on Baseten, Concentrate, Vercel, OpenRouter) keeps the lab name, and
+  // the catalog's display_name ("Clef 27B", "Mammoth 1 27B") is a restyling of the
+  // same model, not a host variant. A hand-authored name on an existing file is kept.
+  if (typeof existing?.name === "string") doc.name = existing.name;
   // The catalog prices input tokens only (output_per_million_usd is 0: no text is
   // generated). Write the output price too, so a later catalog price is picked up.
   const pricing = model.pricing;
@@ -190,10 +199,21 @@ export const sference = {
   missingModelID(model) {
     return model.modality === "decisions" && resolveBaseModel(model.id) === undefined ? model.id : undefined;
   },
+  // A row whose retires_on date has arrived no longer resolves on the platform,
+  // so its file is removed; until then it stays synced and marked deprecated.
+  sourceID(model) {
+    return isRetired(model) ? undefined : model.id;
+  },
+  retiredIDs(models) {
+    return models.filter((model) => isRetired(model)).map((model) => model.id);
+  },
   translateModel(model, context) {
     // Only chat and decision models are synced. The public endpoint also lists
     // embeddings, which have no catalog entry here.
     if (model.modality !== "text_generation" && model.modality !== "decisions") return undefined;
+    // A row whose retires_on has arrived no longer resolves; its file is removed
+    // (retiredIDs), so it is not translated. Until then it stays synced.
+    if (isRetired(model)) return undefined;
 
     const existing = context.existing(model.id);
     if (model.modality === "decisions") {
@@ -328,7 +348,11 @@ export function buildSferenceModel(
     structured_output: existing?.structured_output,
     knowledge: existing?.knowledge,
     open_weights: openWeights,
-    status: existing?.status,
+    // A future retires_on marks the model deprecated from now, so clients move
+    // before it stops resolving; once the date arrives the row is retired
+    // (retiredIDs) and the file is removed. Until then the platform's date wins
+    // over a hand-written status, and a row with no date keeps what is authored.
+    status: retirementStatus(model.retires_on) ?? existing?.status,
     // sference returns reasoning via the OpenAI-style reasoning_content field on
     // chat completions, so reasoning models declare an interleaved block.
     interleaved: thinking ? (existing?.interleaved ?? { field: "reasoning_content" as const }) : existing?.interleaved,
@@ -370,6 +394,22 @@ export function reasoningOptionsFromCatalog(
     .sort((a, b) => EFFORT_ORDER.indexOf(a) - EFFORT_ORDER.indexOf(b));
   options.push({ type: "effort", values });
   return options;
+}
+
+// `retires_on` is the date the platform stops resolving the id; the model is
+// deprecated from the moment the catalog announces that date.
+export function retirementStatus(
+  retiresOn: string | null | undefined,
+  today = new Date().toISOString().slice(0, 10),
+): "deprecated" | undefined {
+  return retiresOn != null && retiresOn > today ? "deprecated" : undefined;
+}
+
+export function isRetired(
+  model: Pick<SferenceModel, "retires_on">,
+  today = new Date().toISOString().slice(0, 10),
+): boolean {
+  return model.retires_on != null && model.retires_on <= today;
 }
 
 function resolveBaseModel(modelId: string): string | undefined {

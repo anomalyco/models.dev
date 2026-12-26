@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { buildSferenceDecisionModel, buildSferenceModel, reasoningOptionsFromCatalog, sference, type SferenceModel } from "../src/sync/providers/sference.js";
+import { buildSferenceDecisionModel, buildSferenceModel, isRetired, reasoningOptionsFromCatalog, retirementStatus, sference, type SferenceModel } from "../src/sync/providers/sference.js";
 
 // Mirrors the public https://api.sference.com/v1/models shape. Effort lists
 // arrive highest first, like OpenRouter's `reasoning.supported_efforts`.
@@ -261,11 +261,12 @@ test("buildSferenceDecisionModel writes a v2-only System One document from the c
     schema: 2,
     v2_only: true,
     base_model: "cloudflare/clef",
-    name: "Clef 27B",
     cost: { text: { input: { price: 0.24 }, output: { price: 0 } } },
     api: { systemone: { compatibility: { media_input: "root" } } },
   });
-  // type, modalities and limits come from the lab entry, not the host.
+  // type, modalities, limits and the display name come from the lab entry, not
+  // the host: every other host of these models keeps the lab name.
+  expect(doc.name).toBeUndefined();
   expect(doc.type).toBeUndefined();
   expect(doc.modalities).toBeUndefined();
   expect(doc.limit).toBeUndefined();
@@ -279,6 +280,22 @@ test("buildSferenceDecisionModel keeps hand-authored status and multipliers", ()
   )!;
   expect(doc.status).toBe("deprecated");
   expect((doc.cost as { multipliers: unknown[] }).multipliers).toHaveLength(1);
+});
+
+test("retirement: a future retires_on deprecates, a past one retires", () => {
+  expect(retirementStatus("2099-01-01", "2026-12-26")).toBe("deprecated");
+  expect(retirementStatus("2026-12-25", "2026-12-26")).toBeUndefined();
+  expect(retirementStatus(null, "2026-12-26")).toBeUndefined();
+  expect(isRetired({ retires_on: "2026-12-25" }, "2026-12-26")).toBe(true);
+  expect(isRetired({ retires_on: "2026-12-27" }, "2026-12-26")).toBe(false);
+  expect(isRetired({ retires_on: null }, "2026-12-26")).toBe(false);
+});
+
+test("a retired row is not translated and is reported by retiredIDs", () => {
+  const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  const retired = { ...glm(), retires_on: "2020-01-01" };
+  expect(sference.translateModel(retired, context)).toBeUndefined();
+  expect(sference.retiredIDs?.([retired, glm()])).toEqual([retired.id]);
 });
 
 test("buildSferenceDecisionModel refuses to guess a decision model with no lab entry", () => {

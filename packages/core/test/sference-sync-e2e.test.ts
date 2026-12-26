@@ -14,9 +14,13 @@ const LAB_DIR = path.join(REPO, "models");
 const catalog: SferenceModelType[] = SferenceModel.array().parse(
   ((await Bun.file(path.join(import.meta.dirname, "fixtures/sference-models.json")).json()) as { data: unknown[] }).data,
 );
-const shippedIds = catalog.map((model) => model.id);
-const chatIds = catalog.filter((model) => model.modality === "text_generation").map((model) => model.id);
-const decisionIds = catalog.filter((model) => model.modality === "decisions").map((model) => model.id);
+const TODAY = new Date().toISOString().slice(0, 10);
+const isRetired = (model: SferenceModelType) => model.retires_on != null && model.retires_on <= TODAY;
+// What the sync serves today: chat and decision rows whose retires_on has not arrived.
+const served = catalog.filter((model) => !isRetired(model));
+const shippedIds = served.map((model) => model.id);
+const retiredIds = catalog.filter((model) => model.modality !== "text_embedding" && isRetired(model)).map((model) => model.id);
+const decisionIds = served.filter((model) => model.modality === "decisions").map((model) => model.id);
 
 const shippedPath = (root: string, id: string) => path.join(root, ...`${id}.toml`.split("/"));
 const shippedText = (id: string) => readFile(shippedPath(SHIPPED_DIR, id), "utf8");
@@ -55,11 +59,17 @@ test("sference is registered and runs with the direct providers", () => {
   expect(groups.direct).toContain("sference");
 });
 
-test("the sync writes every catalog model as a factored v2 file", async () => {
+test("the sync writes every served model as a factored v2 file", async () => {
   await inRoot(async (modelsDir) => {
     const result = await syncProvider(providerAt(modelsDir), { dryRun: false });
     expect(result.created).toBe(shippedIds.length);
     expect(result.deleted).toBe(0);
+    // Ids whose retires_on has arrived no longer resolve on the platform and are
+    // not written, even though the catalog still lists them.
+    expect(retiredIds.length).toBeGreaterThan(0);
+    for (const id of retiredIds) {
+      await expect(readFile(shippedPath(modelsDir, id))).rejects.toThrow();
+    }
 
     const deepseek = await readFile(shippedPath(modelsDir, "deepseek-ai/DeepSeek-V4.1-Flash"), "utf8");
     expect(deepseek).toContain('base_model = "deepseek/deepseek-v4.1-flash"');
@@ -145,5 +155,25 @@ test("a modality the sync doesn't know is skipped without failing the run", asyn
     const embed = { ...catalog[0]!, id: "acme/embed", modality: "text_embedding" as never, display_name: "Embed" };
     const result = await syncProvider({ ...providerAt(modelsDir), async fetchModels() { return { object: "list" as const, data: [embed] }; } }, { dryRun: false });
     expect(result.created).toBe(0);
+  });
+});
+
+test("a model is deprecated ahead of retires_on and removed once it arrives", async () => {
+  await inRoot(async (modelsDir) => {
+    const base = catalog.find((model) => model.id === "zai-org/GLM-5.4")!;
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const retiring = { ...base, id: "zai-org/GLM-5.9", display_name: "GLM 5.9", retires_on: day(10) };
+    const source = (data: SferenceModelType[]): SyncProvider<SferenceModelType> => ({ ...providerAt(modelsDir), async fetchModels() { return { object: "list" as const, data }; } });
+    const result = await syncProvider(source([retiring]), { dryRun: false });
+    expect(result.created).toBe(1);
+    const text = await readFile(shippedPath(modelsDir, retiring.id), "utf8");
+    // Announced retirement: still served, marked deprecated so clients move early.
+    expect(text).toContain('status = "deprecated"');
+
+    // The date arrives: the same catalog row now retires the id and its file goes.
+    const retired = { ...retiring, retires_on: day(-1) };
+    const second = await syncProvider(source([retired]), { dryRun: false });
+    expect(second.deleted).toBe(1);
+    await expect(readFile(shippedPath(modelsDir, retiring.id))).rejects.toThrow();
   });
 });
