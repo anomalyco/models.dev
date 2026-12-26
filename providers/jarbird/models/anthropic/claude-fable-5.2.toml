@@ -1,0 +1,29 @@
+# Source: GET https://jarbird.com/api/v1/models (public, no key), read 2026-12-21. Its context,
+# output limit and input types for this id match the lab file, so they are not restated.
+# Prices: USD per 1M tokens, the catalog's pricing for this id. They are a ceiling, not a fixed
+# rate: Jarbird bills the route that served the request and never more than this
+# (https://jarbird.com/docs/models/anthropic/claude-fable-5.2/).
+# Effort: reasoning_effort = low|medium|high|xhigh|max, the catalog's reasoning.supported_efforts.
+# Reasoning is mandatory there, so there is no off value.
+# structured_output: structured_outputs is in the catalog's supported_parameters.
+# Cache: cache_control breakpoints; the catalog prices 5m and 1h writes
+# (https://jarbird.com/pricing/prompt-caching/). The 4-breakpoint limit and 512-token minimum
+# follow providers/openrouter for this id (same request format); Jarbird states neither as a limit.
+# Tested live 2026-12-21 (Chat Completions with a Jarbird key): a function tool call with
+# reasoning_effort = low returned tool_calls; the request was served by OpenRouter.
+# Not tested: prompt caching, tool_choice values, image and file input.
+# Mid-conversation flags are unset: none is documented.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.2, write = { "5m" = 10, "1h" = 16 } }
+
+[cost.text.output]
+price = 40
