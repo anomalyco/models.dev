@@ -1,0 +1,40 @@
+# Verified live 2026-10-31 against POST https://api.hop-base.com/v1/chat/completions with this exact
+# model ID: non-streaming, streaming (stream_options.include_usage returns usage), and a
+# tool call (tool_choice auto) that returned a well-formed function call.
+# Docs: https://hop-base.com/en/docs/protocols/kimi-k3 and https://hop-base.com/llms.txt.
+# Limits: 1,048,576-token context (inherited from the lab file), max_tokens capped at 32,768 on the
+# Cloud group (https://hop-base.com/en/docs/protocols/kimi-k3, narrower than the lab's 1,048,576).
+# Images: base64 data URLs only (image URLs return HTTP 400, per the same source); a red PNG data
+# URL returned "Red". Video input is not offered, so input is narrowed to text and images here.
+# Reasoning: always on (reasoning tokens reported on every request, including with no reasoning
+# parameters). HopBase strips `reasoning_effort` before forwarding (documented at
+# https://hop-base.com/en/docs/protocols/kimi-k3): low, high, max, none and an invalid value
+# ("banana") all return HTTP 200, and reasoning tokens do not move with the level (two runs each on
+# the same prompt, 2026-10-31: low 380/625, high 449/459, max 210/423, omitted 495/506; none still
+# reasons). Thinking cannot be turned off and effort is not honoured, so no controls are declared.
+# The trace is returned in message.reasoning_content (on the Cloud group when include_reasoning = true).
+# Structured output: json_schema with strict = true returned an enum-valid object.
+# Cache: repeating a ~2.5K-token prefix returned cached_tokens = 2500.
+# tool_choice none|required|named all honoured.
+# Also checked through @ai-sdk/openai-compatible 1.0.60 (generateText, streamText, tool round trip).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
