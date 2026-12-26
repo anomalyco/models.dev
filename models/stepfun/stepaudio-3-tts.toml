@@ -1,0 +1,34 @@
+# Sources:
+# - https://openrouter.ai/api/v1/models?output_modalities=speech (listed 2026-12-08 as
+#   stepfun/stepaudio-3-tts: multilingual text-to-speech for English, Chinese and Japanese,
+#   seven preset voices, adjustable playback speed from 0.5x; read 2026-12-20)
+# - Limits: OpenRouter reports context and output limits of 0 and StepFun documents no
+#   token limits for this model, so both use the unknown-limit encoding (0), as
+#   stepaudio-3-chat does.
+# - Sampling: OpenRouter lists no supported parameters for this model, so temperature,
+#   top_p and top_k are all off.
+# - Output formats: OpenRouter's speech endpoint returns mp3 (audio/mpeg) or pcm
+#   (audio/pcm): https://openrouter.ai/docs/guides/overview/multimodal/tts
+schema = 2
+v2_only = true
+type = "speech"
+name = "StepAudio 3 TTS"
+description = "Multilingual text-to-speech model for English, Chinese and Japanese with seven preset voices and adjustable playback speed"
+family = "step-audio"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/pcm"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

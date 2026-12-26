@@ -1,0 +1,33 @@
+# Sources:
+# - https://openrouter.ai/api/v1/models?output_modalities=transcription (listed 2026-12-08
+#   as stepfun/stepaudio-3-asr-max: multilingual speech recognition for Chinese, English,
+#   Japanese, Korean, French and Spanish, including long-form audio; read 2026-12-20)
+# - Limits: OpenRouter reports context and output limits of 0 and StepFun documents no
+#   token limits for this model, so both use the unknown-limit encoding (0).
+# - Sampling: OpenRouter lists no supported parameters for this model, so temperature,
+#   top_p and top_k are all off.
+# - Input formats: StepFun documents mp3 and wav as the StepAudio audio input formats
+#   (see the stepaudio-3-chat header, Chat Completions input_audio).
+schema = 2
+v2_only = true
+type = "transcription"
+name = "StepAudio 3 ASR Max"
+description = "Multilingual speech recognition model for Chinese, English, Japanese, Korean, French and Spanish, including long-form audio"
+family = "step-audio"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = ["audio/mpeg", "audio/wav"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
