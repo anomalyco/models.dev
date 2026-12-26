@@ -1,6 +1,6 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Toggle: reasoning.enabled = true|false on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 
@@ -28,8 +28,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.817625
-cache = { read = 0.2452875 }
+price = 0.98115
+cache = { read = 0.163525 }
 
 [cost.text.output]
-price = 4.088125
+price = 4.90575

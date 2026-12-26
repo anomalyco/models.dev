@@ -1,7 +1,7 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Alias target: moonshotai/kimi-k3 (2026-12-10). https://openrouter.ai/~moonshotai/kimi-latest/providers
+# Alias target: moonshotai/kimi-k3 (2026-12-26). https://openrouter.ai/~moonshotai/kimi-latest/providers
 # Effort: reasoning.effort on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 name = "Kimi Latest"
@@ -31,8 +31,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.237601825
-cache = { read = 0.228935 }
+price = 0.313968
+cache = { read = 0.2976155 }
 
 [cost.text.output]
-price = 20.09624135
+price = 26.000475

@@ -1,6 +1,6 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -17,6 +17,7 @@ cache = { implicit = true }
 
 [limit]
 context = 262_144
+output = 262_144
 
 [api.chat-completions]
 
@@ -27,8 +28,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.17170125
-cache = { read = 0.032705 }
+price = 0.12264375
+cache = { read = 0.02452875 }
 
 [cost.text.output]
-price = 0.555985
+price = 0.4088125

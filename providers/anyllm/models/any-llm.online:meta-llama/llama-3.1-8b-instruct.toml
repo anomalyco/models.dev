@@ -1,5 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "meta/llama-3.1-8b-instruct"
 
@@ -11,7 +11,7 @@ cache = { implicit = true }
 
 [limit]
 context = 131_072
-output = 117_964
+output = 16_384
 
 [api.chat-completions]
 
@@ -22,8 +22,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.0817625
-cache = { read = 0.04088125 }
+price = 0.032705
 
 [cost.text.output]
-price = 0.13082
+price = 0.06541

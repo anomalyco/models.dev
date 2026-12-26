@@ -2,7 +2,7 @@
 # Responses formats for this route: providers/openrouter/models/openai/gpt-5-nano.toml.
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "openai/gpt-5-nano"
 base_model_omit = ["limit.input"]
@@ -20,6 +20,7 @@ cache = { implicit = { min_tokens = 1_024 } }
 
 [limit]
 context = 262_144
+output = 262_144
 
 [api.chat-completions]
 
@@ -32,7 +33,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.0817625
-cache = { read = 0.00817625 }
+cache = { read = 0.0163525 }
 
 [cost.text.output]
 price = 0.6541

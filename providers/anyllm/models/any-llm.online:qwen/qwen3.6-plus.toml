@@ -1,6 +1,6 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Toggle: reasoning.enabled = true|false on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
 
@@ -28,12 +28,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.53145625
-cache = { write = 0.6643203125 }
+cache = { read = 0.053145625, write = 0.6643203125 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
 price = 2.125825
-cache = { write = 2.65728125 }
+cache = { read = 0.2125825, write = 2.65728125 }
 
 [cost.text.output]
 price = 3.1887375

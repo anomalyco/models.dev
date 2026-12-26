@@ -1,6 +1,6 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Toggle: reasoning.enabled = true|false on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 
@@ -13,7 +13,7 @@ cache = { implicit = true }
 
 [limit]
 context = 163_840
-output = 65_536
+output = 147_456
 
 [api.chat-completions]
 
@@ -24,8 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.45787
-cache = { read = 0.045787 }
+price = 0.425165
+cache = { read = 0.2125825 }
 
 [cost.text.output]
-price = 0.686805
+price = 0.621395

@@ -1,5 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "deepseek/deepseek-chat"
 
@@ -10,7 +10,7 @@ top_k = false
 
 [limit]
 context = 163_840
-output = 16_384
+output = 16_000
 
 [api.chat-completions]
 
@@ -21,7 +21,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.52328
+price = 0.42091335
 
 [cost.text.output]
-price = 1.4553725
+price = 1.682181675

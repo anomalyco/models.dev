@@ -1,5 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
 
@@ -16,7 +16,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.32705
+price = 0.163525
 
 [cost.text.output]
-price = 1.471725
+price = 0.7358625

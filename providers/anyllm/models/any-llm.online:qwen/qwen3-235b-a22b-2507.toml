@@ -1,5 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
 base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
 name = "Qwen3 235B A22B Instruct 2507"
@@ -8,6 +8,9 @@ name = "Qwen3 235B A22B Instruct 2507"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 top_k = false
+
+[limit]
+output = 235_929
 
 [api.chat-completions]
 
@@ -18,7 +21,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.1471725
+price = 0.228935
+cache = { read = 0.0817625 }
 
 [cost.text.output]
-price = 0.8993875
+price = 1.3082

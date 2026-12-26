@@ -1,9 +1,9 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Alias target: deepseek/deepseek-v4.1-flash-1017 (2026-12-10). https://openrouter.ai/~deepseek/deepseek-flash-latest/providers
+# Alias target: deepseek/deepseek-v4.1-flash-1214 (2026-12-26). https://openrouter.ai/~deepseek/deepseek-flash-latest/providers
 # Effort: reasoning.effort on Chat Completions.
-# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-26).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek Flash Latest"
 
 [modalities]
@@ -31,7 +31,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.032705
-cache = { read = 0.00163525 }
+cache = { read = 0.0294345 }
 
 [cost.text.output]
-price = 0.32705
+price = 0.163525
