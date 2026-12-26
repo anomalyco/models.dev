@@ -1,0 +1,31 @@
+# Alibaba's Tongyi SpeechTeam introduced SenseVoice and released the Small weights in July 2024.
+# Model card (News, ASR, language identification, emotion recognition, audio events and MP3 examples):
+# https://huggingface.co/FunAudioLLM/SenseVoiceSmall
+# Lab and variants: https://arxiv.org/html/2407.04051v3
+# WAV example: https://github.com/QwenAudio/SenseVoice
+schema = 2
+v2_only = true
+type = "transcription"
+name = "SenseVoice"
+description = "Multilingual speech recognition with language identification, emotion recognition and audio event detection"
+open_weights = true
+release_date = "2024-07"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "SenseVoice-Small (Hugging Face)"
+url = "https://huggingface.co/FunAudioLLM/SenseVoiceSmall"

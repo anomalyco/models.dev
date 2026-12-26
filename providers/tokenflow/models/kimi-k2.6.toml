@@ -1,0 +1,16 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "kimi-k2.6".
+# Chat Completions controls follow providers/moonshotai-cn/models/kimi-k2.6.toml via the TokenFlow relay.
+# Toggle: thinking.type = enabled|disabled
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k2.6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

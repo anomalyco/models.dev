@@ -1,0 +1,12 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "cosyvoice".
+# CN speech synthesis accepts text and returns WAV with the default voice.
+schema = 2
+v2_only = true
+base_model = "alibaba/cosyvoice"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav"]
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }

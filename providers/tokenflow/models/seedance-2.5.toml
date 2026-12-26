@@ -1,0 +1,7 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "seedance-2.5".
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
