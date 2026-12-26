@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-26):
+# - Official release (2026-12-26) and native 1M context / 1M max text output:
+#   https://developer.ant-ling.com/zh-CN/blogs/ling-3.3-flash/
+# - MIT weights, text/image/video input, reasoning and tools:
+#   https://huggingface.co/inclusionAI/Ling-3.3-flash
+# - config.json sets max_position_embeddings to 1,048,576; the announced
+#   1M output is the same window. No separate native input cap is documented.
+#   https://huggingface.co/inclusionAI/Ling-3.3-flash/blob/main/config.json
+# - Sampling: https://huggingface.co/inclusionAI/Ling-3.3-flash/blob/main/generation_config.json
+# - JPEG/PNG: https://developer.ant-ling.com/zh-CN/docs/tutorials/multimodal-understanding/
+#   The self-hosted card also documents video input, but not exact video formats.
+schema = 2
+name = "Ling 3.3 Flash"
+description = "Native multimodal hybrid-linear MoE model with 564B total and 25B active parameters for scientific reasoning, coding, document understanding, and agent workflows"
+family = "ling-flash"
+open_weights = true
+release_date = "2026-12-26"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+type = "model_card"
