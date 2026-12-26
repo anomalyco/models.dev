@@ -90,6 +90,7 @@ import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
 import { trustedrouter } from "./providers/trustedrouter.js";
+import { umansAI, umansAICodingPlan } from "./providers/umans.js";
 import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
@@ -314,6 +315,8 @@ export const providers: {
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
   trustedrouter: SyncProvider<any>;
+  "umans-ai": SyncProvider<any>;
+  "umans-ai-coding-plan": SyncProvider<any>;
   unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
@@ -394,6 +397,8 @@ export const providers: {
   tinfoil,
   togetherai,
   trustedrouter,
+  "umans-ai": umansAI,
+  "umans-ai-coding-plan": umansAICodingPlan,
   unrestricted,
   vercel,
   venice,
@@ -435,7 +440,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "umans-ai", "umans-ai-coding-plan", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
