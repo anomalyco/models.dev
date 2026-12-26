@@ -1,0 +1,6 @@
+name = "I Code Easy"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ICODEEASY_API_KEY"]
+api = "https://api.icodeeasy.ai/v1"
+doc = "https://icodeeasy.ai/en/docs/"
