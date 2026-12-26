@@ -1,0 +1,11 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/minimax-h3 and https://ooroute.com/pricing.md
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3"
+
+[api.videos]
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.0161

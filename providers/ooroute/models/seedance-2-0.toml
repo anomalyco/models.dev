@@ -1,0 +1,23 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/seedance-2-0 and https://ooroute.com/pricing.md
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.0"
+
+[api.videos]
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.0624
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1343
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.3349
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.683
