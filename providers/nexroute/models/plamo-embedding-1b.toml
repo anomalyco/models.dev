@@ -1,7 +1,9 @@
 # Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
-# The host reprices by itself, every three hours: a model that one of the public catalogs it reads
-# (OpenRouter, DeepInfra, fal.ai, Deepgram) lists is led to 2.5x below the cheapest listing and
-# kept between 2x and 3x below it, and a model none of them lists sells at the host's base price.
+# The host reprices by itself, every three hours: a model that at least one other seller lists in
+# the public catalogs it reads (OpenRouter, DeepInfra, fal.ai, Deepgram) is led to 2.5x below the
+# cheapest of those listings and kept between 2x and 3x below it. The host's own supplier is not
+# a competitor: a model only it lists, like every model the catalogs do not list, sells at the
+# host's base price.
 # Its export script rewrites this file from that endpoint, and a pull request brings the change
 # here.
 
