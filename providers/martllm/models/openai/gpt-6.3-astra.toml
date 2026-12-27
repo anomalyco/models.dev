@@ -1,0 +1,15 @@
+# Reasoning: copy of the first-party set in providers/openai/models/gpt-6.3-astra.toml (effort = ["low", "medium", "high", "xhigh", "max"]).
+# Our feed lists supported_parameters including reasoning/reasoning_effort
+# (read 2026-12-27).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+description = "OpenAI GPT-6.3 Astra served through MartLLM's marketplace. Price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.54827
+
+[cost.text.output]
+price = 7.74136
