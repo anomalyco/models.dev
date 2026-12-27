@@ -1,0 +1,24 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/venice-uncensored-role-play, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/venice-uncensored-role-play.toml (limit.output)
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+name = "Venice Role Play Uncensored"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+tools = { supported = true }
+
+[limit]
+input = 128_000
+output = 4_096
+
+[cost.text.input]
+price = 0.5275
+
+[cost.text.output]
+price = 2.11

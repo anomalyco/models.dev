@@ -1,0 +1,29 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/e2ee-deepseek-v4-1-flash-1017-abliterated, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/deepseek-v4-1-flash-1017-uncensored.toml (effort, limit.output)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Abliterated"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+input = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 0.1978125
+cache = { read = 0.00395625, write = 0.1978125 }
+
+[cost.text.output]
+price = 0.79125
+reasoning = 0.79125

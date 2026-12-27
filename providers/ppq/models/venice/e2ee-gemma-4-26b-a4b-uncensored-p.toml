@@ -1,0 +1,28 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/e2ee-gemma-4-26b-a4b-uncensored-p, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/google-gemma-4-26b-a4b-it.toml (limit.output)
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B Uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+tools = { supported = false }
+
+[limit]
+context = 64_000
+input = 64_000
+
+[cost.text.input]
+price = 0.20045
+
+[cost.text.output]
+price = 0.9284

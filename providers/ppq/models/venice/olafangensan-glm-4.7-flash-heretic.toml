@@ -1,0 +1,26 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/olafangensan-glm-4.7-flash-heretic, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/olafangensan-glm-4.7-flash-heretic.toml (effort, limit.output)
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+name = "GLM 4.7 Flash Heretic"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 200_000
+input = 200_000
+output = 24_000
+
+[cost.text.input]
+price = 0.07385
+cache = { read = 0.036925, write = 0.07385 }
+
+[cost.text.output]
+price = 0.422
+reasoning = 0.422

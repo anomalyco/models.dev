@@ -1,0 +1,27 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/obliteratus-kimi-k3-1-pro, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/obliteratus-kimi-k3-1-pro.toml (effort, limit.output)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Obliteratus Kimi K3.1 Pro"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 1.055
+cache = { read = 0.1055, write = 1.055 }
+
+[cost.text.output]
+price = 5.275
+reasoning = 5.275

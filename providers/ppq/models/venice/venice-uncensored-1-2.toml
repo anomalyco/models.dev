@@ -1,0 +1,27 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/venice-uncensored-1-2, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/venice-uncensored-1-2.toml (limit.output)
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+name = "Venice Uncensored 1.2"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+tools = { supported = true }
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 0.211
+
+[cost.text.output]
+price = 0.9495

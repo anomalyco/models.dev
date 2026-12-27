@@ -1,0 +1,29 @@
+# Pricing, context and supported_parameters: GET https://api.ppq.ai/v1/models (venice/glm-5-3-flash-uncensored, fetched 2026-12-27)
+# Fine-tune source: providers/venice/models/glm-5-3-flash-uncensored.toml (effort, limit.output)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[cost.text.input]
+price = 0.0870375
+cache = { read = 0.017407500000000003, write = 0.0870375 }
+
+[cost.text.output]
+price = 0.290125
+reasoning = 0.290125
