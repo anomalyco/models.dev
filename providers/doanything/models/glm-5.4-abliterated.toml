@@ -4,6 +4,8 @@
 # Live 2026-12-24: tool calls work, streamed reasoning arrives in reasoning_content, and Messages reasons but ignores output_config.effort, so it has no caller control.
 # Image input: https://doanything.dev/docs/images
 # Output cap, live 2026-12-27: max_completion_tokens alone is enforced on Chat Completions (cap 40 -> finish_reason length), so max_tokens_field is left out.
+# Messages, live 2026-12-27: thinking.type = "disabled" is also ignored; the reply still has a thinking block.
+# Stream usage, live 2026-12-27: stream_options.include_usage returns a usage chunk.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 name = "GLM 5.4 Abliterated"
