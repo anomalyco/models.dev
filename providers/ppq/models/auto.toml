@@ -1,0 +1,19 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+name = "Auto Model"
+description = "Auto Model on PayPerQ."
+open_weights = false
+release_date = "2025-11-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[limit]
+context = 2_000_000
+input = 2_000_000
+output = 2_000_000

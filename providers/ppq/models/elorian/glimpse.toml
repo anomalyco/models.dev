@@ -1,0 +1,19 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+base_model = "elorian-labs/glimpse-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.633
+cache = { read = 0.0633, write = 0.633 }
+
+[cost.text.output]
+price = 3.165
+reasoning = 3.165

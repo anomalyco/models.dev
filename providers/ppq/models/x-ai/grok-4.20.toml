@@ -1,0 +1,21 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+base_model = "xai/grok-4.20-0309-reasoning"
+name = "Grok 4.20"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+context = 2_000_000
+input = 2_000_000
+
+[cost.text.input]
+price = 1.31875
+cache = { read = 0.211, write = 1.31875 }
+
+[cost.text.output]
+price = 2.6375
+reasoning = 2.6375

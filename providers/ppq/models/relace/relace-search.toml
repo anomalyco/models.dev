@@ -1,0 +1,15 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+base_model = "relace/relace-search"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 256_000
+
+[cost.text.input]
+price = 1.055
+
+[cost.text.output]
+price = 3.165

@@ -1,0 +1,31 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+name = "Ternary Bonsai 2 27B"
+description = "Ternary Bonsai 2 27B on PayPerQ."
+open_weights = false
+release_date = "2026-09-18"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.079125
+cache = { read = 0.0395625, write = 0.079125 }
+
+[cost.text.output]
+price = 0.5275
+reasoning = 0.5275

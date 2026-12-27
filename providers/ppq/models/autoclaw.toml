@@ -1,0 +1,19 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+name = "AutoClaw (for OpenClaw)"
+description = "AutoClaw (for OpenClaw) on PayPerQ."
+open_weights = false
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[limit]
+context = 200_000
+input = 200_000
+output = 200_000

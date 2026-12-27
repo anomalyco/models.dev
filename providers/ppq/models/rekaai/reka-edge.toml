@@ -1,0 +1,15 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+base_model = "rekaai/reka-edge"
+
+[capabilities]
+structured_output = true
+
+[limit]
+input = 16_384
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.1055

@@ -1,0 +1,23 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+name = "Switchyard"
+description = "Switchyard on PayPerQ."
+open_weights = false
+release_date = "2026-09-21"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 1_000_000

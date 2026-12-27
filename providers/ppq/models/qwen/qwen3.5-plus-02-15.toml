@@ -1,0 +1,18 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+schema = 2
+base_model = "alibaba/qwen3.5-plus"
+name = "Qwen3.5 Plus 2026-02-15"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 0.2743
+
+[cost.text.output]
+price = 1.6458
+reasoning = 1.6458
