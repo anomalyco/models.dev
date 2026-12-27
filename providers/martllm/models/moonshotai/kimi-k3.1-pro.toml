@@ -1,20 +1,19 @@
-# PRICE BASIS: what buyers actually paid on MartLLM, averaged over 7 days, USD per 1M tokens:
-# paid_input_usd / paid_output_usd ([0.012351, 0.12399] in, [0.05867, 0.588952] out actually paid over 7 days). Read 2026-12-27 from https://api.martllm.com/v1/models/moonshotai/kimi-k3.1-pro.
-# MartLLM is a marketplace of third-party sellers, so no single number is the bill for every request:
-# the feed says input_usd is "the cheapest offer now ... a guide, not a cap", and each reply's usage
-# carries the cost_usd actually billed. paid_input_usd / paid_output_usd are the 7-day average paid,
-# used here as the closest published figure to what a request costs; paid_range_* shows the spread.
-# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.026749, "output_usd": 0.127056, "paid_input_usd": 0.12399, "paid_output_usd": 0.588952, "paid_range_input_usd": [0.012351, 0.12399], "paid_range_output_usd": [0.05867, 0.588952], "list_input_usd": 2, "list_output_usd": 10}
-# REASONING EFFORT: providers/moonshotai/models/kimi-k3.1-pro.toml.
+# PRICE BASIS: 7-day average actually paid by buyers (paid_input_usd / paid_output_usd), USD per 1M tokens.
+# Read 2026-12-27 from https://api.martllm.com/v1/models/moonshotai/kimi-k3.1-pro. MartLLM is a marketplace of
+# third-party sellers: the feed calls input_usd "the cheapest offer now ... a guide, not a cap",
+# and each reply's usage carries cost_usd, the amount actually billed. Where paid_* exists it is
+# the 7-day average actually paid and is published here; paid_range_* shows the spread.
+# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.028734, "output_usd": 0.136485, "paid_input_usd": 0.12142, "paid_output_usd": 0.576745, "paid_range_input_usd": [0.012852, 0.12142], "paid_range_output_usd": [0.061045, 0.576745], "list_input_usd": 2, "list_output_usd": 10}
+# REASONING EFFORT: Moonshot first-party providers/moonshotai/models/kimi-k3.1-pro.toml.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-description = "Kimi K3.1 Pro on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
+description = "kimi-k3.1-pro on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
-price = 0.12399
+price = 0.12142
 
 [cost.text.output]
-price = 0.588952
+price = 0.576745
