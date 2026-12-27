@@ -10,4 +10,5 @@ api = "https://api.martllm.com/v1"
 # Sync: the feed at https://api.martllm.com/v1/models is public and needs no auth, and each entry
 # carries pricing (input_usd, output_usd, price_basis, paid_*), context_length, max_output_tokens,
 # modalities and supported_parameters, so a sync module can drive these files authoritatively.
-# These four files are a hand-authored snapshot read 2026-12-27; prices move with the routed offer.
+# These four files are a hand-authored snapshot read 2026-12-27; prices move with the routed offer,
+# so they go stale on merge. A sync module is planned as a follow-up PR; absence is not a merge blocker.
