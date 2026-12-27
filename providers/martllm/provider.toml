@@ -1,0 +1,9 @@
+name = "MartLLM"
+env = ["MARTLLM_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Marketplace of third-party model sellers. Each request is billed the price of the
+# offer that served it; prices move, and the live catalogue is public at
+# https://api.martllm.com/v1/models (no auth). Costs below read 2026-12-27.
+doc = "https://martllm.com/docs"
+api = "https://api.martllm.com/v1"
