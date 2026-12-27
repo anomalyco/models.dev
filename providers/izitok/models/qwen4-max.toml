@@ -1,4 +1,4 @@
-# Prices and limits: https://api.izitok.com/v1/models. Reasoning effort is passed to the lab as reasoning_effort, levels as in providers/openrouter for the same model.
+# Prices and limits: https://api.izitok.com/v1/models. Reasoning effort is passed to the lab as reasoning_effort, levels as documented by the lab, see the sources in models/alibaba/qwen4-max.toml.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
