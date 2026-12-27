@@ -2,6 +2,7 @@
 # RUB/MTok: input 25.5, output 79.9, cache read 2.72, cache write 34.
 # Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
 # Toggle: reasoning.enabled = true|false, same field as providers/openrouter/models/qwen/qwen3.8-flash.toml; confirmed by llmgw.ru, not tested live.
+# Budget: reasoning.max_tokens = <tokens>, same field as providers/openrouter/models/qwen/qwen3.8-flash.toml; confirmed by llmgw.ru, not tested live.
 # Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
 # Input: the LLMGW catalog lists text and image only for this model.
 schema = 2
@@ -12,7 +13,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 cache = { implicit = true }
 
