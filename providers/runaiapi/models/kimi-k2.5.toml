@@ -1,6 +1,6 @@
 # Pricing & model page: https://runaiapi.com/models/kimi-k2-5 (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
-# Toggle: thinking.type = enabled|disabled (follows providers/aihubmix/models/kimi-k2.5.toml and providers/openrouter/models/moonshotai/kimi-k2.5.toml).
+# Toggle: reasoning_effort = "none" on /api/v1/chat/completions (follows same-surface relay peer providers/aihubmix/models/kimi-k2.5.toml; OpenRouter peer uses reasoning.enabled = true|false).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 

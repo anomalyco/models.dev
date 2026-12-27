@@ -5,6 +5,11 @@
 # Public pricing feed (no API key required): https://runaiapi.com/pricing.json
 # OpenAPI 3.1 spec: https://runaiapi.com/openapi.json
 # Pricing page: https://runaiapi.com/pricing
+# Hand-authored, no sync module in this initial provider PR: /pricing.json publishes
+# USD rates and endpoints only — it does not publish context/output limits, modalities,
+# reasoning controls, deprecation/lifecycle status, or >100K Haiku tier cache rates
+# (long_context_tier carries input/output only), so a price-only sync cannot authoritatively
+# manage model lifecycle or tier cache overrides without risking clobbering authored fields.
 name = "RunAIAPI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
