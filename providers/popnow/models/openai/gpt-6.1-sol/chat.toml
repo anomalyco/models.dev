@@ -4,6 +4,7 @@
 # Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (verified 2026-12-27) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05).
 # Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, parallel_tool_calls, reasoning_effort, response_format, stop, temperature, tool_choice, tools, top_p).
 # Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
+# Sampling: inherits lab temperature = false, top_p = false, top_k = false on purpose — although PopNow's gateway Parameters list accepts temperature and top_p, the underlying OpenAI GPT 6.1 Sol model does not support sampling controls (per models/openai/gpt-6.1-sol.toml), so those forwarded fields are no-ops.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
