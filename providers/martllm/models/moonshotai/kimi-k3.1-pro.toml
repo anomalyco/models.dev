@@ -1,17 +1,19 @@
-# Reasoning: copy of the Moonshot first-party set for this model
-# (providers/moonshotai/models/kimi-k3.1-pro.toml: effort = ["low", "high", "max"], default max,
-# no off state; "Always thinks: reasoning_effort = low|high|max"). Our feed lists
-# reasoning_effort as a supported parameter (read 2026-12-27).
-# OpenAI-compatible levels are listed here and should be checked against the feed.
+# Unit: USD per 1M tokens (feed field pricing.unit = "1M tokens").
+# MartLLM is a marketplace of third-party sellers: several offers serve each model and a
+# request is billed the offer that served it, so there is no single fixed price. The cost below
+# is paid_input_usd / paid_output_usd (average paid by buyers over 7 days).
+# Raw values read from https://api.martllm.com/v1/models/moonshotai/kimi-k3.1-pro on 2026-12-27:
+#   {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.027249, "output_usd": 0.129431, "paid_input_usd": 0.124401, "paid_output_usd": 0.590905, "paid_range_input_usd": [0.012729, 0.124401], "paid_range_output_usd": [0.060464, 0.590905], "list_input_usd": 2, "list_output_usd": 10}
+# Reasoning: effort list taken from providers/moonshotai/models/kimi-k3.1-pro.toml.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-description = "Kimi multimodal agent model served through MartLLM's marketplace; price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+description = "kimi-k3.1-pro served through MartLLM's marketplace; price is the average paid by buyers, read 2026-12-27."
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
-price = 0.027
+price = 0.124401
 
 [cost.text.output]
-price = 0.12825
+price = 0.590905
