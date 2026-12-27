@@ -9,6 +9,10 @@ base_model = "zhipuai/glm-4.7-flash"
 name = "GLM-4.7-Flash (Free)"
 family = "glm-flash-free"
 
+[modalities]
+input = ["application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 
