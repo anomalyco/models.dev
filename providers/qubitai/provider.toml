@@ -1,0 +1,12 @@
+# QubitAI: OpenAI-compatible relay/gateway (not a model lab), part of the
+# axsync ecosystem. Base URL serves Chat Completions, Responses and
+# Anthropic Messages. Sign in with a Sync account at
+# https://axsync.dev/#/app/qubitai (Qubit AI app) to create an API key.
+# Docs: https://axsync.dev/#/docs/qubitai (accessed 2026-12-27).
+# Live catalog: GET https://ai.axsync.dev/v1/models
+name = "QubitAI"
+env = ["QUBITAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://ai.axsync.dev/v1"
+doc = "https://axsync.dev/#/docs/qubitai"
