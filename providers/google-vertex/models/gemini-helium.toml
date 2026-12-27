@@ -30,6 +30,9 @@
 # Token-only multipliers (object factor, so cost.web_search is unscaled): Priority PayGo
 # (https://cloud.google.com/vertex-ai/generative-ai/docs/priority-paygo); batch inference
 # (https://cloud.google.com/model-garden/pricing); non-global region costs 10% more.
+# Tool retrieval (tools.search): supported on the Interactions API (v1beta1, not generateContent) for "Gemini models
+# starting with gemini-4-argon" per https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/tool-retrieval
+# (accessed 2026-12-27).
 # APIs: generateContent and Interactions (https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api).
 # tools.strict/choice: function_calling_config modes AUTO, ANY, NONE and VALIDATED ("ensures function schema adherence",
 # which strict tools map to); ANY with allowed_function_names forces a tool:
@@ -57,7 +60,7 @@ batch = true
 [api.interactions]
 base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/interactions" }
-capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+capabilities = { system_updates = true, tools = { search = true, updates = ["add", "remove", "replace"] } }
 
 [cost.text.input]
 price = 1.5
