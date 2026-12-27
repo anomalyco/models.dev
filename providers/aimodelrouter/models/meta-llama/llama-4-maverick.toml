@@ -1,0 +1,20 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27): max_output_tokens = 32,768.
+schema = 2
+base_model = "meta/llama-4-maverick-17b-instruct"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.22
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.85

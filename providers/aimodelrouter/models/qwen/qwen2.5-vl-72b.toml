@@ -1,0 +1,19 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27): context_length = 128,000, max_output_tokens = 16,384.
+schema = 2
+base_model = "alibaba/qwen2-5-vl-72b-instruct"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+
+[limit]
+context = 128_000
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 1.2

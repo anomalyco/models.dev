@@ -1,0 +1,20 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27).
+# Reasoning: always-on reasoning model with no caller effort or toggle control; returns `reasoning_content` on POST /v1/chat/completions.
+schema = 2
+base_model = "deepseek/deepseek-r1"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.55
+cache = { read = 0.14 }
+
+[cost.text.output]
+price = 2.19

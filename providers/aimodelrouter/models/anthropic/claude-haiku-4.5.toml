@@ -1,0 +1,27 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27): max_output_tokens = 16,000.
+# Chat Completions (/v1/chat/completions): Effort: reasoning_effort = low|medium|high.
+# Anthropic Messages (/v1/messages): Toggle: thinking.type = "enabled"|"disabled"; Budget: integer thinking.budget_tokens >= 1024.
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
+
+[limit]
+output = 16_000
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true, budget = { min = 1_024 } } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1, write = { "5m" = 1.25, "1h" = 2 } }
+
+[cost.text.output]
+price = 5

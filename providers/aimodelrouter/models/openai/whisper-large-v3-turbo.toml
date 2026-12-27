@@ -1,0 +1,12 @@
+# Pricing & endpoint verified from https://api.aimodelrouter.ai/v1/models and https://aimodelrouter.ai/openapi.json (2026-12-27).
+# API: POST https://api.aimodelrouter.ai/v1/audio/transcriptions ($0.0024/minute = $0.00004/second, 10-second minimum billable floor).
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3-turbo"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0024
