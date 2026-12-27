@@ -1,0 +1,19 @@
+# Prices and limits: https://api.izitok.com/v1/models. Reasoning effort is passed to the lab as reasoning_effort, levels as in providers/openrouter for the same model.
+schema = 2
+base_model = "google/gemini-helium"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.0525 }
+
+[cost.text.output]
+price = 5.25

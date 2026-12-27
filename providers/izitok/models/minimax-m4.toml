@@ -1,0 +1,19 @@
+# Prices and limits: https://api.izitok.com/v1/models. Reasoning effort is passed to the lab as reasoning_effort, levels as in providers/openrouter for the same model.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 2.17
