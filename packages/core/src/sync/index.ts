@@ -50,6 +50,7 @@ import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
+import { gptSucks } from "./providers/gpt-sucks.js";
 import { groq } from "./providers/groq.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
@@ -271,6 +272,7 @@ export const providers: {
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
   google: SyncProvider<any>;
+  "gpt-sucks": SyncProvider<any>;
   groq: SyncProvider<any>;
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
@@ -351,6 +353,7 @@ export const providers: {
   friendli,
   "github-copilot": githubCopilot,
   google,
+  "gpt-sucks": gptSucks,
   groq,
   hyper,
   "hostinger-router": hostingerRouter,
@@ -412,6 +415,7 @@ export const groups = {
     "crossmodel",
     "edenai",
     "empiriolabs",
+    "gpt-sucks",
     "hostinger-router",
     "huggingface",
     "inceptron",

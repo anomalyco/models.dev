@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4 Abliterated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.1872 }
+
+[cost.text.output]
+price = 2.4

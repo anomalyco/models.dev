@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+name = "Shisa V2.1 Llama 3.3 70B"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 32_768
+input = 32_768
+output = 4_096
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 0.6

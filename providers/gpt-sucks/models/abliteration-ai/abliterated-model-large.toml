@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "Abliterated Model Large"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+input = 1_000_000
+output = 999_990
+
+[cost.text.input]
+price = 3.6
+cache = { read = 0.36 }
+
+[cost.text.output]
+price = 6

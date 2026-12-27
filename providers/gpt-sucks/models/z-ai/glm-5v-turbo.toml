@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-5v-turbo"
+name = "GLM 5V Turbo"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 202_800
+input = 202_800
+
+[cost.text.input]
+price = 1.44
+cache = { read = 0.288 }
+
+[cost.text.output]
+price = 4.8

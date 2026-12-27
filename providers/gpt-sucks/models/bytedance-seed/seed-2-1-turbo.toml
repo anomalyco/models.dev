@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "bytedance-seed/seed-2.1-turbo"
+name = "ByteDance Seed 2.1 Turbo"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+output = 235_929
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.6 }
+
+[cost.text.output]
+price = 3

@@ -1,0 +1,16 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "openai/gpt-4o-2024-11-20"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 3
+cache = { read = 1.5 }
+
+[cost.text.output]
+price = 12

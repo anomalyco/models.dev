@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "xai/grok-4.3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 1_000_000
+output = 900_000
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 3

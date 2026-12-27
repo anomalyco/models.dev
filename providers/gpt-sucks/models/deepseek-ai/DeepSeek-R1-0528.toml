@@ -1,0 +1,17 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 163_840
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.42 }
+
+[cost.text.output]
+price = 2.58

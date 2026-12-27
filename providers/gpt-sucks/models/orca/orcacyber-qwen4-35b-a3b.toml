@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "OrcaCyber Qwen4 35B A3B"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_064
+input = 1_048_064
+output = 65_536
+
+[cost.text.input]
+price = 0.216
+cache = { read = 0.0108 }
+
+[cost.text.output]
+price = 1.296

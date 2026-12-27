@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B Chimera X Heretic"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.144
+cache = { read = 0.072 }
+
+[cost.text.output]
+price = 0.456

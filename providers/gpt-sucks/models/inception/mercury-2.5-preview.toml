@@ -1,0 +1,17 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "inception/mercury-2.5-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 260_000
+
+[cost.text.input]
+price = 0.048
+cache = { read = 0.0048 }
+
+[cost.text.output]
+price = 0.18

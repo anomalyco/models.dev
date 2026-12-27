@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "elorian-labs/glimpse-1.0"
+name = "Elorian Glimpse"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.756
+cache = { read = 0.0756 }
+
+[cost.text.output]
+price = 3.78

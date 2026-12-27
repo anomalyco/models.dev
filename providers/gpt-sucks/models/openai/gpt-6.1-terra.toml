@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+name = "GPT 6.1 Terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.06, write = 1.5 }
+
+[cost.text.output]
+price = 6

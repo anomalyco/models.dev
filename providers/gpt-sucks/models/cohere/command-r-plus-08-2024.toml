@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "cohere/command-r-plus-08-2024"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 128_000
+output = 4_096
+
+[cost.text.input]
+price = 3.4272
+cache = { read = 1.7136 }
+
+[cost.text.output]
+price = 17.0952

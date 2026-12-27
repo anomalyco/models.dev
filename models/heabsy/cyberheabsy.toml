@@ -1,0 +1,23 @@
+# https://heabsy.com/models
+# Additional catalog data from providers/nano-gpt/models/heabsy/cyberheabsy.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "CyberHeabsy"
+description = "Text model from Heabsy with reasoning and function calling."
+release_date = "2026-09-27"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1048576
+output = 65536

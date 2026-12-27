@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+name = "EVA-LLaMA-3.33-70B-v0.1"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 32_768
+input = 32_768
+output = 16_384
+
+[cost.text.input]
+price = 2.4072
+cache = { read = 1.2036 }
+
+[cost.text.output]
+price = 2.4072

@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "meta/muse-spark-1.1"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 65_536
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 5.1

@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "deepseek/deepseek-v3.2-exp"
+name = "DeepSeek V3.2 Exp"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+input = 163_840
+output = 65_536
+
+[cost.text.input]
+price = 0.336
+cache = { read = 0.336 }
+
+[cost.text.output]
+price = 0.504

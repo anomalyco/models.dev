@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B Synthia"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.72

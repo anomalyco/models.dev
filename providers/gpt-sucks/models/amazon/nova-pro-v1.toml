@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "amazon/nova-pro-v1"
+name = "Amazon Nova Pro 1.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 300_000
+output = 32_000
+
+[cost.text.input]
+price = 0.9588
+cache = { read = 0.4794 }
+
+[cost.text.output]
+price = 3.8352

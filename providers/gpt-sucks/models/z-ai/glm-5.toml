@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-5"
+name = "GLM 5"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 200_000
+input = 200_000
+output = 128_000
+
+[cost.text.input]
+price = 1.032
+cache = { read = 0.204 }
+
+[cost.text.output]
+price = 3.288

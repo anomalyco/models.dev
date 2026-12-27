@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "mistral/mistral-nemo"
+name = "Mag Mell R1"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 16_384
+input = 16_384
+output = 8_192
+
+[cost.text.input]
+price = 0.5916
+cache = { read = 0.2958 }
+
+[cost.text.output]
+price = 0.5916

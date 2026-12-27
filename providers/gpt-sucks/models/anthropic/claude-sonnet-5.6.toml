@@ -1,0 +1,21 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12, write = 3 }
+
+[cost.text.output]
+price = 12

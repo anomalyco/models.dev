@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "rekaai/reka-edge"
+name = "Reka Edge 2603"
+
+[modalities]
+input = ["image", "text"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+input = 16_384
+output = 16_384
+
+[cost.text.input]
+price = 0.126
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0.126

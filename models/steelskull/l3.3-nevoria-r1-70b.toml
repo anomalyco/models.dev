@@ -1,0 +1,29 @@
+# https://huggingface.co/Steelskull/L3.3-Nevoria-R1-70b
+# Additional catalog data from providers/nano-gpt/models/Steelskull/L3.3-Nevoria-R1-70b.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# First revision containing model weights: https://huggingface.co/Steelskull/L3.3-Nevoria-R1-70b/tree/578c181a6a69b6f583576f475837a07130e3c231
+schema = 2
+v2_only = true
+name = "Steelskull Nevoria R1 70b"
+description = "Steelskull’s 70B merge of Llama-family and distilled reasoning models."
+release_date = "2025-01-23"
+open_weights = true
+family = "llama"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32768
+output = 16384
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Steelskull/L3.3-Nevoria-R1-70b"

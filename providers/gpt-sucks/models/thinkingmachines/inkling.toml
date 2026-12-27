@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "thinkingmachines/inkling"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 1_048_000
+input = 1_048_000
+output = 32_768
+
+[cost.text.input]
+price = 1.62
+cache = { read = 0.36 }
+
+[cost.text.output]
+price = 6.6

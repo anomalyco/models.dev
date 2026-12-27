@@ -1,0 +1,28 @@
+# https://huggingface.co/anthracite-org/magnum-v2-72b
+# Additional catalog data from providers/nano-gpt/models/anthracite-org/magnum-v2-72b.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# First revision containing model weights: https://huggingface.co/anthracite-org/magnum-v2-72b/tree/254b8ff1098b3cdccf020c465e7f06c0acdec3ca
+schema = 2
+v2_only = true
+name = "Magnum V2 72B"
+description = "Anthracite’s second Magnum 72B release, based on Qwen2 72B Instruct."
+release_date = "2024-08-18"
+open_weights = true
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 16384
+output = 8192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/anthracite-org/magnum-v2-72b"

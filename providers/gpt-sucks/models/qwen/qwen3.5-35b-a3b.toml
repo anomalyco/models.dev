@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3.5-35b-a3b"
+name = "Qwen3.5 35B A3B"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 260_096
+input = 260_096
+
+[cost.text.input]
+price = 0.168
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1.2

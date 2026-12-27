@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3.8-flash-next"
+name = "OrcaCyber Qwen3.8 Flash Next"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 261_632
+input = 261_632
+
+[cost.text.input]
+price = 0.96
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 1.92

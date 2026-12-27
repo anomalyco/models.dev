@@ -1,0 +1,23 @@
+# https://routerhub.si/models/qwen4-abliterated
+# Additional catalog data from providers/nano-gpt/models/routerhub/qwen4-abliterated.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Qwen4 Abliterated (RouterHub)"
+description = "RouterHub’s Qwen4 variant with a long context window and reasoning support."
+release_date = "2026-12-07"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1000000
+output = 128000

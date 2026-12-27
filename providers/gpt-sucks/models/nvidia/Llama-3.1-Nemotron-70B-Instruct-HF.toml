@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "nvidia/llama-3.1-nemotron-70b-instruct"
+name = "Nvidia Nemotron 70b"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 16_384
+input = 16_384
+
+[cost.text.input]
+price = 0.4284
+cache = { read = 0.2142 }
+
+[cost.text.output]
+price = 0.4896

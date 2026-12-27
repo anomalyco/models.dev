@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "baidu/ernie-5.5-flash-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+context = 1_024_000
+input = 1_024_000
+output = 1_024_000
+
+[cost.text.input]
+price = 0.384
+cache = { read = 0.0384 }
+
+[cost.text.output]
+price = 1.56

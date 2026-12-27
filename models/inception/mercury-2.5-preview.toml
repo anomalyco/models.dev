@@ -1,0 +1,24 @@
+# https://docs.inceptionlabs.ai/
+# Additional catalog data from providers/nano-gpt/models/inception/mercury-2.5-preview.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Mercury 2.5 Preview"
+description = "Preview release of Inception’s Mercury 2.5 diffusion language model."
+release_date = "2026-09-01"
+open_weights = false
+family = "mercury"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 260000
+output = 50000

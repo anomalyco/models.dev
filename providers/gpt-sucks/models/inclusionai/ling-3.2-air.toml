@@ -1,0 +1,21 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "inclusionai/ling-3.2-air"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.633
+cache = { read = 0.0633 }
+
+[cost.text.output]
+price = 1.266

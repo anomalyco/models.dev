@@ -1,0 +1,23 @@
+# https://docs.meganova.ai/inference-models/text-generation
+# Additional catalog data from providers/nano-gpt/models/meganova-ai/manta-mini-1.0.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Manta Mini 1.0"
+description = "Manta Mini 1.0 is a MegaNova text model with a 8192-token context window."
+release_date = "2025-09-20"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 8192
+output = 8192

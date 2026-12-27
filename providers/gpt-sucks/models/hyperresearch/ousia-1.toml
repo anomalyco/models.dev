@@ -1,0 +1,16 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "hyperresearch/ousia-1"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 2.4
+cache = { read = 2.4 }
+
+[cost.text.output]
+price = 12

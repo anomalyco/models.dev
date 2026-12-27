@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3-8b"
+name = "Qwen 3 8B"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 41_000
+input = 41_000
+
+[cost.text.input]
+price = 0.564
+cache = { read = 0.282 }
+
+[cost.text.output]
+price = 0.564

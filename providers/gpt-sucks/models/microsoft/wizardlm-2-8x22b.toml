@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "microsoft/wizardlm-2-8x22b"
+name = "WizardLM-2 8x22B"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 65_536
+output = 8_192
+
+[cost.text.input]
+price = 0.5916
+cache = { read = 0.2958 }
+
+[cost.text.output]
+price = 0.5916

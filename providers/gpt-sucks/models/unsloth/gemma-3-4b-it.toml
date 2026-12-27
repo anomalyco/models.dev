@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "google/gemma-3-4b-it"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 128_000
+input = 128_000
+output = 8_192
+
+[cost.text.input]
+price = 0.24072
+cache = { read = 0.12036 }
+
+[cost.text.output]
+price = 0.24072

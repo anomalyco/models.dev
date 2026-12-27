@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "inclusionai/lingsante-3.1-air-vl"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 131_072
+input = 131_072
+
+[cost.text.input]
+price = 0.144
+cache = { read = 0.0288 }
+
+[cost.text.output]
+price = 0.432

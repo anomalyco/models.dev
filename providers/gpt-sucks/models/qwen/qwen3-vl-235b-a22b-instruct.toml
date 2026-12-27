@@ -1,0 +1,16 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 131_072
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 2.28

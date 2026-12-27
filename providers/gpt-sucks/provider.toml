@@ -1,0 +1,6 @@
+name = "GPT SUCKS"
+env = ["GPT_SUCKS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://gpt.sucks/v1/openai"
+doc = "https://gpt.sucks/api.md"
