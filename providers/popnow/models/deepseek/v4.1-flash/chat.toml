@@ -1,0 +1,16 @@
+# Effort: reasoning_effort = none|low|high
+# Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (inputSchema.properties.reasoning_effort.enum = ["none", "low", "high"]).
+# Pricing refreshed 2026-12-27 from https://popnow.ai/docs/chat (context 1M, max output 384K matching lab).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.56

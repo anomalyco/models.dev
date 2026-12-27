@@ -1,0 +1,19 @@
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (inputSchema.properties.reasoning_effort.enum = ["none", "low", "medium", "high", "xhigh", "max"]).
+# Pricing refreshed 2026-12-27 from https://popnow.ai/docs/chat.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.7
+cache = { read = 0.17, write = 2.125 }
+
+[cost.text.output]
+price = 8.5

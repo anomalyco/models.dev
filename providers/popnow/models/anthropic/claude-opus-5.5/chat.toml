@@ -1,0 +1,19 @@
+# Effort: reasoning_effort = low|medium|high
+# Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (inputSchema.properties.reasoning_effort.enum = ["low", "medium", "high"]) and live POST https://api.popnow.ai/v1/chat/completions (xhigh and max return 200 with header x-popnow-adjusted-params: reasoning_effort=high; bogus returns 400).
+# Pricing refreshed 2026-12-27 from https://popnow.ai/docs/chat.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 3.4
+cache = { read = 0.17, write = 4.25 }
+
+[cost.text.output]
+price = 17
