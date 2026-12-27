@@ -1,10 +1,18 @@
 # Standard USD prices: https://apione.ai/en/models/claude-haiku-5-5
 # Actual rates depend on the API key group: https://apione.ai/docs/account/pricing-groups
+# Modalities: APIONE's published model card lists Text and Image input, Text output: https://apione.ai/en/models/claude-haiku-5-5 (checked 2026-12-27).
+# PDF is not listed in APIONE's advertised modalities; PDF request acceptance has not been tested.
+# Reasoning: native Messages controls and comparable Messages relays, per AGENTS.md; APIONE documents the Anthropic-compatible endpoint: https://apione.ai/docs/en/api/anthropic.
+# Toggle: thinking.type = adaptive|disabled (disabled only at low, medium or high effort).
+# Effort: output_config.effort = low|medium|high|xhigh|max; default medium.
+# Native Messages reference: https://platform.claude.com/docs/en/build-with-claude/effort; same-protocol relays: providers/kunavo/models/claude-haiku-5-5.toml and providers/opencode/models/claude-haiku-5-5.toml.
+# APIONE route-specific reasoning parameters have not been independently tested with an authenticated key.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
