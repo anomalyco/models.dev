@@ -1,0 +1,25 @@
+# Sources (accessed 2026-12-27):
+# - Guide: https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart
+# - Pricing: https://platform.kimi.ai/docs/pricing/chat ($0.30/MTok input, $1.20/MTok output, $0.006/MTok cached input, $0.30/MTok 5m cache write, $0.60/MTok 1h cache write; Batch API lists only kimi-k3.1-pro and kimi-k3)
+# - Parameters: https://platform.kimi.ai/docs/api/models-overview (1M context; reasoning_effort = "low" | "medium" | "high" | "xhigh" | "max", default "max"; always thinks)
+# - Chat API: https://platform.kimi.ai/docs/api/chat (reasoning_content, stream_options.include_usage, prompt_cache_key, prompt_cache_options.ttl = "5m" | "1h")
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = { "5m" = 0.3, "1h" = 0.6 } }
+
+[cost.text.output]
+price = 1.2
