@@ -6,8 +6,10 @@
 # host's base price.
 # Its export script rewrites this file from that endpoint, and a pull request brings the change
 # here.
-# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
-# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
+# Reasoning is always on: the gateway removes a top-level `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), and the route reads neither `chat_template_kwargs.enable_thinking`
+# nor `chat_template_kwargs.reasoning_effort` — a value outside any list passes and the answers
+# do not differ (checked live on 2026-12-27). The caller has no control over it.
 
 schema = 2
 base_model = "openai/gpt-oss-20b"
