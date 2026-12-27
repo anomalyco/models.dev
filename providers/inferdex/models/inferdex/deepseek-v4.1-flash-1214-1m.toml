@@ -1,0 +1,19 @@
+# Source: GET https://inferdex.dev/v1/models (accessed 2026-12-27): pricing (USD per 1M tokens) and 1M context / 65K output limits.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 1M"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 1_000_000
+output = 65_536
+
+[cost.text.input]
+price = 0.00075
+cache = { read = 0.000015 }
+
+[cost.text.output]
+price = 0.003
