@@ -1,5 +1,6 @@
 # Effort: reasoning_effort = none|low|high
 # Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (enum = ["none", "low", "high"]) and live POST https://api.popnow.ai/v1/chat/completions (none used 0 reasoning tokens vs 193 with low and 204 with high; max returned 200 with header x-popnow-adjusted-params: reasoning_effort=high).
+# Cache: implicit = true (https://popnow.ai/docs/chat bills cached input tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
 # Host max output cap (66K / 65,536 tokens) and pricing refreshed 2026-12-27 from https://popnow.ai/docs/chat.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash"
@@ -10,6 +11,7 @@ output = 65_536
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.14

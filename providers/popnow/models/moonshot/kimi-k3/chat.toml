@@ -1,5 +1,6 @@
 # Effort: reasoning_effort = low|high|max
-# Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (refreshed 2026-12-27) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05).
+# Cache: implicit = true (https://popnow.ai/docs/chat bills cached input tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
+# Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (refreshed 2026-12-27; context 1M, max output 1M matching lab) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05; text and image/* input parts only, no video).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -10,6 +11,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 3
