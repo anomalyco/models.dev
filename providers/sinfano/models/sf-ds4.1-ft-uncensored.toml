@@ -1,0 +1,33 @@
+# Price, context, output and cache price: https://sinfano.com/models/sf-ds4.1-ft-uncensored (2026-12-26)
+# Text only: image inputs are rejected.
+# Reasoning is returned in reasoning_content; reasoning_effort is not forwarded, so no control is listed.
+# top_k is not forwarded by the API.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek 4.1 Flash Fast Uncensored"
+description = "Uncensored variant of DeepSeek 4.1 Flash, low-latency serving, served by Sinfano."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 1.35

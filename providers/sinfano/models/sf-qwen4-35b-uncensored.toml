@@ -1,0 +1,32 @@
+# Price, context, output and cache price: https://sinfano.com/models/sf-qwen4-35b-uncensored (2026-12-26)
+# Text only: image inputs are rejected.
+# Reasoning is returned in reasoning_content; reasoning_effort is not forwarded, so no control is listed.
+# top_k is not forwarded by the API.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Uncensored"
+description = "Uncensored variant of Qwen4 35B served by Sinfano."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.0225 }
+
+[cost.text.output]
+price = 0.48

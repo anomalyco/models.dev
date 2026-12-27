@@ -1,0 +1,33 @@
+# Price, context, output and cache price: https://sinfano.com/models/sf-glm5.3-uncensored (2026-12-26)
+# Text only: image inputs are rejected.
+# Reasoning is returned in reasoning_content; reasoning_effort is not forwarded, so no control is listed.
+# top_k is not forwarded by the API.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "Uncensored variant of GLM 5.3 served by Sinfano."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.45 }
+
+[cost.text.output]
+price = 6
