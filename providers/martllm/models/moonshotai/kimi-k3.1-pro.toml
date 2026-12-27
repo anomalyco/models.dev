@@ -1,9 +1,16 @@
+# Reasoning: GET https://api.martllm.com/v1/models/moonshotai/kimi-k3.1-pro lists
+# "reasoning" and "reasoning_effort" in supported_parameters (read 2026-12-27);
+# the accepted effort values are not documented by MartLLM, so the three standard
+# OpenAI-compatible levels are listed here and should be checked against the feed.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 description = "Kimi multimodal agent model served through MartLLM's marketplace; price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
 
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
 [cost.text.input]
-price = 0.02725
+price = 0.027
 
 [cost.text.output]
-price = 0.129438
+price = 0.12825
