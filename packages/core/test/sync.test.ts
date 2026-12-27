@@ -5385,6 +5385,12 @@ test("overrides OpenRouter reasoning metadata that the upstream API rejects or o
     reasoning: { mandatory: true },
   }), { reasoning: true, reasoning_options: [{ type: "budget_tokens", min: 128, max: 32_768 }] });
   expect(gemini.reasoning_options).toEqual([{ type: "budget_tokens", min: 128, max: 32_768 }]);
+
+  const cohere = buildOpenRouterModel(openRouterModel({
+    id: "cohere/command-a-plus",
+    reasoning: { mandatory: false },
+  }), { reasoning: true, reasoning_options: [{ type: "toggle" }] });
+  expect(cohere.reasoning_options).toEqual([]);
 });
 
 test("clears stale OpenRouter reasoning options when API reports mandatory reasoning with no controls", () => {
@@ -9089,8 +9095,16 @@ test("prices OpenRouter media models in each type's cost unit", () => {
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
   });
-  // Embeddings: per token, with image and audio input prices when set.
+  // Embeddings: per token, with image (or image_token fallback) and audio input prices when set.
   expect(cost("embedding", { prompt: "0.0000002", completion: "0", image: "0.00000045", audio: "0" })).toEqual({
+    text: { input: { price: 0.2 } },
+    image: { input: { price: 0.45 } },
+  });
+  expect(cost("embedding", { prompt: "0.00000012", completion: "0", image_token: "0.0000004" })).toEqual({
+    text: { input: { price: 0.12 } },
+    image: { input: { price: 0.4 } },
+  });
+  expect(cost("embedding", { prompt: "0.0000002", completion: "0", image: "0.00000045", image_token: "0.0000004" })).toEqual({
     text: { input: { price: 0.2 } },
     image: { input: { price: 0.45 } },
   });
