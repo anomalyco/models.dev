@@ -1,0 +1,9 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+description = "Kimi multimodal agent model served through MartLLM's marketplace; price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+
+[cost.text.input]
+price = 0.02725
+
+[cost.text.output]
+price = 0.129438
