@@ -1,0 +1,34 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27); standalone -latest alias, no base_model (see nano-gpt -latest files).
+# Cache: implicit (PPQ publishes cache prices, no TTL docs).
+schema = 2
+name = "GPT Mini Latest"
+description = "Strong small GPT for coding subagents, quick tool use, and high-volume work"
+family = "gpt-mini"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 400_000
+input = 400_000
+output = 128_000
+
+[cost.text.input]
+price = 0.79125
+cache = { read = 0.079125, write = 0.79125 }
+
+[cost.text.output]
+price = 4.7475
+reasoning = 4.7475

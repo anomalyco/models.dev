@@ -1,0 +1,26 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27); standalone -latest alias, no base_model (see nano-gpt -latest files).
+# Cache: implicit (PPQ publishes cache prices, no TTL docs).
+schema = 2
+name = "Pareto Latest"
+description = "Blended multimodal model that runs multiple language models in parallel and returns a synthesized answer"
+family = "pareto"
+open_weights = false
+release_date = "2026-10-13"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+input = 262_144
+output = 131_072

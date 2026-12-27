@@ -18,6 +18,7 @@ top_k = false
 
 [limit]
 context = 1_050_000
+input = 1_050_000
 output = 128_000
 
 [cost.text.input]

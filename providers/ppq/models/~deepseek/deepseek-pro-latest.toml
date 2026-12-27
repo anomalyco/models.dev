@@ -1,0 +1,34 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27); standalone -latest alias, no base_model (see nano-gpt -latest files).
+# Cache: implicit (PPQ publishes cache prices, no TTL docs).
+schema = 2
+name = "DeepSeek Pro Latest"
+description = "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes"
+family = "deepseek-pro"
+open_weights = true
+release_date = "2026-09-14"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 384_000
+
+[cost.text.input]
+price = 1.3926
+cache = { read = 0.04642, write = 1.3926 }
+
+[cost.text.output]
+price = 4.1778
+reasoning = 4.1778

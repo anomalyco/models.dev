@@ -1,0 +1,34 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27); standalone -latest alias, no base_model (see nano-gpt -latest files).
+# Cache: implicit (PPQ publishes cache prices, no TTL docs).
+schema = 2
+name = "Gemini Carbon Latest"
+description = "Google's most capable reasoning model for complex software engineering, deep math and science, high factual accuracy, and long-horizon autonomous agents"
+family = "gemini"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm", "application/pdf", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "text", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 4.22
+cache = { read = 0.211, write = 4.22 }
+
+[cost.text.output]
+price = 21.1
+reasoning = 21.1

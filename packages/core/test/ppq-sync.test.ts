@@ -36,11 +36,26 @@ test("PPQ sampling flags come from supported_parameters", () => {
   expect(translated.model.cost).toMatchObject({ input: 2.11, output: 10.55, cache_read: 0.211, cache_write: 2.11 });
 });
 
-test("PPQ skips unmapped IDs and reports them as missing", () => {
+test("PPQ builds standalone models when no lab file resolves", () => {
+  const model = ppq.parseModels({ data: [row("~anthropic/claude-fable-latest", { created_at: 1781029944000 })] })[0]!;
+  const context = { existing: () => undefined, authored: () => undefined };
+  const translated = ppq.translateModel(model, context)!;
+  expect(translated).toMatchObject({
+    model: {
+      name: "~anthropic/claude-fable-latest",
+      release_date: "2026-06-09",
+      open_weights: false,
+      limit: { context: 1_000_000, input: 1_000_000, output: 1_000_000 },
+    },
+  });
+  expect(translated.model).not.toHaveProperty("base_model");
+  expect(translated.v2Set).toMatchObject({ "capabilities.top_p": false, "capabilities.top_k": false });
+});
+
+test("PPQ skips unmapped IDs without a created_at", () => {
   const model = ppq.parseModels({ data: [row("newlab/unknown-chat")] })[0]!;
   const context = { existing: () => undefined, authored: () => undefined };
   expect(ppq.translateModel(model, context)).toBeUndefined();
-  expect(ppq.missingModelID?.(model)).toBe("newlab/unknown-chat");
 });
 
 test("PPQ fetches PPQ_MODELS_URL when set", async () => {

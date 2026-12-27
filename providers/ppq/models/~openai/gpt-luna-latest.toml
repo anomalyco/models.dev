@@ -1,0 +1,34 @@
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27); standalone -latest alias, no base_model (see nano-gpt -latest files).
+# Cache: implicit (PPQ publishes cache prices, no TTL docs).
+schema = 2
+name = "GPT Luna Latest"
+description = "OpenAI's most efficient model for focused, high-volume tasks"
+family = "gpt-luna"
+open_weights = false
+release_date = "2026-09-11"
+
+[modalities]
+input = ["application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_050_000
+input = 1_050_000
+output = 128_000
+
+[cost.text.input]
+price = 0.1055
+cache = { read = 0.01055, write = 0.131875 }
+
+[cost.text.output]
+price = 0.5275
+reasoning = 0.5275
