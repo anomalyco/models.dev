@@ -3,7 +3,7 @@
 # Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (verified 2026-12-27; context 1M, max output 66K matching lab) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05).
 # Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, parallel_tool_calls, reasoning_effort, response_format, stop, temperature, tool_choice, tools, top_p).
 # Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
-# Sampling: inherits lab temperature = false, top_p = false, top_k = false on purpose — although PopNow's gateway Parameters list accepts temperature and top_p, the underlying Google Gemini 4 Argon model ignores sampling controls (per models/google/gemini-4-argon.toml), so those forwarded fields are no-ops.
+# Sampling: temperature = true, top_p = true (declared in PopNow Parameters list at https://popnow.ai/docs/chat, aligning with first-party Google and peer relays; top_k stays inherited false as undeclared).
 schema = 2
 base_model = "google/gemini-4-argon"
 
@@ -15,6 +15,8 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+temperature = true
+top_p = true
 
 [cost.text.input]
 price = 4
