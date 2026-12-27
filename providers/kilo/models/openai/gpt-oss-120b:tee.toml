@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-oss-120b"
+name = "OpenAI: gpt-oss-120b (TEE)"
+description = "gpt-oss-120b is an open-weight, 117B-parameter Mixture-of-Experts (MoE) language model from OpenAI designed for high-reasoning, agentic, and general-purpose production use cases. It activates 5.1B parameters per forward pass and is optimized..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.0315 }
+
+[cost.text.output]
+price = 0.36
