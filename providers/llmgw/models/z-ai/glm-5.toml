@@ -1,0 +1,23 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 170, output 544, cache read 34.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Toggle: reasoning.enabled = true|false, same field as providers/openrouter/models/z-ai/glm-5.toml; confirmed by llmgw.ru, not tested live.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# limit.context: 204_800 in the LLMGW catalog (context_tokens); the lab entry lists 202_752.
+schema = 2
+base_model = "zhipuai/glm-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 204_800
+
+[cost.text.input]
+price = 2.0756
+cache = { read = 0.4151 }
+
+[cost.text.output]
+price = 6.6419
