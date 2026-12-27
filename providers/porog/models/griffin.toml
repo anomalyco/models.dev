@@ -2,6 +2,12 @@
 # POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
 # USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
 # Effort: reasoning_effort = none|low|medium|high
+# Checked 2026-12-27 against providers.porog.models.griffin.capabilities.reasoning.effort
+# in the POROG profile above. The Uncensored variant forwards medium unchanged. An unlisted max falls back to default.
+# Matching variant in the public catalog https://nano-gpt.com/api/v1/models?detailed=true
+# id=deepseek/deepseek-v4.1-flash-uncensored has the same reasoning_efforts,
+# open_weights=true, capabilities.structured_output=false and
+# omits response_format in supported_parameters.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash"

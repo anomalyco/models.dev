@@ -2,6 +2,12 @@
 # POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
 # USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
 # Effort: reasoning_effort = low|high|max
+# Checked 2026-12-27 against providers.porog.models.basilisk.capabilities.reasoning.effort
+# in the POROG profile above. A legacy medium request falls back to the default. It is not a selectable effort.
+# Matching variant in the public catalog https://nano-gpt.com/api/v1/models?detailed=true
+# id=z-ai/glm-5.4-abliterated has the same reasoning_efforts,
+# open_weights=false, capabilities.structured_output=true and
+# includes response_format in supported_parameters.
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-5.4"

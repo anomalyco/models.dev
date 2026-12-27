@@ -2,6 +2,12 @@
 # POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
 # USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
 # Effort: reasoning_effort = low|medium|high|xhigh|max
+# Checked 2026-12-27 against providers.porog.models.leshen.capabilities.reasoning.effort
+# in the POROG profile above. The Uncensored variant forwards medium and xhigh as separate wire values.
+# Matching variant in the public catalog https://nano-gpt.com/api/v1/models?detailed=true
+# id=astorias/kimi-k3.1-pro-uncensored has the same reasoning_efforts,
+# open_weights=false, capabilities.structured_output=true and
+# includes response_format in supported_parameters.
 schema = 2
 v2_only = true
 base_model = "moonshotai/kimi-k3.1-pro"

@@ -2,6 +2,12 @@
 # POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
 # USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
 # Effort: reasoning_effort = none|low|high|xhigh
+# Checked 2026-12-27 against providers.porog.models.nekker.capabilities.reasoning.effort
+# in the POROG profile above. Adapter: https://huggingface.co/PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA
+# Matching variant in the public catalog https://nano-gpt.com/api/v1/models?detailed=true
+# id=TEE/qwen4-35b-a3b-uncensored has the same reasoning_efforts,
+# open_weights=true, capabilities.structured_output=true and
+# includes response_format in supported_parameters.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen4-35b-a3b"
