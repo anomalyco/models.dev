@@ -1,4 +1,5 @@
 # Costs and limits (accessed 2026-12-25): https://anubisrouter.com/models and https://anubisrouter.com/models/glm-5-3-flash
+# Context: the model page lists 1,000,000 tokens, the same as the lab file, so it is inherited.
 # Input: the model page lists text and image, so video and PDF are left out.
 # Effort: reasoning_effort = low|high|max, passed to the model as is; levels as in providers/zai (always on there)
 # Cache: automatic, "repeated prefixes are reused with no extra field" (https://anubisrouter.com/docs).
@@ -12,6 +13,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
+stream_usage = true
 
 [limit]
 output = 65_536

@@ -1,4 +1,5 @@
 # Costs and limits (accessed 2026-12-25): https://anubisrouter.com/models and https://anubisrouter.com/models/deepseek-v4-1-flash-1017-abliterated
+# Context: the model page lists 1,000,000 tokens, the same as the lab file, so it is inherited.
 # Text input only: the model page lists no image input.
 # Toggle: reasoning.enabled = true|false; the docs name this model as one that takes it (https://anubisrouter.com/docs)
 # Effort: reasoning_effort = low|high|max, passed to the model as is; levels as in providers/deepseek
@@ -15,6 +16,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
+stream_usage = true
 
 [limit]
 output = 65_536
