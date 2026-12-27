@@ -1,4 +1,6 @@
-# Source: https://orvado.dev/v1/pricing (accessed 2026-12-25)
+# Sources (accessed 2026-12-25):
+# - Per-second video pricing (pricing.unit = "per_second", pricing.resolution_prices_usd): https://orvado.dev/v1/pricing?q=seedance-2.0
+# - Video endpoints: POST https://orvado.dev/v1/async/videos and POST https://orvado.dev/v1/videos/generations
 schema = 2
 v2_only = true
 base_model = "bytedance-seed/seedance-2.0"

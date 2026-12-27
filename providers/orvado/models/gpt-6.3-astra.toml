@@ -1,11 +1,14 @@
-# Source: https://orvado.dev/v1/pricing (accessed 2026-12-25)
+# Sources (accessed 2026-12-25):
+# - Pricing & capabilities (structured_outputs, reasoning, cache): https://orvado.dev/v1/pricing?q=gpt-6.3-astra
+# - OpenRouter provider feed (supported_features): https://orvado.dev/openrouter/v1/models
+# - Effort levels follow the upstream lab + OpenAI-compatible relay baseline.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 1.2
