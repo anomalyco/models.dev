@@ -11,16 +11,23 @@
 #     request dropped cached_tokens (e.g. 6032 -> 112 on Command A) -> tools.updates = false.
 # Structured output: https://docs.cohere.com/docs/structured-outputs; live response_format json_object +
 #   json_schema returned schema-valid JSON.
-# Reasoning (https://docs.cohere.com/docs/reasoning, https://docs.cohere.com/reference/chat):
-# Toggle: thinking.type = "enabled" (default) | "disabled". Budget: thinking.token_budget (positive integer;
-#   leave at least 1K tokens for the response). Live: switching thinking off between turns rewrote the
-#   cached prefix (Command A Reasoning: 6144 -> 480 cached tokens; Command A+: 0 cached in 2/2 runs).
+# Reasoning (https://docs.cohere.com/docs/reasoning, https://docs.cohere.com/reference/chat,
+#   https://docs.cohere.com/docs/compatibility-api; live probes 2026-12-27):
+# - Native /v2/chat: always-on (no toggle). thinking.type = "disabled" returns 400
+#   "invalid request: thinking must be enabled for this model." (the generic docs still describe disabling it).
+#   Budget: thinking.token_budget (positive integer; 1 and 16 returned 200 and capped thinking, 0 returned 400
+#   "thinking.token_budget must be greater than 0, got: 0"; docs advise leaving at least 1K tokens for the response).
+# - Compatibility API [api.chat-completions]: always-on, no caller control. reasoning_effort = "none" returns 422
+#   "reasoning_effort 'none' is not supported for this model."; "low"/"medium" return 422 ("Use 'high' instead");
+#   "minimal"/"disabled" return 422 (unrecognized); "xhigh"/"max" return 422 (not supported for Cohere models);
+#   "high" returns 200. thinking.token_budget is silently ignored (token_budget = 1 returned 200 with full
+#   reasoning_content).
 # Tools: tool_choice returns 400 "tool_choice is not supported for this model"; strict_tools = true is accepted.
-# Pricing: free (sources accessed 2026-11-24). https://cohere.com/pricing, Generative models tab, lists Command A+
-#   as "API key $0 / Free" and "Model download $0 / Free"; https://docs.cohere.com/docs/command-a-plus#pricing says
-#   "For both trial keys and production keys, Command A+ is free until rate limits are reached." The pricing page's
-#   source still embeds an unrendered model card with $2.50/$10 per 1M (the launch-day price this replaces); the
-#   rendered section and the docs are authoritative, so don't restore it from that card.
+# Pricing: free (re-checked 2026-12-27). https://cohere.com/pricing, Generative models tab, lists Command A+
+#   as "API key $0 / Free" and "Model download $0 / Free" (https://docs.cohere.com/docs/command-a-plus no longer
+#   includes a pricing section). The pricing page's source still embeds an unrendered model card with $2.50/$10
+#   per 1M (the launch-day price this replaces); the rendered section is authoritative, so don't restore it from
+#   that card.
 # APIs: native Chat (POST /v2/chat) and the Compatibility API's Chat Completions (https://docs.cohere.com/docs/compatibility-api), both confirmed live 2026-10-22.
 # Per-API flags: system_updates sits on [api.cohere-chat] only. Native /v2/chat documents system messages anywhere in the conversation and kept them in place live (2026-10-23); the Compatibility API's Chat Completions doesn't document where a late system message goes and wasn't checked for it.
 schema = 2
@@ -28,7 +35,7 @@ base_model = "cohere/command-a-plus-05-2026"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto"] }
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 1 } }
+reasoning = { supported = true, budget = { min = 1 } }
 structured_output = true
 cache = { implicit = true }
 
@@ -39,6 +46,7 @@ capabilities = { system_updates = true }
 base_url = "https://api.cohere.ai/compatibility/v1"
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/cohere/chat" }
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0
