@@ -1,0 +1,16 @@
+# Pricing & model page: https://runaiapi.com/models/kimi-k3-1-pro (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Controls follow providers/moonshotai/models/kimi-k3.1-pro.toml (always-on reasoning, effort low|high|max, default max).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.64
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 8.2

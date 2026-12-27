@@ -1,0 +1,20 @@
+# Pricing & model page: https://runaiapi.com/models/codex-gpt-6-3-astra (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Served on /api/v1/responses per https://runaiapi.com/pricing.json and https://runaiapi.com/openapi.json.
+# Reasoning effort follows providers/openai/models/gpt-6.3-astra.toml (low|medium|high|xhigh|max; effort none unsupported). Freeform custom tool formats are intentionally omitted pending host documentation.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 30

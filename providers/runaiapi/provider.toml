@@ -1,0 +1,13 @@
+# RunAIAPI is a pay-as-you-go multi-model AI API gateway supporting OpenAI Chat
+# Completions (/api/v1/chat/completions), OpenAI Responses (/api/v1/responses),
+# and Anthropic Messages (/api/v1/messages) with a single Bearer API key.
+# Docs: https://runaiapi.com/docs (accessed 2026-12-27)
+# Public pricing feed (no API key required): https://runaiapi.com/pricing.json
+# OpenAPI 3.1 spec: https://runaiapi.com/openapi.json
+# Pricing page: https://runaiapi.com/pricing
+name = "RunAIAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://runaiapi.com/api/v1"
+env = ["RUNAIAPI_API_KEY"]
+doc = "https://runaiapi.com/docs"

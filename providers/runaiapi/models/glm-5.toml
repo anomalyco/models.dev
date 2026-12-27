@@ -1,0 +1,14 @@
+# Pricing & model page: https://runaiapi.com/models/glm-5 (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Toggle: thinking.type = enabled|disabled (follows providers/zhipuai/models/glm-5.toml, default enabled).
+schema = 2
+base_model = "zhipuai/glm-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
+
+[cost.text.input]
+price = 0.85
+
+[cost.text.output]
+price = 2.72

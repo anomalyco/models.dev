@@ -1,0 +1,14 @@
+# Pricing & model page: https://runaiapi.com/models/glm-5-3-flash (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Controls follow providers/zhipuai/models/glm-5.3-flash.toml (effort low|high|max, default max).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.43
