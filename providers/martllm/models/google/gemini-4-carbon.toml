@@ -1,22 +1,20 @@
-# PRICE BASIS: all four MartLLM files use the feed's headline input_usd / output_usd
-# (pricing.price_basis = "offers_now": the cheapest offer now), USD per 1M tokens,
-# read 2026-12-27 from https://api.martllm.com/v1/models/google/gemini-4-carbon.
-# MartLLM is a marketplace of third-party sellers: several offers serve each model and a request
-# is billed the offer that served it, so a new request costs at least the headline figure below
-# and may cost more. The feed also reports paid_input_usd / paid_output_usd (7-day average of what
-# buyers actually paid) and paid_range_*; those are higher and are not used here, to keep one basis
-# across all MartLLM files.
+# PRICE BASIS: what buyers actually paid on MartLLM, averaged over 7 days, USD per 1M tokens:
+# paid_input_usd / paid_output_usd ([0.567477, 1.305636] in, [2.837387, 6.528178] out actually paid over 7 days). Read 2026-12-27 from https://api.martllm.com/v1/models/google/gemini-4-carbon.
+# MartLLM is a marketplace of third-party sellers, so no single number is the bill for every request:
+# the feed says input_usd is "the cheapest offer now ... a guide, not a cap", and each reply's usage
+# carries the cost_usd actually billed. paid_input_usd / paid_output_usd are the 7-day average paid,
+# used here as the closest published figure to what a request costs; paid_range_* shows the spread.
 # Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.7, "output_usd": 3.5, "paid_input_usd": 1.305636, "paid_output_usd": 6.528178, "paid_range_input_usd": [0.567477, 1.305636], "paid_range_output_usd": [2.837387, 6.528178], "list_input_usd": 4, "list_output_usd": 20}
 # REASONING EFFORT: providers/google/models/gemini-4-carbon.toml.
 schema = 2
 base_model = "google/gemini-4-carbon"
-description = "Gemini 4 Carbon on MartLLM, a marketplace of third-party model sellers. One of several offers; see the provider entry for the live feed."
+description = "Gemini 4 Carbon on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.7
+price = 1.30564
 
 [cost.text.output]
-price = 3.5
+price = 6.52818
