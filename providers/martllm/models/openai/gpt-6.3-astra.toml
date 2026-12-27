@@ -1,20 +1,19 @@
-# PRICE BASIS: what buyers actually paid on MartLLM, averaged over 7 days, USD per 1M tokens:
-# paid_input_usd / paid_output_usd ([0.059113, 0.667219] in, [0.295566, 3.336095] out actually paid over 7 days). Read 2026-12-27 from https://api.martllm.com/v1/models/openai/gpt-6.3-astra.
-# MartLLM is a marketplace of third-party sellers, so no single number is the bill for every request:
-# the feed says input_usd is "the cheapest offer now ... a guide, not a cap", and each reply's usage
-# carries the cost_usd actually billed. paid_input_usd / paid_output_usd are the 7-day average paid,
-# used here as the closest published figure to what a request costs; paid_range_* shows the spread.
-# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 1.215813, "output_usd": 6.079065, "paid_input_usd": 0.667219, "paid_output_usd": 3.336095, "paid_range_input_usd": [0.059113, 0.667219], "paid_range_output_usd": [0.295566, 3.336095], "list_input_usd": 8, "list_output_usd": 40}
-# REASONING EFFORT: providers/openai/models/gpt-6.3-astra.toml.
+# PRICE BASIS: 7-day average actually paid by buyers (paid_input_usd / paid_output_usd), USD per 1M tokens.
+# Read 2026-12-27 from https://api.martllm.com/v1/models/openai/gpt-6.3-astra. MartLLM is a marketplace of
+# third-party sellers: the feed calls input_usd "the cheapest offer now ... a guide, not a cap",
+# and each reply's usage carries cost_usd, the amount actually billed. Where paid_* exists it is
+# the 7-day average actually paid and is published here; paid_range_* shows the spread.
+# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 1, "output_usd": 5, "paid_input_usd": 0.665134, "paid_output_usd": 3.32567, "paid_range_input_usd": [0.056951, 0.665134], "paid_range_output_usd": [0.284754, 3.32567], "list_input_usd": 8, "list_output_usd": 40}
+# REASONING EFFORT: OpenAI first-party providers/openai/models/gpt-6.3-astra.toml.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
-description = "GPT-6.3 Astra on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
+description = "gpt-6.3-astra on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 0.667219
+price = 0.665134
 
 [cost.text.output]
-price = 3.33609
+price = 3.32567
