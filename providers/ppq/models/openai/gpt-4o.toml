@@ -4,9 +4,6 @@ base_model = "openai/gpt-4o"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = false
 
 [limit]
 input = 128_000

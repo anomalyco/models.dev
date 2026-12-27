@@ -4,11 +4,9 @@ base_model = "mistral/mistral-small-3.2-24b-instruct"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
+context = 131_072
 input = 131_072
 
 [cost.text.input]

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.ppq.ai/v1/models";
 
@@ -38,6 +38,7 @@ export const ppq = {
   id: "ppq",
   name: "PayPerQ",
   modelsDir: "providers/ppq/models",
+  skipCreates: true,
   async fetchModels() {
     const response = await fetch(process.env.PPQ_MODELS_URL ?? API_ENDPOINT);
     if (!response.ok) throw new Error(`PPQ models request failed: ${response.status} ${response.statusText}`);
@@ -83,10 +84,16 @@ export function buildPpqModel(model: PpqModel, existing: ExistingModel | undefin
   const input = normalizeModalities(model.architecture?.input_modalities ?? existing?.modalities?.input);
   const output = normalizeModalities(model.architecture?.output_modalities ?? existing?.modalities?.output);
   const limit = { context, input: context, output: existing?.limit?.output };
+  // `supported_parameters` is authoritative for reasoning; otherwise inherit
+  // the file's value, falling back to the lab's.
+  const labReasoning = modelMetadata(baseModel).reasoning;
+  const reasoning = params === undefined
+    ? existing?.reasoning ?? (typeof labReasoning === "boolean" ? labReasoning : undefined)
+    : params.has("reasoning") || params.has("reasoning_effort");
   return factorBaseModel(baseModel, {
     name: existing?.name ?? model.name ?? undefined,
     attachment: input.some((value) => value !== "text") || undefined,
-    reasoning: params?.has("reasoning") || params?.has("reasoning_effort") ? true : existing?.reasoning,
+    reasoning,
     reasoning_options: existing?.reasoning_options,
     temperature: params === undefined ? existing?.temperature : params.has("temperature"),
     tool_call: params === undefined ? existing?.tool_call : params.has("tools"),
@@ -95,18 +102,22 @@ export function buildPpqModel(model: PpqModel, existing: ExistingModel | undefin
     interleaved: existing?.interleaved,
     provider: existing?.provider,
     experimental: existing?.experimental,
-    cost: buildCost(model.pricing, existing),
+    cost: buildCost(model.pricing, existing, reasoning),
     limit,
     modalities: { input, output },
   }, limit, existing?.base_model_omit);
 }
 
-function buildCost(pricing: PpqModel["pricing"], existing: ExistingModel | undefined): SyncedFullModel["cost"] {
+function buildCost(pricing: PpqModel["pricing"], existing: ExistingModel | undefined, reasoning: boolean | undefined): SyncedFullModel["cost"] {
   if (pricing === undefined || !validPrice(pricing.input_per_1M_tokens) || !validPrice(pricing.output_per_1M_tokens)) return existing?.cost;
   return {
     input: pricing.input_per_1M_tokens,
     output: pricing.output_per_1M_tokens,
-    reasoning: validPrice(pricing.reasoning_per_1M_tokens) ? pricing.reasoning_per_1M_tokens : existing?.cost?.reasoning,
+    // v1 drops a reasoning price on a model that doesn't reason, so only a
+    // reasoning model carries one.
+    reasoning: reasoning
+      ? validPrice(pricing.reasoning_per_1M_tokens) ? pricing.reasoning_per_1M_tokens : existing?.cost?.reasoning
+      : undefined,
     cache_read: validPrice(pricing.cache_read_per_1M_tokens) ? pricing.cache_read_per_1M_tokens : existing?.cost?.cache_read,
     cache_write: validPrice(pricing.cache_write_per_1M_tokens) ? pricing.cache_write_per_1M_tokens : existing?.cost?.cache_write,
   };

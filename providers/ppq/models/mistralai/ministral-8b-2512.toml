@@ -4,8 +4,6 @@ base_model = "mistral/ministral-8b-2512"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
 top_k = false
 
 [limit]

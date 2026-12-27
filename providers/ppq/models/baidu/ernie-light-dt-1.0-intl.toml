@@ -4,11 +4,9 @@ base_model = "baidu/ernie-light-dt-1.0"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
-temperature = true
-top_p = true
-top_k = false
 
 [limit]
+context = 1_024_000
 input = 1_024_000
 
 [cost.text.input]

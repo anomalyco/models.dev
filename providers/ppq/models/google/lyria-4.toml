@@ -2,7 +2,7 @@ schema = 2
 base_model = "google/lyria-4"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = false }
 structured_output = false
 top_k = false
 
@@ -14,4 +14,3 @@ price = 0
 
 [cost.text.output]
 price = 0
-reasoning = 0

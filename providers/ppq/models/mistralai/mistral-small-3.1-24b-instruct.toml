@@ -4,9 +4,7 @@ base_model = "mistral/mistral-small-3.1-24b-instruct"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
+tools = { supported = true }
 
 [limit]
 input = 128_000

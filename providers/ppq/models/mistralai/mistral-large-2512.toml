@@ -1,12 +1,13 @@
 schema = 2
 base_model = "mistral/mistral-large-2512"
 
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
 input = 262_144

@@ -4,11 +4,10 @@ base_model = "alibaba/qwen2.5-coder-32b-instruct"
 [capabilities]
 reasoning = { supported = false }
 structured_output = false
-temperature = true
-top_p = true
-top_k = true
+tools = { supported = false }
 
 [limit]
+context = 32_768
 input = 32_768
 
 [cost.text.input]

@@ -4,9 +4,6 @@ base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
 input = 262_144

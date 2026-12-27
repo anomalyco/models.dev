@@ -1,12 +1,13 @@
 schema = 2
 base_model = "alibaba/qwen3-vl-8b-instruct"
 
+[modalities]
+input = ["image", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
 input = 262_144

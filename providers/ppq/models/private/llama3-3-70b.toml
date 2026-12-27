@@ -2,10 +2,6 @@ schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 name = "Llama 3.3 70B (Private via TEE)"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
@@ -16,10 +12,10 @@ structured_output = false
 
 [limit]
 context = 131_072
+input = 131_072
 
 [cost.text.input]
 price = 1.84625
 
 [cost.text.output]
-price = 2.90125
-reasoning = 2.90125
+price = 2.9012499999999997

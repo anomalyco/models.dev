@@ -4,13 +4,12 @@ base_model = "google/lyria-3-pro-preview"
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
-temperature = true
-top_p = true
 top_k = false
 structured_output = false
 
 [limit]
-input = 131_072
+context = 1_048_576
+input = 1_048_576
 
 [cost.text.input]
 price = 0

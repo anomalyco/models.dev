@@ -2,20 +2,13 @@ schema = 2
 base_model = "bytedance-seed/ui-tars-1.5-7b"
 name = "UI-TARS 7B"
 
-[modalities]
-input = ["image/png", "text"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
-temperature = true
-top_p = true
-top_k = true
 structured_output = true
 
 [limit]
-context = 128_000
+input = 128_000
 output = 2_048
 
 [cost.text.input]

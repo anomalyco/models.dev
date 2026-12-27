@@ -5,8 +5,6 @@ base_model = "perplexity/sonar-pro"
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = true
-top_p = true
 top_k = true
 
 [limit]

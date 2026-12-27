@@ -2,10 +2,6 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "Abliterated Large Flash (DeepSeek V4.1 Flash)"
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
@@ -16,6 +12,7 @@ structured_output = false
 
 [limit]
 context = 1_048_576
+input = 1_048_576
 
 [cost.text.input]
 price = 1.31875

@@ -5,8 +5,6 @@ base_model = "inference-net/schematron-v2-small"
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
 top_k = true
 
 [limit]

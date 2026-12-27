@@ -2,10 +2,6 @@ schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 (Private via TEE)"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
@@ -16,11 +12,11 @@ structured_output = false
 
 [limit]
 context = 1_048_576
+input = 1_048_576
 
 [cost.text.input]
 price = 1.899
 cache = { read = 0.47475, write = 1.899 }
 
 [cost.text.output]
-price = 6.06625
-reasoning = 6.06625
+price = 6.066249999999999

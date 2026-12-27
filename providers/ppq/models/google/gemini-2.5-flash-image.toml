@@ -2,20 +2,15 @@ schema = 2
 base_model = "google/gemini-2.5-flash-image"
 name = "Nano Banana (Gemini 2.5 Flash Image)"
 
-[modalities]
-input = ["image", "text"]
-output = ["image", "text"]
-
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
-temperature = true
-top_p = true
 top_k = false
 structured_output = true
 
 [limit]
 context = 32_768
+input = 32_768
 
 [cost.text.input]
 price = 0.3165

@@ -5,11 +5,9 @@ base_model = "alibaba/qwen2-5-vl-72b-instruct"
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
+context = 128_000
 input = 128_000
 
 [cost.text.input]

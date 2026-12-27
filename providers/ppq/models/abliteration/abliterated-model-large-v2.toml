@@ -2,10 +2,6 @@ schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "Abliterated Large V2 (GLM-5.3)"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
@@ -15,7 +11,7 @@ top_k = false
 structured_output = false
 
 [limit]
-context = 1_000_000
+input = 1_000_000
 
 [cost.text.input]
 price = 3.165

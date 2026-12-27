@@ -2,20 +2,13 @@ schema = 2
 base_model = "openai/gpt-audio"
 name = "GPT Audio"
 
-[modalities]
-input = ["text", "audio"]
-output = ["text", "audio"]
-
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = false
 
 [limit]
-context = 128_000
+input = 128_000
 
 [cost.text.input]
 price = 2.6375

@@ -1,15 +1,17 @@
 schema = 2
 base_model = "mistral/codestral-2508"
 
+[modalities]
+input = ["text", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = false
 
 [limit]
-input = 128_000
+context = 256_000
+input = 256_000
 
 [cost.text.input]
 price = 0.3165

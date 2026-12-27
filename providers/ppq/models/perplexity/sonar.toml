@@ -1,15 +1,18 @@
 schema = 2
 base_model = "perplexity/sonar"
 
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = true
-top_p = true
 top_k = true
 
 [limit]
+context = 127_072
 input = 127_072
 
 [cost.text.input]
