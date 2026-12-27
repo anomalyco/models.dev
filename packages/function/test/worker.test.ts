@@ -344,7 +344,6 @@ describe("experimental v2.0 provider shards and index", () => {
 
   test("converts asset 500s on index and provider shard routes into 503 with Retry-After", async () => {
     const failingEnv = {
-      PosthogToken: secret("posthog-token"),
       LakeEndpoint: secret("https://stream.example/"),
       LakeToken: secret("lake-token"),
       ASSETS: {
@@ -507,8 +506,6 @@ describe("hit tracking", () => {
     const bodies: string[] = [];
     const fetch = spyOn(globalThis, "fetch").mockImplementation(
       async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes("posthog"))
-          return new Response(null, { status: 204 });
         bodies.push(String(init?.body));
         return new Response(null, { status: bodies.length === 1 ? 503 : 204 });
       },
@@ -528,10 +525,7 @@ describe("hit tracking", () => {
 
   test("reports permanent stream rejections", async () => {
     const fetch = spyOn(globalThis, "fetch").mockImplementation(
-      async (input: RequestInfo | URL) =>
-        new Response(null, {
-          status: String(input).includes("posthog") ? 204 : 401,
-        }),
+      async () => new Response(null, { status: 401 }),
     );
     const pending: Promise<unknown>[] = [];
     try {
@@ -571,6 +565,7 @@ describe("hit tracking", () => {
       fetch.mockRestore();
     }
 
+    expect(sent).toHaveLength(1);
     const lake = sent.find((item) => item.url === "https://stream.example/");
     expect(lake?.method).toBe("POST");
     expect(lake?.headers.get("authorization")).toBe("Bearer lake-token");
@@ -601,7 +596,6 @@ async function request(
   init: RequestInit = {},
 ) {
   const env = {
-    PosthogToken: secret("posthog-token"),
     LakeEndpoint: secret("https://stream.example/"),
     LakeToken: secret("lake-token"),
     ASSETS: {
