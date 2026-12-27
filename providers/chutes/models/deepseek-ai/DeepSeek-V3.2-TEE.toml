@@ -1,0 +1,35 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V3.2-TEE
+#   (chute https://api.chutes.ai/chutes/398651e1-5f85-5e50-a513-7c5324e8e839, source
+#   https://api.chutes.ai/chutes/code/398651e1-5f85-5e50-a513-7c5324e8e839, execution_backend hosted, TEE, vLLM 0.35.0,
+#   FP8, deepseek-ai/DeepSeek-V3.2 @ a7e62ac04ecb2c0a54d736dc46601c5606cf10a6):
+#   USD per 1M tokens input 0.26 / cached input 0.13 / output 0.42, context_length 163840, max_output_length 65536,
+#   input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+# Toggle: chat_template_kwargs.thinking = true|false (or enable_thinking; off by default per chute source,
+#   --tokenizer-mode deepseek_v32, --reasoning-parser deepseek_v3; https://chutes.ai/docs/inference/reasoning/).
+#   Binary toggle only (no effort levels), matching this host's former deepseek-ai/DeepSeek-V3.2-TEE and
+#   openrouter/deepinfra peers. reasoning_field matches the former entry (previously live-verified on
+#   POST https://llm.chutes.ai/v1/chat/completions). Not re-probed on this chute (no key here).
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+name = "DeepSeek V3.2 TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 163_840
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.26
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 0.42

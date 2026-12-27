@@ -5041,6 +5041,7 @@ test("Chutes links hosted closed-weight and variant models to their lab files in
     ["Qwen/Qwen3.8-Max-0902", "alibaba/qwen3.8-max-0902"],
     ["Qwen/Qwen3.8-Flash", "alibaba/qwen3.8-flash"],
     ["zai-org/GLM-5.3-Prime", "zhipuai/glm-5.3"],
+    ["mistralai/Mistral-Nemo-Instruct-2407-TEE", "mistral/mistral-nemo"],
   ] as const) {
     const model = buildChutesModel({ id, created: 0, pricing: { prompt: 1.5, completion: 4.5 } }, undefined);
     expect(model).toMatchObject({ base_model: base });
