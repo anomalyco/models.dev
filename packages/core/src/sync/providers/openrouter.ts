@@ -80,7 +80,12 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
 //   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
 //   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
 //   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
+// - Cohere Command A+: OpenRouter lists `{ mandatory: false }`, but its sole endpoint is Cohere
+//   (`cohere/command-a-plus-05-2026`, https://openrouter.ai/api/v1/models/cohere/command-a-plus/endpoints)
+//   and Cohere's POST /v2/chat rejects `thinking.type = "disabled"` with HTTP 400
+//   ("thinking must be enabled for this model.", live 2026-12-27).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
+  "cohere/command-a-plus": { mandatory: true },
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
@@ -1369,10 +1374,10 @@ export function mediaCost(model: OpenRouterModel, type: MediaType) {
     }
     case "embedding": {
       const cost: Record<string, unknown> = { text: { input: { price: perMillion(prompt) } } };
-      for (const modality of ["image", "audio"] as const) {
-        const value = Number(model.pricing[modality] ?? 0);
-        if (value > 0) cost[modality] = { input: { price: perMillion(value) } };
-      }
+      const image = Number(model.pricing.image ?? model.pricing.image_token ?? 0);
+      if (image > 0) cost.image = { input: { price: perMillion(image) } };
+      const audio = Number(model.pricing.audio ?? 0);
+      if (audio > 0) cost.audio = { input: { price: perMillion(audio) } };
       return cost;
     }
     case "reranking":
