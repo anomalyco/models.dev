@@ -7,9 +7,8 @@
 # Five thinking levels MINIMAL, LOW, MEDIUM, HIGH (default) and XHIGH, with thinking_budget returning HTTP 400;
 # temperature 1.0, topP 0.95 and topK 64 fixed (custom values ignored); implicit context caching only
 # (in-memory and durable); GenerateContent API and Interactions API supported; Batch inference and Priority PayGo
-# supported; no Flex tier. The model page still says it is for verified enterprise customers in select regions, but
-# a standard (not verified-enterprise) Google Cloud project calls it through the Vertex API in `global` with no
-# allowlist or account-team request (checked 2026-12-27), so it is self-serve in practice.
+# supported; no Flex tier. Vertex lists Helium for verified enterprise customers in select regions (global and us),
+# the same access wording as Gemini 4 Neon and Carbon, which are already listed here.
 # Pricing (global Standard): $1.50 input, $7.50 output, $0.075 cache read, $1.875 cache write from 2027-01-12,
 # flat across the 1M window. Non-global (us) is 10% more ($1.65 / $8.25 / $0.0825 / $2.0625). Priority is 1.8x
 # ($2.70 / $13.50 / $0.135 / $3.375) and Batch is 0.5x ($0.75 / $3.75 / $0.0375 / $0.9375). Standard PayGo also has
