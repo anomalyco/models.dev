@@ -1,0 +1,21 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 102, output 306.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Reasoning: always on, no caller control, as providers/openrouter/models/minimax/minimax-m2.7.toml. Not tested on this host.
+# Cache: the LLMGW catalog has no cache price for this model.
+# limit.context: 196_608 in the LLMGW catalog (context_tokens); the lab entry lists 204_800.
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 196_608
+
+[cost.text.input]
+price = 1.2454
+
+[cost.text.output]
+price = 3.7361
