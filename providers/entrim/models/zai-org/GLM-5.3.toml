@@ -8,10 +8,18 @@
 #   reasoning_effort none and thinking.type disabled were ignored (no non-thinking mode), low
 #   produced a direct answer, high and max kept thinking on.
 # - Probes live 2026-11-08: json_schema structured output works; tool calling works with auto,
-#   required and strict; text-only (images rejected with "This model accepts only text"); implicit
+#   required and strict; no image input (images rejected with "This model accepts only text"); implicit
 #   KV-cache hits.
+# - PDF input: /v1/models lists "pdf" in input_modalities and capabilities.pdf_input = true (accessed
+#   2026-12-21). The gateway replaces each PDF file part (base64 file_data) with its text layer before the
+#   model sees it (pages without text add nothing). Live 2026-12-21: a one-page PDF sent as a file part
+#   on GLM-5.3 and DeepSeek-V4.1-Flash-1214 was read correctly.
 schema = 2
 base_model = "zhipuai/glm-5.3"
+
+[modalities]
+input = ["text", "application/pdf"]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }

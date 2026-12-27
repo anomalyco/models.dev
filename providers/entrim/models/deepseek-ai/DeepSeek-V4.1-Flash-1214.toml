@@ -6,9 +6,17 @@
 #   entry: same endpoint and family, so the reasoning_effort 1-100 dial (low|high|max presets,
 #   none off), reasoning_content wire format and implicit KV-cache carry over. Not re-probed on
 #   this model.
+# - PDF input: /v1/models lists "pdf" in input_modalities and capabilities.pdf_input = true (accessed
+#   2026-12-21). The gateway replaces each PDF file part (base64 file_data) with its text layer before the
+#   model sees it (pages without text add nothing). Live 2026-12-21: a one-page PDF sent as a file part
+#   on GLM-5.3 and DeepSeek-V4.1-Flash-1214 was read correctly.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }
