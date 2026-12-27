@@ -1,0 +1,30 @@
+# Model and API: https://zelon.org/porog/#models and https://zelon.org/porog/#connect
+# POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
+# USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.4"
+name = "Basilisk · GLM 5.4 Abliterated"
+description = "Weight-edited GLM 5.4 with image input, function calling and three reasoning effort levels."
+open_weights = false
+release_date = "2026-12-24"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 4_096
+
+[cost.text.input]
+price = 2.00
+
+[cost.text.output]
+price = 4.00

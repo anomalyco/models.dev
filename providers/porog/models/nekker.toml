@@ -1,0 +1,29 @@
+# Model and API: https://zelon.org/porog/#models and https://zelon.org/porog/#connect
+# POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
+# USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
+# Effort: reasoning_effort = none|low|high|xhigh
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Nekker · Qwen4 35B A3B Uncensored TEE"
+description = "Qwen4 35B A3B Uncensored TEE with optional reasoning, image input and function calling."
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 4_096
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.75

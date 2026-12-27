@@ -1,0 +1,29 @@
+# Model and API: https://zelon.org/porog/#models and https://zelon.org/porog/#connect
+# POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
+# USD per million tokens: https://porog.zelon.org/prices (listInput and listOutput in micro-USD)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Leshen · Kimi K3.1 Pro Uncensored (Astorias)"
+description = "Astorias variant of Kimi K3.1 Pro with image input, function calling and five reasoning effort levels."
+open_weights = false
+release_date = "2026-12-05"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 4_096
+
+[cost.text.input]
+price = 4.20
+
+[cost.text.output]
+price = 20.00

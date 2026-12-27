@@ -1,0 +1,6 @@
+name = "POROG"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["POROG_API_KEY"]
+api = "https://porog.zelon.org/v1"
+doc = "https://zelon.org/porog/#connect"
