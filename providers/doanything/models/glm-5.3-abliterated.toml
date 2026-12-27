@@ -2,6 +2,7 @@
 # Reasoning levels: https://doanything.dev/docs/reasoning
 # Effort: reasoning_effort (Chat Completions) / reasoning.effort (Responses) = low|medium|high|xhigh|max. Off is rejected with HTTP 400.
 # Live 2026-12-24: tool calls work, streamed reasoning arrives in reasoning_content, and Messages reasons but ignores output_config.effort, so it has no caller control.
+# Output cap, live 2026-12-27: max_completion_tokens alone is enforced on Chat Completions (cap 40 -> finish_reason length), so max_tokens_field is left out.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Abliterated"
