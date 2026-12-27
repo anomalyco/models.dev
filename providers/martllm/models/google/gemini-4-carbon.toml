@@ -1,15 +1,19 @@
-# Reasoning: supported_parameters on api.martllm.com/v1/models/google/gemini-4-carbon (read 2026-12-27)
-# lists both "reasoning" and "reasoning_effort"; the accepted effort values are not
-# documented by MartLLM, so the three standard OpenAI-compatible levels are listed.
+# Unit: USD per 1M tokens (feed field pricing.unit = "1M tokens").
+# MartLLM is a marketplace of third-party sellers: several offers serve each model and a
+# request is billed the offer that served it, so there is no single fixed price. The cost below
+# is paid_input_usd / paid_output_usd (average paid by buyers over 7 days).
+# Raw values read from https://api.martllm.com/v1/models/google/gemini-4-carbon on 2026-12-27:
+#   {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.7, "output_usd": 3.5, "paid_input_usd": 1.309628, "paid_output_usd": 6.548141, "paid_range_input_usd": [0.567039, 1.309628], "paid_range_output_usd": [2.835196, 6.548141], "list_input_usd": 4, "list_output_usd": 20}
+# Reasoning: effort list taken from providers/google/models/gemini-4-carbon.toml.
 schema = 2
 base_model = "google/gemini-4-carbon"
-description = "Gemini 4 Carbon served through MartLLM's marketplace. Price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+description = "gemini-4-carbon served through MartLLM's marketplace; price is the average paid by buyers, read 2026-12-27."
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.7
+price = 1.30963
 
 [cost.text.output]
-price = 3.5
+price = 6.54814
