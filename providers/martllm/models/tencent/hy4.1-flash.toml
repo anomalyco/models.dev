@@ -1,0 +1,15 @@
+# Reasoning: supported_parameters on api.martllm.com/v1/models/tencent/hy4.1-flash (read 2026-12-27)
+# lists both "reasoning" and "reasoning_effort"; the accepted effort values are not
+# documented by MartLLM, so the three standard OpenAI-compatible levels are listed.
+schema = 2
+base_model = "tencent/hy4.1-flash"
+description = "Tencent HY4.1 Flash served through MartLLM's marketplace. Price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.049
+
+[cost.text.output]
+price = 0.1967
