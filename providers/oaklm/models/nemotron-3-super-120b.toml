@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-25):
+# Sources (accessed 2026-12-27):
 # - Model ID, USD prices per 1M tokens and 262,144-token context: https://oaklm.com/models
 # - Endpoint and authentication: https://oaklm.com/docs
 # - Request and response behavior below: the request validator of the OakLM API (from the provider).
@@ -25,7 +25,7 @@ stream_usage = true
 output = 16_384
 
 [cost.text.input]
-price = 0.014
+price = 0.011
 
 [cost.text.output]
-price = 0.20
+price = 0.17
