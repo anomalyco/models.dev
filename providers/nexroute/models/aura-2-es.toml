@@ -6,11 +6,18 @@
 # host's base price.
 # Its export script rewrites this file from that endpoint, and a pull request brings the change
 # here.
+# The speech route of this host sends the model the text only and answers audio/mpeg, whatever
+# `response_format` asks (2026-12-27: `wav` and a nonsense value both came back audio/mpeg);
+# https://nexroute.run/docs#docs-3 says so. The lab's list of encodings is replaced by that.
 
 schema = 2
 v2_only = true
 base_model = "deepgram/aura-2"
 name = "Aura-2 Spanish"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg"]
 
 [api.speech]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }

@@ -14,6 +14,13 @@
 # level; https://nexroute.run/docs/models/qwen3.8-27b says the same. The gateway removes a
 # top-level `reasoning_effort` (https://nexroute.run/docs#docs-3), and the lab's own fields of
 # this model on other surfaces change nothing here.
+# There is no budget control either: `chat_template_kwargs.thinking_budget` is not read — 0,
+# 32, 128, 1024, 262144, 262145 and a nonsense value all pass (200) and the reasoning keeps
+# its length (checked live on 2026-12-27, two to four answers a value).
+# The reasoning arrives in `reasoning` (alone): four answers and a stream a model, read on
+# the host on 2026-12-27.
+# No `reasoning_field` is declared: models.dev would turn it into v1's `interleaved.field`,
+# which takes `reasoning_content` and `reasoning_details` only. A client reads `reasoning`.
 
 schema = 2
 base_model = "alibaba/qwen3.8-27b"

@@ -13,6 +13,9 @@
 # `chat_template_kwargs.reasoning_effort` — a value outside any list passes and the answers
 # do not differ (checked live on 2026-12-27). The lab's own fields of this model on other
 # surfaces change nothing here. https://nexroute.run/docs/models/gemma-4-26b-a4b-it says the same.
+# No `reasoning_field` is declared: the field that carries the reasoning differs between answers
+# here — `reasoning` in three of four, `reasoning_content` in one (read on the host on
+# 2026-12-27). A client reads both.
 
 schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
