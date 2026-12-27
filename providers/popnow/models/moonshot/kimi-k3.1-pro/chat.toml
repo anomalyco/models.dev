@@ -3,6 +3,7 @@
 # Input parts: restated without video to match PopNow's K3-series chat-completions input parts (text and image/* only; see moonshot/kimi-k3/chat.toml from GET https://api.popnow.ai/api/v1/models/{model}).
 # Cost, limits and reasoning levels: PopNow model table https://popnow.ai/docs/chat (verified 2026-12-27; context 1M, max output 1M matching lab) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05).
 # Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, parallel_tool_calls, reasoning_effort, response_format, stop, tool_choice, tools).
+# Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

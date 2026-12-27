@@ -3,6 +3,8 @@
 # Cache: implicit = true (https://popnow.ai/docs/chat bills cached input tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
 # Pricing and limits refreshed 2026-12-27 from https://popnow.ai/docs/chat (context 1M, max output 384K matching lab 384,000).
 # Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, reasoning_effort, response_format, stop, tool_choice, tools).
+# Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
+# Sampling: temperature, top_p, top_k = false (not in PopNow Parameters list; undeclared sampling params are ignored with X-PopNow-Ignored-Params per https://popnow.ai/docs/chat).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -10,6 +12,9 @@ base_model = "deepseek/deepseek-v4.1-flash"
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
 cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
 
 [cost.text.input]
 price = 0.14
