@@ -8,6 +8,7 @@
 schema = 2
 v2_only = true
 base_model = "deepgram/aura-2"
+name = "Aura-2 English"
 
 [api.speech]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }

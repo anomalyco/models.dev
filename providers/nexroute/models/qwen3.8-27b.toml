@@ -4,17 +4,17 @@
 # kept between 2x and 3x below it, and a model none of them lists sells at the host's base price.
 # Its export script rewrites this file from that endpoint, and a pull request brings the change
 # here.
-# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
-# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
-# The route's effort levels (`reasoning_effort` = low|medium|xhigh) are removed with it, and the
-# lab's own fields, a top-level `enable_thinking` and `thinking_budget`, are not fields of the
-# route this host serves.
+# Thinking can be switched off: `chat_template_kwargs.enable_thinking` false turns it off, and
+# the answer then carries no reasoning and a few tokens instead of hundreds (checked live on
+# 2026-12-27; https://nexroute.run/docs/models/qwen3.8-27b says the same). The gateway removes
+# `reasoning_effort` from a chat request (https://nexroute.run/docs#docs-3), so there is no
+# effort control; the lab's own fields of this model on other surfaces change nothing here.
 
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 0.014
