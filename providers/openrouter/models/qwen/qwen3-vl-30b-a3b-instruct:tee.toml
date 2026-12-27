@@ -12,7 +12,7 @@ structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
-output = 65_536
+output = 16_384
 
 [api.chat-completions]
 
