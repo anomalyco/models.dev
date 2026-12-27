@@ -9,10 +9,10 @@ description = "Fast DeepSeek model for efficient chat, coding help, and agent lo
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+temperature = false
 
 [limit]
 context = 1_048_576
-output = 65_536
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -24,8 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.21
-cache = { read = 0.0021 }
+price = 0.3
+cache = { read = 0.006 }
 
 [cost.text.output]
-price = 1.1
+price = 1.2
