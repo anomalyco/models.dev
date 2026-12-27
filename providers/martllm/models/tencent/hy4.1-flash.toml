@@ -3,9 +3,9 @@
 # third-party sellers: the feed calls input_usd "the cheapest offer now ... a guide, not a cap",
 # and each reply's usage carries cost_usd, the amount actually billed. Where paid_* exists it is
 # the 7-day average actually paid and is published here; paid_range_* shows the spread.
-# LIMITS: context_length = 1048576 and max_output_tokens = 131072 come from the same feed entry, set below rather than inherited from the lab file.
-# CAPABILITIES: supported_parameters = ["frequency_penalty", "include_reasoning", "logit_bias", "max_tokens", "min_p", "presence_penalty", "reasoning", "reasoning_effort", "repetition_penalty", "response_format", "seed", "stop", "structured_outputs", "temperature", "tool_choice", "tools", "top_k", "top_p"]. structured_output = true because that list carries structured_outputs (relay peers publish it too); temperature/top_p appear below only where the list has them.
-# REASONING EFFORT: relay peers openrouter, deepinfra, vercel, kilo; none = off, matching the lab card reasoning_effort high|no_think.
+# CAPABILITIES: feed supported_parameters = ["frequency_penalty", "include_reasoning", "logit_bias", "max_tokens", "min_p", "presence_penalty", "reasoning", "reasoning_effort", "repetition_penalty", "response_format", "seed", "stop", "structured_outputs", "temperature", "tool_choice", "tools", "top_k", "top_p"]. Keys below are host deltas from the lab file only: structured_output because that list carries structured_outputs.
+# LIMITS: feed max_output_tokens = 131072; only the keys below differ from the lab limit.
+# REASONING EFFORT: relay peers openrouter, deepinfra, vercel, kilo (none = off, matching the lab card reasoning_effort high|no_think).
 # Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.0238, "output_usd": 0.09554, "paid_input_usd": null, "paid_output_usd": null, "paid_range_input_usd": null, "paid_range_output_usd": null, "list_input_usd": null, "list_output_usd": null}
 schema = 2
 base_model = "tencent/hy4.1-flash"
@@ -13,12 +13,9 @@ description = "hy4.1-flash on MartLLM, a marketplace of third-party model seller
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
-structured_output = true  # feed supported_parameters lists structured_outputs; relay peers publish the same
-temperature = true  # feed supported_parameters lists temperature
-top_p = true  # feed supported_parameters lists top_p
+structured_output = true
 
 [limit]
-context = 1048576
 output = 131072
 
 [cost.text.input]
