@@ -1,0 +1,19 @@
+schema = 2
+base_model = "cohere/command-a"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 256_000
+
+[cost.text.input]
+price = 2.6375
+
+[cost.text.output]
+price = 10.55
+reasoning = 10.55

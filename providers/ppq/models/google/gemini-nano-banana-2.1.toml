@@ -1,0 +1,24 @@
+schema = 2
+base_model = "google/gemini-nano-banana-2.1"
+
+[modalities]
+input = ["image", "text"]
+output = ["text", "image"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+
+[limit]
+context = 65_536
+input = 65_536
+
+[cost.text.input]
+price = 1.5825
+
+[cost.text.output]
+price = 7.9125
+reasoning = 7.9125

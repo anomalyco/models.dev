@@ -1,0 +1,17 @@
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 5.275
+cache = { read = 0.5275, write = 6.59375 }
+
+[cost.text.output]
+price = 26.375
+reasoning = 26.375

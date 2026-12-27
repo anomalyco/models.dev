@@ -1,0 +1,19 @@
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 3.165
+cache = { read = 0.15825, write = 3.165 }
+
+[cost.text.output]
+price = 15.825
+reasoning = 15.825

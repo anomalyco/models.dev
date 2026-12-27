@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+name = "GPT-6.2 Astra Pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 8.44
+cache = { read = 0.422, write = 8.44 }
+
+[cost.text.output]
+price = 42.2
+reasoning = 42.2

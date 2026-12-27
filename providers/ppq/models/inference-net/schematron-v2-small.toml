@@ -1,0 +1,21 @@
+schema = 2
+base_model = "inference-net/schematron-v2-small"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 0.05275
+cache = { read = 0.05275, write = 0.05275 }
+
+[cost.text.output]
+price = 0.24265
+reasoning = 0.24265

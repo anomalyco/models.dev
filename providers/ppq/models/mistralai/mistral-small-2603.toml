@@ -1,0 +1,19 @@
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+context = 262_144
+input = 262_144
+
+[cost.text.input]
+price = 0.15825
+cache = { read = 0.015825, write = 0.15825 }
+
+[cost.text.output]
+price = 0.633
+reasoning = 0.633

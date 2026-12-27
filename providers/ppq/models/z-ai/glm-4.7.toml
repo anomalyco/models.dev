@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-4.7"
+name = "GLM 4.7"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 202_752
+
+[cost.text.input]
+price = 0.422
+cache = { read = 0.0844, write = 0.422 }
+
+[cost.text.output]
+price = 1.84625
+reasoning = 1.84625

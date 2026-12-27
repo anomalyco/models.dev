@@ -1,0 +1,19 @@
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 163_840
+
+[cost.text.input]
+price = 0.271557
+
+[cost.text.output]
+price = 1.0852785
+reasoning = 1.0852785

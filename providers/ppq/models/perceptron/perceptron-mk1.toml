@@ -1,0 +1,16 @@
+schema = 2
+base_model = "perceptron/perceptron-mk1"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 32_768
+
+[cost.text.input]
+price = 0.15825
+
+[cost.text.output]
+price = 1.5825
+reasoning = 1.5825

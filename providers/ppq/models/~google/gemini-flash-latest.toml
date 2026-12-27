@@ -1,0 +1,18 @@
+schema = 2
+base_model = "google/gemini-flash-latest"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 1.5825
+cache = { read = 0.079125, write = 1.5825 }
+
+[cost.text.output]
+price = 7.9125
+reasoning = 7.9125

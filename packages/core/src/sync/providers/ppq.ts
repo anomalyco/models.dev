@@ -38,7 +38,6 @@ export const ppq = {
   id: "ppq",
   name: "PayPerQ",
   modelsDir: "providers/ppq/models",
-  skipCreates: true,
   async fetchModels() {
     const response = await fetch(process.env.PPQ_MODELS_URL ?? API_ENDPOINT);
     if (!response.ok) throw new Error(`PPQ models request failed: ${response.status} ${response.statusText}`);

@@ -1,0 +1,20 @@
+schema = 2
+base_model = "perplexity/sonar-pro"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 200_000
+
+[cost.text.input]
+price = 3.165
+
+[cost.text.output]
+price = 15.825
+reasoning = 15.825

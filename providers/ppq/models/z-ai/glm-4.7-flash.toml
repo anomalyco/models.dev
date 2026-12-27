@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+name = "GLM 4.7 Flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 131_072
+input = 131_072
+
+[cost.text.input]
+price = 0.0638275
+
+[cost.text.output]
+price = 0.422
+reasoning = 0.422

@@ -1,0 +1,20 @@
+schema = 2
+base_model = "openai/gpt-5.2-pro"
+
+[modalities]
+input = ["image", "text", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 400_000
+
+[cost.text.input]
+price = 22.155
+
+[cost.text.output]
+price = 177.24
+reasoning = 177.24

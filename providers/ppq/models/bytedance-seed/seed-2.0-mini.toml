@@ -1,0 +1,21 @@
+schema = 2
+base_model = "bytedance-seed/seed-2.0-mini"
+name = "Seed-2.0-Mini"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.422
+reasoning = 0.422

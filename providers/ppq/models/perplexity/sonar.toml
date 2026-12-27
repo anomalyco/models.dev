@@ -1,0 +1,20 @@
+schema = 2
+base_model = "perplexity/sonar"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 127_072
+
+[cost.text.input]
+price = 1.055
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

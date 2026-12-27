@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.0211
+
+[cost.text.output]
+price = 0.15825
+reasoning = 0.15825

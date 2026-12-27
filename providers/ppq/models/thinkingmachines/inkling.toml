@@ -1,0 +1,18 @@
+schema = 2
+base_model = "thinkingmachines/inkling"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+top_k = false
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 1.266
+cache = { read = 0.28485, write = 1.266 }
+
+[cost.text.output]
+price = 5.275
+reasoning = 5.275

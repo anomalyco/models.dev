@@ -1,0 +1,26 @@
+schema = 2
+base_model = "aion-labs/aion-rp-llama-3.1-8b"
+name = "Aion-RP 1.0 (8B)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+structured_output = false
+
+[limit]
+context = 32_768
+output = 29_491
+
+[cost.text.input]
+price = 0.844
+
+[cost.text.output]
+price = 1.688
+reasoning = 1.688

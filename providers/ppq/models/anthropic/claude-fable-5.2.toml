@@ -1,0 +1,17 @@
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 8.44
+cache = { read = 0.211, write = 10.55 }
+
+[cost.text.output]
+price = 42.2
+reasoning = 42.2

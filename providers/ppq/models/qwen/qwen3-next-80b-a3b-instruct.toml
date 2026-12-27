@@ -1,0 +1,19 @@
+schema = 2
+base_model = "alibaba/qwen3-next-80b-a3b-instruct"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.09495
+
+[cost.text.output]
+price = 1.1605
+reasoning = 1.1605

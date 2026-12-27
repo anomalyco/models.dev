@@ -1,0 +1,17 @@
+schema = 2
+base_model = "perplexity/sonar-reasoning-pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+top_k = true
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 2.11
+
+[cost.text.output]
+price = 8.44
+reasoning = 8.44

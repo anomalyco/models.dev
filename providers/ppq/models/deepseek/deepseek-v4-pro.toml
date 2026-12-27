@@ -1,0 +1,19 @@
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+name = "DeepSeek V4 Pro 0423"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[cost.text.input]
+price = 0.93895
+cache = { read = 0.211, write = 0.93895 }
+
+[cost.text.output]
+price = 1.5897795
+reasoning = 1.5897795

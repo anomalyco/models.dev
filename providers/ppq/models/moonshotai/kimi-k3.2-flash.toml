@@ -1,0 +1,19 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.3165
+cache = { read = 0.00633, write = 0.3165 }
+
+[cost.text.output]
+price = 1.266
+reasoning = 1.266

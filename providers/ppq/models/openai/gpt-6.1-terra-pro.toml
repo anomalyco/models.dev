@@ -1,0 +1,20 @@
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+name = "GPT-6.1 Terra Pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = false
+top_p = false
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 1.055
+cache = { read = 0.05275, write = 1.055 }
+
+[cost.text.output]
+price = 5.275
+reasoning = 5.275

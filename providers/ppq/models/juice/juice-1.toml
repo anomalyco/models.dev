@@ -1,0 +1,25 @@
+schema = 2
+base_model = "magicpath/juice-1"
+name = "Juice 1"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+structured_output = false
+
+[limit]
+context = 32_000
+
+[cost.text.input]
+price = 4.22
+
+[cost.text.output]
+price = 23.21
+reasoning = 23.21

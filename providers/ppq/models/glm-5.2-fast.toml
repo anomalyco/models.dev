@@ -1,0 +1,26 @@
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM 5.2 (Fast)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 2.2155
+cache = { read = 0.22155, write = 2.2155 }
+
+[cost.text.output]
+price = 6.963
+reasoning = 6.963

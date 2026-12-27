@@ -1,0 +1,18 @@
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_024_000
+input = 1_024_000
+
+[cost.text.input]
+price = 0.0633
+cache = { read = 0.062245, write = 0.0633 }
+
+[cost.text.output]
+price = 2.0678
+reasoning = 2.0678

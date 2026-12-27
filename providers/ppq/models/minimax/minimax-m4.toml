@@ -1,0 +1,22 @@
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[cost.text.input]
+price = 0.844
+cache = { read = 0.05275, write = 0.844 }
+
+[cost.text.output]
+price = 3.2705
+reasoning = 3.2705

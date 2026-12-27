@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen3.6-flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 0.1978125
+cache = { read = 0.01978125, write = 0.247265625 }
+
+[cost.text.output]
+price = 1.186875
+reasoning = 1.186875

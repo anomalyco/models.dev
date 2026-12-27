@@ -1,0 +1,20 @@
+schema = 2
+base_model = "alibaba/qwen3-coder-flash"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 0.205725
+cache = { read = 0.041145, write = 0.25715625 }
+
+[cost.text.output]
+price = 1.028625
+reasoning = 1.028625

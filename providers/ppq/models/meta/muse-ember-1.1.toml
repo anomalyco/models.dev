@@ -1,0 +1,18 @@
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.07385
+cache = { read = 0.00211, write = 0.07385 }
+
+[cost.text.output]
+price = 0.36925
+reasoning = 0.36925

@@ -1,0 +1,19 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from openai/gpt-6-sol, this host's previous model in the family.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 2.11
+cache = { read = 0.1055, write = 2.11 }
+
+[cost.text.output]
+price = 10.55
+reasoning = 10.55

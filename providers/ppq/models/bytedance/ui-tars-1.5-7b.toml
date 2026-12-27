@@ -1,0 +1,27 @@
+schema = 2
+base_model = "bytedance-seed/ui-tars-1.5-7b"
+name = "UI-TARS 7B"
+
+[modalities]
+input = ["image/png", "text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+structured_output = true
+
+[limit]
+context = 128_000
+output = 2_048
+
+[cost.text.input]
+price = 0.1055
+cache = { read = 0.1055, write = 0.1055 }
+
+[cost.text.output]
+price = 0.211
+reasoning = 0.211

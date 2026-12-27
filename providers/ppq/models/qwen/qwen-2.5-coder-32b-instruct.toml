@@ -1,0 +1,19 @@
+schema = 2
+base_model = "alibaba/qwen2.5-coder-32b-instruct"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 32_768
+
+[cost.text.input]
+price = 0.6963
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

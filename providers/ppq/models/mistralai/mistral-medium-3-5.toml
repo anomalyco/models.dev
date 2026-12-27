@@ -1,0 +1,16 @@
+schema = 2
+base_model = "mistral/mistral-medium-3-5"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 1.5825
+
+[cost.text.output]
+price = 7.9125
+reasoning = 7.9125

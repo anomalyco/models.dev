@@ -1,0 +1,20 @@
+schema = 2
+base_model = "baidu/ernie-light-dt-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+input = 1_024_000
+
+[cost.text.input]
+price = 1.19215
+cache = { read = 0.119215, write = 1.19215 }
+
+[cost.text.output]
+price = 4.1567
+reasoning = 4.1567

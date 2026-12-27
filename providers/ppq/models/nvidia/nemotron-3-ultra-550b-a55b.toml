@@ -1,0 +1,19 @@
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nemotron 3 Ultra"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+
+[cost.text.input]
+price = 0.3165
+cache = { read = 0.0633, write = 0.3165 }
+
+[cost.text.output]
+price = 1.266
+reasoning = 1.266

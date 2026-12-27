@@ -1,0 +1,20 @@
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.7385
+cache = { read = 0.07385, write = 0.7385 }
+
+[cost.text.output]
+price = 2.2155
+reasoning = 2.2155

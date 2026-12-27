@@ -1,0 +1,27 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro (Private via TEE)"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+structured_output = false
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 4.22
+cache = { read = 0.422, write = 4.22 }
+
+[cost.text.output]
+price = 21.1
+reasoning = 21.1

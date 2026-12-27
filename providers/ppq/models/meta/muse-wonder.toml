@@ -1,0 +1,18 @@
+schema = 2
+base_model = "meta/muse-wonder-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 4.22
+cache = { read = 0.211, write = 4.22 }
+
+[cost.text.output]
+price = 21.1
+reasoning = 21.1

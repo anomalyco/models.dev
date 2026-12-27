@@ -1,0 +1,19 @@
+schema = 2
+base_model = "mistral/mistral-nemo"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 0.030595
+
+[cost.text.output]
+price = 0.03165
+reasoning = 0.03165

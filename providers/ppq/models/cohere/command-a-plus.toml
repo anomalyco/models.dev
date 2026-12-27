@@ -1,0 +1,26 @@
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+name = "Command A+"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+structured_output = true
+
+[limit]
+context = 192_000
+
+[cost.text.input]
+price = 0.3165
+cache = { read = 0.15825, write = 0.3165 }
+
+[cost.text.output]
+price = 1.5825
+reasoning = 1.5825

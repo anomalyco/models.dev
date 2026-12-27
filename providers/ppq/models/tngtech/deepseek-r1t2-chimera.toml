@@ -1,0 +1,20 @@
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 131_072
+input = 131_072
+output = 131_072
+
+[cost.text.input]
+price = 1.055
+cache = { read = 0.0211, write = 1.055 }
+
+[cost.text.output]
+price = 2.769375
+reasoning = 2.769375

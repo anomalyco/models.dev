@@ -1,0 +1,19 @@
+schema = 2
+base_model = "google/gemma-2-27b-it"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+input = 8_192
+
+[cost.text.input]
+price = 0.68575
+
+[cost.text.output]
+price = 0.68575
+reasoning = 0.68575

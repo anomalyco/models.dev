@@ -1,0 +1,25 @@
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+name = "Venice: Uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+structured_output = false
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.47475
+reasoning = 0.47475

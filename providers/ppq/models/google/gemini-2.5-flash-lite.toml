@@ -1,0 +1,19 @@
+schema = 2
+base_model = "google/gemini-2.5-flash-lite"
+name = "Gemini 2.5 Flash Lite"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.1055
+cache = { read = 0.01055, write = 0.19341666666666663 }
+
+[cost.text.output]
+price = 0.422
+reasoning = 0.422

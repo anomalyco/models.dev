@@ -1,0 +1,26 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Arlen 1 (Kimi K3.1 Pro)"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+structured_output = false
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 3.95625
+cache = { read = 0.395625, write = 3.95625 }
+
+[cost.text.output]
+price = 13.1875
+reasoning = 13.1875

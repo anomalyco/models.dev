@@ -1,0 +1,19 @@
+schema = 2
+base_model = "meta/llama-4-scout-17b-instruct"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 1_310_720
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.3165
+reasoning = 0.3165

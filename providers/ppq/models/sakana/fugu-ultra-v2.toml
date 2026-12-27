@@ -1,0 +1,17 @@
+schema = 2
+base_model = "sakana/fugu-ultra-v2"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 5.275
+cache = { read = 0.5275, write = 5.275 }
+
+[cost.text.output]
+price = 31.65
+reasoning = 31.65

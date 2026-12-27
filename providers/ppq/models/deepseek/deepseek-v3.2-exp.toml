@@ -1,0 +1,17 @@
+schema = 2
+base_model = "deepseek/deepseek-v3.2-exp"
+name = "DeepSeek V3.2 Exp"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 163_840
+
+[cost.text.input]
+price = 0.28485
+
+[cost.text.output]
+price = 0.43255
+reasoning = 0.43255

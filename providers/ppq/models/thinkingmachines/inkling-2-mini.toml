@@ -1,0 +1,17 @@
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.02611125
+cache = { read = 0.0124068, write = 0.02611125 }
+
+[cost.text.output]
+price = 0.104445
+reasoning = 0.104445

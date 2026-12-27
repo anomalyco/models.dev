@@ -1,0 +1,23 @@
+schema = 2
+base_model = "openai/gpt-5.2"
+
+[modalities]
+input = ["application/pdf", "image", "text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = false
+top_p = false
+
+[limit]
+input = 400_000
+
+[cost.text.input]
+price = 1.84625
+cache = { read = 0.184625, write = 1.84625 }
+
+[cost.text.output]
+price = 14.77
+reasoning = 14.77

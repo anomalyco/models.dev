@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-4.5-air"
+name = "GLM 4.5 Air"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+input = 131_072
+
+[cost.text.input]
+price = 0.211
+cache = { read = 0.03165, write = 0.211 }
+
+[cost.text.output]
+price = 1.1605
+reasoning = 1.1605

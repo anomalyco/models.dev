@@ -1,0 +1,20 @@
+schema = 2
+base_model = "openai/gpt-6-sol"
+name = "GPT-6 Sol Pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = false
+top_p = false
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 2.11
+cache = { read = 0.211, write = 2.11 }
+
+[cost.text.output]
+price = 10.55
+reasoning = 10.55

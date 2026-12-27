@@ -1,0 +1,21 @@
+schema = 2
+base_model = "openai/gpt-5-mini"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 400_000
+
+[cost.text.input]
+price = 0.26375
+cache = { read = 0.03165, write = 0.26375 }
+
+[cost.text.output]
+price = 2.11
+reasoning = 2.11

@@ -1,0 +1,19 @@
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = false
+top_p = false
+
+[limit]
+input = 1_050_000
+
+[cost.text.input]
+price = 0.1055
+cache = { read = 0.01055, write = 0.1055 }
+
+[cost.text.output]
+price = 0.5275
+reasoning = 0.5275

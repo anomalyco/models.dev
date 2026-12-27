@@ -1,0 +1,22 @@
+schema = 2
+base_model = "meta/muse-spark-1.2"
+
+[modalities]
+input = ["text", "image", "video", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 1.31875
+cache = { read = 0.15825, write = 1.31875 }
+
+[cost.text.output]
+price = 4.48375
+reasoning = 4.48375

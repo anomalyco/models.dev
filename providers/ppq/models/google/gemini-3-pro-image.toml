@@ -1,0 +1,21 @@
+schema = 2
+base_model = "google/gemini-3-pro-image"
+name = "Nano Banana Pro (Gemini 3 Pro Image)"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+context = 131_072
+input = 131_072
+
+[cost.text.input]
+price = 2.11
+cache = { read = 0.211, write = 2.505625 }
+
+[cost.text.output]
+price = 12.66
+reasoning = 12.66

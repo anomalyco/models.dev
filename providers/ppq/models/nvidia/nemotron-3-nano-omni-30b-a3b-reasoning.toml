@@ -1,0 +1,18 @@
+schema = 2
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+name = "Nemotron 3 Nano Omni"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+top_k = false
+
+[limit]
+input = 256_000
+
+[cost.text.input]
+price = 0.3165
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

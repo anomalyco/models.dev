@@ -1,0 +1,17 @@
+schema = 2
+base_model = "deepseek/deepseek-v3.1-terminus"
+name = "DeepSeek V3.1 Terminus"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 163_840
+
+[cost.text.input]
+price = 0.28485
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

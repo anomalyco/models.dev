@@ -1,0 +1,26 @@
+schema = 2
+base_model = "mistral/voxtral-small-24b-2507"
+name = "Voxtral Small 24B 2507"
+
+[modalities]
+input = ["text", "audio", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 0.1055
+cache = { read = 0.01055, write = 0.1055 }
+
+[cost.text.output]
+price = 0.3165
+reasoning = 0.3165

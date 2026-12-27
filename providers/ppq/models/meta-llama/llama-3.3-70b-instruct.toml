@@ -1,0 +1,20 @@
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 128_000
+
+[cost.text.input]
+price = 0.62245
+cache = { read = 0.311225, write = 0.62245 }
+
+[cost.text.output]
+price = 0.83345
+reasoning = 0.83345

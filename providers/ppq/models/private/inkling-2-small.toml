@@ -1,0 +1,18 @@
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+name = "Inkling 2 Small (Private via TEE)"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 524_288
+input = 524_288
+
+[cost.text.input]
+price = 0.31649999999999995
+cache = { read = 0.03165, write = 0.31649999999999995 }
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

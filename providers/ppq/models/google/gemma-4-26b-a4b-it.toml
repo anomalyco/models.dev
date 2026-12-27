@@ -1,0 +1,22 @@
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B"
+
+[modalities]
+input = ["image", "text", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.05934375
+cache = { read = 0.029671875, write = 0.05934375 }
+
+[cost.text.output]
+price = 0.17803125
+reasoning = 0.17803125

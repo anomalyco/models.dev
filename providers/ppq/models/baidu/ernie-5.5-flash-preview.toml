@@ -1,0 +1,21 @@
+schema = 2
+base_model = "baidu/ernie-5.5-flash-preview"
+name = "ERNIE-5.5-Flash-Preview"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+context = 1_024_000
+input = 1_024_000
+output = 1_024_000
+
+[cost.text.input]
+price = 0.2954
+cache = { read = 0.02954, write = 0.2954 }
+
+[cost.text.output]
+price = 1.19215
+reasoning = 1.19215

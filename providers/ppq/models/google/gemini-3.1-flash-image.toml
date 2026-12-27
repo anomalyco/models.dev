@@ -1,0 +1,22 @@
+schema = 2
+base_model = "google/gemini-3.1-flash-image"
+name = "Nano Banana 2 (Gemini 3.1 Flash Image)"
+
+[modalities]
+input = ["image", "text"]
+output = ["text", "image"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[limit]
+input = 131_072
+
+[cost.text.input]
+price = 0.5275
+
+[cost.text.output]
+price = 3.165
+reasoning = 3.165

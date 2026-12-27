@@ -1,0 +1,17 @@
+schema = 2
+base_model = "liquid/lfm3-1.7b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.0844
+cache = { read = 0.0211, write = 0.0844 }
+
+[cost.text.output]
+price = 0.211
+reasoning = 0.211

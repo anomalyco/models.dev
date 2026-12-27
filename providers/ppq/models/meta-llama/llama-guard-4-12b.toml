@@ -1,0 +1,20 @@
+schema = 2
+base_model = "meta/llama-guard-4-12b"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 163_840
+
+[cost.text.input]
+price = 0.1899
+
+[cost.text.output]
+price = 0.1899
+reasoning = 0.1899

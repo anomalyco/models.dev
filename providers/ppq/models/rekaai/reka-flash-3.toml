@@ -1,0 +1,16 @@
+schema = 2
+base_model = "rekaai/reka-flash-3"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 65_536
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.211
+reasoning = 0.211

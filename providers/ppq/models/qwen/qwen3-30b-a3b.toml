@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 40_960
+input = 40_960
+
+[cost.text.input]
+price = 0.1266
+
+[cost.text.output]
+price = 0.5275
+reasoning = 0.5275

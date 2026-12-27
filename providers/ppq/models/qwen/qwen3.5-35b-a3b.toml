@@ -1,0 +1,18 @@
+schema = 2
+base_model = "alibaba/qwen3.5-35b-a3b"
+name = "Qwen3.5-35B-A3B"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.1477
+cache = { read = 0.05275, write = 0.1477 }
+
+[cost.text.output]
+price = 1.055
+reasoning = 1.055

@@ -1,0 +1,20 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 2.11
+cache = { read = 0.211, write = 2.11 }
+
+[cost.text.output]
+price = 10.55
+reasoning = 10.55

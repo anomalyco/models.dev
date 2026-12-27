@@ -1,0 +1,17 @@
+schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.131875
+cache = { read = 0.015825, write = 0.131875 }
+
+[cost.text.output]
+price = 0.422
+reasoning = 0.422

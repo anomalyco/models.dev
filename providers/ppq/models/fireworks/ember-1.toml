@@ -1,0 +1,17 @@
+schema = 2
+base_model = "fireworks/ember-1"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 3.165
+cache = { read = 0.3165, write = 3.165 }
+
+[cost.text.output]
+price = 15.825
+reasoning = 15.825

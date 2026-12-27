@@ -1,0 +1,18 @@
+schema = 2
+base_model = "inclusionai/ling-3.1-flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[cost.text.input]
+price = 0.079125
+cache = { read = 0.015825, write = 0.079125 }
+
+[cost.text.output]
+price = 0.237375
+reasoning = 0.237375
