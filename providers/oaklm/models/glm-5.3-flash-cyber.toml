@@ -5,7 +5,8 @@
 # - Request and response behavior below: the request validator of the OakLM API (from the provider).
 # Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
 # Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value is lowered to 8192.
-# Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
+#   The other three OakLM models here allow 16384. This one stays at 8192.
+# response_format is rejected (HTTP 400), and top_k is accepted but has no effect, so structured_output and top_k are false.
 # Cyber is the host's name for a modified version of GLM-5.3-Flash, not an official Z.ai release.
 # Effort: reasoning_effort is passed to the model. low|high|max are GLM-5.3-Flash's native levels
 # (https://docs.z.ai/guides/capabilities/thinking). The API has no thinking field, so there is no toggle.
