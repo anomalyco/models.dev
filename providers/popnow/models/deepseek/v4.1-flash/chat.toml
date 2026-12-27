@@ -2,6 +2,7 @@
 # Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (inputSchema.properties.reasoning_effort.enum = ["none", "low", "high"]).
 # Cache: implicit = true (https://popnow.ai/docs/chat bills cached input tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
 # Pricing and limits refreshed 2026-12-27 from https://popnow.ai/docs/chat (context 1M, max output 384K matching lab 384,000).
+# Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, reasoning_effort, response_format, stop, tool_choice, tools).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
