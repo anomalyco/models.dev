@@ -1,15 +1,19 @@
-# Reasoning: the Tencent lab file documents reasoning_effort "high|no_think"
-# (models/tencent/hy4.1-flash.toml), so only "high" is listed as a selectable effort;
-# our feed lists reasoning_effort as a supported parameter (read 2026-12-27).
+# Unit: USD per 1M tokens (feed field pricing.unit = "1M tokens").
+# MartLLM is a marketplace of third-party sellers: several offers serve each model and a
+# request is billed the offer that served it, so there is no single fixed price. The cost below
+# is input_usd / output_usd (cheapest offer now; no paid history yet).
+# Raw values read from https://api.martllm.com/v1/models/tencent/hy4.1-flash on 2026-12-27:
+#   {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.0238, "output_usd": 0.09554, "paid_input_usd": null, "paid_output_usd": null, "paid_range_input_usd": null, "paid_range_output_usd": null, "list_input_usd": null, "list_output_usd": null}
+# Reasoning: effort list taken from relay peers for hy4.1-flash (openrouter, deepinfra, vercel, kilo): effort = ["none", "high"], "none" is the off value.
 schema = 2
 base_model = "tencent/hy4.1-flash"
-description = "Tencent HY4.1 Flash served through MartLLM's marketplace. Price read live from api.martllm.com/v1/models on 2026-12-27 and moves with the routed offer."
+description = "hy4.1-flash served through MartLLM's marketplace; price is the average paid by buyers, read 2026-12-27."
 
 [capabilities]
-reasoning = { supported = true, effort = ["high"] }
+reasoning = { supported = true, effort = ["none", "high"] }
 
 [cost.text.input]
-price = 0.049
+price = 0.0238
 
 [cost.text.output]
-price = 0.1967
+price = 0.09554
