@@ -10,6 +10,7 @@ base_model = "moonshotai/kimi-k3.1-pro"
 description = "kimi-k3.1-pro on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
 
 [capabilities]
+structured_output = true  # feed supported_parameters lists structured_outputs; relay peers publish the same
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
