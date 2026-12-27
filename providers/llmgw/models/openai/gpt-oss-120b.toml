@@ -1,0 +1,19 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 34, output 120.275, cache read 5.1.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Effort: reasoning_effort = low|medium|high, as providers/openrouter/models/openai/gpt-oss-120b.toml. Not tested on this host.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4151
+cache = { read = 0.0623 }
+
+[cost.text.output]
+price = 1.4685

@@ -1,0 +1,37 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 850, output 5100, cache read 85, cache write 1062.5.
+# RUB/MTok over 272_000 input tokens: input 1700, output 7650, cache read 170, cache write 2125.
+# RUB/MTok at exactly 272_000 input tokens: input 892.5, output 5100, cache read 91.375, cache write 1062.5. This one-token band is left out on purpose:
+# v1 cost tiers only support context gt|gte (packages/core/src/translate.ts), so equals can't be published, and gte would
+# repeat the 272_000 threshold. The base price is therefore published for that single prompt size; every other size is exact.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max, as providers/openrouter/models/openai/gpt-5.6-sol.toml. Not tested on this host.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# Input: the LLMGW catalog lists text and image only for this model.
+schema = 2
+base_model = "openai/gpt-5.6-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 10.378
+cache = { read = 1.0378, write = 12.9725 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 20.756
+cache = { read = 2.0756, write = 25.945 }
+
+[cost.text.output]
+price = 62.268
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 93.402
