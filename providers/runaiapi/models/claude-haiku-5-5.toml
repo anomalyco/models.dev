@@ -1,7 +1,7 @@
 # Pricing & model page: https://runaiapi.com/models/claude-haiku-5-5 (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
 # Toggle: thinking.type = enabled|disabled (or adaptive) on /api/v1/messages.
-# Controls follow providers/anthropic/models/claude-haiku-5-5.toml. Prompts >100,000 input tokens bill at the 5x long-context tier ($0.45 input / $2.25 output per MTok).
+# Controls follow providers/anthropic/models/claude-haiku-5-5.toml. Prompts >100,000 input tokens bill at the 5x long-context tier across input ($0.45), output ($2.25), cache read ($0.05), 5m cache write ($0.5625), and 1h cache write ($0.90) per MTok.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -21,6 +21,7 @@ cache = { read = 0.01, write = { "5m" = 0.1125, "1h" = 0.18 } }
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
 price = 0.45
+cache = { read = 0.05, write = { "5m" = 0.5625, "1h" = 0.9 } }
 
 [cost.text.output]
 price = 0.45
