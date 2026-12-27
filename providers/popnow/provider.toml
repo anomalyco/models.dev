@@ -1,10 +1,10 @@
-name = "PopNow"
-env = ["POPNOW_API_KEY"]
-npm = "@ai-sdk/openai-compatible"
-opencodeai = "@opencode/ai/providers/openai-compatible"
 # Relay provider: PopNow serves Claude, GPT, Gemini, DeepSeek, Kimi and other chat models through one OpenAI-compatible API, billed per token in USD.
 # Reasoning control on every listed model is the OpenAI-style `reasoning_effort` field; the accepted levels per model come from PopNow's model schemas.
 # Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
 # Parameter enforcement: per https://popnow.ai/docs/chat and openapi.yaml, undeclared pure sampling fields (temperature, top_p, top_k) are ignored with X-PopNow-Ignored-Params; undeclared non-sampling fields (such as response_format) return 400 unsupported_parameter.
+name = "PopNow"
+env = ["POPNOW_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 doc = "https://popnow.ai/docs/chat"
 api = "https://api.popnow.ai/v1"

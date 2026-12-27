@@ -4,7 +4,6 @@
 # Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (verified 2026-12-27) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05).
 # Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, parallel_tool_calls, reasoning_effort, response_format, stop, temperature, tool_choice, tools, top_p).
 # Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
-# Sampling: temperature = true, top_p = true (both explicitly declared in PopNow Parameters list at https://popnow.ai/docs/chat; top_k remains false).
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
@@ -16,8 +15,6 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
-temperature = true
-top_p = true
 
 [cost.text.input]
 price = 2
