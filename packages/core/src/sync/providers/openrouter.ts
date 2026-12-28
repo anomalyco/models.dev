@@ -1086,20 +1086,32 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
 
 // Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
 // and long_* SKUs are rates for longer videos (HeyGen Video: a higher rate past 15 seconds, per
-// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish, so a model
-// that lists one gets no video price.
-const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$|^long_/;
+// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish. A long_<x>
+// SKU is allowed only when its base SKU <x> is present, readable, and priced identically; otherwise
+// the model gets no video price.
+const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$/;
+
+function matchesBaseVideoSku(skus: Record<string, string>, name: string, value: string): boolean {
+  const baseName = name.slice("long_".length);
+  const base = skus[baseName];
+  if (base === undefined || parseVideoSku(baseName, base) === undefined) return false;
+  if (value.trim() === "" || base.trim() === "") return false;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 && amount === Number(base);
+}
 
 // The model's SKUs with a CostV2 form, and the names of the others, left out of the price
 // (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee or a
-// long-video rate rules out any price.
+// differing/unpaired long-video rate rules out any price.
 export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
   const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
     if (sku !== undefined) parsed.push(sku);
-    else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
+    else if (name.startsWith("long_")) {
+      if (!matchesBaseVideoSku(skus, name, value)) return undefined;
+    } else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
     else skipped.push(name);
   }
   return { parsed, skipped };
