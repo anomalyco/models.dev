@@ -4,6 +4,12 @@
 #   https://huggingface.co/docs/inference-providers/en/routing).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Output 262,144: sole live provider deepinfra (`providerId: "deepseek/deepseek-v4-flash-vision-exp"`) reports
+#   max_completion_tokens 262144 on https://router.huggingface.co/v1/models (and
+#   https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp?expand[]=inferenceProviderMapping,
+#   accessed 2026-12-28), matching max_output_tokens 262144 on
+#   https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp and
+#   providers/deepinfra/models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp.toml.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-vision-exp"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
@@ -16,6 +22,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+output = 262_144
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
