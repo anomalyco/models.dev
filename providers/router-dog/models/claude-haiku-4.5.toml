@@ -1,7 +1,7 @@
 # Price: https://router.dog/models/claude-haiku-4.5 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
 # Toggle: thinking.type = enabled|disabled on /v1/messages
 # Budget: thinking.budget_tokens on /v1/messages
-# Only the Messages API is listed: this model has no effort levels, and the thinking object is not documented for this host's Chat Completions.
+# Chat Completions: this model has no effort levels, and this host documents thinking only on /v1/messages, so that API states no reasoning.
 # Cache: cache_control with 5m and 1h TTL, writes and reads billed at the prices below (checked live on this host 2026-12-28, not on every Claude model).
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
@@ -13,6 +13,9 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = false } }
 
 [cost.text.input]
 price = 1

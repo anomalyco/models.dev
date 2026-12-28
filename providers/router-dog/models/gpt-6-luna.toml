@@ -1,7 +1,7 @@
 # Price: https://router.dog/models/gpt-6-luna (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
 # Effort: reasoning_effort = none|low|medium|high|xhigh
 # Effort levels are the lab's Chat Completions list: this host does not serve the Responses API.
-# freeform left out: custom tools with text or grammar input were not tested on this host.
+# freeform left out: this host doesn't support custom tools on Chat Completions yet. The gateway adds an empty function object to them, so they don't reach the model in the lab's format (gateway code, 2026-12-29). Function tools are not affected.
 schema = 2
 base_model = "openai/gpt-6-luna"
 
