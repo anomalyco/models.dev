@@ -9,6 +9,10 @@ base_model = "anthropic/claude-haiku-4-5"
 base_url = "https://tokenrail.org/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
+# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], budget = { min = 1_024, max = 63_999 } }
+
 [cost.text.input]
 price = 0.15
 

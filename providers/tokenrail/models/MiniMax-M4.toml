@@ -5,6 +5,10 @@
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
+# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+
 [cost.text.input]
 price = 0.6
 

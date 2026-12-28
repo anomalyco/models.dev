@@ -5,6 +5,10 @@
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
+# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
 [cost.text.input]
 price = 0.6
 

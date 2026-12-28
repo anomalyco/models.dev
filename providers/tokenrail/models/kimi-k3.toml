@@ -5,6 +5,10 @@
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
+# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
 [cost.text.input]
 price = 2.4
 
