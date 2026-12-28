@@ -4,6 +4,7 @@
 # Image and PDF input: https://platform.claude.com/docs/en/build-with-claude/vision and https://platform.claude.com/docs/en/build-with-claude/pdf-support list claude-mythos-5-2.
 # tools.choice: forced tool use (any/tool) returns a 400 on Claude Mythos 5.2: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use
 # temperature/top_p/top_k: removed in API version 2026-10-21, and earlier versions reject non-default values on Claude 4.7 and later models: https://platform.claude.com/docs/en/about-claude/model-deprecations#api-parameter-deprecations
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Mythos 5.2"
 description = "Restricted Claude model for advanced cybersecurity and biology research workflows"
@@ -19,6 +20,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true }
+citations = true
 temperature = false
 top_p = false
 top_k = false
