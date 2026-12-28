@@ -4,6 +4,8 @@
 #   still read "Input type: text", while the card calls it a "multimodal Mixture-of-Experts (MoE) model"; the launch post
 #   says it "supports text and image inputs":
 #   https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/deepseek-v4-1-flash-is-coming-to-microsoft-foundry/4556431 (accessed 2026-12-28).
+# Launch post updated 2026-11-09 (also lists DeepSeek V4.1 Flash-1017 pricing).
+# Note: #18261's 2026-12-28 live image probe tested DeepSeek-V4.1-Flash, not -1017.
 # Pricing: https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/deepseek/ ("DeepSeek V4.1 Flash 1017 Global"
 #   row, USD per 1M tokens: input 0.30, cached input 0.006, output 1.20; accessed 2026-12-15).
 # Retail Prices API (Azure Deepseek Models product, effective 2026-11-01, accessed 2026-12-15): global meters
