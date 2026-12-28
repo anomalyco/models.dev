@@ -10,7 +10,11 @@
 # AIHubMix Chat probe 2026-12-07: default returned reasoning_content and 22 reasoning
 # tokens. With false, neither field appeared. The host catalog lists a toggle only.
 # For model_id=qwen4-35b-a3b the AIHubMix catalog returns reasoning_options=[{"type":"toggle"}].
-# No effort levels or budget appear in this model-specific list, so only the toggle is published.
+# Budget: integer $.reasoning.max_tokens on /v1/chat/completions with thinking enabled.
+# https://docs.aihubmix.com/cn/api/unified-inference and providers/aihubmix/provider.toml
+# AIHubMix Alibaba Chat adapter review (2026-12-28): for qwen4-35b-a3b the adapter
+# maps the integer budget to thinking_budget and removes reasoning_effort before
+# forwarding. Thus the native Alibaba graded effort set is not a relay control.
 # Implicit cache: https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b and the
 # host cached input price. Explicit creation is not verified on the relay.
 # https://aihubmix.com/api/v1/models?model=qwen4-35b-a3b lists cache_read only.
@@ -22,7 +26,7 @@ schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 cache = { implicit = true }
 
