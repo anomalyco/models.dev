@@ -15,6 +15,7 @@
 # Reasoning controls, modalities, limits (enforced context 1_048_573 vs advertised 1_048_576; output inherits lab 131_072),
 #   structured output, cache, API layout and mid-conversation flags follow accounts/fireworks/models/glm-5p4
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+#   In particular, system_updates = true sits on [api.chat-completions] only (Responses and Messages untested, matching glm-5p4.toml).
 # Effort: reasoning_effort = low|high|max (default max; thinking-only, no toggle or budget).
 # Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
 #   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
