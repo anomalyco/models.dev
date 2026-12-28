@@ -1,22 +1,22 @@
 # Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
-# Group "claude-eco" (group_ratio = 0.15): USD/1M input = 0.5 * 2 * 0.15 = 0.15;
-# output = input * completion_ratio (5) = 0.75.
-# Non-tiered per-token pricing. Other groups (e.g. default 0.55x) are higher.
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 0.5 * 2 * 0.55 = 0.55;
+# output = input * completion_ratio (5) = 2.75.
+# Selectable per-key group "claude-eco" (0.15x) bills at $0.15 / $0.75 per 1M tokens.
+# Toggle: thinking.type = enabled|disabled (Anthropic Messages /v1/messages surface, matching lab baseline)
+# Budget: thinking.budget_tokens >= 1024 (no host-specific max declared)
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 
 [api.chat-completions]
 
 [api.messages]
 base_url = "https://tokenrail.org/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
-
-# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
-[capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], budget = { min = 1_024, max = 63_999 } }
-
 [cost.text.input]
-price = 0.15
+price = 0.55
 
 [cost.text.output]
-price = 0.75
+price = 2.75

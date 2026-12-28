@@ -1,16 +1,16 @@
 # Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
-# Group "gemini-ultra" (group_ratio = 0.2): USD/1M input = 2 * 2 * 0.2 = 0.8;
-# output = input * completion_ratio (5) = 4.
-# Non-tiered per-token pricing. Other groups (e.g. default 0.55x) are higher.
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 2 * 2 * 0.55 = 2.2;
+# output = input * completion_ratio (5) = 11.
+# Selectable per-key group "gemini-ultra" (0.2x) bills at $0.8 / $4 per 1M tokens.
+# Effort: reasoning_effort = low|medium|high (OpenAI-compatible passthrough)
 schema = 2
 base_model = "google/gemini-4-argon"
 
-# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.8
+price = 2.2
 
 [cost.text.output]
-price = 4
+price = 11

@@ -1,19 +1,18 @@
 # Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
-# Group "cn-official" (group_ratio = 0.12): USD/1M input = 2.5 * 2 * 0.12 = 0.6;
-# output = input * completion_ratio (4) = 2.4.
-# Non-tiered per-token pricing. Other groups (e.g. default 0.55x) are higher.
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 2.5 * 2 * 0.55 = 2.75;
+# output = input * completion_ratio (4) = 11.
+# Selectable per-key group "cn-official" (0.12x) bills at $0.6 / $2.4 per 1M tokens.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (default max; OpenAI-compatible passthrough)
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
-# Reasoning options follow upstream lab schema (passthrough, not yet individually live-probed).
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-
 [cost.text.input]
-price = 0.6
+price = 2.75
 
 [cost.text.output]
-price = 2.4
+price = 11
