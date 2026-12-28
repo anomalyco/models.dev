@@ -1,0 +1,13 @@
+# SuperToken catalog (accessed 2026-12-28): https://supertoken.id/models
+# Model st/gpt-6-luna, available on all paid plans, 1.1M context, 125K
+# output. Reasoning controls follow the lab entry (providers/openai) for
+# Chat Completions, which is the surface SuperToken serves.
+# Effort: reasoning_effort = none|low|medium|high|xhigh
+# No [cost]: SuperToken charges prepaid quota packages, not per-token USD.
+# Quota deduction is (uncached prompt + completion tokens) x model multiplier.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }

@@ -1,0 +1,13 @@
+# SuperToken catalog (accessed 2026-12-28): https://supertoken.id/models
+# Model st/deepseek-v4.1-flash, available on all paid plans, 1M context,
+# 384K output. Reasoning controls follow same-surface relay peers for
+# DeepSeek V4.1 Flash; SuperToken does not document its own reasoning fields.
+# Effort: reasoning_effort = none|low|high|max (none disables thinking)
+# No [cost]: SuperToken charges prepaid quota packages, not per-token USD.
+# Quota deduction is (uncached prompt + completion tokens) x model multiplier.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
