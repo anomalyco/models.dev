@@ -1,0 +1,21 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes prices in BRL as underlying USD cost converted at the
+# real exchange rate plus 30%; USD prices below are that published formula's
+# USD equivalent per million tokens.
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "nvidia/nemotron-3.5-content-safety"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 32_768
+
+[cost.text.input]
+price = 0.065
+
+[cost.text.output]
+price = 0.195

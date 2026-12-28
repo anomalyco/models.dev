@@ -1,0 +1,19 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes prices in BRL as underlying USD cost converted at the
+# real exchange rate plus 30%; USD prices below are that published formula's
+# USD equivalent per million tokens.
+schema = 2
+base_model = "mistral/mistral-5-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.26
+
+[cost.text.output]
+price = 0.65

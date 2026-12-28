@@ -1,0 +1,21 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes prices in BRL as underlying USD cost converted at the
+# real exchange rate plus 30%; USD prices below are that published formula's
+# USD equivalent per million tokens.
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.195
+
+[cost.text.output]
+price = 0.78
