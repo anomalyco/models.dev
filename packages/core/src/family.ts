@@ -165,6 +165,9 @@ export const ModelFamilyValues = [
   "deepseek-r",
   "deepseek-flash-think",
 
+  // Fortytwo
+  "laser-blue",
+
   // Microsoft Phi
   "phi",
 
@@ -856,6 +859,7 @@ export const ModelFamilyValues = [
   "orpheus",
   "ovis-ocr",
   "p-image-edit",
+  "p-image-ideogram",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",

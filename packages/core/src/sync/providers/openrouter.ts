@@ -80,7 +80,12 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
 //   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
 //   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
 //   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
+// - Cohere Command A+: OpenRouter lists `{ mandatory: false }`, but its sole endpoint is Cohere
+//   (`cohere/command-a-plus-05-2026`, https://openrouter.ai/api/v1/models/cohere/command-a-plus/endpoints)
+//   and Cohere's POST /v2/chat rejects `thinking.type = "disabled"` with HTTP 400
+//   ("thinking must be enabled for this model.", live 2026-12-27).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
+  "cohere/command-a-plus": { mandatory: true },
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
@@ -1081,20 +1086,32 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
 
 // Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
 // and long_* SKUs are rates for longer videos (HeyGen Video: a higher rate past 15 seconds, per
-// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish, so a model
-// that lists one gets no video price.
-const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$|^long_/;
+// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish. A long_<x>
+// SKU is allowed only when its base SKU <x> is present, readable, and priced identically; otherwise
+// the model gets no video price.
+const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$/;
+
+function matchesBaseVideoSku(skus: Record<string, string>, name: string, value: string): boolean {
+  const baseName = name.slice("long_".length);
+  const base = skus[baseName];
+  if (base === undefined || parseVideoSku(baseName, base) === undefined) return false;
+  if (value.trim() === "" || base.trim() === "") return false;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 && amount === Number(base);
+}
 
 // The model's SKUs with a CostV2 form, and the names of the others, left out of the price
 // (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee or a
-// long-video rate rules out any price.
+// differing/unpaired long-video rate rules out any price.
 export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
   const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
     if (sku !== undefined) parsed.push(sku);
-    else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
+    else if (name.startsWith("long_")) {
+      if (!matchesBaseVideoSku(skus, name, value)) return undefined;
+    } else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
     else skipped.push(name);
   }
   return { parsed, skipped };
@@ -1369,10 +1386,10 @@ export function mediaCost(model: OpenRouterModel, type: MediaType) {
     }
     case "embedding": {
       const cost: Record<string, unknown> = { text: { input: { price: perMillion(prompt) } } };
-      for (const modality of ["image", "audio"] as const) {
-        const value = Number(model.pricing[modality] ?? 0);
-        if (value > 0) cost[modality] = { input: { price: perMillion(value) } };
-      }
+      const image = Number(model.pricing.image ?? model.pricing.image_token ?? 0);
+      if (image > 0) cost.image = { input: { price: perMillion(image) } };
+      const audio = Number(model.pricing.audio ?? 0);
+      if (audio > 0) cost.audio = { input: { price: perMillion(audio) } };
       return cost;
     }
     case "reranking":

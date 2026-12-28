@@ -1,0 +1,21 @@
+# Catalog (accessed 2026-12-28): https://api.deepinfra.com/models/list and https://api.deepinfra.com/models/ByteDance/Seedream-4
+#   list ByteDance/Seedream-4 (type "text-to-image", active, not deprecated, is_partner true, tags no-free-anon, openai);
+#   model page https://deepinfra.com/ByteDance/Seedream-4.
+# Pricing: pricing.type = "image_units", cents_per_image_unit = 4 = $0.04 per image (no discount or tiered pricing).
+# Schema (https://api.deepinfra.com/models/ByteDance/Seedream-4/schema/default): size accepts "1K", "2K" (default), "4K",
+#   or explicit WIDTHxHEIGHT (1280x720 to 4096x4096), plus optional single input image for image-to-image generation.
+# API: DeepInfra exposes both the OpenAI-compatible Images API (/v1/openai/images/generations, /edits, /variations;
+#   schemas openai-images, openai-images-edits, openai-images-variations; https://docs.deepinfra.com/apis/image-generation.md)
+#   and native POST https://api.deepinfra.com/v1/inference/ByteDance/Seedream-4. @ai-sdk/deepinfra (inherited from
+#   provider.toml) supports deepinfra.image() across both routes, as on ByteDance/Seedream-5.5 and PrunaAI/p-image-Edit.
+# Not tested live: DeepInfra catalog/docs only (no live probes).
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-4.0"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/deepinfra/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.04

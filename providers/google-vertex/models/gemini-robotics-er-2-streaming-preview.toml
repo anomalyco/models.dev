@@ -8,8 +8,8 @@
 #   the introductory rate is delivered as 50% credits back)
 # Status beta: Preview launch stage, self-serve Standard PayGo.
 # Output limit: Vertex's model page lists 32,768 output tokens (the base model's 65,536 is the Gemini API's).
-# Reasoning: thinking is supported, but the model page documents no thinking level or budget for the Live API, so no controls are listed
-#   (as in the google provider's file).
+# Reasoning: thinking_level = MINIMAL|LOW|MEDIUM|HIGH, default HIGH (thinking_budget is mapped to a level, with 0 mapped to MINIMAL, so no separate budget or toggle):
+#   https://docs.cloud.google.com/gemini/platform/models/capabilities/thinking and https://docs.cloud.google.com/gemini/platform/models/gemini/gemini-robotics-er/live (accessed 2026-12-24).
 # Live API WebSocket: wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session).
 #   The host is pinned to the global endpoint (aiplatform.googleapis.com), as in gemini-3.5-live-translate-preview, because this model is
 #   served on the global endpoint only.
@@ -23,7 +23,7 @@ base_model = "google/gemini-robotics-er-2-streaming-preview"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 cache = false
 

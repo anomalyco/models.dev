@@ -7,6 +7,10 @@
 schema = 2
 base_model = "upstage/solar-mini-4-5"
 
+[modalities]
+input = ["application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 

@@ -9,7 +9,7 @@ reasoning = { supported = true }
 
 [cost.text.input]
 price = 1
-cache = { read = 0.036 }
+cache = { read = 0.0345 }
 
 [cost.text.output]
 price = 3

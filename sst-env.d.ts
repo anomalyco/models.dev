@@ -14,10 +14,6 @@ declare module "sst" {
       "type": "sst.sst.Secret"
       "value": string
     }
-    "PosthogToken": {
-      "type": "sst.sst.Secret"
-      "value": string
-    }
   }
 }
 // cloudflare 

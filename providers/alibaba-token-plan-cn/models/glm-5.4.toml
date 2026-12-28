@@ -4,8 +4,11 @@
 # Always-on thinking; effort via reasoning_effort = low|high|max (default max), the same control surface as
 # pay-as-you-go glm-5.4 (live on dashscope-intl.aliyuncs.com 2026-12-05: enable_thinking=false rejected, effort outside
 # low|high|max rejected) and this plan's glm-5.3.toml. No toggle. Interleaved reasoning on reasoning_content.
-# Input: text and image (https://docs.qwencloud.com/models/glm-5-4.md lists text and image in; the lab file also lists
-# video and PDF). Context 1,048,576 on Model Studio vs the lab's 1,000,000 (same page).
+# Input (updated 2026-12-24): text, image and video, no PDF (https://platform.qianwenai.com/docs/models/glm-5-4.md and
+# https://platform.qianwenai.com/docs/developer-guides/third-party-models/glm.md: MP4, AVI, MKV, MOV, FLV, WMV;
+# OpenAI-compatible Chat Completions only — Responses, Anthropic Messages and DashScope do not support video input).
+# Live-verified on dashscope-intl.aliyuncs.com 2026-12-24 (HTTP 200, video_tokens: 5054); not probed on the CN Token Plan
+# endpoint (no CN/plan key). Context 1,048,576 on Model Studio vs the lab's 1,000,000 (same page).
 # https://platform.qianwenai.com/docs/token-plan/personal/token-plan-personal-overview.md
 # https://platform.qianwenai.com/docs/token-plan/team/token-plan-team-overview.md
 # https://docs.z.ai/guides/llm/glm-5.4
@@ -16,7 +19,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
 output = ["text"]
 
 [capabilities]
