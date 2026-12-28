@@ -1,0 +1,44 @@
+# Sources (accessed 2026-12-28):
+# - Catalog & pricing: https://api.llmgateway.io/v1/models (id "kimi-k3.2-flash", sole upstream providerId "moonshot",
+#   externalId "kimi-k3.2-flash"; prompt $0.30/MTok, completion $1.20/MTok, input_cache_read $0.006/MTok,
+#   input_cache_write $0.30/MTok (5m), input_cache_write_1h $0.60/MTok (1h), web_search $0.005/search = $5/1K;
+#   context_length and max_output 1,048,576, inherited from base_model).
+# - Modalities: /v1/models lists input_modalities = ["text", "image"] (no video), so the lab's image MIME types are kept
+#   and video dropped, matching kimi-k3.1-pro-highspeed.toml on this host.
+# - Reasoning: always-on, no toggle; /v1/models providers[0].reasoning_efforts = ["low", "medium", "high", "xhigh", "max"]
+#   (https://docs.llmgateway.io/features/reasoning). Default "max" follows upstream Moonshot docs
+#   (https://platform.kimi.ai/docs/api/models-overview and https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart).
+# - Tools & structured output: /v1/models lists structured_outputs = true, response_format, and
+#   providers[0].supported_tool_choices = ["auto", "none", "required"].
+# - Caching: implicit provider-side prefix caching (https://docs.llmgateway.io/features/caching/provider-cache-control);
+#   5m/1h write prices come from input_cache_write and input_cache_write_1h on /v1/models.
+# - Web search: web_search = true, web_search_native = false; gateway-run search defaults to Perplexity Search API at
+#   $0.005/search ($5 per 1,000; Exa is $0.007/search if selected in org settings):
+#   https://docs.llmgateway.io/features/web-search.
+# - Mid-conversation flags omitted: system_updates is not established for Moonshot on this host (matching kimi-k3.toml
+#   and kimi-k3.1-pro.toml); effort_updates is unsupported on Chat Completions (per-request reasoning_effort);
+#   tools.updates is unsupported because the gateway only keeps mid-conversation tool additions in place for OpenAI
+#   Responses, Anthropic Claude, and opted-in Gemini on Google AI Studio, rewriting top-level tools for everything else
+#   (https://docs.llmgateway.io/features/mid-conversation-tools).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = { "5m" = 0.3, "1h" = 0.6 } }
+
+[cost.text.output]
+price = 1.2
+
+[cost.web_search]
+price = 5
