@@ -1,0 +1,31 @@
+# Live pricing verified 2026-12-28 from https://open.scenepond.ai/api/pricing
+# Supported endpoints reported by /api/pricing: openai, openai-response.
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 10
+cache = { read = 1, write = { "30m" = 12.5 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 20
+cache = { read = 2, write = { "30m" = 25 } }
+
+[cost.text.output]
+price = 50
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 75
