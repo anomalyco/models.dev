@@ -1,0 +1,45 @@
+# Pricing, context, output, cache and long-context band:
+# https://tokenharbor.ai/models/gpt-6.3-astra-fast (accessed 2026-12-24)
+# Freeform: follows this host's gpt-6.2-astra-fast and gpt-6.3-astra entries;
+# Token Harbor's docs give no evidence of custom tools, so freeform is omitted.
+# Effort: reasoning_effort = low|medium|high|xhigh. The model page/catalog does
+# not list levels for this id (catalog efforts = null), so they follow this
+# host's gpt-6.3-astra entry (same host, family and API), the first-party
+# OpenAI Chat Completions entry that serves the model
+# (providers/openai/models/gpt-6.3-astra.toml: low through xhigh, max rejected)
+# and this host's gpt-6.2-astra-fast entry.
+# Cache: automatic prefix caching, 1,024-token minimum (catalog
+# supports_prompt_cache and a cache-read price; the minimum follows the
+# underlying model's OpenAI host entry, providers/openai/models/gpt-6.3-astra.toml).
+# Over 272K tokens (exclusive boundary, gt = 272_000): $32 in / $120 out; cache
+# read/write scale with the input rate (2x).
+# Input: the Token Harbor model page lists text, image and file input (no
+# audio), so the lab's Responses-only audio inputs are dropped; image and PDF
+# MIME types follow providers/openai/models/gpt-6.3-astra.toml.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+name = "GPT-6.3 Astra Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 16
+cache = { read = 0.8, write = 20 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 32
+cache = { read = 1.6, write = 40 }
+
+[cost.text.output]
+price = 80
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 120

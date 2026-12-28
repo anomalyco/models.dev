@@ -1,0 +1,19 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from hy4-flash, this host's previous model in the family.
+schema = 2
+base_model = "tencent/hy4.1-flash"
+base_model_omit = ["limit.input"]
+name = "Hy4.1 Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281

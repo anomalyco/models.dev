@@ -6,8 +6,10 @@
 #   kimi/kimi-k3.1-pro-highspeed (Moonshot AI direct) (default value is max, only max is supported)"), so there is no caller control.
 # - The international docs have no Moonshot-direct guide, so input formats and tool_choice follow the China guide for the same
 #   Moonshot-direct models (https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai: thinking only; tool_choice auto|none|required;
-#   images PNG, JPEG, WEBP, GIF), as in providers/alibaba-cn/models/kimi/kimi-k3.1-pro-highspeed.toml. The catalog also lists video input,
-#   which isn't documented for this route, so it is left out.
+#   images PNG, JPEG, WEBP, GIF), as in providers/alibaba-cn/models/kimi/kimi-k3.1-pro-highspeed.toml.
+# - Video input (updated 2026-12-24): https://docs.qwencloud.com/models/kimi-k3-by-moonshot.md lists Input Modality Text, Image, Video
+#   for Singapore (International), matching the catalog API (request_modality: Text, Image, Video). video/mp4 follows
+#   providers/alibaba-cn/models/kimi/kimi-k3.toml (not live-probed here; Moonshot-direct requires separate activation).
 # max_tokens_field: the Chat API reference lists max_completion_tokens for Alibaba-hosted models and Zhipu-direct GLM only, not other
 #   third-party-direct models.
 # Not probed live: Moonshot-direct models need separate activation, which our international key doesn't have, so system_updates and
@@ -16,7 +18,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4"]
 output = ["text"]
 
 [capabilities]

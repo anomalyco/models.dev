@@ -158,14 +158,19 @@ export const vercel = {
   },
   translateModel(model, context) {
     if (model.batch_without_base) return undefined;
-    // Routing aliases (e.g. `vercel/auto` with `kind: "router"`, or team custom routers with `type: "router"`)
-    // carry no pricing and have no lab identity: do not auto-create files for them, while preserving any
-    // hand-authored local file as written (matching TrustedRouter/OpenRouter).
-    if (model.kind === "router" || model.type === "router") {
+    // Team custom routers (`type: "router"`, returned on authenticated requests) lack the `type: "language"`
+    // shape buildVercelModel expects: never auto-create them, and keep any hand-authored local file as written.
+    if (model.type === "router") {
       const current = context.v2?.(model.id);
       if (current !== undefined) return { id: model.id, v2: current };
       const authored = context.authored(model.id);
       return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
+    }
+    // Public routing aliases (e.g. `vercel/auto` with `type: "language"`, `kind: "router"`) carry no pricing,
+    // lab identity, or reasoning_options: skip auto-creating incomplete stubs for unauthored routers, while
+    // letting existing hand-authored ones sync limits, status, and catalog flags normally.
+    if (model.kind === "router" && context.existing(model.id) === undefined) {
+      return undefined;
     }
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
@@ -1495,8 +1500,9 @@ const TOOL_FEES = new Set(["web_search", "maps_search"]);
 // transcription add-on/variant rates), skipped so base prices (or hand-authored
 // streaming prices) still sync cleanly.
 const UNPRICED_FIELDS = new Set(["realtime_client_message_cost", "transcription_option_pricing"]);
-// Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
-const PRICE_METADATA = new Set(["peak_pricing"]);
+// Not a price: peakPricing reads peak_pricing (and sourceNotices reports it on media models),
+// and varies_by_provider only flags that upstream routes differ; base prices still sync.
+const PRICE_METADATA = new Set(["peak_pricing", "varies_by_provider"]);
 const PRICE_FIELDS = new Set([
   "input",
   "output",
