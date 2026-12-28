@@ -13,8 +13,11 @@
 # ($10/$20 <=272K; $20/$40 >272K).
 # Input: host model page explicitly states native audio input is not declared on this gateway route and omits PDF,
 # so only text and image MIME types are listed.
+# Recommended API: host page notes function calling with reasoning_effort requires /v1/responses
+# (Chat Completions rejects function tools when reasoning_effort is set).
 schema = 2
 base_model = "openai/gpt-6.3-astra"
+recommended_api = "responses"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]

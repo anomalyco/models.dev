@@ -3,9 +3,12 @@
 # https://iteracompute.com/api/public/model-catalog ($0.10 input, $0.01 cache read, $0.50 output per 1M tokens)
 # https://iteracompute.com/models/auto/ (host summary, release date 2026-11-10, capabilities and pricing)
 # Host-unique router model (standalone definition; no shared upstream lab base_model).
-# Effort wire path: reasoning_effort = low; reasoning.effort is also accepted.
-# Exact /v1/models record advertises mandatory=true, supports_enable_disable=false, supported_efforts=["low"],
-# and marks temperature and top_p unsupported (ignored).
+# Reasoning: /v1/models advertises mandatory=true, supports_enable_disable=false, and supported_efforts=["low"],
+# but model_parameters.parameters.reasoning marks supported=false, effect="ignored". Because caller-supplied
+# reasoning_effort is ignored on Auto, caller effort control is omitted here (reasoning = { supported = true }).
+# /v1/models also marks temperature and top_p unsupported (ignored).
+# Image modalities: the host model page lists generic "image" input; the exact raster MIME list below
+# (JPEG, PNG, GIF, WebP) reflects the common image formats supported across the underlying Auto routing pool.
 # Host model page states cache writes use the input rate and implicit prompt caching applies at $0.01/MTok read.
 schema = 2
 name = "Auto"
@@ -20,7 +23,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low"] }
+reasoning = { supported = true }
 structured_output = true
 temperature = false
 top_p = false

@@ -3,8 +3,8 @@
 # https://iteracompute.com/api/public/model-catalog ($1.60 input, $0.16 cache read, $1.60 cache write, $8 output per 1M tokens)
 # https://iteracompute.com/models/kimi-k3-1-pro/ (host capabilities, limitations and pricing)
 # Affirmative no caller reasoning control: the host model page explicitly states
-# "This Qianfan route returns reasoning content and reasoning-token usage by default. Effort selection is not exposed;
-# an explicit reasoning_effort=low request is rejected upstream."
+# "This route returns reasoning content and reasoning-token usage by default. Effort selection is not exposed;
+# an explicit reasoning_effort=low request is rejected."
 # Limits: host model page and /v1/models configure context=917,504 and max_output=131,072.
 # Caching: host page states custom cache lifetimes and explicit cache breakpoints are disabled; default implicit caching
 # applies with $0.16/MTok cache read and $1.60/MTok default 5-minute cache write.

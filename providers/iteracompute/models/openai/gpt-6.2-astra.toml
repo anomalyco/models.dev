@@ -12,8 +12,11 @@
 # Caching: host model page confirms Responses returned both 30m and 12h cache-write counters matching the rate card
 # ($10/$20 <=272K; $20/$40 >272K).
 # PDF input is not advertised on this host; the model page lists text and image inputs only.
+# Recommended API: host page notes function calling with reasoning_effort requires /v1/responses
+# (Chat Completions rejects function tools when reasoning_effort is set).
 schema = 2
 base_model = "openai/gpt-6.2-astra"
+recommended_api = "responses"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
