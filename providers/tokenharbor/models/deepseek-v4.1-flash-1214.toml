@@ -7,11 +7,14 @@
 # page nor the catalog publishes an end date, so the promotion is treated as
 # open-ended (prices are served as-is on 2026-12-18).
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
-# Controls follow this host's DeepSeek V4.1 Flash 1017 entry (same host, same
-# family and API), with the toggle as the off switch and no separate "none"
-# level. Live probe on 2026-12-18: reasoning_effort low, high and max are
-# accepted and return reasoning content.
+# Effort: reasoning_effort = low|medium|high|xhigh (model page and the
+# authenticated /v1/models catalog, accessed 2026-12-28). The catalog lists
+# can_disable = null (unknown) for this id, so the lab-baseline toggle above
+# is retained per AGENTS.md rather than encoding always-on from page silence.
+# TH docs state listed efforts are the values TH sends on exactly as written
+# and unconfirmed values are not listed, so "max" is omitted: a 2026-12-18
+# probe on this host accepted reasoning_effort = max (returning reasoning
+# content), but the catalog's checked list does not include it.
 # Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
 # cache-read prices ($0.075 / $0.30 / $0.0015) per the model page (accessed
 # 2026-12-18).
@@ -24,7 +27,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh"] }
 top_k = false
 cache = { implicit = true }
 

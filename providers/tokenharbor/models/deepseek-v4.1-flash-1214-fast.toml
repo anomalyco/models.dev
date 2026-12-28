@@ -1,12 +1,13 @@
-# Pricing, context, output, cache and text-only modalities:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214-fast (accessed 2026-12-18)
-# The model page lists modalities "text" only (no image input, no Multimodal
-# capability), so [modalities] input overrides the lab's text+image input.
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214-fast (accessed 2026-12-28)
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
-# Controls follow this host's DeepSeek V4.1 Flash 1017 Fast entry (same host,
-# same family and API), with the toggle as the off switch and no separate "none"
-# level.
+# Effort: reasoning_effort = low|medium|high|xhigh (model page and the
+# authenticated /v1/models catalog, accessed 2026-12-28). The catalog lists
+# can_disable = null (unknown) for this id, so the lab-baseline toggle above
+# is retained per AGENTS.md rather than encoding always-on from page silence.
+# TH docs state listed efforts are the values TH sends on exactly as written
+# and unconfirmed values are not listed, so "max" is omitted (see the
+# deepseek-v4.1-flash-1214 entry for the 2026-12-18 probe note).
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -20,13 +21,9 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Fast"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh"] }
 top_k = false
 cache = { implicit = true }
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [limit]
 context = 1_048_576

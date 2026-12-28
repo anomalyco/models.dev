@@ -1,12 +1,13 @@
 # Pricing, context, output and cache:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-11-28; prices re-checked 2026-12-02)
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-12-28)
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
-# The catalog reports efforts = null and can_disable = null for this id, which is
-# unknown rather than "unsupported"; the controls follow the 1017 siblings and
-# the first-party DeepSeek entry that serves this model
-# (providers/deepseek/models/deepseek-v4-flash.toml), with the toggle as the off
-# switch and no separate "none" level.
+# The catalog reports efforts = null and can_disable = null for this id
+# (checked 2026-12-28; the model page publishes no reasoning_effort row),
+# which is unknown rather than "unsupported"; the controls are retained
+# from the first-party DeepSeek entry that serves this model
+# (providers/deepseek/models/deepseek-v4-flash.toml), with the toggle as
+# the off switch and no separate "none" level.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.

@@ -1,19 +1,16 @@
 # Pricing, context, output, cache and off-peak band:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017 (accessed 2026-11-29)
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017 (accessed 2026-12-28)
 # Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
 # Rate note: $0.15 in / $0.60 out / $0.003 cache read is the currently charged
 # peak/promotional rate. The page also shows a standard rate of $0.30 in /
 # $1.20 out / $0.006 cache read, which applies if the promotion ends. Neither the
 # page nor the catalog publishes an end date, so the promotion is treated as
 # open-ended (prices are served as-is on 2026-11-29).
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
-# The catalog reports can_disable = true and efforts = null (unknown). The graded
-# levels follow the first-party DeepSeek entry that serves this model
-# (providers/deepseek/models/deepseek-v4-flash.toml) and the thinking_mode guide
-# (https://api-docs.deepseek.com/guides/thinking_mode); same-surface relays
-# (providers/abliteratedllm, providers/alibaba) also model toggle plus
-# low|high|max, with the toggle as the off switch and no separate "none" level.
+# Effort: reasoning_effort = low|medium|high|xhigh, none (off) (model page,
+# accessed 2026-12-28). The authenticated /v1/models catalog lists the same
+# efforts with can_disable = true for this id (checked 2026-12-28), i.e.
+# reasoning_effort = "none" turns reasoning off per
+# https://tokenharbor.ai/docs/api/models, so no separate toggle is claimed.
 # Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
 # cache-read prices ($0.075 / $0.30 / $0.0015). The page and catalog agree on this
 # band; the non-1017 v4.1-flash id publishes a weekday peak window instead.
@@ -26,7 +23,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 top_k = false
 cache = { implicit = true }
 
