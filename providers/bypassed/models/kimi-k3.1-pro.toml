@@ -1,27 +1,29 @@
 # Sources (accessed 2026-12-28):
-# - Public pricing ($0.40/1M input, $0.25/1M cached read, $3.75/1M output):
+# - Live catalog & pricing ($0.40/1M input, $0.25/1M cached read, $3.75/1M output):
 #   https://bypassed.sh/
-# - Context 1,048,576, max output 131,072, text + image input (no video), reasoning_effort: low, high, max.
+# - Modalities: text + inline images (JPEG, PNG, GIF, WebP); video inputs are not supported.
+# - Limits: 1M context (inherited from moonshotai/kimi-k3.1-pro), max output capped at 131,072.
+# - Reasoning: catalog lists reasoning_effort values low, high, max; no default level is documented.
+# - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
+#   (https://api.bypassed.sh/v1/messages, documented at https://bypassed.sh/guides/claude-code-unlocked-api).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-name = "Kimi K3.1 Pro"
 description = "Standard Kimi K3.1 Pro weights for planning, reasoning, and coding"
-release_date = "2026-11-06"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
-temperature = true
-top_p = true
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-input = 1_048_576
 output = 131_072
+
+[api.messages]
+base_url = "https://api.bypassed.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.40

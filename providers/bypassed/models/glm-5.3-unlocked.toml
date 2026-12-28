@@ -1,25 +1,23 @@
 # Sources (accessed 2026-12-28):
 # - Model page & live pricing ($0.40/1M input, $0.16/1M cached read, $1.40/1M output):
 #   https://bypassed.sh/models/glm-5-3-unlocked
-# - Context 1,048,576, max output 131,072, text-only, reasoning_effort: low, high, max,
-#   automatic prompt caching.
+# - Limits & modalities: text-only, 1M context, 131,072 max output (all inherited from zhipuai/glm-5.3).
+# - Reasoning: model page lists reasoning_effort values low, high, max (does not expose off);
+#   no default level is documented, so default is left unset.
+# - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
+#   (https://api.bypassed.sh/v1/messages, documented at https://bypassed.sh/guides/claude-code-unlocked-api).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Unlocked"
 description = "Unlocked GLM 5.3 weights for coding agents and long tool chains"
-open_weights = false
-release_date = "2026-11-06"
-last_updated = "2026-12-28"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
-top_k = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
-[limit]
-context = 1_048_576
-input = 1_048_576
-output = 131_072
+[api.messages]
+base_url = "https://api.bypassed.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.40

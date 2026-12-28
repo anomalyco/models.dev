@@ -1,25 +1,27 @@
 # Sources (accessed 2026-12-28):
-# - Model page & live pricing ($0.10/1M input, $0.04/1M cached read, $0.18/1M output, $0 min):
+# - Model page & live pricing ($0.10/1M input, $0.04/1M cached read, $0.18/1M output):
 #   https://bypassed.sh/models/deepseek-v4-1-flash-unlocked
-# - Context 1,048,576, max output 128,000, reasoning_effort: low, high, max (on by default),
-#   inline image input supported, automatic prompt caching.
+# - Snapshot: model page explicitly documents release 1214 ("uses release 1214 by default").
+# - Limits: 1,048,576 context (inherits lab's 1M convention), max output capped at 128,000.
+# - Reasoning: model page lists reasoning_effort values low, high, max (does not expose off);
+#   no default level is documented, so default is left unset.
+# - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
+#   (https://api.bypassed.sh/v1/messages, documented at https://bypassed.sh/guides/claude-code-unlocked-api).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash Unlocked"
 description = "Unlocked DeepSeek V4.1 Flash (1214) weights for coding, tool use, and long-context agents"
-open_weights = false
-release_date = "2026-12-15"
-last_updated = "2026-12-28"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
-top_k = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-input = 1_048_576
 output = 128_000
+
+[api.messages]
+base_url = "https://api.bypassed.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.10
