@@ -1,6 +1,6 @@
 # Prices, RUB per 1M tokens (the billing currency): input 32.4, output 129.6, cache read 6.48.
 # Sources: https://kosareva.cloud/prices/minimax-m3/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
-# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
 # One price at any prompt length on this host (no long-context tier).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
@@ -21,8 +21,8 @@ context = 1_000_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.3812
-cache = { read = 0.07624 }
+price = 0.3956
+cache = { read = 0.07912 }
 
 [cost.text.output]
-price = 1.525
+price = 1.582

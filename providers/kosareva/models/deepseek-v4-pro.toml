@@ -1,24 +1,27 @@
 # Prices, RUB per 1M tokens (the billing currency): input 142.56, output 427.68, cache read 4.752.
 # Sources: https://kosareva.cloud/prices/deepseek-v4-pro/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
-# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
 # kosareva.cloud bills one rate around the clock, based on DeepSeek's peak-hour price (providers/deepseek lists the off-peak rate, x2 at peak).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
-# structured_output = false: DeepSeek takes json_object, not strict json_schema
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Toggle: thinking.type = enabled|disabled (disabled is sent on as effort none)
+# Effort: reasoning_effort = low|high|max; none also turns thinking off
+# Other values are mapped to the nearest supported level instead of returning a 400.
+# structured_output: response_format (json_schema) is passed on unchanged; support follows providers/deepseek
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
-reasoning = { supported = true }
-structured_output = false
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.677
-cache = { read = 0.05591 }
+price = 1.741
+cache = { read = 0.05802 }
 
 [cost.text.output]
-price = 5.032
+price = 5.222

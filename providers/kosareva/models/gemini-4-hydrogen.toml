@@ -1,10 +1,10 @@
 # Prices, RUB per 1M tokens (the billing currency): input 162, output 810, cache read 8.1.
 # Sources: https://kosareva.cloud/prices/gemini-4-hydrogen/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
-# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
-# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
+# No caller control declared: reasoning_effort is accepted on Chat Completions, but low and high gave similar reasoning-token counts in live checks on this host (2026-12-28).
 # Modalities: the model page lists text, image, video, file, audio input (https://kosareva.cloud/prices/gemini-4-hydrogen/), so the lab list is kept in full.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
@@ -16,11 +16,11 @@ cache = { implicit = true }
 batch = true
 
 [cost.text.input]
-price = 1.906
-cache = { read = 0.09529 }
+price = 1.978
+cache = { read = 0.0989 }
 
 [cost.text.output]
-price = 9.529
+price = 9.89
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

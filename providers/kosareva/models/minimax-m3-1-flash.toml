@@ -1,15 +1,16 @@
 # Prices, RUB per 1M tokens (the billing currency): input 16.2, output 64.8, cache read 1.62.
 # Sources: https://kosareva.cloud/prices/minimax-m3-1-flash/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
-# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
-# The model always reasons (the lab API rejects disabling thinking).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Effort: reasoning_effort = low|medium|high|xhigh|max (always reasons, the lab API rejects disabling thinking)
+# Other values are mapped to the nearest supported level instead of returning a 400.
 # Modalities: the model page lists text, image, video input (https://kosareva.cloud/prices/minimax-m3-1-flash/), so the lab list is kept in full.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 cache = { implicit = true }
 
@@ -17,8 +18,8 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.1906
-cache = { read = 0.01906 }
+price = 0.1978
+cache = { read = 0.01978 }
 
 [cost.text.output]
-price = 0.7624
+price = 0.7912

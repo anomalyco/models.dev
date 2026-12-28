@@ -1,11 +1,11 @@
 # Prices, RUB per 1M tokens (the billing currency): input 10.8, output 54, cache read 1.08, cache write (5 min) 13.5.
 # Sources: https://kosareva.cloud/prices/claude-haiku-5-5/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
-# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
 # Long context: a prompt over 100,000 tokens is billed entirely at the higher tier: input 54 and output 270 RUB per 1M (x5), as the model page says; cache prices take the same x5, as on the vendor API.
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
 # API: Anthropic Messages, POST https://api.kosareva.cloud/v1/messages, x-api-key or Bearer auth
 # (https://kosareva.cloud/docs/tekst-i-kod/, https://kosareva.cloud/docs/oshibki/). cache_control markers are passed upstream, at most 4 per request.
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below are passed on unchanged (checked 2026-12-28).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
 # Mid-conversation updates (system_updates, effort_updates, tools.updates) are not declared: they need beta headers, and forwarding of those has not been checked on this host.
 # Toggle: thinking.type = adaptive|disabled (disabled is accepted at high effort or below)
 # Effort: output_config.effort = low|medium|high|xhigh|max
@@ -24,20 +24,20 @@ base_url = "https://api.kosareva.cloud/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.1271
-cache = { read = 0.01271, write = { "5m" = 0.1588 } }
+price = 0.1319
+cache = { read = 0.01319, write = { "5m" = 0.1648 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.6353
-cache = { read = 0.06353, write = { "5m" = 0.7941 } }
+price = 0.6593
+cache = { read = 0.06593, write = { "5m" = 0.8242 } }
 
 [cost.text.output]
-price = 0.6353
+price = 0.6593
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 3.176
+price = 3.297
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
