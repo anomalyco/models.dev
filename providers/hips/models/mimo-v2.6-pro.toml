@@ -1,0 +1,23 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.5418
+cache = { read = 0.004536 }
+
+[cost.text.output]
+price = 1.0962

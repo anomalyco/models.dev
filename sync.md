@@ -241,6 +241,13 @@ CrossModel is implemented in `packages/core/src/sync/providers/crossmodel.ts`.
 - Effort lists are sorted low to high, because v2 compares them in order.
 - Intrinsic model facts (`knowledge`, dates, `family`, `open_weights`) are never synced; they stay inherited from the canonical `base_model` metadata. Display names are not synced either, so v1 names remain the lab's.
 
+## HIPS Notes
+
+- Run with `bun models:sync hips`. No API key or secret is required.
+- Source: the public `https://hips.com/api/models` catalog. Prices are the Certified pool's, in USD per million tokens. Limits, image input, tool calls, `response_format` support and reasoning controls are feed-owned; lab facts are inherited via `base_model`.
+- Reasoning: published levels become an effort option, an on/off model gets a toggle (`reasoning_effort = "none"` turns it off).
+- Only live, open-weight chat models with a lab file in the module's map are listed. An unmapped one is reported as missing; a model that leaves the catalog has its file removed.
+
 ## Hugging Face Notes
 
 Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`.
