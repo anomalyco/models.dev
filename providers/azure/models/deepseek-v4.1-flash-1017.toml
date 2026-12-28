@@ -1,5 +1,9 @@
 # Source: https://ai.azure.com/catalog/models/DeepSeek-V4.1-Flash-1017 (Direct from Azure, version 2026-10-17, lifecycle
-#   Preview; input type text, output type text, context 1000k, 128k output; accessed 2026-12-15)
+#   Preview; Quick facts input type text, output type text, context 1000k, 128k output; accessed 2026-12-28)
+# Modalities: inherited from the base model (text and JPEG/PNG/GIF/WebP images). The Direct from Azure card's Quick facts
+#   still read "Input type: text", while the card calls it a "multimodal Mixture-of-Experts (MoE) model"; the launch post
+#   says it "supports text and image inputs":
+#   https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/deepseek-v4-1-flash-is-coming-to-microsoft-foundry/4556431 (accessed 2026-12-28).
 # Pricing: https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/deepseek/ ("DeepSeek V4.1 Flash 1017 Global"
 #   row, USD per 1M tokens: input 0.30, cached input 0.006, output 1.20; accessed 2026-12-15).
 # Retail Prices API (Azure Deepseek Models product, effective 2026-11-01, accessed 2026-12-15): global meters
@@ -22,10 +26,6 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek-V4.1-Flash-1017"
 status = "beta"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
