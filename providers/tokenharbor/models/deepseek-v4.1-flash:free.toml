@@ -1,11 +1,12 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/deepseek-v4.1-flash:free (accessed 2026-12-28)
-# Effort: reasoning_effort = low|medium|high|xhigh, none (off) (model page,
-# accessed 2026-12-28). The authenticated /v1/models catalog lists the same
-# efforts with can_disable = true for this id and for the paid
-# deepseek-v4.1-flash id (checked 2026-12-28), i.e. reasoning_effort = "none"
-# turns reasoning off per https://tokenharbor.ai/docs/api/models, so no
-# separate toggle is claimed.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, none (off) (model
+# page and authenticated /v1/models catalog, accessed 2026-12-28; the
+# catalog lists can_disable = true for this id and for the paid
+# deepseek-v4.1-flash id, i.e. reasoning_effort = "none" turns reasoning off
+# per https://tokenharbor.ai/docs/api/models, so no separate toggle is
+# claimed). "max" is retained from the DeepSeek lab baseline: TH's catalog
+# omission means unconfirmed, not rejected.
 # Cache: automatic prefix caching (catalog supports_prompt_cache); the model
 # page publishes no cache-hit price ("-"), and the free tier "uses the free
 # allowance and is never billed", so no cache price is claimed.
@@ -20,7 +21,7 @@ base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash (Free)"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 top_k = false
 cache = { implicit = true }
 

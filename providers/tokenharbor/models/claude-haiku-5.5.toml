@@ -4,13 +4,14 @@
 # lists cache-hit and cache-write prices). The 512-token minimum, 5-minute TTL and
 # four-breakpoint limit follow the underlying model's Anthropic host entry
 # (providers/anthropic/models), not a Token Harbor doc.
-# Effort: reasoning_effort = low|medium|high|xhigh, none (off), default medium
-# (model page, accessed 2026-12-28), with no "max" level. Per
+# Effort: reasoning_effort = low|medium|high|xhigh, none (off) (model page,
+# accessed 2026-12-28), with no "max" level. Per
 # https://tokenharbor.ai/docs/api/models, listed efforts are the values TH
 # sends on exactly as written and unconfirmed values are not listed, so "max"
 # is dropped. TH docs describe no Anthropic output_config mapping; effort is
-# published only as reasoning_effort passthrough. Default medium is retained
-# from the previous entry; the TH model page does not publish a default.
+# published only as reasoning_effort passthrough. Default = "medium" follows
+# providers/anthropic/models/claude-haiku-5-5.toml; the TH model page does
+# not publish a default.
 # Token Harbor auto-marks prefixes over ~1,200 tokens, while client
 # cache_control works from the model's 512-token minimum. Marked entries live
 # 5 minutes with at most four marks. Implicit cache: Token Harbor adds a mark of

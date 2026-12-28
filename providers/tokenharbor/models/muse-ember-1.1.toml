@@ -2,9 +2,10 @@
 # https://tokenharbor.ai/models/muse-ember-1.1 (accessed 2026-12-28)
 # Effort: reasoning_effort = low|medium|high|xhigh · Cannot disable (model page,
 # accessed 2026-12-28).
-# Tools: no tool_choice restriction is published on the model page or in the
-# Token Harbor docs (https://tokenharbor.ai/docs/api/models, accessed 2026-12-28),
-# so none is claimed here; tool support is inherited from the lab file.
+# Tools: tool_choice "auto" only on Chat Completions, following the
+# first-party Meta entry (providers/meta/models/muse-ember-1.1.toml,
+# live-verified there: "required" returns 400) and this host's muse-ember
+# predecessor; the TH model page publishes no tool_choice note.
 # Token Harbor lists text, image and file input, so the lab's video and audio
 # modalities are dropped here.
 # Cache: automatic prefix caching (a cache-hit price on the model page); no per-host
@@ -17,6 +18,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "applicat
 output = ["text"]
 
 [capabilities]
+tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
