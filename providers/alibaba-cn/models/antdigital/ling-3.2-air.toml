@@ -1,13 +1,13 @@
-# ling-3.2-air served by Ant Digital (蚂蚁数科) on Model Studio, China (Beijing) only. Sources (accessed 2026-12-10):
-# - Model page: https://help.aliyun.com/zh/model-studio/ling-3-2-air-by-antdigital (text and image in, text out, function
-#   calling, context cache, no structured output; context 1,048,576, max output 262,144 in both modes; list price ¥2 input,
-#   ¥6 output, ¥0.4 cache hit per 1M).
+# ling-3.2-air served by Ant Digital (蚂蚁数科) on Model Studio, China (Beijing) only. Sources (accessed 2026-12-10; pricing re-checked 2026-12-28):
+# - Model page: https://help.aliyun.com/zh/model-studio/ling-3-2-air-by-antdigital and
+#   https://platform.qianwenai.com/docs/models/ling-3-2-air-by-antdigital.md (text and image in, text out, function
+#   calling, context cache, no structured output; context 1,048,576, max output 262,144 in both modes; standard list price
+#   (原价) ¥0.5 input, ¥1.5 output, ¥0.1 cache hit per 1M, down from ¥2 / ¥6 / ¥0.4).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (last-modified 2026-12-28: ¥0.5 input, ¥1.5 output per 1M; not a limited-time discount).
 # - API guide: https://help.aliyun.com/zh/model-studio/antdigital (OpenAI Chat Completions; enable_thinking true|false,
-#   default true, reasoning_content; stream_options.include_usage must be true).
+#   default true, reasoning_content; stream_options.include_usage must be true; implicit cache hits billed at 20% of input).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-12-10).
-# Price: list price (原价) from the model page. The price list (https://help.aliyun.com/zh/model-studio/model-pricing) only
-#   renders in a browser, so a limited-time discount like Ling-3.1-flash's couldn't be confirmed; the list price is recorded.
-# CNY→USD rate: 6.68555, 2026-12-10, source: https://open.er-api.com/v6/latest/USD
+# CNY→USD rate: 6.685703, 2026-12-28, source: https://open.er-api.com/v6/latest/USD
 # Toggle: enable_thinking = true|false (default true). No effort or budget control.
 # Model ID: Model Studio lists this model lowercase, antdigital/ling-3.2-air, on the model page, the API guide and the release
 #   list above, unlike the capitalized antdigital/Ling-3.1-flash, so the file name follows the host's lowercase ID.
@@ -34,8 +34,8 @@ output = 262_144
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.299153
-cache = { read = 0.059831 }
+price = 0.074786
+cache = { read = 0.014957 }
 
 [cost.text.output]
-price = 0.897458
+price = 0.224359
