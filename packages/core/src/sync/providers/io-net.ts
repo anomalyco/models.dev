@@ -11,11 +11,14 @@ import { factorBaseModel, modelMetadata, rawLabModel } from "./openrouter.js";
 // https://io.net/docs/reference/ai-models/get-models-list
 const API_ENDPOINT = "https://api.intelligence.io.solutions/api/v1/models";
 
-// Windows the endpoint enforces below the one the catalog lists. A live check on 2026-10-13 had
-// POST /chat/completions reject requests above 131,072 tokens on both models.
+// Windows below the one the catalog lists.
 const CONTEXT_CAPS: Record<string, number> = {
+  // A live check on 2026-10-13 had POST /chat/completions reject requests above 131,072 tokens on both.
   "Qwen/Qwen3-Next-80B-A3B-Instruct": 131_072,
   "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": 131_072,
+  // The row is named "DeepSeek: DeepSeek V4 Flash 0731" and lists that model's 262,100 (accessed
+  // 2026-12-29), so the lab's window applies until io.net publishes this model's own.
+  "MiniMaxAI/MiniMax-M2.7": 204_800,
 };
 
 // The API reference describes prices as USD-per-million strings and the list as paginated; the endpoint

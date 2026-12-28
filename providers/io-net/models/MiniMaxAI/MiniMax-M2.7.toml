@@ -1,6 +1,7 @@
 # Always reasons; no caller control.
 # Requires IO Intelligence tier 3 (HTTP 402 below it), so it could not be exercised; the lab entry has no caller control and the io.net reasoning guide documents effort "none" as a no-op for this model.
 # Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Context: the lab's 204,800. io.net's row for this model is named "DeepSeek: DeepSeek V4 Flash 0731" and lists that model's 262,100 (accessed 2026-12-29), so the sync caps it. The listed 65,536 output is below the lab's and is kept.
 schema = 2
 base_model = "minimax/MiniMax-M2.7"
 
@@ -9,7 +10,6 @@ reasoning = { supported = true }
 cache = { implicit = true }
 
 [limit]
-context = 262_100
 output = 65_536
 
 [api.chat-completions]

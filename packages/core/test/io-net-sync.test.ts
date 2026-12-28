@@ -179,6 +179,15 @@ test("a published max_tokens is the output limit, and a measured context cap win
   expect(capped.model).toMatchObject({ limit: { context: 131_072 } });
 });
 
+test("MiniMax-M2.7's row lists another model's window, so the file keeps the lab's", () => {
+  const translated = synced(ioNet.translateModel(
+    model({ id: "MiniMaxAI/MiniMax-M2.7", context_window: 262_100, max_tokens: 65_536 }),
+    none,
+  ));
+  expect(translated.model.base_model).toBe("minimax/MiniMax-M2.7");
+  expect(translated.model.limit).toEqual({ output: 65_536 });
+});
+
 test("an input narrower than the lab's takes the lab's MIME types for the kinds served", () => {
   const translated = synced(ioNet.translateModel(
     model({ id: "moonshotai/Kimi-K3", input_modalities: ["text", "image"], context_window: 1_048_576 }),
