@@ -1,4 +1,4 @@
-# Hand-authored: our prices change only by our own decision and are read from the public GET /v1/models; a small PR follows each change.
+# Hand-authored: our prices change only by our own decision and are read from the public GET /v1/models; a small PR follows each change. A sync module is not needed for now: 12 models, changed rarely and only by us.
 # Chat is POST `/v1/chat/completions` (streaming supported); models are listed at GET `/v1/models`.
 # There is no `/v1/responses`. Auth: Bearer API key made on the site (Profile -> API); it works only while
 # the account has an open TON payment channel, and each request is paid from that channel in GRAM or USDT.
