@@ -1,0 +1,18 @@
+# SuperToken catalog (accessed 2026-12-28): https://supertoken.id/models
+# Model st/qwen/qwen-3.8-27b, available on all paid plans, 1M context,
+# 131K output. The 1M window matches Alibaba Model Studio's serving limit
+# for this model; the open weights' native context is 262,144.
+# Reasoning controls follow the lab entry (providers/alibaba).
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# No [cost]: SuperToken charges prepaid quota packages, not per-token USD.
+# Quota deduction is (uncached prompt + completion tokens) x model multiplier.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
