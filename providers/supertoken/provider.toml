@@ -1,0 +1,11 @@
+# SuperToken (https://supertoken.id) is a prepaid AI API service: one API key
+# reaches a hosted model catalog through an OpenAI-compatible endpoint, paid
+# with prepaid quota packages instead of per-token billing or a subscription.
+# The website and signup live at supertoken.id; the API origin is still
+# std.ai.id. Docs: https://supertoken.id/docs (accessed 2026-12-28).
+name = "SuperToken"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SUPERTOKEN_API_KEY"]
+api = "https://std.ai.id/v1"
+doc = "https://supertoken.id/docs"
