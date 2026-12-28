@@ -21,8 +21,9 @@ cache = { implicit = true }
 [limit]
 output = 131_072
 
+[api.chat-completions]
+
 [api.messages]
-base_url = "https://api.bypassed.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]

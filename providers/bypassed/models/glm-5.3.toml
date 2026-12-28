@@ -16,8 +16,9 @@ description = "Standard GLM 5.3 weights for complex coding, reasoning, and long 
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 
+[api.chat-completions]
+
 [api.messages]
-base_url = "https://api.bypassed.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]

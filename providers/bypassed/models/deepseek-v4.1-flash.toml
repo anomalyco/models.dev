@@ -1,7 +1,7 @@
 # Sources (accessed 2026-12-28):
 # - Live catalog & pricing ($0.015/1M input, $0.003/1M cached read, $0.12/1M output):
 #   https://bypassed.sh/
-# - Limits: 1,048,576 context (inherits lab's 1M convention), max output capped at 262,144.
+# - Limits: 1,000,000 context (inherits lab's 1M context window), max output capped at 262,144.
 # - Reasoning: catalog lists reasoning_effort values off, low, high, max; no default
 #   level is documented, so default is left unset.
 # - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
@@ -17,8 +17,9 @@ cache = { implicit = true }
 [limit]
 output = 262_144
 
+[api.chat-completions]
+
 [api.messages]
-base_url = "https://api.bypassed.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]

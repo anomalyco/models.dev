@@ -3,8 +3,9 @@
 #   https://bypassed.sh/models/glm-5-3-flash-unlocked
 # - Modalities: text-only on this host tier (unlike base zhipuai/glm-5.3-flash).
 # - Limits: 1M context, 131,072 max output (inherited from zhipuai/glm-5.3-flash).
-# - Reasoning: model page explicitly lists reasoning_effort values low, medium, high for this
-#   tier (distinct from glm-5.3-unlocked's low, high, max); no default level is documented.
+# - Reasoning: verified on https://bypassed.sh/models/glm-5-3-flash-unlocked (accessed 2026-12-28)
+#   which renders `Reasoning: low · medium · high` for this specific tier (unlike glm-5.3-unlocked's
+#   low/high/max); no default level is documented.
 # - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
 #   (https://api.bypassed.sh/v1/messages, documented at https://bypassed.sh/guides/claude-code-unlocked-api).
 schema = 2
@@ -20,8 +21,9 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 
+[api.chat-completions]
+
 [api.messages]
-base_url = "https://api.bypassed.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
