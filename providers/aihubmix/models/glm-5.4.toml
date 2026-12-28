@@ -6,10 +6,9 @@
 # Cache: https://docs.z.ai/guides/capabilities/cache
 # Route prices: https://aihubmix.com/call/mdl_info/glm-5.4
 # Structured output: the AIHubMix catalog lists structured_outputs in features.
-# Toggle: $.thinking.type = enabled|disabled on /v1/chat/completions.
-# AIHubMix probe 2026-12-02: disabled returned HTTP 200 without reasoning_content,
-# unlike the native Z.AI API. The catalog lists a toggle alongside graded effort.
 # Effort: $.reasoning_effort = low|high|max on /v1/chat/completions (all accepted).
+# As on AIHubMix glm-5.3, no verified Chat off switch. The 2026-12-02
+# disabled probe still reported one reasoning token despite the catalog toggle.
 # Input: catalog text, image, video and document match the lab kinds.
 # Limit: catalog context_length 1048576 and max_output 131072. Keep the lab's
 # more conservative 1000000 context and matching 131072 output.
@@ -17,7 +16,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
