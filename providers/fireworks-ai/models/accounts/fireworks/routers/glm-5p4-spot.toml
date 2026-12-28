@@ -1,0 +1,54 @@
+# Spot serving route for GLM-5.4: same model and API as accounts/fireworks/models/glm-5p4, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes (accessed 2026-12-28)
+# Pricing and catalog (accessed 2026-12-28): GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot",
+#   inference_geo "global", usage_identifier = this ID) and https://app.fireworks.ai/models/fireworks/glm-5p4:
+#   $0.70 / $0.13 / $2.20 per 1M tokens (input / cached input / output), 50% of the Standard model
+#   accounts/fireworks/models/glm-5p4 ($1.40 / $0.26 / $4.40, https://docs.fireworks.ai/serverless/pricing), matching the
+#   documented "Spot is 50% of the Standard price". Also listed on GET https://api.fireworks.ai/inference/v1/models
+#   (supports_chat true, supports_image_input true, supports_tools true, context_length 1048576). The pricing page (Spot
+#   column "—") and Spot Serverless guide do not list this Spot row yet.
+# Underlying model record (2026-12-28): GET https://api.fireworks.ai/v1/accounts/fireworks/models/glm-5p4 (displayName "GLM-5.4",
+#   state READY, public true, supportsServerless true, deprecationDate null).
+# Live 2026-12-28 on api.fireworks.ai: POST /inference/v1/chat/completions on this ID returned HTTP 429 (RATE_LIMIT_EXCEEDED),
+#   documented for Spot when the Spot limit is reached or Spot capacity is unavailable (https://docs.fireworks.ai/guides/spot-serverless).
+# Reasoning controls, modalities, limits (enforced context 1_048_573 vs advertised 1_048_576; output inherits lab 131_072),
+#   structured output, cache, API layout and mid-conversation flags follow accounts/fireworks/models/glm-5p4
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Effort: reasoning_effort = low|high|max (default max; thinking-only, no toggle or budget).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM-5.4 Spot"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 2.2
