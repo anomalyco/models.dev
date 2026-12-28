@@ -9,7 +9,6 @@
 # open_weights=false, capabilities.structured_output=true and
 # includes response_format in supported_parameters.
 schema = 2
-v2_only = true
 base_model = "zhipuai/glm-5.4"
 name = "Basilisk · GLM 5.4 Abliterated"
 description = "Weight-edited GLM 5.4 with image input, function calling and three reasoning effort levels."

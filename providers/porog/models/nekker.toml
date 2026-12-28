@@ -9,7 +9,6 @@
 # open_weights=true, capabilities.structured_output=true and
 # includes response_format in supported_parameters.
 schema = 2
-v2_only = true
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Nekker · Qwen4 35B A3B Uncensored TEE"
 description = "Qwen4 35B A3B Uncensored TEE with optional reasoning, image input and function calling."

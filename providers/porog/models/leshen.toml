@@ -9,7 +9,6 @@
 # open_weights=false, capabilities.structured_output=true and
 # includes response_format in supported_parameters.
 schema = 2
-v2_only = true
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Leshen · Kimi K3.1 Pro Uncensored (Astorias)"
 description = "Astorias variant of Kimi K3.1 Pro with image input, function calling and five reasoning effort levels."
