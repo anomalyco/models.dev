@@ -1,0 +1,12 @@
+# Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Group "cn-eco" (group_ratio = 0.06): USD/1M input = 4.5 * 2 * 0.06 = 0.54;
+# output = input * completion_ratio (3) = 1.62.
+# Non-tiered per-token pricing. Other groups (e.g. default 0.55x) are higher.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[cost.text.input]
+price = 0.54
+
+[cost.text.output]
+price = 1.62

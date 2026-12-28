@@ -1,0 +1,12 @@
+# Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Group "gemini-ultra" (group_ratio = 0.2): USD/1M input = 2 * 2 * 0.2 = 0.8;
+# output = input * completion_ratio (5) = 4.
+# Non-tiered per-token pricing. Other groups (e.g. default 0.55x) are higher.
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[cost.text.input]
+price = 0.8
+
+[cost.text.output]
+price = 4
