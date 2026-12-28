@@ -1,5 +1,6 @@
 # https://navokey.com/en/models/gpt-5.6-terra/ and https://navokey.com/models.json (accessed 2026-12-28):
 # price, effort levels, input types, structured output. Cached input has its own price; the usage object reports cached tokens.
+# Live 2026-12-25 on this host's /v1/chat/completions: reasoning_effort = "max" returned 200.
 schema = 2
 base_model = "openai/gpt-5.6-terra"
 

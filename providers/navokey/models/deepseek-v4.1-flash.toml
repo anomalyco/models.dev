@@ -1,10 +1,12 @@
 # https://navokey.com/en/models/deepseek-v4.1-flash/ and https://navokey.com/models.json (accessed 2026-12-28):
 # price, effort levels, input types. Cached input has its own price; the usage object reports cached tokens.
+# Off is effort=none. Live 2026-12-25 on /v1/chat/completions: reasoning_effort = "none" returned 200 with
+# 0 reasoning tokens and no reasoning text; "low", "high" and "max" returned 200.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 
 [limit]
