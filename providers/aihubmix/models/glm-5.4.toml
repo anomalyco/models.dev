@@ -1,0 +1,32 @@
+# Model-level catalog prices match doubao-glm-5.4 and zai-glm-5.4.
+# Routing can change the billed rate. zai-global-glm-5.4 lists USD/MTok
+# input 1.40, output 4.40 and cache read 0.26. No route selection is implied.
+# Token costs (USD/MTok): input=1.1765, output=4.1176, cache_read=0.2941
+# Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
+# Cache: https://docs.z.ai/guides/capabilities/cache
+# Route prices: https://aihubmix.com/call/mdl_info/glm-5.4
+# Structured output: the AIHubMix catalog lists structured_outputs in features.
+# Toggle: $.thinking.type = enabled|disabled on /v1/chat/completions.
+# AIHubMix probe 2026-12-02: disabled returned HTTP 200 without reasoning_content,
+# unlike the native Z.AI API. The catalog lists a toggle alongside graded effort.
+# Effort: $.reasoning_effort = low|high|max on /v1/chat/completions (all accepted).
+# Input: catalog text, image, video and document match the lab kinds.
+# Limit: catalog context_length 1048576 and max_output 131072. Keep the lab's
+# more conservative 1000000 context and matching 131072 output.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.1765
+cache = { read = 0.2941 }
+
+[cost.text.output]
+price = 4.1176
