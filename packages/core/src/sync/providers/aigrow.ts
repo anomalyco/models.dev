@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
@@ -5,6 +7,7 @@ import { providerModelToV2 } from "../../model-file-v2.js";
 import type { CostV2 } from "../../schema-v2.js";
 import { modelV2ToV1 } from "../../translate.js";
 import type { SyncProvider, SyncedModel } from "../index.js";
+import { findPredecessor } from "../inherit.js";
 import { exactInputTypes, mimeKind } from "../mime.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { perTokenToPerMillion } from "./inceptron.js";
@@ -124,7 +127,7 @@ export const aigrow = {
   translateModel(model, context) {
     const authored = context.authored(model.id);
     const doc = context.v2?.(model.id);
-    if (authored === undefined || doc === undefined) return createModel(model);
+    if (authored === undefined || doc === undefined) return createModel(model, this.modelsDir);
 
     // An existing file's limits, inputs, reasoning controls and flags come from
     // probes its header records, so only what the list prices is synced.
@@ -144,7 +147,7 @@ export const aigrow = {
   },
 } satisfies SyncProvider<AigrowModel>;
 
-function createModel(model: AigrowModel) {
+function createModel(model: AigrowModel, modelsDir: string) {
   if (!model.status?.available) return undefined;
   const baseModel = resolveModelMetadataBaseModel(model.id)
     // Lab files spell Claude versions with dashes.
@@ -179,11 +182,12 @@ function createModel(model: AigrowModel) {
   // A model the lab keeps out of v1 stays out on this host too.
   if (rawLabModel(baseModel)?.v2_only === true) v2.v2_only = true;
   // Claude's cache is stated here and not left to the runner, which would copy the previous Claude's TTLs. Any other
-  // model takes the previous model's, minimum included; with none to copy, the next sync writes the bare kind.
+  // model takes the previous model's, minimum included, or states the bare kind when there is none to copy.
   const ttl = CLAUDE_TTLS[model.status.cache_write_ttl];
   const cached = model.pricing.input_cache_read !== undefined;
   if (!cached) v2.capabilities = { ...v2.capabilities, cache: false };
   else if (claude) v2.capabilities = { ...v2.capabilities, cache: { explicit: { ttl, ...CLAUDE_BREAKPOINTS } } };
+  else if (!inheritsCache(v2, modelsDir)) v2.capabilities = { ...v2.capabilities, cache: { implicit: true } };
   if (claude) v2.api = CLAUDE_APIS;
   v2.cost = textCost(model.pricing, undefined, claude ? ttl : undefined);
   return {
@@ -196,6 +200,17 @@ function createModel(model: AigrowModel) {
       ...(reasons ? [`# Effort: ${claude ? "output_config.effort (Messages) and " : ""}reasoning_effort = ${efforts.join("|")}.`] : []),
     ].join("\n") + "\n",
   };
+}
+
+/** Whether the runner finds a previous model in the new file's family with cache kinds to copy. */
+function inheritsCache(doc: Record<string, any>, modelsDir: string) {
+  const files = readdirSync(modelsDir)
+    .filter((file) => file.endsWith(".toml"))
+    .map((file) => [file, Bun.TOML.parse(readFileSync(path.join(modelsDir, file), "utf8"))] as [string, Record<string, any>]);
+  const bases = [doc, ...files.map(([, file]) => file)].flatMap((file) => typeof file.base_model === "string" ? [file.base_model] : []);
+  const labs = Object.fromEntries(bases.map((base) => [base, modelMetadata(base)]));
+  const cache = (findPredecessor(doc, files, labs, "chat-completions")?.doc.capabilities as { cache?: unknown } | undefined)?.cache;
+  return cache !== null && typeof cache === "object";
 }
 
 /** The file's cache kinds, kept while the list prices cache reads; `false` once it does not. */

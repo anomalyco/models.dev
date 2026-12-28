@@ -207,15 +207,25 @@ test("a new Claude lists only the cache TTL its writes go to", async () => {
   });
 });
 
-test("a new model with no previous model here gets the bare cache kind on the next sync", async () => {
+test("a new model with no previous model here gets the bare cache kind on the first sync", async () => {
   await inRoot(["grok-4.7"], ["openai/gpt-6.3-astra"], async (sync, read) => {
     const rows = [row("grok-4.7"), row("gpt-6.3-astra")];
     const cache = async () => (Bun.TOML.parse(await read("gpt-6.3-astra")) as Table).capabilities.cache;
     expect(await sync(rows)).toMatchObject({ created: 1 });
-    expect(await cache()).toBeUndefined();
-    expect(await sync(rows)).toMatchObject({ created: 0, updated: 1 });
     expect(await cache()).toEqual({ implicit: true });
-    expect(await sync(rows)).toMatchObject({ updated: 0 });
+    expect(await sync(rows)).toMatchObject({ created: 0, updated: 0 });
+  });
+});
+
+test("a new model whose previous model here has no cache gets the bare cache kind on the first sync", async () => {
+  await inRoot(["gpt-6.2-astra"], ["openai/gpt-6.3-astra"], async (sync, read) => {
+    const previous = row("gpt-6.2-astra");
+    const unpriced = { ...previous, pricing: { prompt: previous.pricing.prompt, completion: previous.pricing.completion } };
+    await sync([unpriced]);
+    const rows = [unpriced, row("gpt-6.3-astra")];
+    expect(await sync(rows)).toMatchObject({ created: 1 });
+    expect((Bun.TOML.parse(await read("gpt-6.3-astra")) as Table).capabilities.cache).toEqual({ implicit: true });
+    expect(await sync(rows)).toMatchObject({ created: 0, updated: 0 });
   });
 });
 
