@@ -1,9 +1,9 @@
 # Maintain these four aliases by hand. https://porog.zelon.org/guides/opencode.json
 # is a static client preset with conservative limits. It omits upstream identities
 # and lifecycle data. Removing a preset entry does not retire the API model.
-# https://porog.zelon.org/prices returns active offers. The listInput/listOutput
-# fields are omitted outside the base promotion and input/output can include discounts.
-# Verify the variant and undiscounted base prices before updating the model files.
+# https://porog.zelon.org/prices is a live rate sheet. Check the base pricing,
+# cache reads and any temporary offers against https://zelon.org/porog/#models
+# before refreshing the standard prices.
 name = "POROG"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
