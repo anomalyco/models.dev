@@ -11,8 +11,8 @@
 # - Custom r9k HIP inference engine benchmark report: https://unassuming.ai/report
 # Modalities: text-only serving (r9k HIP engine does not serve image or video inputs, matching
 #   input_modalities in https://unassuming.ai/openrouter/models).
-# Sampling: temperature and top_p are supported per https://unassuming.ai/openrouter/models; top_k = false
-#   (not advertised in the public feed's supported_parameters).
+# Sampling & tools: temperature and top_p are supported per https://unassuming.ai/openrouter/models;
+#   top_k = false and tools = { supported = false } (neither is advertised in supported_parameters or served by r9k).
 # Reasoning controls on POST https://unassuming.ai/v1/chat/completions:
 # - Toggle: reasoning.enabled = false, reasoning_effort = "none", or chat_template_kwargs.enable_thinking = false.
 # - Effort: reasoning_effort (or reasoning.effort / chat_template_kwargs.reasoning_effort) = low | medium | xhigh
@@ -26,6 +26,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = false }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 top_k = false
 
