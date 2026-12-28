@@ -1,0 +1,24 @@
+# Price: https://router.dog/models/claude-opus-4.8 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Toggle: thinking.type = adaptive|disabled on /v1/messages
+# Effort: output_config.effort on /v1/messages, reasoning_effort on /v1/chat/completions = low|medium|high|xhigh|max
+# Cache: cache_control with 5m and 1h TTL, writes and reads billed at the prices below (checked live on this host 2026-12-28, not on every Claude model).
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] } }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
+
+[cost.text.output]
+price = 25

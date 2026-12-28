@@ -1,0 +1,25 @@
+# Price: https://router.dog/models/claude-sonnet-4.6 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Toggle: thinking.type = adaptive|enabled|disabled on /v1/messages
+# Effort: output_config.effort on /v1/messages, reasoning_effort on /v1/chat/completions = low|medium|high|max
+# Budget: thinking.budget_tokens on /v1/messages
+# Cache: cache_control with 5m and 1h TTL, writes and reads billed at the prices below (checked live on this host 2026-12-28, not on every Claude model).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "max"] } }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3, write = { "5m" = 3.75, "1h" = 6 } }
+
+[cost.text.output]
+price = 15

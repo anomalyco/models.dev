@@ -1,0 +1,16 @@
+# Price: https://router.dog/models/gemini-4-carbon (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20

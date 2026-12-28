@@ -1,0 +1,16 @@
+# Price: https://router.dog/models/gemini-3.5-flash-lite (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Effort: reasoning_effort = minimal|low|medium|high
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.5
