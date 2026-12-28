@@ -20,9 +20,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-structured_output = true
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
-cache = { implicit = true }
 
 [limit]
 output = 32_768
