@@ -3,8 +3,9 @@
 # https://aihubmix.com/api/v1/models?type=llm&sort_by=order
 # Route details: https://aihubmix.com/call/mdl_info/deepseek-v4.1-flash-1214
 # Public listing: https://aihubmix.com/call/models_square?q=deepseek-v4.1-flash-1214
-# Paid service. Cost omitted because the applicable supplier and peak schedule
-# cannot be selected by a single time condition. The catalog lists USD/MTok
+# Cost uses the model-level /api/v1/models listing. The 1214 row has no pricing_lines
+# or time_condition. Supplier schedules and temporary promotions vary by route,
+# so no single peak multiplier applies across the listing. The catalog lists USD/MTok
 # 0.1617 input, 0.6468 output, 0.0032 cached input. For example, Alibaba lists
 # 0.1408 / 0.5632 / 0.01408 off peak, doubling on Chinese workdays at
 # 01:00-04:00 and 06:00-10:00 UTC. Pareto lists 0.1408 / 0.5632 / 0.002816
@@ -25,3 +26,10 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1617
+cache = { read = 0.0032 }
+
+[cost.text.output]
+price = 0.6468
