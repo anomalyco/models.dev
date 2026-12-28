@@ -8,11 +8,17 @@
 # 64 gave 64 reasoning tokens, 1024 gave 1024. Bounds measured on 0G's route
 # (mainnet, 2026-12-20): 1 is accepted, 0 is refused, and the 400 states the maximum, 262,144.
 # Reasoning block reviewed: 2026-11-24
+# Cache: implicit and explicit on Chat Completions (row aliyun, mainnet, 2026-12-28): with no markers the second
+# identical request read 7,168 of 7,214 prompt tokens from cache; with cache_control on the system message the first
+# wrote 7,196 tokens and the second read them. Implicit hits reported no cache write, so the write price applies to
+# explicit caching only; the sync publishes the catalog's default cache_write price at the top level, as the file lists
+# no TTL.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = { min = 1, max = 262_144 } }
+cache = { implicit = true, explicit = true }
 
 [cost.text.input]
 price = 1.5

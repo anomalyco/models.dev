@@ -7,23 +7,40 @@
 # measurably change how much the model thinks. No controls listed: reasoning_effort cannot turn thinking off.
 # No budget: thinking.budget_tokens (1024 and 4096, with thinking.type enabled) had no visible effect on Chat Completions
 # on either row (anonymous1, anonymous2; probed 2026-11-24): no reasoning reported and similar output either way.
-# Probed 2026-12-20 on mainnet, three runs on each row (anonymous1 and anonymous2 pinned): off works on both APIs. No effort:
-# output_config.effort max thinks more than low on /v1/messages, but on Chat Completions @anonymous1 spends as much at low as at max.
+# Probed 2026-12-20 on mainnet, three runs on each row (anonymous1 and anonymous2 pinned): off works on both APIs. No effort
+# on Chat Completions: @anonymous1 spends as much at low as at max (again on 2026-12-28: 61-103 at low, 90-103 at max).
+# Effort on /v1/messages, probed 2026-12-28 on mainnet with thinking.type "adaptive" and output_config.effort, at least
+# three runs per level on each of the four rows serving the model (anonymous1, anonymous2, anonymous5, anonymous7,
+# pinned; anonymous1's 403s re-run the same day): output tokens low 24-29, medium 27-38 (one run 60), high 77-109, max
+# 121-242, with thinking text at high and max only; thinking.type "disabled" gives 5.
+# No budget on /v1/messages either: every row accepted thinking.type "enabled" with budget_tokens 1024 and 8000
+# (2026-12-28, one run each on a long problem), but no cap was seen: the summarized thinking was about as long at 1024
+# as at 8000 on every row (838-1,171 against 851-1,524 characters).
+# Levels follow Anthropic's own entry: every row accepted each one, and each level's mean output tokens are above the
+# level below it on every row (single runs of neighbouring levels can overlap).
+# Chat Completions on the new rows (anonymous5, anonymous7): none 5, low 25-55, max 50-195.
 # Reasoning block reviewed: 2026-11-24
+# Cache: explicit, cache_control on /v1/messages with 5m and 1h TTLs: a second identical request read the whole prefix
+# from cache on every row serving /v1/messages (anonymous1, anonymous2, anonymous5, anonymous7; rows pinned, mainnet,
+# 2026-12-28). Chat Completions does not cache: cached_tokens stayed 0 with cache_control on every row of
+# claude-opus-4.6 and claude-sonnet-5.5, and without it on their anonymous1. The schema has no per-API cache, so it is
+# set model-wide.
 schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"] } }
 
 [cost.text.input]
 price = 3
-cache = { write = 3.75 }
+cache = { write = { "5m" = 3.75, "1h" = 6 } }
 
 [cost.text.output]
 price = 15

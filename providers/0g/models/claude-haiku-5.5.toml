@@ -9,11 +9,17 @@
 # and max spends more of them than low; off gives 3 completion tokens there and 0 thinking tokens on /v1/messages, on each row
 # (anonymous1 and anonymous2 pinned); one of seven unpinned Chat Completions runs with it off spent 142.
 # Levels follow Anthropic's own entry.
+# Cache: explicit, cache_control on /v1/messages with 5m and 1h TTLs: a second identical request read the whole prefix
+# from cache on every row serving /v1/messages (anonymous1, anonymous2, anonymous5, anonymous7; rows pinned, mainnet,
+# 2026-12-28). Chat Completions does not cache: cached_tokens stayed 0 with cache_control on every row of
+# claude-opus-4.6 and claude-sonnet-5.5, and without it on their anonymous1. The schema has no per-API cache, so it is
+# set model-wide.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
 
@@ -22,7 +28,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1
-cache = { write = 0.125 }
+cache = { write = { "5m" = 0.125, "1h" = 0.2 } }
 
 [cost.text.output]
 price = 0.5

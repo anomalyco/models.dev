@@ -7,11 +7,17 @@
 # Probed again 2026-12-20 on mainnet, three runs each: Chat Completions bills thinking as completion tokens without reporting it,
 # and max spends more of them than low. No toggle: reasoning_effort "none" and thinking.type "disabled" are refused with 400.
 # Levels follow Anthropic's own entry.
+# Cache: explicit, cache_control on /v1/messages with 5m and 1h TTLs: a second identical request read the whole prefix
+# from cache on every row serving /v1/messages (anonymous1, anonymous2, anonymous5, anonymous7; rows pinned, mainnet,
+# 2026-12-28). Chat Completions does not cache: cached_tokens stayed 0 with cache_control on every row of
+# claude-opus-4.6 and claude-sonnet-5.5, and without it on their anonymous1. The schema has no per-API cache, so it is
+# set model-wide.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
 
@@ -20,7 +26,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 2
-cache = { write = 2.5 }
+cache = { write = { "5m" = 2.5, "1h" = 4 } }
 
 [cost.text.output]
 price = 10
