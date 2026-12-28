@@ -1,5 +1,6 @@
 # Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
 # They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Reasoning: the live API returned no reasoning text at any `reasoning_effort` level (2026-12-28), so thinking is declared unsupported on this host.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
