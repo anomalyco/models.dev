@@ -1,5 +1,17 @@
-# First-party self-hosted bare-metal AMD Radeon AI PRO R9700 GPU deployment (North America / Canada).
-# Fine-tuned cybersecurity / uncensored variant of Qwen/Qwen3.8-27B with strict Zero Data Retention (ZDR).
+# First-party self-hosted bare-metal AMD Radeon AI PRO R9700 GPU deployment in Quebec, Canada.
+# Fine-tuned cybersecurity / abliterated LoRA variant of Qwen/Qwen3.8-27B with strict Zero Data Retention (ZDR).
+# Sources (accessed 2026-12-28):
+# - Provider overview, ZDR policy, and evaluation access: https://unassuming.ai
+# - Base Qwen3.8-27B live provider feed (text-only r9k HIP engine, 262,144 context, 32,768 max output):
+#   https://unassuming.ai/openrouter/models
+# - Pricing for this LoRA variant ($0.12/$0.45 per 1M tokens, cache read $0.06) is published via
+#   authenticated GET https://unassuming.ai/v1/models and wholesale quotes at https://unassuming.ai.
+# Modalities: text-only serving on the same r9k HIP engine (image/video inputs are not served).
+# Reasoning controls on POST https://unassuming.ai/v1/chat/completions:
+# - Toggle: reasoning.enabled = false, reasoning_effort = "none", or chat_template_kwargs.enable_thinking = false.
+# - Effort: reasoning_effort (or reasoning.effort / chat_template_kwargs.reasoning_effort) = low | medium | xhigh
+#   ("minimal" folds to "low"; "high" folds to "xhigh"). No thinking_budget parameter is supported.
+# - Reasoning trace is returned in reasoning_content (reasoning.exclude = true or include_reasoning = false hides it).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Abliterated Cyber GLP-49"
@@ -9,14 +21,12 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 structured_output = true
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 cache = { implicit = true }
 
 [limit]
-context = 262_144
-output = 65_536
+output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
