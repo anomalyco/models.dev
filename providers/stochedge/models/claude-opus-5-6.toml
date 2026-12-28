@@ -1,13 +1,12 @@
-# Pricing and cache rates:
+# Pricing and cache rates (default 1.0x group, USD per million tokens):
 # https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
-# https://www.stochedge.com/models (accessed 2026-12-28)
+# https://www.stochedge.com/api/pricing (accessed 2026-12-28)
 # Native Anthropic Messages (/v1/messages) with cache_control and adaptive thinking, plus OpenAI-compatible /v1/chat/completions.
-# Prices are USD per million tokens (default 1.0x group).
 schema = 2
 base_model = "anthropic/claude-opus-5-6"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 

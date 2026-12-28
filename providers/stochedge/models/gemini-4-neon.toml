@@ -1,16 +1,12 @@
-# Pricing and cache rates (implicit prefix caching with 0.05x read and no write surcharge):
+# Pricing and cache rates (implicit prefix caching with 0.05x read and no write surcharge, USD per million tokens):
 # https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
-# https://www.stochedge.com/models (accessed 2026-12-28)
+# https://www.stochedge.com/api/pricing (accessed 2026-12-28)
 # Native Google Gemini (/v1beta generateContent with thoughtSignature) and OpenAI-compatible /v1/chat/completions.
 schema = 2
 base_model = "google/gemini-4-neon"
 
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
-output = ["text"]
-
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 

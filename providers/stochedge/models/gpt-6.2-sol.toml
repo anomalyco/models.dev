@@ -1,16 +1,13 @@
-# Pricing and cache rates (default 1.0x standard tier; gpt-fast 1.4x tier also available per key group):
+# Pricing and cache rates (default 1.0x standard tier; gpt-fast 1.4x tier also available per key group; implicit prompt caching with 0.05x read and no write surcharge, USD per million tokens):
 # https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
-# https://www.stochedge.com/models (accessed 2026-12-28)
-# Native OpenAI Responses (/v1/responses) and OpenAI Chat Completions (/v1/chat/completions). Prices are USD per million tokens.
+# https://www.stochedge.com/api/pricing (accessed 2026-12-28)
+# Native OpenAI Responses (/v1/responses) and OpenAI Chat Completions (/v1/chat/completions).
+# tools.freeform omitted: custom freeform tools are not documented or verified on this gateway.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
-output = ["text"]
-
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = { min_tokens = 1_024 } }
 
