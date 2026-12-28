@@ -20,8 +20,8 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 10
-cache = { write = 12.5 }
+price = 10.0001
+cache = { write = 12.500125 }
 
 [cost.text.output]
-price = 50
+price = 50.0005
