@@ -9713,8 +9713,34 @@ test("keeps the file's video cost when no OpenRouter video SKU can be read", () 
   expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
     "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
   ]);
-  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
-  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+  // Long-video rates (HeyGen Video's long_*) have no published threshold: reject when they differ
+  // from the base SKU or have no matching base SKU, and allow when priced identically to the base.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.03" })).toBeUndefined();
+  expect(videoCostOf({ long_duration_seconds_480p: "0.02" })).toBeUndefined();
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_768p: "0.02" })).toBeUndefined();
+  const equalLong = {
+    duration_seconds_480p: "0.02",
+    duration_seconds_768p: "0.035",
+    reference_input_images: "0.04",
+    reference_duration_seconds_480p: "0.025",
+    long_duration_seconds_480p: "0.02",
+    long_duration_seconds_768p: "0.0350",
+    long_reference_duration_seconds_480p: "0.025",
+  };
+  expect(videoCostOf(equalLong)).toEqual({
+    image: { input: { unit: "image", price: 0.04 } },
+    video: {
+      output: {
+        unit: "second",
+        price: 0.02,
+        overrides: [
+          { when: { resolution: { equals: "768p" } }, price: 0.035 },
+          { when: { resolution: { equals: "480p" }, mode: { equals: "reference-to-video" } }, price: 0.025 },
+        ],
+      },
+    },
+  });
+  expect(videoSkuNotices("heygen/heygen-video-1", equalLong)).toEqual([]);
 });
 
 test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
