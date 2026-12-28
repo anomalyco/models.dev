@@ -1,3 +1,4 @@
+# system_updates = true: as on grok-4-6.toml (this host's previous Grok), the gateway forwards later system messages in place on every grok-4-7 route: xai, aws-bedrock (apiFormat openai-chat-completions) and vertex-openai, none with supportsSystemRole false (theopenco/llmgateway@fb6963e packages/models/src/models/xai.ts "grok-4-7"; packages/actions/src/prepare-request-body.ts only rewrites system messages for Claude, Gemini or supportsSystemRole: false)
 # effort_updates = false, tools.updates = false: Chat Completions takes reasoning_effort per request and has no tool-change message (https://docs.llmgateway.io/features/reasoning)
 schema = 2
 base_model = "xai/grok-4.7"
@@ -7,6 +8,7 @@ description = "Grok model for agentic tool use, reasoning, coding, and live assi
 tools = { supported = true }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = false
+system_updates = true
 
 [limit]
 context = 524_288

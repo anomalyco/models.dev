@@ -4,6 +4,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { factorBaseModel } from "./openrouter.js";
 
 // Repo-level base-model metadata directory (mirrors openrouter.ts MODELS_DIR).
@@ -29,6 +30,7 @@ const ReasoningCapability = z
     supported: z.boolean().optional(),
     toggle: z.boolean().nullish().transform((value) => value ?? undefined),
     effort: z.array(z.enum(REASONING_EFFORTS)).nullish().transform((value) => value ?? undefined),
+    default_effort: z.enum(REASONING_EFFORTS).nullish().transform((value) => value ?? undefined),
     budget_tokens: z
       .object({ min: z.number().optional(), max: z.number().optional() })
       .nullish()
@@ -121,12 +123,36 @@ export const crossmodel = {
     const existing = context.existing(model.id);
     const built = buildCrossModel(model, existing);
     if (built === undefined) return undefined;
+    const baseModel = "base_model" in built ? built.base_model : undefined;
+    const v2Set: Record<string, unknown> = {};
+    // The catalog lists generic modality kinds (image, audio, video) rather than
+    // MIME types. Resolve generic kinds to the lab's exact MIME types on new files
+    // or when input kinds change, leaving untouched existing files alone.
+    const inputChanged =
+      existing === undefined
+      || built.modalities?.input?.join(",") !== existing.modalities?.input?.join(",");
+    if (inputChanged && built.modalities?.input !== undefined && baseModel !== undefined) {
+      v2Set["modalities.input"] = exactInputTypes(baseModel);
+    }
+    // Sync default_effort into capabilities.reasoning.default on new files and on
+    // existing files that already carry a default, avoiding churn on older files.
+    const defaultReasoning = reasoningDefault(model, built.reasoning_options);
+    const currentV2 = context.v2?.(model.id) as { capabilities?: { reasoning?: { default?: unknown } } } | undefined;
+    if (defaultReasoning !== undefined && (existing === undefined || currentV2?.capabilities?.reasoning?.default !== undefined)) {
+      v2Set["capabilities.reasoning.default"] = defaultReasoning;
+    }
     // The catalog says whether a model caches prompts but not how (implicit or
     // explicit, TTLs), so a file's cache kinds are kept and otherwise assumed implicit.
-    const v2Set = model.capabilities?.context?.caching === true
-      ? { "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" ? current : { implicit: true }) }
-      : undefined;
-    return { id: model.id, model: built, v2Set };
+    if (model.capabilities?.context?.caching === true) {
+      v2Set["capabilities.cache"] = (current: unknown) =>
+        current !== null && typeof current === "object" ? current : { implicit: true };
+    }
+    return {
+      id: model.id,
+      model: built,
+      header: crossModelHeader(model, built),
+      ...(Object.keys(v2Set).length > 0 ? { v2Set } : {}),
+    };
   },
 } satisfies SyncProvider<CrossModelModel>;
 
@@ -198,6 +224,40 @@ function reasoningOptions(model: CrossModelModel): SyncedModel["reasoning_option
     return options.filter((option) => option.type !== "toggle");
   }
   return options;
+}
+
+function reasoningDefault(
+  model: CrossModelModel,
+  options: SyncedModel["reasoning_options"],
+): { type: "effort"; value: Exclude<(typeof REASONING_EFFORTS)[number], "default"> } | undefined {
+  const value = model.capabilities?.reasoning?.default_effort;
+  if (value === undefined || value === "default") return undefined;
+  const efforts = options?.find((option) => option.type === "effort");
+  if (efforts === undefined || efforts.type !== "effort" || !efforts.values.includes(value)) return undefined;
+  return { type: "effort", value };
+}
+
+function crossModelHeader(model: CrossModelModel, built: SyncedModel): string {
+  const lines = [
+    `# Synced from CrossModel's catalog (https://www.crossmodel.ai/api/models) and model guide (https://www.crossmodel.ai/models/${model.id}).`,
+  ];
+  if (built.reasoning_options?.some((option) => option.type === "toggle")) {
+    lines.push("# Toggle: thinking.type = enabled|disabled on /v1/messages (https://www.crossmodel.ai/docs/api-reference/messages.md).");
+  }
+  if (built.reasoning_options?.some((option) => option.type === "effort")) {
+    lines.push("# Effort: reasoning_effort (/v1/chat/completions), reasoning.effort (/v1/responses) (https://www.crossmodel.ai/docs/api-reference/chat.md, responses.md).");
+  }
+  if (built.reasoning_options?.some((option) => option.type === "budget_tokens")) {
+    lines.push("# Budget: thinking.budget_tokens on /v1/messages (https://www.crossmodel.ai/docs/api-reference/messages.md).");
+  }
+  if (built.modalities?.input !== undefined) {
+    lines.push("# MIME: the lab's types for the media kinds CrossModel lists; CrossModel documents no format list.");
+  }
+  if (model.capabilities?.context?.caching === true) {
+    lines.push("# Cache: catalog context.caching = true; CrossModel documents no mechanism (implicit/explicit, TTL).");
+  }
+  lines.push("# Mid-conversation flags unset: CrossModel documents none and nothing was tested live.");
+  return `${lines.join("\n")}\n`;
 }
 
 export function buildCrossModel(

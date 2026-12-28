@@ -14,6 +14,10 @@
 #   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
 #   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output. The table's
 #   Kimi K3.1 Pro row read 1000k / 1048k (context / max output) when this file was written and lists 1000k / 131k now.
+# Mid-conversation, live Chat Completions probe 2026-12-15 (~5-8k-token prefix, one prompt_cache_key/user; cached/prompt tokens, control -> request
+#   with a system message after the assistant turn saying "reply only BANANA"): 7360/7418 -> 7360/7496, obeyed. Kimi's encoder renders a system message in place
+#   (role == "system" inside the message loop, https://huggingface.co/moonshotai/Kimi-K3/blob/main/encoding_k3.py line 663); Baseten's Kimi K3 has the same flag.
+#   system_updates sits on [api.chat-completions], where it was tested.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -32,6 +36,7 @@ output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

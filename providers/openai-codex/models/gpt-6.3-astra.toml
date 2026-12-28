@@ -11,8 +11,7 @@
 #   gpt-6.2-astra (also 272,000 there).
 # Modalities: inherited from `openai/gpt-6.3-astra`, including audio input (confirmed live 2026-12-14 on HTTP and WebSocket).
 #   `video_read` (`execution: "client"`) returns 400 "Unsupported tool type: video_read" on both HTTP and WebSocket (not modeled).
-# Reasoning: the model's API efforts (low, medium, high, xhigh, max), as on gpt-6.2-astra here. Persistent mode (Codex app)
-#   is not modeled: https://learn.chatgpt.com/docs/whats-new/gpt-63-astra
+# Reasoning: low through max as on gpt-6.2-astra here. Responses accepted reasoning.effort = "disabled" live on 2026-12-13.
 # tools.freeform, structured_output, Fast ("priority" service tier) and tools.async follow gpt-6.2-astra on this route.
 # Cost: 0, as the other subscription providers publish it: usage counts against the ChatGPT plan, with no per-token
 #   price.
@@ -33,7 +32,7 @@ service_tier = ["priority"]
 implicit = true
 
 [api.responses]
-capabilities = { tools = { async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { async = true } }
 
 [cost.text.input]
 price = 0

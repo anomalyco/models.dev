@@ -6,6 +6,7 @@ description = "Perplexity Decider Flash V1.2 is a 4B multimodal decision model f
 family = "pplx-decider-flash"
 open_weights = false
 release_date = "2026-10-16"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp"]

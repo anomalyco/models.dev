@@ -9,6 +9,7 @@ import {
   githubCopilot,
   parseGitHubCopilotPricing,
   parseGitHubCopilotSource,
+  type GitHubCopilotPricingModel,
   type GitHubCopilotPricingRow,
 } from "../src/sync/providers/github-copilot.js";
 import { syncProvider, type ExistingModel } from "../src/sync/index.js";
@@ -188,6 +189,7 @@ const today = "2026-11-24";
 test("marks models retired once their retirement date has passed", () => {
   const models = parseGitHubCopilotSource({
     pricing: [row({ model: "Claude Sonnet 4", provider: "anthropic" }), row({ model: "Grok 4.5", provider: "xai" })],
+    page: "",
     retirements: [
       retirement("Claude Sonnet 4", "2026-05-01"),
       retirement("Kimi K2.7 Code", "2026-11-24"),
@@ -205,6 +207,7 @@ test("marks models retired once their retirement date has passed", () => {
 test("a retired model is neither translated nor reported as missing, even when still priced", () => {
   const [model] = parseGitHubCopilotSource({
     pricing: [row({ model: "Claude Sonnet 4", provider: "anthropic", release_status: "Public preview" })],
+    page: "",
     retirements: [retirement("Claude Sonnet 4", "2026-05-01")],
   }, today);
   expect(githubCopilot.sourceID(model!)).toBeUndefined();
@@ -212,25 +215,37 @@ test("a retired model is neither translated nor reported as missing, even when s
   expect(githubCopilot.retiredIDs([model!])).toEqual(["claude-sonnet-4", "claude-sonnet-4-preview"]);
 });
 
-test("a model with a future retirement date is deprecated and keeps syncing prices", () => {
+test("a model with a future retirement date keeps its status, keeps syncing prices and emits a notice", () => {
   const [priced, unpriced] = parseGitHubCopilotSource({
     pricing: [row({})],
+    page: "",
     retirements: [retirement("GPT-5.6 Terra", "2026-12-15"), retirement("GPT-5.4", "2026-12-15")],
   }, today);
   expect(githubCopilot.sourceID(priced!)).toBe("gpt-5.6-terra");
   expect(githubCopilot.sourceID(unpriced!)).toBeUndefined();
   expect(githubCopilot.retiredIDs([priced!, unpriced!])).toEqual([]);
-  expect(githubCopilot.translateModel(priced!, translationContext({ "gpt-5.6-terra": authoredTerra }))?.model)
-    .toMatchObject({ status: "deprecated", cost: { input: 2, output: 12, cache_read: 0.2 } });
-  // No longer in the pricing table: the authored prices stay.
-  expect(githubCopilot.translateModel(unpriced!, translationContext({ "gpt-5.4": authoredTerra }))?.model)
-    .toMatchObject({ status: "deprecated", cost: authoredTerra.cost });
+  const translatedPriced = githubCopilot.translateModel(priced!, translationContext({ "gpt-5.6-terra": authoredTerra }));
+  expect(translatedPriced?.model).toMatchObject({ cost: { input: 2, output: 12, cache_read: 0.2 } });
+  expect(translatedPriced?.model.status).toBeUndefined();
+  expect(translatedPriced?.notices).toEqual([
+    "GitHub Copilot schedules `gpt-5.6-terra` for retirement on 2026-12-15; it is removed once that date passes.",
+  ]);
+  // Preserves an authored status and keeps last prices when no longer in the pricing table.
+  const translatedUnpriced = githubCopilot.translateModel(
+    unpriced!,
+    translationContext({ "gpt-5.4": { ...authoredTerra, status: "beta" } }),
+  );
+  expect(translatedUnpriced?.model).toMatchObject({ status: "beta", cost: authoredTerra.cost });
+  expect(translatedUnpriced?.notices).toEqual([
+    "GitHub Copilot schedules `gpt-5.4` for retirement on 2026-12-15; it is removed once that date passes.",
+  ]);
   expect(githubCopilot.translateModel(unpriced!, translationContext({}))).toBeUndefined();
 });
 
 test.each(["Claude Sonnet 4.6", "Claude Opus 4.8", "Claude Haiku 4.5"])("keeps %s for annual-plan subscribers despite its retirement", (name) => {
   const models = parseGitHubCopilotSource({
     pricing: [row({ model: name, provider: "anthropic" })],
+    page: "",
     retirements: [retirement(name, "2026-09-01")],
   }, today);
   expect(models).toHaveLength(1);
@@ -317,7 +332,7 @@ test("runner patches prices in v2 files in place and keeps MIME, flags, status a
     row({ model: "GPT-5.6 Sol", threshold: "≤ 272K", tier: "Default", input: "$4.00", cached_input: "$0.40", cache_write: "$5.00", output: "$20.00" }),
     row({ model: "GPT-5.6 Sol", threshold: "> 272K", tier: "Long context", input: "$8.00", cached_input: "$0.80", cache_write: "$10.00", output: "$30.00" }),
   ];
-  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements: [] }) };
+  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements: [] }) };
 
   expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 2, deleted: 0, unchanged: 1 });
   expect(await Bun.file(path.join(modelsDir, "claude-haiku-4.5.toml")).text()).toBe(haiku);
@@ -334,7 +349,7 @@ test("a price update keeps the mid-conversation flags copied from Anthropic", as
   const rows = [
     row({ model: "Claude Opus 4.8", provider: "anthropic", input: "$5.00", cached_input: "$0.50", cache_write: "$6.25", output: "$25.00" }),
   ];
-  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements: [] }) };
+  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements: [] }) };
 
   expect(await syncProvider(provider)).toMatchObject({ updated: 1 });
   const synced = await Bun.file(path.join(modelsDir, "claude-opus-4.8.toml")).text();
@@ -345,7 +360,7 @@ test("a price update keeps the mid-conversation flags copied from Anthropic", as
   expect(synced).toBe(opus);
 });
 
-test("runner removes retired files, deprecates scheduled ones and keeps other unpriced files", async () => {
+test("runner removes retired files, keeps scheduled ones active with a notice and keeps other unpriced files", async () => {
   const grok = 'schema = 2\nbase_model = "xai/grok-4.6"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 2\ncache = { read = 0.5 }\n\n[cost.text.output]\nprice = 6\n';
   const sol = await Bun.file("providers/github-copilot/models/gpt-5.6-sol.toml").text();
   const kept = 'schema = 2\nbase_model = "openai/gpt-5.5"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 5\n\n[cost.text.output]\nprice = 30\n';
@@ -361,15 +376,19 @@ test("runner removes retired files, deprecates scheduled ones and keeps other un
     row({ model: "GPT-5.6 Sol", threshold: "> 272K", tier: "Long context", input: "$8.00", cached_input: "$0.80", cache_write: "$10.00", output: "$30.00" }),
   ];
   const retirements = [retirement("Kimi K2.7 Code", "2026-10-02"), retirement("Grok 4.6", "2999-01-01")];
-  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements }) };
+  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements }) };
 
-  expect(await syncProvider(provider, { dryRun: true })).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
+  expect(await syncProvider(provider, { dryRun: true })).toMatchObject({ created: 0, updated: 0, deleted: 1, unchanged: 3 });
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(true);
 
-  expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
+  const synced = await syncProvider(provider);
+  expect(synced).toMatchObject({ created: 0, updated: 0, deleted: 1, unchanged: 3 });
+  expect(synced.notices).toContain(
+    "GitHub Copilot schedules `grok-4.6` for retirement on 2999-01-01; it is removed once that date passes.",
+  );
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(false);
   expect(await Bun.file(path.join(modelsDir, "gpt-5.5.toml")).text()).toBe(kept);
-  expect(Bun.TOML.parse(await Bun.file(path.join(modelsDir, "grok-4.6.toml")).text())).toMatchObject({ status: "deprecated" });
+  expect(await Bun.file(path.join(modelsDir, "grok-4.6.toml")).text()).toBe(grok);
   expect(await Bun.file(path.join(modelsDir, "gpt-5.6-sol.toml")).text()).toBe(sol);
   expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
 });
@@ -378,7 +397,7 @@ test("runner removes nothing when a model fails to translate", async () => {
   const kept = await Bun.file("providers/github-copilot/models/gpt-5.6-sol.toml").text();
   const modelsDir = await scratchProvider({ "kimi-k2.7-code.toml": kept, "gpt-5.6-sol.toml": kept }, ["openai/gpt-5.6-sol"]);
   const rows = [row({ model: "GPT-5.6 Sol", tier: "Standard" })];
-  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements: [retirement("Kimi K2.7 Code", "2026-10-02")] }) };
+  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements: [retirement("Kimi K2.7 Code", "2026-10-02")] }) };
 
   expect(await syncProvider(provider)).toMatchObject({ deleted: 0 });
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(true);
@@ -393,11 +412,114 @@ test("runner still reports a model scheduled for retirement that has no local fi
     row({ model: "Grok 4.5", provider: "xai" }),
   ];
   const retirements = [retirement("Grok 4.5", "2999-01-01"), retirement("Kimi K2.7 Code", "2999-01-01")];
-  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements }) };
+  const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements }) };
 
   const result = await syncProvider(provider, { dryRun: true });
   expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   // Priced and scheduled for retirement: reported. Only in the retirement table: not.
   expect(result.notices.join("\n")).toContain("`grok-4.5`");
   expect(result.notices.join("\n")).not.toContain("kimi-k2.7-code");
+});
+
+// The footnotes on https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing (2026-12-18), verbatim.
+const promoPage = `
+## Footnotes
+
+[^mai-code-2-promo]: {% data variables.copilot.mai_code_2 %} is available at the promotional pricing of $0.50 per 1M input tokens, $0.025 per 1M cached input tokens, and $2.50 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $1.00 per 1M input tokens, $0.05 per 1M cached input tokens, and $5.00 per 1M output tokens.
+[^mai-code-2-flash-promo]: {% data variables.copilot.mai_code_2_flash %} is available at the promotional pricing of $0.05 per 1M input tokens, $0.005 per 1M cached input tokens, and $0.25 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $0.10 per 1M input tokens, $0.01 per 1M cached input tokens, and $0.50 per 1M output tokens.
+`;
+
+const maiRows = [
+  row({ model: "MAI Code 2[^mai-code-2-promo]", provider: "microsoft", category: "Powerful", input: "$0.50", cached_input: "$0.025", output: "$2.50" }),
+  row({ model: "MAI Code 2 Flash[^mai-code-2-flash-promo]", provider: "microsoft", category: "Lightweight", input: "$0.05", cached_input: "$0.005", output: "$0.25" }),
+];
+
+const promoRule = { when: { date: { lt: "2027-05-17" } }, factor: { text: 0.5 } };
+
+function promoSource(page = promoPage, pricing: GitHubCopilotPricingRow[] = maiRows, day = "2026-12-18") {
+  return parseGitHubCopilotSource({ pricing, retirements: [], page }, day);
+}
+
+function promoV2Set(model: GitHubCopilotPricingModel, slug: string) {
+  const set = githubCopilot.translateModel(model, translationContext({ [slug]: authoredTerra }))?.v2Set;
+  return set?.["cost.multipliers"] as (current: unknown) => unknown;
+}
+
+test("reads MAI Code 2 and MAI Code 2 Flash launch promotions from the pricing page's footnotes", () => {
+  const models = promoSource();
+  expect(models.map(({ slug, promo }) => ({ slug, promo }))).toEqual([
+    { slug: "mai-code-2", promo: { until: "2027-05-17", factor: 0.5, standard: { input: 1, cached_input: 0.05, output: 5 }, active: true } },
+    { slug: "mai-code-2-flash", promo: { until: "2027-05-17", factor: 0.5, standard: { input: 0.1, cached_input: 0.01, output: 0.5 }, active: true } },
+  ]);
+  expect(githubCopilot.translateModel(models[0]!, translationContext({ "mai-code-2": authoredTerra }))?.model.cost)
+    .toMatchObject({ input: 1, cache_read: 0.05, output: 5 });
+  expect(githubCopilot.translateModel(models[1]!, translationContext({ "mai-code-2-flash": authoredTerra }))?.model.cost)
+    .toMatchObject({ input: 0.1, cache_read: 0.01, output: 0.5 });
+  expect(promoV2Set(models[0]!, "mai-code-2")(undefined)).toEqual([promoRule]);
+});
+
+test("the promotion multiplier replaces an old one, keeps other multipliers and goes once the promotion ends", () => {
+  const tier = { when: { service_tier: { equals: "priority" } }, factor: 2 };
+  const old = { when: { date: { lt: "2027-01-01" } }, factor: { text: 0.8 } };
+  const [running] = promoSource();
+  expect(promoV2Set(running!, "mai-code-2")([tier, old])).toEqual([tier, promoRule]);
+  expect(promoV2Set(running!, "mai-code-2")([old, tier, old])).toEqual([promoRule, tier]);
+
+  const [ended] = promoSource(promoPage, maiRows, "2027-05-17");
+  expect(ended?.promo).toMatchObject({ active: false });
+  expect(githubCopilot.translateModel(ended!, translationContext({ "mai-code-2": authoredTerra }))?.model.cost)
+    .toMatchObject({ input: 1, cache_read: 0.05, output: 5 });
+  expect(promoV2Set(ended!, "mai-code-2")([tier, promoRule])).toEqual([tier]);
+  expect(promoV2Set(ended!, "mai-code-2")([promoRule])).toBeUndefined();
+  expect(promoSource(promoPage, maiRows, "2027-05-16")[0]?.promo).toMatchObject({ active: true });
+
+  // No promotion footnote: an owned date multiplier left in the file goes too.
+  const [plain] = promoSource("", [row({ model: "MAI Code 2", provider: "microsoft", input: "$1.00", cached_input: "$0.05", output: "$5.00" })]);
+  expect(plain?.promo).toBeUndefined();
+  expect(promoV2Set(plain!, "mai-code-2")([promoRule, tier])).toEqual([tier]);
+});
+
+test("throws on a promotion footnote it can't read exactly", () => {
+  const footnote = promoPage.split("\n").find((line) => line.startsWith("[^mai-code-2-promo]"))!;
+  const page = (text: string) => promoPage.replace(footnote, text);
+  const cases: Array<[string, string, RegExp]> = [
+    ["reworded", page(footnote.replace("promotional pricing of", "promotional price of")), /Unparseable/],
+    ["no single factor", page(footnote.replace("$0.05 per 1M cached input tokens", "$0.06 per 1M cached input tokens")), /one discount factor/],
+    ["not a discount", page(footnote.replace("pricing is $1.00", "pricing is $0.25")), /one discount factor/],
+    ["other listed prices", page(footnote.replace("$2.50 per 1M output", "$2.60 per 1M output")), /other prices than the table/],
+    ["other start date", page(footnote.replace("Starting May 17, 2027", "Starting May 18, 2027")), /standard pricing starts/],
+    ["impossible date", page(footnote.replaceAll("May 17, 2027", "February 30, 2027")), /Invalid date/],
+    ["missing footnote", page(""), /missing from the pricing page/],
+  ];
+  for (const [, text, error] of cases) expect(() => promoSource(text)).toThrow(error);
+
+  const tiered = [
+    row({ model: "MAI Code 2[^mai-code-2-promo]", tier: "Default", input: "$0.50", cached_input: "$0.025", output: "$2.50" }),
+    row({ model: "MAI Code 2[^mai-code-2-promo]", tier: "Long context", threshold: "> 200K", input: "$1.00", cached_input: "$0.05", output: "$5.00" }),
+  ];
+  expect(() => promoSource(promoPage, tiered)).toThrow(/exactly one pricing row/);
+  const withCacheWrite = [row({ ...maiRows[0], cache_write: "$0.60" })];
+  expect(() => promoSource(promoPage, withCacheWrite)).toThrow(/cache write/);
+});
+
+test("runner writes MAI Code 2's standard prices with the promotion multiplier, then drops it once the promotion ends", async () => {
+  const synced = await Bun.file("providers/github-copilot/models/mai-code-2.toml").text();
+  const promoBase = synced
+    .replace("[cost.text.input]\nprice = 1\ncache = { read = 0.05 }", "[cost.text.input]\nprice = 0.5\ncache = { read = 0.025 }")
+    .replace("[cost.text.output]\nprice = 5\n", "[cost.text.output]\nprice = 2.5\n")
+    .replace(/\n\[\[cost\.multipliers\]\]\nwhen = \{ date = \{ lt = "2027-05-17" \} \}\nfactor = \{ text = 0\.5 \}\n/u, "");
+  expect(promoBase).not.toBe(synced);
+  const modelsDir = await scratchProvider({ "mai-code-2.toml": promoBase }, ["microsoft/mai-code-2"]);
+  const source = async () => ({ pricing: [maiRows[0]!], retirements: [], page: promoPage });
+  const running = { ...githubCopilot, modelsDir, fetchModels: source, parseModels: (raw: unknown) => parseGitHubCopilotSource(raw, "2026-12-18") };
+
+  expect(await syncProvider(running)).toMatchObject({ updated: 1 });
+  expect(await Bun.file(path.join(modelsDir, "mai-code-2.toml")).text()).toBe(synced);
+  expect(await syncProvider(running)).toMatchObject({ updated: 0, unchanged: 1 });
+
+  const ended = { ...running, parseModels: (raw: unknown) => parseGitHubCopilotSource(raw, "2027-05-17") };
+  expect(await syncProvider(ended)).toMatchObject({ updated: 1 });
+  const after = Bun.TOML.parse(await Bun.file(path.join(modelsDir, "mai-code-2.toml")).text()) as { cost: Record<string, unknown> };
+  expect(after.cost.multipliers).toBeUndefined();
+  expect(after.cost).toMatchObject({ text: { input: { price: 1, cache: { read: 0.05 } }, output: { price: 5 } } });
 });

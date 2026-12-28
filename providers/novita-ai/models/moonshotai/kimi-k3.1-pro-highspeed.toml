@@ -1,6 +1,11 @@
 # https://novita.ai/models/model-detail/moonshotai-kimi-k3.1-pro-highspeed
 # Toggle: thinking.type = enabled|disabled (live 2026-10-25: disabled returns no reasoning; reasoning_effort = none still reasons)
 # Effort: reasoning_effort = low|high|max
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 4096/4273 -> 4096/4351 (temperature 1, which this route requires), and the same on a second request; obeyed.
+#   Kimi's encoder renders a system message in place (https://huggingface.co/moonshotai/Kimi-K3/blob/main/encoding_k3.py line 663), as on Novita's kimi-k3.1-pro.
+#   tools.updates (Kimi's tool-carrying system message) wasn't tested on this route, so it is left out.
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
@@ -12,6 +17,7 @@ structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

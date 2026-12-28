@@ -1,0 +1,15 @@
+schema = 2
+base_model = "pipecat-ai/phonellm-mini-alpha-2"
+
+[capabilities]
+structured_output = false
+
+[limit]
+context = 262_140
+output = 262_140
+
+[cost.text.input]
+price = 0.0011
+
+[cost.text.output]
+price = 0.0011

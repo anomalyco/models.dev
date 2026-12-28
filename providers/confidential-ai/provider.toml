@@ -1,5 +1,6 @@
 name = "Confidential AI"
 npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.confidential.ai/v1"
 env = ["CONFIDENTIAL_API_KEY"]
 doc = "https://confidential.ai/docs/inference-api/get-started"

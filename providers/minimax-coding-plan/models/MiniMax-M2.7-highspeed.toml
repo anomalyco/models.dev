@@ -1,7 +1,7 @@
 # Plan requests for M2.5/M2.7 are routed to MiniMax-M3.1-Flash from 2026-10-19
 #   (https://platform.minimax.io/docs/faq/models, https://platform.minimax.io/docs/m-plan/intro).
 # Caching: requests are served by MiniMax-M3.1-Flash, so they get its automatic prefix cache
-#   (≥512 tokens, no cache_control; https://platform.minimax.io/docs/api-reference/text-prompt-caching).
+#   (no cache_control; https://platform.minimax.io/docs/api-reference/text-prompt-caching states no minimum prompt length, accessed 2026-12-15).
 # Tools: tool_choice supports only auto (ToolChoice schema); no strict tool mode documented
 #   (https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
 schema = 2
@@ -22,7 +22,7 @@ reasoning = { supported = true }
 temperature = true
 top_p = true
 top_k = false
-cache = { implicit = { min_tokens = 512 } }
+cache = { implicit = true }
 
 [limit]
 context = 204_800

@@ -1,4 +1,5 @@
 # Lab identity: https://deepinfra.com/Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo (Hugging Face repo Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo)
+# Output limit: inherits lab 65,536, matching max_output_tokens = 65536 on https://api.deepinfra.com/models/Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo (checked 2026-12-20).
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 17120/17157 -> 0/17170; 17120/17157 -> 0/17170]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 17024/17060 -> 64/17124; 17344/17380 -> 304/17444]
@@ -13,9 +14,6 @@ structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex"]
-
-[limit]
-output = 66_536
 
 [cost.text.input]
 price = 0.3

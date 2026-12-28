@@ -8,6 +8,10 @@
 schema = 2
 base_model = "openai/gpt-oss-20b"
 
+[modalities]
+input = ["application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 

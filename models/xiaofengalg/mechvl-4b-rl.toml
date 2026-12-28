@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-10):
+# - Model card, release date and Apache-2.0 license: https://huggingface.co/XiaofengAlg/MechVL-4B-RL
+# - config.json, text_config.max_position_embeddings 262,144: https://huggingface.co/XiaofengAlg/MechVL-4B-RL/blob/main/config.json
+# - MechVQA paper: https://huggingface.co/papers/2605.30794
+# Input: the model card uses images without naming formats, so the generic image modality is used.
+# No canonical output cap is published. Munito serves a 16,384-token context and a
+# 14,745-token output cap; those host limits live in the two provider files.
+schema = 2
+name = "MechVL 4B RL"
+description = "Vision-language model specialized for mechanical engineering drawing understanding, trained with reinforcement learning on MechVQA"
+family = "mechvl"
+open_weights = true
+release_date = "2026-06-25"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/XiaofengAlg/MechVL-4B-RL"
+
+[[links]]
+label = "Paper"
+url = "https://huggingface.co/papers/2605.30794"
+type = "paper"

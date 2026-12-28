@@ -43,3 +43,11 @@ score = 20.5
 metric = "success rate"
 source = "https://openrouter.ai/qwen/qwen3-max/benchmarks"
 date = "2026-05-30"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 72.6
+metric = "accuracy"
+variant = "Epoch AI; qwen3-max-2025-09-23"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-10-06"

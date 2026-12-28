@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-22):
+# - DigitalOcean Models: https://docs.digitalocean.com/products/inference/details/models/
+# - DigitalOcean Pricing: https://docs.digitalocean.com/products/inference/details/pricing/
+# - DigitalOcean Catalog API: https://api.digitalocean.com/v2/gen-ai/models/catalog/af693bf5-15e2-4fa9-956a-6ce638efe3b4
+# Inputs: DigitalOcean documents text and image input only (no PDF), using Anthropic's image MIME types.
+# Reasoning: adaptive thinking is always on with effort = low|medium|high|xhigh|max, default medium (DO Models docs).
+# Cache: explicit cache_control (ttl 5m|1h); automatic only through the Inference Router (https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/).
+# Structured outputs: omitted because POST /v1/chat/completions translates response_format json_schema to forced tool_choice, which returns 400 ("tool_choice: type \"tool\" and \"any\" are not supported for this model", live 2026-12-22); tools.choice = ["auto", "none"] is inherited from base_model.
+# Fast mode: omitted. DigitalOcean's catalog API and Pricing page list a Fast Mode variant ($8/$40), but Anthropic does not support fast mode on Claude Opus 5.6, DigitalOcean's Models table omits Fast mode for it (unlike Opus 5.5), and live 2026-12-22 POST /v1/chat/completions with speed="fast" or service_tier="fast" returned usage.speed="standard" (vs "fast" on anthropic-claude-opus-5.5).
+# Mid-conversation (live 2026-12-22): system_updates = true across all three APIs — Chat Completions late system message after assistant turn kept cached prefix (8112/8112) and was obeyed; Messages late system message after user turn kept cached prefix (8112/8112) and was obeyed; Responses late system item after assistant turn was accepted and obeyed.
+# Pricing: $4 input, $20 output, $0.40 cache read, $5 5m cache write, $8 1h cache write per 1M tokens (DO Pricing page & catalog API). Web search is not charged on Anthropic models ($0; DO Pricing #tools-usage).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+name = "Anthropic Claude Opus 5.6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+system_updates = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 0

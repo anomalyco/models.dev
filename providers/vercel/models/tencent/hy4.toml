@@ -11,8 +11,7 @@ reasoning = { supported = true, effort = ["none", "high"] }
 cache = { implicit = true }
 
 [limit]
-context = 1_024_000
-output = 64_000
+output = 131_072
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -26,8 +25,8 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 0.417
-cache = { read = 0.021 }
+price = 0.834
+cache = { read = 0.042 }
 
 [cost.text.output]
-price = 1.2505
+price = 2.501

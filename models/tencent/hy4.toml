@@ -29,3 +29,47 @@ output = 65_536
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.9
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "highest available reasoning effort"
+version = "1.1"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 44.4
+metric = "success rate"
+harness = "Claude Code"
+variant = "highest available reasoning effort, 500 turns, 13 hours"
+version = "4.0"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 59.1
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools"
+dataset = "full set"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 37.88
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-04"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.29
+metric = "accuracy"
+variant = "Epoch AI; hy4-fp8-modal_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-09"

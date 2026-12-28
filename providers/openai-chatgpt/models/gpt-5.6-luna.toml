@@ -16,6 +16,9 @@
 #   price.
 # Cache: no lifetime is documented for this route and prompt_cache_retention is rejected, so only `implicit = true` is
 #   set.
+# Live 2026-12-20 with token sharing: configuration_update (low to medium) returned 400
+#   subscription_sharing_unsupported_capability. Mid-conversation developer messages and additional_tools
+#   kept the cached prefix. Added and redefined functions used the new schema. Removal is a developer notice.
 schema = 2
 v2_only = true
 base_model = "openai/gpt-5.6-luna"
@@ -25,7 +28,6 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 system_updates = true
-effort_updates = true
 prompt_cache_key = true
 temperature = false
 top_p = false

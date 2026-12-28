@@ -9,6 +9,10 @@
 #   Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red"). MP4 is also the lab's only video format.
 # Sampling: temperature, top_p, stop (https://docs.baseten.co/inference/model-apis/overview).
 # Price: $0.20 input, $0.04 cached input, $0.50 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
+# Mid-conversation, live Chat Completions probe 2026-12-15 (~5-8k-token prefix, one prompt_cache_key/user; cached/prompt tokens, control -> request
+#   with a system message after the assistant turn saying "reply only BANANA"): 8576/8619 -> 8576/8670, obeyed 2 of 2. Nemotron 3's chat template renders
+#   later system messages in place (https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/main/chat_template.jinja line 177).
+#   system_updates sits on [api.chat-completions], where it was tested.
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 name = "Nemotron 3.5 Super VL"
@@ -27,6 +31,7 @@ output = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

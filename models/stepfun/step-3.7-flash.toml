@@ -3,11 +3,13 @@
 # Input formats: images JPG/JPEG, PNG, static GIF and WebP; video containers MP4, QuickTime and Matroska
 #   (https://platform.stepfun.com/docs/zh/guides/developer/image-chat.md,
 #   https://platform.stepfun.com/docs/zh/guides/developer/video-chat.md).
+# License: Apache-2.0 (https://huggingface.co/stepfun-ai/Step-3.7-Flash, accessed 2026-12-21).
 schema = 2
 name = "Step 3.7 Flash"
 family = "step-flash"
 description = "Newer StepFun flash model for faster agents, coding, and multimodal prompts"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2026-03-01"
 release_date = "2026-05-29"
 

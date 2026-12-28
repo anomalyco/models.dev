@@ -1,16 +1,22 @@
-# Google Standard API prices in USD per million tokens; checked 2026-12-01.
+# Status: deprecated 2026-12-01; from 2026-12-15 requests route to gemini-4-carbon
+# at Carbon rates (same $4/$20): https://ai.google.dev/gemini-api/docs/deprecations#gemini-4-models
+# Google Standard API prices in USD per million tokens; checked 2026-12-12.
 # https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon
 # https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
 # https://ai.google.dev/gemini-api/docs/openai
 # https://ai.google.dev/gemini-api/docs/generate-content/latest-model
 # Input/output/cache read are $4/$20/$0.20 since 2026-12-01 (the introductory
 # rates ended 2026-11-30). Cache reads are implicit only; no explicit writes.
+# From 2027-01-12 cache writes cost 1.25x the input rate; Argon routes to Carbon
+# at Carbon rates, so it takes Carbon's $5 write price:
+# https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes
 # Aixy's gemini route uses OpenAI Chat Completions; effort: reasoning_effort.
 # Keep the non-streaming output cap; native long decode is not advertised.
 # Input modalities are limited to the documented OpenAI-compatible surface.
 # MIME: the lab's image types (image_url) and OpenAI input_audio formats wav|mp3.
 schema = 2
 base_model = "google/gemini-4-argon"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "audio/wav", "audio/mp3"]
@@ -18,6 +24,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = { min_tokens = 4_096 } }
 
 [limit]
 output = 32_768
@@ -26,8 +33,19 @@ output = 32_768
 price = 4
 cache = { read = 0.2 }
 
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
 [cost.text.output]
 price = 20
 
 [cost.audio.input]
 price = 4
+cache = { read = 0.2 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 4
+cache = { read = 0.2, write = 5 }

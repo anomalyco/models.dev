@@ -1,0 +1,30 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/glm-5.3-uncensored
+# Model: Phala's rank-1 uncensored LoRA on nvidia/GLM-5.3-NVFP4: https://huggingface.co/PhalaCloud/GLM-5.3-NVFP4-Uncensored-LoRA
+# Status: the model page labels it Beta ("Beta model; may be unavailable for maintenance or removed without notice").
+# Effort: reasoning_effort = low|high|max (catalog reasoning.supported_efforts max/high/low, mandatory true; as on
+#   providers/phala/models/z-ai/glm-5.3.toml)
+# Modalities: catalog input_modalities text (same as the lab).
+# Limits: catalog context_length 1048576, max_output_length 131072
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

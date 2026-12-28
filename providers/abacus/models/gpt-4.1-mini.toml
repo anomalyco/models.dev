@@ -1,11 +1,17 @@
 # Source: https://routellm.abacus.ai/v1/models
-# RouteLLM input_modalities: ['text', 'image']
-# RouteLLM output_modalities: ['text']
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM input_modalities: ["text","image"]
+# RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1047576
 # RouteLLM max_completion_tokens: 32768
 # RouteLLM input_token_rate: 0.0000004
 # RouteLLM output_token_rate: 0.0000016
 # RouteLLM cached_input_token_rate: 0.0000001
+# RouteLLM thinking: None
+# RouteLLM tools: True
 schema = 2
 base_model = "openai/gpt-4.1-mini"
 

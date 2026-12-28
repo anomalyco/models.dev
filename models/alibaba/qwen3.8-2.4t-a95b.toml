@@ -33,3 +33,10 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.54
+metric = "accuracy"
+variant = "Artificial Analysis; Qwen3.8 2.4T A95B"
+source = "https://artificialanalysis.ai/evaluations/gpqa-diamond"

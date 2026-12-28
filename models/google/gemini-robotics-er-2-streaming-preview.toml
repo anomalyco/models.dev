@@ -7,6 +7,7 @@
 # `video` stays generic: the Live API takes video as a stream of image/jpeg or image/png frames (robotics-streaming above
 # sends image/jpeg; https://ai.google.dev/gemini-api/docs/live-api/capabilities, "Sending video"), with no container
 # format, so the video stream has no MIME type of its own. The frame type is listed as image/jpeg.
+# Knowledge cutoff: January 2025 (https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-streaming-preview, accessed 2026-12-21).
 schema = 2
 v2_only = true
 type = "realtime"
@@ -14,6 +15,7 @@ name = "Gemini Robotics-ER 2 Streaming Preview"
 description = "Live API robotics model for low-latency robot agents over continuous audio and video"
 family = "gemini-robotics-er-live"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-07-30"
 
 [modalities]

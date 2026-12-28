@@ -45,3 +45,11 @@ type = "announcement"
 [[links]]
 url = "https://thinkingmachines.ai/model-card/inkling-2-mini/"
 type = "model_card"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 86.93
+metric = "accuracy"
+variant = "Epoch AI; inkling-2-mini_xhigh"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-11-25"

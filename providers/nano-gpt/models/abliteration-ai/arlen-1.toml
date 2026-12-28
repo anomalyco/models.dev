@@ -1,0 +1,26 @@
+schema = 2
+name = "Arlen 1"
+description = "Arlen 1 builds on the 2.7T-parameter Kimi K3.1 Pro with abliteration and reinforcement learning for long-running security research tasks. It accepts text and images, can call tools in parallel, and supports adjustable reasoning, structured output, and automatic prompt caching. Input, reasoning, and output share a 1,048,576-token window."
+open_weights = false
+release_date = "2026-12-23"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 10

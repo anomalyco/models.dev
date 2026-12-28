@@ -1,6 +1,7 @@
-# Deprecated: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then requests to hy3 are
+# Offline: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then requests to hy3 are
 #   auto-switched to hy4-flash for users with pay-as-you-go enabled for it (notice dated 2026-11-30):
 #   https://cloud.tencent.com/announce/detail/2602
+# Status: left active. Tencent announces a future offline date, not a current deprecation; the status changes on that date.
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.132, output 0.528, cache hit 0.033;
 #   no cache-write price is published). China list: CNY 1 / 4 / 0.25, https://cloud.tencent.com/document/product/1823/130055
@@ -14,9 +15,18 @@
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
 #   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
 schema = 2
 base_model = "tencent/hy3"
-status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
@@ -32,3 +42,6 @@ cache = { read = 0.033 }
 
 [cost.text.output]
 price = 0.528
+
+[cost.web_search]
+price = 1.68

@@ -1,0 +1,21 @@
+# Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/), served by Vertex AI and AI Studio: no per-turn effort or tool-change mechanism.
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh (catalog metadata thinking levels; maps to Gemini's thinking level; default high; not probed on the gateway).
+# Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/models/gemini-helium
+# Capabilities the catalog doesn't state (capabilities.cache) come from google/gemini-4-neon, this host's previous model in the family.
+schema = 2
+base_model = "google/gemini-helium"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5

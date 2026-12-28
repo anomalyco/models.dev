@@ -1,0 +1,32 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-18).
+# Confidential (TEE) id; follows the deepseek-ai/DeepSeek-V4.1-Flash-1214-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (context_length 1,048,576, max_output_length 393,216, input text and image), like
+# SayGM's other TEE entries; SayGM's list gives the same context and max_completion_tokens 393,216.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja; same as providers/chutes'
+#   DeepSeek-V4.1-Flash-1214-TEE)
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 TEE"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 1.4

@@ -1,0 +1,25 @@
+# https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (deepseek/deepseek-v4.1-flash-1214, accessed 2026-12-15):
+#   $0.30/M input, $1.20/M output, $0.006/M cache read; 1,000,000 context, 384,000 max output; served through Novita.
+# https://ofox.ai/models/deepseek/deepseek-v4.1-flash-1214
+# https://api-docs.deepseek.com/guides/thinking_mode/
+# Controls, flags and API layout follow the same host's deepseek/deepseek-v4.1-flash-1017.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (Flash; lab maps xhigh→high)
+# Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
+# system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Cache: automatic prefix caching (https://ofox.ai/docs/develop/models/deepseek).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

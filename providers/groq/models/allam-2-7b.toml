@@ -4,6 +4,8 @@
 # Flex: `service_tier: "flex"` is available for all models to paid customers at on-demand pricing
 # (https://console.groq.com/docs/flex-processing, https://console.groq.com/docs/service-tiers).
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
+# Mid-conversation: system_updates left out. Live 2026-12-18 on Chat Completions (~1.1k-token prefix; the context is 4096), a system message after the
+#   assistant turn is accepted but never followed (0 of 3), and Groq reports no cached tokens for this model, so placement can't be checked.
 schema = 2
 base_model = "sdaia/allam-2-7b"
 

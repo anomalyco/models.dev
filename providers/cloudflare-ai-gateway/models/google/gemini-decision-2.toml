@@ -1,0 +1,18 @@
+# Route: REST POST /ai/run with { model, input }; decision model backed by Google AI Studio (https://developers.cloudflare.com/ai-gateway/usage/rest-api/).
+# Sources: https://aistudio.google.com/docs/models/gemini-decision-2 ; https://aistudio.google.com/docs/pricing#gemini-decision-2 ; https://developers.cloudflare.com/ai-gateway/features/unified-billing/
+schema = 2
+base_model = "google/gemini-decision-2"
+
+[limit]
+context = 262_144
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+path = "/run"
+sdk = { opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway/decisions" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0

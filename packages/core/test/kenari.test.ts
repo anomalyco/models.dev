@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { isRetired, kenari, resolveBaseModel, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -78,6 +78,28 @@ test("still writes token prices for chat models as before", () => {
   expect(chat?.model).toMatchObject({ cost: { input: 1, output: 5 } });
 });
 
+test("the header documents authored controls the feed leaves to the runner", () => {
+  // Kimi K3.1 Pro Abliterated: the feed row has no reasoning or levels, only reasoning_toggle, so the
+  // runner keeps the authored controls and the header must carry their wire paths.
+  const authored = {
+    base_model: "moonshotai/kimi-k3.1-pro",
+    reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }],
+  } as ExistingModel;
+  const result = translate(
+    catalog({ id: "kimi-k3-1-pro-abliterated", owned_by: "moonshotai", endpoints: ["chat"], reasoning_toggle: true, pricing: { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: false, input: 30_000_000_000, output: 100_000_000_000 } }),
+    undefined,
+    authored,
+  );
+  expect(result?.header).toContain("# Toggle: reasoning.enabled = true|false");
+  expect(result?.header).toContain("# Effort: reasoning_effort = low|high|max");
+  const bare = translate(
+    catalog({ id: "whisper-large-v3-turbo", owned_by: "openai", endpoints: ["audio_transcription"] }),
+    undefined,
+    { base_model: "openai/whisper-large-v3-turbo" } as ExistingModel,
+  );
+  expect(bare?.header).not.toContain("# Docs:");
+});
+
 test("reads sunset_at as an ISO date or Unix seconds", () => {
   expect(isRetired(null)).toBe(false);
   expect(isRetired("2020-01-01T00:00:00Z")).toBe(true);
@@ -86,13 +108,82 @@ test("reads sunset_at as an ISO date or Unix seconds", () => {
 });
 
 test("a reasoner with no effort levels but reasoning_toggle on gets a toggle", () => {
-  // Inkling 2 Mini Uncensored: the lab entry states no controls and the feed lists no levels, only reasoning_toggle.
-  expect(resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, true)).toEqual([{ type: "toggle" }]);
-  expect(() => resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, false)).toThrow();
+  // When neither the lab entry nor the feed lists effort levels, reasoning_toggle alone yields a toggle.
+  expect(resolveReasoningOptions("example-toggle-only", "example/no-controls", null, true, true)).toEqual([{ type: "toggle" }]);
+  expect(() => resolveReasoningOptions("example-toggle-only", "example/no-controls", null, true, false)).toThrow();
 });
 
 test("reasoning_toggle joins effort levels unless they already include none", () => {
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+test("maps mistralai owned_by to the mistral lab directory", () => {
+  expect(resolveBaseModel("mistral-5-nano", "mistralai")?.stem).toBe("mistral-5-nano");
+});
+
+test("reads v2 capabilities.reasoning controls from first-party lab entries", () => {
+  expect(resolveReasoningOptions("kimi-k3-1-pro", "moonshotai/kimi-k3.1-pro", ["low", "medium", "high", "max"], true, false))
+    .toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
+  expect(resolveReasoningOptions("kimi-k2-7-code", "moonshotai/kimi-k2.7-code", [], true, false)).toEqual([]);
+});
+
+test("maps amazon to amazon-bedrock and preserves always-on no-control for Ergo 1.0", () => {
+  expect(resolveReasoningOptions("ergo-1-0", "amazon/ergo-1.0", ["low", "medium", "high"], true, false)).toEqual([]);
+  const result = kenari.translateModel(
+    {
+      model: catalog({
+        id: "ergo-1-0",
+        owned_by: "amazon",
+        endpoints: ["chat"],
+        context_length: 1_048_576,
+        modalities: { input: ["text", "file"], output: ["text"] },
+        reasoning: true,
+        reasoning_options: ["low", "medium", "high"],
+        reasoning_toggle: false,
+        pricing: {
+          currency: "IDR",
+          unit: "micro_idr_per_1m_tokens",
+          free: false,
+          input: 15_000_000_000,
+          output: 45_000_000_000,
+          cache_read: 500_000_000,
+          cache_write: null,
+        },
+      }),
+      rate: 18_000,
+    },
+    { existing: () => undefined, authored: () => undefined } as never,
+  );
+  expect(result?.model).toEqual({
+    base_model: "amazon/ergo-1.0",
+    reasoning_options: [],
+    cost: { input: 0.8333, output: 2.5, cache_read: 0.0278 },
+  });
+  expect(result?.header).not.toContain("# Docs:");
+  expect(result?.header).not.toContain("# Effort:");
+});
+
+test("preserves existing authored reasoning controls without churning curated files", () => {
+  const authored = {
+    base_model: "anthropic/claude-sonnet-5",
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+  } as ExistingModel;
+  const result = translate(
+    catalog({
+      id: "claude-sonnet-5",
+      owned_by: "anthropic",
+      endpoints: ["chat"],
+      reasoning: true,
+      reasoning_options: ["low", "medium", "high", "xhigh", "max"],
+      reasoning_toggle: false,
+      pricing: { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: false, input: 17_500_000_000, output: 87_500_000_000 },
+    }),
+    undefined,
+    authored,
+  );
+  expect(result?.model).toMatchObject({
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+  });
 });

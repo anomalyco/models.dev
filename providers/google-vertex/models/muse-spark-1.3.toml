@@ -6,8 +6,10 @@
 # POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/meta/v1/responses
 # with the bare model ID in `model` (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/meta#use-meta-models).
 # store: true is not supported there, so store is left out.
-# Effort: reasoning.effort = minimal|low|medium|high|xhigh|max. Vertex lists reasoning as supported without its own
-# effort table, so the levels follow Meta's API for this model (https://dev.meta.ai/docs/reasoning; "none" returns 400).
+# Effort: reasoning.effort = minimal|low|medium|high|xhigh; "max isn't available on Google Cloud, and none isn't supported"
+# (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-spark-1-3, accessed 2026-12-15). Specific to Spark and Wonder:
+# the Meta overview page lists minimal|low|medium|high|xhigh and adds "Muse Ember 1.1 and Muse Ember 1.0 also support max"
+# (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta).
 # Default effort when reasoning.effort is omitted: "high" on every Muse Spark version (https://dev.meta.ai/docs/reasoning, accessed 2026-12-09).
 # Tools: tool_choice "auto" only, as on Meta's API (https://dev.meta.ai/docs/tool-calling#guidelines). Vertex does not document
 # tool search, so it is left out.
@@ -18,19 +20,20 @@
 # Not verified live (no working Vertex credentials when added, 2026-11-09).
 # v2_only: Vertex serves Muse only on the Responses API, so the v1 entry would be @ai-sdk/openai, which older clients
 # reading v1 call without a key (Vertex uses OAuth) and fail. v2 clients route it to google-vertex/responses.
-# Inputs: Text, Image, PDF (Vertex model page). Image MIME types are Meta's (https://dev.meta.ai/docs/media-understanding).
+# Inputs: Text, Image. "Audio, video, and PDF inputs ... aren't supported" (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-spark-1-3,
+#   https://docs.cloud.google.com/gemini/platform/models/partner-models/meta, accessed 2026-12-15). Image MIME types are Meta's (https://dev.meta.ai/docs/media-understanding).
 schema = 2
 v2_only = true
 base_model = "meta/muse-spark-1.3"
 status = "beta"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
 structured_output = true
 cache = { implicit = true }
 

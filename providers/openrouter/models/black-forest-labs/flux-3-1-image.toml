@@ -19,48 +19,48 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.image.output]
 unit = "image"
-price = 0.0075
+price = 0.01125
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "1.5K" } }
-price = 0.012
+price = 0.018
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "2K" } }
-price = 0.02
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "2.5K" } }
-price = 0.033
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "3.5K" } }
-price = 0.0445
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
-price = 0.055
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "1K" } }
-price = 0.015
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "1.5K" } }
-price = 0.021
-
-[[cost.image.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
 price = 0.03
 
 [[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "2.5K" } }
+price = 0.0495
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "3.5K" } }
+price = 0.06675
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
+price = 0.0825
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "1K" } }
+price = 0.0225
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "1.5K" } }
+price = 0.0315
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
+price = 0.045
+
+[[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2.5K" } }
-price = 0.065
+price = 0.0975
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "3.5K" } }
-price = 0.1015
+price = 0.15225
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
-price = 0.14
+price = 0.21

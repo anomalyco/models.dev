@@ -5,9 +5,15 @@
 #   per frame at 24 fps, about $0.10 per second; no Free tier, Batch, Flex or Priority)
 # APIs: the Interactions API (https://ai.google.dev/gemini-api/docs/genie), over WebRTC or WebSocket. @opencode/ai has no
 #   Genie client, so the table names none.
+# Context caching and structured outputs: not supported per https://ai.google.dev/gemini-api/docs/models/genie-4 and
+#   https://ai.google.dev/gemini-api/docs/pricing#genie-4 (accessed 2026-12-21).
 schema = 2
 v2_only = true
 base_model = "google/genie-4"
+
+[capabilities]
+structured_output = false
+cache = false
 
 [limit]
 context = 1_048_576

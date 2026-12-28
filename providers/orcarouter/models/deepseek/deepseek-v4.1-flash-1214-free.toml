@@ -1,0 +1,27 @@
+# Source: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/free-package/public
+#   (deepseek/deepseek-v4.1-flash-1214-free: is_free_tier=true, free_base_model=deepseek/deepseek-v4.1-flash-1214,
+#   context 1_048_576, max output 384_000, zero cost; accessed 2026-12-17).
+# Toggle: thinking.type = enabled|disabled. The alias's supported_parameters list `thinking` and
+#   `reasoning_effort`. A boolean `thinking` returned 400 on the host's free DeepSeek aliases (probe 2026-11-28);
+#   the object form is accepted.
+# Effort: reasoning_effort = low|high|max. No `none`: off is thinking.type, matching the host's paid
+#   deepseek/deepseek-v4.1-flash-1214 entry (toggle + low|high|max) and the DeepSeek lab docs.
+# Structured output: the alias's supported_parameters list `response_format` and the model description
+#   names structured (JSON) outputs; same shape as the paid entry.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+family = "deepseek-flash-free"
+name = "DeepSeek V4.1 Flash 1214 (free)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions], as on baidu/ernie-5.5-flash-preview.toml (this host's previous ERNIE model, same Baidu endpoint, live 2026-12-16). Baidu is this model's only endpoint (https://openrouter.ai/api/v1/models/baidu/ernie-light-dt-1.0-intl/endpoints, 2026-12-18).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 name = "ERNIE-Light-DT-1.0"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
@@ -20,6 +22,7 @@ context = 1_024_000
 output = 131_072
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

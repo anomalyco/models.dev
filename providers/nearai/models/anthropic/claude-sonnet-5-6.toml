@@ -1,0 +1,35 @@
+# NEAR AI Cloud (multi-model relay) serves anthropic/claude-sonnet-5-6 as an Incognito
+# third-party route.
+# Catalog and pricing: https://cloud-api.near.ai/v1/models and
+# https://near.ai/models/anthropic/claude-sonnet-5-6 (accessed 2026-12-22):
+# $2 input / $10 output / $0.1 cache-read per MTok, 1M context, text and image input.
+# Lab specs/pricing/effort: 1M context, 128K output, $2/$10, cache read $0.10;
+# adaptive thinking always on (thinking disabled returns 400);
+# effort low|medium|high|xhigh|max, default medium (no toggle, no budget).
+# https://platform.claude.com/docs/en/models/sonnet-5-6/overview (accessed 2026-12-22)
+# https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6 (accessed 2026-12-22)
+# https://platform.claude.com/docs/en/build-with-claude/effort (accessed 2026-12-22)
+# Relay rule: third-party Claude routes use provider-standard controls such as reasoning_effort.
+# https://docs.near.ai/cloud/reasoning-models (accessed 2026-12-22)
+# Peer/predecessor baseline: providers/nearai/models/anthropic/claude-sonnet-5-5.toml,
+# providers/anthropic/models/claude-sonnet-5-6.toml, and
+# providers/openrouter/models/anthropic/claude-sonnet-5.6.toml all use
+# effort low|medium|high|xhigh|max with no toggle and no budget.
+# Modalities: text and image only; NEAR AI /v1/models and the model page list only text
+# and image input (the lab entry adds application/pdf, and type: "file" fails on NEAR AI routes).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 10

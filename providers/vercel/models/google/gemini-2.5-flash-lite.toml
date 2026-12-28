@@ -35,6 +35,9 @@ cache = { read = 0.01 }
 [cost.text.output]
 price = 0.4
 
+[cost.audio.input]
+price = 0.3
+
 [cost.web_search]
 price = 35
 
@@ -48,4 +51,4 @@ factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.5, cache = { read = 1 } }, output = 0.5 } }
+factor = { text = { input = { price = 0.5, cache = { read = 1 } }, output = 0.5 }, audio = 0.5 }

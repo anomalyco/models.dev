@@ -50,15 +50,18 @@ v2-only files (`schema = 2`, `v2_only = true`), so they stay out of the v1 API:
 - `base_model` points at a lab file of the same type (`speech`, `transcription`, `image`,
   `video`). Ids that
   match a lab file without punctuation (`eleven-v3` → `eleven_v3`) resolve on their own; other
-  aliases are mapped in `curation.toml`. A lab of another type fails the sync.
+  aliases are mapped in `curation.toml`. An image or video row may also point at a chat lab
+  whose outputs include that media type (Arrow 2 writes SVG); the file then sets `type`. Any
+  other lab of another type fails the sync.
 - `[api.workers-ai-run]` is the REST API's universal endpoint: `POST {base_url}/run` with
   `{ model, input }`, where `input` follows the model's catalog schema.
 - `[modalities]` comes from the schema: a TTS model's output format enum, the formats an STT
   model's file field documents, or an image/video model's prompt, image, video and audio
   fields (with the lab's MIME types) and `output_format` enum. It is written only when it
   differs from the lab.
-- `[capabilities]` turns tools off and keeps reasoning without controls when the lab has
-  them, since the `/ai/run` schemas take neither.
+- `[capabilities]` turns tools off when the lab has them, since the `/ai/run` schemas take
+  none. Reasoning gets the effort levels the schema's `reasoning_effort` enum lists, else no
+  controls.
 - `[cost.*]` maps `provider_details` pricing to v2 units: `input_characters` → per 1M
   characters, `input_audio_minutes` → per minute (feature surcharges and streaming become
   conditional overrides), `*_tokens` → per 1M tokens by modality, `output_image_count` /

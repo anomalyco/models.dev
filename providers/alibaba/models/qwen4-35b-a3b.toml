@@ -13,6 +13,7 @@
 # system_updates on Chat Completions: live on dashscope-intl 2026-12-04, a system message after the first turn was obeyed and
 #   kept the implicit cache (5,888 of 6,126 prompt tokens cached). effort_updates is left unset as on qwen4-max.
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 6000/5888 -> 6022/5888, 6022/5888, followed 2/2; Anthropic Messages 5968/5888 -> 5995/5888, 5995/5888, followed 2/2. Chat Completions (same run) 5968/5888 -> 5995/5888, 5995/5888, followed 2/2. effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -22,6 +23,7 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, e
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+system_updates = true
 
 [limit]
 context = 1_000_000
@@ -29,7 +31,6 @@ input = 991_808
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }

@@ -1,0 +1,26 @@
+# Prices: https://aigrow.gg/ai-api, price table "US dollars per million input / output tokens", row "GPT-6.3 Astra", column "With AIGROW credit" (read 2026-12-12): input $2.00, output $10.00, cache read $0.40, cache write $2.50. These are the USD a buyer pays per 1M tokens, copied with no conversion; GET https://aigrow.gg/v1/pricing gives the same figures. One flat rate at every context length (no long-context tier); cache writes bill at 1.25x the input rate.
+# API: OpenAI Chat Completions (POST /v1/chat/completions), the API this provider entry uses. The guide lists this model as "OpenAI wire only": the Anthropic Messages endpoint does not serve it (https://aigrow.gg/ai-api/guide).
+# Effort: reasoning_effort; levels as on providers/openai; low, medium, high, xhigh and max each returned 200 on this host (2026-12-12). A JSON schema response_format held on a prompt that did not ask for JSON, and a PNG image and a PDF file part in one message were both read (probed 2026-12-12).
+# Input: audio is left out. OpenAI's Chat Completions rejects audio input for this model (providers/openai/models/gpt-6.3-astra.toml), and this entry uses Chat Completions.
+# Cache: automatic prefix caching; of two identical 2,785-token prompts sent three seconds apart, the second reported 2,688 cached tokens (probed 2026-12-12). Minimum copied from providers/openai.
+# Streaming: with stream_options.include_usage the last chunk before [DONE] carried the usage (probed 2026-12-12).
+# Tools: a function tool returned a tool call with the right arguments under tool_choice "auto" with reasoning on (probed 2026-12-12). Custom (freeform) tools were not probed on this model; they do not reach GPT-6.2 Astra or GPT-6 Astra on this host, so freeform is left out.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[cost.text.input]
+price = 2
+cache = { read = 0.4, write = 2.5 }
+
+[cost.text.output]
+price = 10

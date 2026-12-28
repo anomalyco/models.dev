@@ -29,3 +29,11 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/mistralai/Magistral-Small-2509"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 47.6
+metric = "accuracy"
+variant = "Epoch AI; magistral-small-2509"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-30"

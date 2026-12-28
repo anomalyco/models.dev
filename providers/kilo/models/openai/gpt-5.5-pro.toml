@@ -10,6 +10,9 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["medium", "high", "xhigh"] }
 structured_output = true
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
 price = 30
 
@@ -17,4 +20,4 @@ price = 30
 price = 180
 
 [cost.web_search]
-price = 14
+price = 10

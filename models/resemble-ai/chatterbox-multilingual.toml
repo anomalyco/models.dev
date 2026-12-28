@@ -1,0 +1,34 @@
+# https://huggingface.co/ResembleAI/chatterbox (MIT license, 0.5B 23-language weights)
+# https://github.com/resemble-ai/chatterbox (src/chatterbox/mtl_tts.py & models/t3/t3.py:
+#   release 2025-09-04 in PR #229 "Multilingual implementation"; generate() passes temperature and top_p, no top_k)
+# https://www.linkedin.com/posts/resembleai_tts-ai-multilingual-activity-7369395406478168068-pTak
+# Input is limited by characters, not tokens, so limits are left at 0.
+# Output format depends on the host, so it stays generic.
+schema = 2
+v2_only = true
+type = "speech"
+name = "Chatterbox Multilingual"
+family = "chatterbox-multilingual"
+description = "Multilingual text-to-speech model supporting 23 languages with zero-shot voice cloning and emotion control"
+open_weights = true
+release_date = "2025-09-04"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/ResembleAI/chatterbox"

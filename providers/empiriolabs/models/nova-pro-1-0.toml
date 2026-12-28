@@ -1,0 +1,27 @@
+schema = 2
+base_model = "amazon/nova-pro-v1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+structured_output = false
+cache = { implicit = true }
+top_k = false
+batch = true
+
+[limit]
+context = 317_319
+output = 10_000
+
+[cost.text.input]
+price = 0.9
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 3.6
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.65 }

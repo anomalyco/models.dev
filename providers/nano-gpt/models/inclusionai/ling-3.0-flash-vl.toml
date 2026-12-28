@@ -12,8 +12,8 @@ tools = { supported = true }
 input = 262_144
 
 [cost.text.input]
-price = 0.06
-cache = { read = 0.012 }
+price = 0.08
+cache = { read = 0.016 }
 
 [cost.text.output]
-price = 0.18
+price = 0.24

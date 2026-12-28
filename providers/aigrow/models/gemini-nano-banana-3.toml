@@ -1,0 +1,20 @@
+# Prices: GET https://aigrow.gg/v1/pricing (public, read 2026-12-22), row "Nano Banana 3": 0.02016 USD per image, whatever the prompt or the size. Nothing is billed per token.
+# API: OpenAI Images, POST /v1/images/generations only (https://aigrow.gg/ai-api/guide). One image per request from a text prompt; /v1/images/edits does not serve this model. `size` takes ten shapes, all at the 1K class. The endpoint takes only model, prompt, n, size, response_format and user, so there is no reasoning or sampling control.
+# Modalities: text in and one PNG or JPEG file out, returned as b64_json. The lab's image, video and PDF inputs and its text output are not reachable on this host.
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text"]
+output = ["image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.02016

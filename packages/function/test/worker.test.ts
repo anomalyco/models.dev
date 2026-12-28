@@ -29,6 +29,7 @@ const optInProviders = {
   "openai-codex": { id: "openai-codex", models: { text: textModel } },
 };
 const expandedProviders = { ...v2Providers, ...optInProviders };
+const rssFeed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"></rss>\n';
 function withOptIn(ids: readonly string[]) {
   return {
     ...v2Providers,
@@ -343,7 +344,6 @@ describe("experimental v2.0 provider shards and index", () => {
 
   test("converts asset 500s on index and provider shard routes into 503 with Retry-After", async () => {
     const failingEnv = {
-      PosthogToken: secret("posthog-token"),
       LakeEndpoint: secret("https://stream.example/"),
       LakeToken: secret("lake-token"),
       ASSETS: {
@@ -361,6 +361,28 @@ describe("experimental v2.0 provider shards and index", () => {
       expect(response.headers.get("retry-after")).toBe("60");
       expect(response.headers.get("cache-control")).toBe("no-store");
     }
+  });
+});
+
+describe("rss feed", () => {
+  test("serves /rss and /rss.xml from the static feed asset with feed headers", async () => {
+    for (const path of ["/rss", "/rss.xml"]) {
+      const response = await request(path);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+      expect(await response.text()).toBe(rssFeed);
+    }
+  });
+
+  test("answers HEAD with the feed headers and no body", async () => {
+    const head = await request("/rss", undefined, undefined, { method: "HEAD" });
+
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+    expect(head.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await head.text()).toBe("");
   });
 });
 
@@ -484,8 +506,6 @@ describe("hit tracking", () => {
     const bodies: string[] = [];
     const fetch = spyOn(globalThis, "fetch").mockImplementation(
       async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes("posthog"))
-          return new Response(null, { status: 204 });
         bodies.push(String(init?.body));
         return new Response(null, { status: bodies.length === 1 ? 503 : 204 });
       },
@@ -505,10 +525,7 @@ describe("hit tracking", () => {
 
   test("reports permanent stream rejections", async () => {
     const fetch = spyOn(globalThis, "fetch").mockImplementation(
-      async (input: RequestInfo | URL) =>
-        new Response(null, {
-          status: String(input).includes("posthog") ? 204 : 401,
-        }),
+      async () => new Response(null, { status: 401 }),
     );
     const pending: Promise<unknown>[] = [];
     try {
@@ -548,6 +565,7 @@ describe("hit tracking", () => {
       fetch.mockRestore();
     }
 
+    expect(sent).toHaveLength(1);
     const lake = sent.find((item) => item.url === "https://stream.example/");
     expect(lake?.method).toBe("POST");
     expect(lake?.headers.get("authorization")).toBe("Bearer lake-token");
@@ -578,7 +596,6 @@ async function request(
   init: RequestInit = {},
 ) {
   const env = {
-    PosthogToken: secret("posthog-token"),
     LakeEndpoint: secret("https://stream.example/"),
     LakeToken: secret("lake-token"),
     ASSETS: {
@@ -715,6 +732,9 @@ function asset(input: Request) {
       },
       models: { decision: decisionModel },
     });
+  }
+  if (pathname === "/_rss.xml") {
+    return new Response(rssFeed, { headers: { etag: '"rss"' } });
   }
   if (pathname === "/logos/default.svg") {
     return new Response("<svg>default</svg>", {

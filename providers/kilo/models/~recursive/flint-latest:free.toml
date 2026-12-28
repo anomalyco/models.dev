@@ -1,0 +1,26 @@
+schema = 2
+name = "Recursive: Flint Latest (free)"
+description = "This model always redirects to the latest model in the Flint family. This alias currently points to Recursive: Flint 1.1 (free) (`recursive/flint-v1.1:free`)."
+family = "flint"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["high"] }
+structured_output = false
+temperature = true
+
+[limit]
+context = 262_144
+output = 235_929
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

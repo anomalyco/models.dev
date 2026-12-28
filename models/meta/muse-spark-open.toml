@@ -213,3 +213,25 @@ variant = "xhigh effort"
 version = "2"
 source = "https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B"
 date = "2026-10-15"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 95.02
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 82.35
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-16"

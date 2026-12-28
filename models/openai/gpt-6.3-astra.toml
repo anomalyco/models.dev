@@ -28,3 +28,35 @@ top_k = false
 context = 1_050_000
 input = 922_000
 output = 128_000
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 67.3
+metric = "success rate"
+variant = "max effort"
+version = "4.1"
+source = "https://openai.com/index/introducing-gpt-6-3-astra/"
+date = "2026-12-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.6
+metric = "accuracy"
+variant = "no tools"
+source = "https://deploymentsafety.openai.com/gpt-6-3-astra/evaluations-used-to-assess-high-biological-capabilities"
+date = "2026-12-11"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.48
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 86.8
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-12-16"

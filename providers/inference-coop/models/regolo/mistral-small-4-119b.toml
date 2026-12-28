@@ -1,0 +1,23 @@
+# Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-20):
+# served on the Regolo tier (EU hosting, zero data retention), €0.20/€0.70 per 1M tokens, 262K
+# context, image input, tool calling.
+# EUR prices converted at ECB EUR→USD 1.0704 (2026-12-18; https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml),
+# matching the rate and 3-decimal rounding used in PR #16885.
+# Modalities, reasoning controls and output limit follow the underlying host entry
+# (providers/regolo-ai/models/mistral-small-4-119b.toml); the co-op's measured context
+# (262,144) replaces the base model's 256,000 (measured through the gateway, 2026-11-13).
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262_144
+output = 16_384
+
+[cost.text.input]
+price = 0.214
+
+[cost.text.output]
+price = 0.749

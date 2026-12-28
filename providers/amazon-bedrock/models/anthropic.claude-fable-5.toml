@@ -10,6 +10,7 @@
 # Per-API tools.choice: Mantle Messages takes Anthropic's tool_choice, including none (live 2026-10-26 on the other Claude models here; Fable 5 itself returned "data retention mode 'default' is not available for this model" for the test account), so choice is set per API: Converse's list on [api.converse], the same plus none on [api.messages]. Strict tools hold on both APIs (Mantle Messages rejected a strict schema without additionalProperties: false; structured outputs list Mantle Messages: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html).
 # tools.updates (live 2026-11-17 on Mantle, the request shapes @opencode/ai sends: claude-opus-5-5 and opus-4-8 on /anthropic/v1/messages, gpt-6-astra and gpt-5.6-sol on /openai/v1/responses): add, a redefinition (the call uses the new schema) and a removal all work, 3/3 each.
 # tools.async: on [api.messages] (Mantle) only. Anthropic lists async tools on Amazon Bedrock for this model, on the Messages API and InvokeModel but not Converse: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Live 2026-12-11 on Mantle /anthropic/v1/messages (claude-sonnet-5): a running result, then a late result, both returned 200.
+# v1_only on [api.converse] (live 2026-12-21): absent from GET /foundation-models?byInferenceType=ON_DEMAND across 21 commercial AWS regions; Converse rejects bare ID with HTTP 400 (inference profile required) in us-east-1 and eu-west-2. Listed on Bedrock Mantle (https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids).
 schema = 2
 base_model = "anthropic/claude-fable-5"
 
@@ -21,6 +22,7 @@ system_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [api.converse]
+v1_only = true
 capabilities = { tools = { choice = ["auto", "required", "tool"] } }
 
 [api.messages]

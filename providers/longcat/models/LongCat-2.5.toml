@@ -2,6 +2,8 @@
 # https://longcat.chat/platform/docs/image-video-understanding lists image formats and accepts video URLs.
 # https://longcat.ai/platform/docs/api/chat documents max_tokens and reasoning_content.
 # https://longcat.chat/platform/docs/api-docs lists the Chat Completions, Responses and Messages endpoints.
+# Responses tools: https://longcat.chat/platform/docs/api/responses (accessed 2026-12-15) documents function tools with
+#   strict and custom tools with format text or grammar (syntax lark|regex). From the host's docs; not live-probed (no key).
 # The Chat table keeps the provider's published base (https://api.longcat.chat/openai), as on this host's LongCat-2.0.
 # https://longcat.chat/platform/docs/pricing/longcat-2.5 lists limited-time pay-as-you-go USD per million tokens (2026-11-22).
 schema = 2
@@ -23,6 +25,7 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 
 [api.responses]
 base_url = "https://api.longcat.chat/openai/v1"
+capabilities = { tools = { strict = true, freeform = ["text", "lark", "regex"] } }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.messages]

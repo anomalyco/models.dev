@@ -8,8 +8,10 @@
 #   (image types; see gemini-4-argon.toml and kimi-k3.toml), and no Copilot entry takes audio, so the lab's audio
 #   input is dropped. Image and PDF input follow the gpt-6.2-astra entry.
 # API, tools, reasoning effort and mid-conversation flags: same as the gpt-6.2-astra entry on this host (/responses
-#   only; see its header for the live probes). OpenAI keeps those settings the same from gpt-6.2-astra to
-#   gpt-6.3-astra: https://developers.openai.com/api/docs/guides/latest-model
+#   only; see its header for the live probes), except [api.responses] also accepts reasoning.effort = "disabled"
+#   (live 2026-12-23: POST /responses returned 200 and echoed reasoning.effort = "disabled"; GET /models lists low..max).
+#   OpenAI keeps the other settings the same from gpt-6.2-astra to gpt-6.3-astra:
+#   https://developers.openai.com/api/docs/guides/latest-model
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
@@ -25,7 +27,7 @@ system_updates = true
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
-capabilities = { effort_updates = true, tools = { updates = ["add", "remove", "replace"], async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { updates = ["add", "remove", "replace"], async = true } }
 
 [cost.text.input]
 price = 8

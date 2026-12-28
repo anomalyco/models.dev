@@ -1,0 +1,44 @@
+# Pricing, context, output, cache and off-peak band:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214 (accessed 2026-12-18)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-12-18)
+# Rate note: $0.15 in / $0.60 out / $0.003 cache read is the currently charged
+# peak/promotional rate. The page also shows a standard rate of $0.30 in /
+# $1.20 out / $0.006 cache read, which applies if the promotion ends. Neither the
+# page nor the catalog publishes an end date, so the promotion is treated as
+# open-ended (prices are served as-is on 2026-12-18).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Controls follow this host's DeepSeek V4.1 Flash 1017 entry (same host, same
+# family and API), with the toggle as the off switch and no separate "none"
+# level. Live probe on 2026-12-18: reasoning_effort low, high and max are
+# accepted and return reasoning content.
+# Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
+# cache-read prices ($0.075 / $0.30 / $0.0015) per the model page (accessed
+# 2026-12-18).
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "14:00" } }
+factor = { text = 0.5 }

@@ -7,7 +7,9 @@
 # toolAddition/toolRemoval by reference with anthropic_beta mid-conversation-tool-changes-2026-07-01 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html).
 # Per-turn effort is a system-message output_config on InvokeModel only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html); a Converse Message has no such field, so effort_updates = false.
 # tools.choice: Converse toolChoice auto/any/tool, no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); Claude takes any and tool: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html
+# v1_only (live 2026-12-21): absent from GET /foundation-models?byInferenceType=ON_DEMAND across 21 commercial AWS regions and not listed on Bedrock Mantle; use the inference-profile entries instead.
 schema = 2
+v1_only = true
 base_model = "anthropic/claude-opus-4-1-20250805"
 status = "deprecated"
 

@@ -1,0 +1,17 @@
+schema = 2
+base_model = "tencent/hy4.1-flash"
+name = "Tencent Hy4.1 Flash TEE"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6

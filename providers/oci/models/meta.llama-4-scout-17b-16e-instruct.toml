@@ -9,6 +9,9 @@
 # (400 "Tool calling for this Llama model requires the first message to be a user message").
 # Output: "For on-demand inferencing, the response length is capped at 4,000 tokens for each run"
 # (https://docs.oracle.com/en-us/iaas/Content/generative-ai/meta-llama-4-scout.htm, checked 2026-12-11).
+# Mid-conversation flags: left out. OCI's OpenAI-compatible endpoint documents no mid-conversation system message,
+#   per-turn effort or tool-change mechanism (https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm),
+#   and it wasn't probed (no OCI key).
 schema = 2
 base_model = "meta/llama-4-scout-17b-instruct"
 

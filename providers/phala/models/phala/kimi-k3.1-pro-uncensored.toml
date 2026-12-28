@@ -1,0 +1,26 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/kimi-k3.1-pro-uncensored
+# Model: Phala's rank-1 uncensored LoRA on moonshotai/Kimi-K3.1-Pro, served unmerged on the official weights:
+#   https://huggingface.co/PhalaCloud/Kimi-K3.1-Pro-Uncensored-LoRA
+# Effort: reasoning_effort = low|high|max (catalog reasoning.supported_efforts max/high/low). No toggle: the catalog marks
+#   reasoning.mandatory true for K3.1 Pro (Kimi K3 here is mandatory false and keeps its toggle).
+# Modalities: catalog input_modalities text,image,video (the lab's list).
+# Limits: catalog context_length 1048576, max_output_length 1048576 (same as the lab).
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Uncensored"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

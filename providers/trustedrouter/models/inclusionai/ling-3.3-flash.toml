@@ -1,0 +1,42 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models and
+# https://api.trustedrouter.com/v1/models/inclusionai/ling-3.3-flash/endpoints (accessed 2026-12-27).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false (binary on/off switch; no graded effort).
+# TrustedRouter omits the top-level `reasoning` object for this row (and reports
+# trustedrouter.capabilities.reasoning_effort = null, reasoning_modes = []), so controls follow
+# this host's sibling inclusionai/ling-3.2-flash and inclusionai/ling-3.1-flash on the same
+# OpenRouter-shaped API (https://trustedrouter.com/docs) and the sole upstream host, DeepInfra
+# (routes inclusionai/ling-3.3-flash@deepinfra/prepaid and @deepinfra/byok, upstream
+# inclusionAI/Ling-3.3-flash; tags reasoning and can-disable-reasoning at
+# https://api.deepinfra.com/models/inclusionAI/Ling-3.3-flash, https://docs.deepinfra.com/chat/reasoning,
+# and https://huggingface.co/inclusionAI/Ling-3.3-flash).
+# Modalities: TrustedRouter reports text+image->text (no video), mapped to the lab's image MIME types.
+# Limits: context_length = 262,144 and max_completion_tokens = null; output is capped at 262,144
+# because the lab's 1,048,576 exceeds TrustedRouter's served context.
+# Temperature: omitted from TrustedRouter's supported_parameters for this row (set false to match sync;
+# upstream DeepInfra accepts temperature, so sync will drop this override if TrustedRouter adds it).
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "inclusionai/ling-3.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+temperature = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.3165
+cache = { read = 0.0633 }
+
+[cost.text.output]
+price = 0.9495

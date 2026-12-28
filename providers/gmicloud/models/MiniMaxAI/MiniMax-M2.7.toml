@@ -1,4 +1,9 @@
-# Source: GET https://api.gmi-serving.com/v1/models (verified 2026-08-25)
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact b55d47ed-0d1e-467e-ae93-f1500402d184 (MiniMaxAI/MiniMax-M2.7) lists
+# context_length=196608 and a 30% discount (percentageDiscount=3000, no end date).
+# Prices below are those discounted rates: $0.21 input, $0.042 cached input,
+# and $0.84 output. Regular list rates: $0.30 input, $0.06 cached input, and $1.20 output.
 schema = 2
 base_model = "minimax/MiniMax-M2.7"
 
@@ -9,8 +14,8 @@ reasoning = { supported = true }
 context = 196_608
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.06 }
+price = 0.21
+cache = { read = 0.042 }
 
 [cost.text.output]
-price = 1.2
+price = 0.84

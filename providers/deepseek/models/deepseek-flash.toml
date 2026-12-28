@@ -38,6 +38,16 @@
 #   (https://api-docs.deepseek.com/guides/thinking_mode, and the reasoning.effort = "none" example in the Responses guide);
 #   Chat Completions and Messages use thinking.type for the toggle.
 # freeform left out: Responses accepts only a custom tool named apply_patch; other custom tool names return 400.
+# Re-checked live 2026-12-15 on deepseek-flash (DeepSeek-V4.1-Flash-1214), thinking disabled, ~7.6k-token prefix
+#   [cached/prompt tokens, control -> late system message]: Chat Completions 7424/7624 -> 7424/7648, Messages
+#   cache_read 7424 -> 7424; the late "reply only BANANA" instruction was followed 2/2 on both.
+# tools.updates left out: GET /models reports anthropic_messages.tool_update = "addition-only", but a tool_addition
+#   block only takes a tool_reference to a tool already declared with defer_loading (inline tool_definition and
+#   tool_removal are unsupported; https://api-docs.deepseek.com/guides/tool_calls, Deferred Tool Loading), which is
+#   tool search, not a by-value add. tools.search is set on Messages (defer_loading + tool_reference) and Responses
+#   (client tool_search + tool_search_output); Chat Completions has no deferred loading. Checked live 2026-12-15: a deferred
+#   tool was unavailable until a mid-conversation tool_addition system message loaded it (Messages), and a tool from
+#   tool_search_output was called (Responses).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -60,9 +70,11 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 [api.messages]
 base_url = "https://api.deepseek.com/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

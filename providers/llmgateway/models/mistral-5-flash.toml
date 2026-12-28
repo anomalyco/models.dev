@@ -1,0 +1,14 @@
+# structured_output = true: https://api.llmgateway.io/v1/models (structured_outputs: true on all serving providers, accessed 2026-12-21)
+schema = 2
+base_model = "mistral/mistral-5-flash"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.6

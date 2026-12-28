@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. It is served by Meta and Google here (https://openrouter.ai/api/v1/models/meta/muse-ember/endpoints, 2026-12-18). Meta's API keeps a late system message in place (providers/meta/models/muse-ember-1.0.toml), and a live 2026-12-18 run pinned to Meta followed it (BANANA), but Google serves Muse only on Vertex's Responses API, which documents no in-place system message (providers/google-vertex/models/muse-ember-1.0.toml), and that route wasn't tested.
 schema = 2
 base_model = "meta/muse-ember-1.0"
 
@@ -16,10 +17,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1
-cache = { read = 0.004, write = 0.125 }
+cache = { read = 0.004 }
 
 [cost.text.output]
 price = 0.5
-
-[cost.web_search]
-price = 2.5
