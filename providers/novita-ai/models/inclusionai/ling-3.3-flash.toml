@@ -11,9 +11,10 @@
 # Mid-conversation: system_updates = true is set on [api.chat-completions] only, inherited from this host's previous
 #   ling-flash model inclusionai/ling-3.1-flash (live-probed on Chat Completions 2026-10-20). Anthropic Messages and
 #   Responses are untested (and novita-ai sync preserves [api.chat-completions] capabilities only).
+# max_tokens_field = "max_tokens": inherited from this host's five existing ling-family routes (including
+#   inclusionai/ling-3.1-flash), all live-probed 2026-10-24 as ignoring max_completion_tokens while max_tokens caps output.
 # Not probed live on 2026-12-28: both configured Novita API keys returned HTTP 401 ("failed to authenticate API key")
-#   on POST /openai/v1/chat/completions. max_tokens_field is left unset pending a live probe (newer Dec 2026 Novita
-#   routes accept max_completion_tokens).
+#   on POST /openai/v1/chat/completions.
 schema = 2
 base_model = "inclusionai/ling-3.3-flash"
 
@@ -28,7 +29,7 @@ output = 262_144
 
 [api.chat-completions]
 capabilities = { system_updates = true }
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"
