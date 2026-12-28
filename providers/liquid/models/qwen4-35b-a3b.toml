@@ -1,0 +1,31 @@
+# Id: GET https://router.inference.ai.exchange/v1/models. Limits and structured_output: GET /v1/exchange/models.
+# Prices: GET https://router.inference.ai.exchange/v1/exchange/models, reference_price (the exchange's 24-hour median of
+#   the hourly per-seller lowest rate, 5% fee included; https://liquidinference.ai/docs/market#reference-price), fetched 2026-12-28.
+#   The auction picks an offer for each request, so a job's charge can differ from this guide.
+# Cache: the exchange plans caching for each job, with no buyer setting
+#   (https://liquidinference.ai/docs/caching). Each offer quotes its own read rate.
+# Inputs: the exchange lists text, image and video. 5 of the 6 sellers declare image and 2 declare video.
+# Effort: reasoning_effort = none|low|high|xhigh, passed to the seller as written. Levels follow the lab's API (providers/alibaba).
+# No toggle: Chat Completions dispatch sends sellers only reasoning_effort. It drops thinking.type,
+#   enable_thinking, chat_template_kwargs and reasoning.enabled.
+# Off is reasoning_effort = none, which the host forwards. Live probe on 2026-12-28, 3 requests for each level on the
+#   same seller: none gave no reasoning, low 69 to 137, high 240 to 267 and xhigh 130 to 239 reasoning tokens.
+# No budget: 2 of the 8 offers declare reasoning.budget_tokens.
+# reasoning_field is unset: the host returns "reasoning", which v1's interleaved.field does not allow.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.05985
+cache = { read = 0.00315 }
+
+[cost.text.output]
+price = 0.35595
