@@ -1,13 +1,16 @@
-# Knowledge cutoff: Dec 01, 2023: https://developers.openai.com/api/docs/models/gpt-4
-# Release date: GPT-4 launched on 2023-03-14, the date of its first snapshot gpt-4-0314 (listed on the model page above;
+# Knowledge cutoff: September 2021, from OpenAI's GPT-4 announcement ("the vast majority of its data cuts off
+#   (September 2021)"): https://openai.com/index/gpt-4-research/. OpenAI's gpt-4 model page says "Dec 01, 2023",
+#   which is GPT-4 Turbo's cutoff and falls after both gpt-4 snapshots (0314 and 0613), so it isn't used here.
+# Release date: GPT-4 launched on 2023-03-14, the date of its first snapshot gpt-4-0314 (listed on
+#   https://developers.openai.com/api/docs/models/gpt-4;
 #   https://techcrunch.com/2023/03/14/openai-releases-gpt-4-ai-that-it-claims-is-state-of-the-art/).
-#   Last updated: gpt-4-0613 (2023-06-13), the newest gpt-4 snapshot on the model page above.
+#   Last updated: gpt-4-0613 (2023-06-13), the newest gpt-4 snapshot on that model page.
 schema = 2
 name = "GPT-4"
 description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
 family = "gpt"
 open_weights = false
-knowledge = "2023-12"
+knowledge = "2021-09"
 release_date = "2023-03-14"
 last_updated = "2023-06-13"
 
