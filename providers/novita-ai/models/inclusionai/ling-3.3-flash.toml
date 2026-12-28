@@ -1,0 +1,46 @@
+# https://novita.ai/models/model-detail/inclusionai-ling-3.3-flash
+# Catalog: GET https://api.novita.ai/openai/v1/models (accessed 2026-12-28) lists inclusionai/ling-3.3-flash:
+#   $0.35 input, $0.035 cache read, $1.35 output per 1M tokens (is_tiered_billing false); status 1;
+#   context_size 1,000,000, max_output_tokens 262,144 (both lower than the lab's 1,048,576);
+#   input_modalities ["text","image","video"], output_modalities ["text"] (inherited from base_model);
+#   features ["serverless","function-calling","reasoning","structured-outputs"];
+#   endpoints ["chat/completions","anthropic","responses"].
+# Toggle: thinking.type = enabled|disabled (follows this host's inclusionai/ling-3.1-flash; binary thinking switch,
+#   no graded effort, per https://huggingface.co/inclusionAI/Ling-3.3-flash).
+# Cache: implicit prefix cache (https://docs.novita.ai/guides/llm-prompt-cache; cache-read price published).
+# Mid-conversation: system_updates = true is set on [api.chat-completions] only, inherited from this host's previous
+#   ling-flash model inclusionai/ling-3.1-flash (live-probed on Chat Completions 2026-10-20). Anthropic Messages and
+#   Responses are untested (and novita-ai sync preserves [api.chat-completions] capabilities only).
+# Not probed live on 2026-12-28: both configured Novita API keys returned HTTP 401 ("failed to authenticate API key")
+#   on POST /openai/v1/chat/completions. max_tokens_field is left unset pending a live probe (newer Dec 2026 Novita
+#   routes accept max_completion_tokens).
+schema = 2
+base_model = "inclusionai/ling-3.3-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+base_url = "https://api.novita.ai/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 1.35
