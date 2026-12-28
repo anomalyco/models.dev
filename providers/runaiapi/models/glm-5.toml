@@ -1,6 +1,7 @@
 # Pricing & model page: https://runaiapi.com/models/glm-5 (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
 # Toggle: thinking.type = enabled|disabled (follows providers/zhipuai/models/glm-5.toml, default enabled).
+# Flat context-window pricing: RunAIAPI bills a single flat USD/MTok rate across the full context window (no long_context_tier in https://runaiapi.com/pricing.json or on the per-model pricing page).
 schema = 2
 base_model = "zhipuai/glm-5"
 

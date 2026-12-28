@@ -1,6 +1,7 @@
 # Pricing & model page: https://runaiapi.com/models/gpt-5-5 (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
 # Off is effort=none; graded levels follow providers/openai/models/gpt-5.5.toml. Freeform custom tool formats are intentionally omitted pending host documentation.
+# Flat context-window pricing: RunAIAPI bills a single flat USD/MTok rate across the full context window (no long_context_tier in https://runaiapi.com/pricing.json or on the per-model pricing page).
 schema = 2
 base_model = "openai/gpt-5.5"
 

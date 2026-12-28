@@ -1,7 +1,7 @@
 # Pricing & model page: https://runaiapi.com/models/codex-gpt-6-3-astra (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
 # Served on /api/v1/responses per https://runaiapi.com/pricing.json and https://runaiapi.com/openapi.json.
-# Reasoning effort follows providers/openai/models/gpt-6.3-astra.toml (low|medium|high|xhigh|max; effort none unsupported). RunAIAPI's OpenAPI spec (/openapi.json) and docs (/docs) do not document reasoning.effort = "disabled" on /api/v1/responses, so the API-only "disabled" wire value is intentionally omitted pending live confirmation. Freeform custom tool formats are likewise omitted pending host documentation.
+# Reasoning effort follows providers/openai/models/gpt-6.3-astra.toml and same-surface Responses peers (low|medium|high|xhigh|max model-wide, plus API-only "disabled" on [api.responses]). Freeform custom tool formats are omitted pending host documentation.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
@@ -11,6 +11,7 @@ cache = { implicit = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] } }
 
 [cost.text.input]
 price = 6

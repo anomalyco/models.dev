@@ -1,6 +1,7 @@
 # Pricing & model page: https://runaiapi.com/models/grok-4-7 (accessed 2026-12-27)
 # Machine-readable catalog: https://runaiapi.com/pricing.json
 # Controls follow providers/xai/models/grok-4.7.toml (effort low|medium|high|xhigh, default high).
+# Flat context-window pricing: RunAIAPI bills a single flat USD/MTok rate across the full context window (no long_context_tier in https://runaiapi.com/pricing.json or on the per-model pricing page).
 schema = 2
 base_model = "xai/grok-4.7"
 
