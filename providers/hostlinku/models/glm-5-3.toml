@@ -1,0 +1,23 @@
+# Native Chat Completions, inputs and limits: https://api.hostlinku.com/api/public/models/glm-5-3
+# USD per 1M tokens: https://api.hostlinku.com/api/public/models/glm-5-3/pricing (cache read only).
+# Reasoning controls and response field follow providers/zhipuai/models/glm-5.3.toml.
+# Host reports 1_048_576 context tokens. Keep the lab cap of 1_000_000.
+# Effort: reasoning_effort = low|high|max
+# Hostlinku catalog: GLM 5.3, released 2026-08-25 (Dedicated).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.26
+cache = { read = 0.234 }
+
+[cost.text.output]
+price = 3.96
