@@ -4,8 +4,11 @@
 # Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
 # Cache: https://dev.meta.ai/docs/prompt-caching.md
 # Route prices: https://aihubmix.com/call/mdl_info/muse-ember-1.1
-# Structured output: canon official_capabilities lists structured-output-json with no AIHubMix measurement of it as rejected or silently ignored.
+# Structured output: the AIHubMix catalog lists structured_outputs in features.
+# Also supported on the same Chat API in providers/aihubmix/models/muse-spark-1.2.toml.
 # Effort: $.reasoning_effort = minimal|low|medium|high|xhigh|max on /v1/chat/completions.
+# Input: catalog text, image, video, audio and PDF match the lab input kinds.
+# The lab supplies the MIME types within each kind.
 # Limit: the catalog row publishes context_length=1048576 and max_output=524288, matching the lab entry, so no [limit] override is needed.
 schema = 2
 base_model = "meta/muse-ember-1.1"
