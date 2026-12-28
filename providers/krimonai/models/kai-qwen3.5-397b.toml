@@ -1,7 +1,7 @@
 # Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
 # They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
 # Cache: automatic (implicit); tokens the model source served from its cache are billed at the cache price.
-# Reasoning: this gateway forwards only OpenAI-style fields, so neither `reasoning_effort` nor the native `enable_thinking` / `thinking_budget` reach this model; an unmodified request returned no reasoning text (live API, 2026-12-28), so thinking is declared unsupported on this host.
+# Reasoning: this model is not marked as a reasoning model in our gateway, so `reasoning_effort` is not forwarded to it, and the native Qwen `enable_thinking` / `thinking_budget` are never forwarded (the gateway passes only OpenAI-style fields). An unmodified request returned no reasoning text (live API, 2026-12-28), so thinking is declared unsupported on this host.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
