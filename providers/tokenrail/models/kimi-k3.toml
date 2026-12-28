@@ -2,12 +2,12 @@
 # Standard "default" group (group_ratio = 0.55): USD/1M input = 10 * 2 * 0.55 = 11;
 # output = input * completion_ratio (5) = 55.
 # Selectable per-key group "cn-official" (0.12x) bills at $2.4 / $12 per 1M tokens.
-# Effort: reasoning_effort = low|high|max (OpenAI-compatible passthrough)
+# Effort: reasoning_effort = low|high|max (default max; per providers/moonshotai/models/kimi-k3.toml)
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -3,12 +3,12 @@
 # output = input * completion_ratio (4) = 4.4.
 # Selectable per-key group "cn-eco" (0.06x) bills at $0.12 / $0.48 per 1M tokens.
 # Toggle: thinking.type = enabled|disabled (OpenAI-compatible passthrough)
-# Effort: reasoning_effort = low|high|max
+# Effort: reasoning_effort = low|high|max (default high; per providers/deepseek/models/deepseek-flash.toml)
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
