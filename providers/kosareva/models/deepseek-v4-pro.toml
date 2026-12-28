@@ -8,6 +8,7 @@
 # Effort: reasoning_effort = low|high|max; none also turns thinking off
 # Other values are mapped to the nearest supported level instead of returning a 400.
 # structured_output: response_format (json_schema) is passed on unchanged; support follows providers/deepseek
+# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/deepseek).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
@@ -17,7 +18,7 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 1.741

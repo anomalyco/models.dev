@@ -9,6 +9,7 @@
 # Other values are mapped to the nearest supported level instead of returning a 400.
 # Budget: thinking_budget, not combinable with reasoning_effort (bounds as in providers/alibaba)
 # Modalities: this host accepts text for this model (https://kosareva.cloud/prices/qwen3-8-max/), so the lab list is narrowed.
+# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/alibaba).
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
@@ -22,7 +23,7 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 2.637

@@ -7,6 +7,7 @@
 # Effort: reasoning_effort = low|high|max (always thinks)
 # Other values are mapped to the nearest supported level instead of returning a 400.
 # Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/glm-5-4/), so the lab list is narrowed.
+# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/zai).
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -20,7 +21,7 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 1.846
