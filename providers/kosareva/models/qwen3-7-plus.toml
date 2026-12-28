@@ -8,7 +8,6 @@
 # Budget: thinking_budget (integer reasoning tokens)
 # Cache: not declared, the price list has no cache-read price for this model
 # Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/qwen3-7-plus/), so the lab list is narrowed.
-# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/alibaba).
 schema = 2
 base_model = "alibaba/qwen3.7-plus"
 
@@ -21,7 +20,7 @@ reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.422
