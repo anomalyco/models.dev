@@ -1,0 +1,46 @@
+# Prices, RUB per 1M tokens (the billing currency): input 216, output 1,080, cache read 10.8, cache write 270.
+# Sources: https://kosareva.cloud/prices/gpt-6-1-sol/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# Long context: a prompt over 272,000 tokens is billed entirely at the higher tier (input x2, output x1.5, cache x2), as the model page says.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
+# Cache: automatic prefix caching. Cache writes are billed at the listed write price when the upstream response reports cache-write tokens.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
+# OpenAI does not take function tools together with reasoning_effort on Chat Completions for GPT-6 models (see providers/openai), so agents should use Responses.
+# Effort: reasoning.effort (Responses) = low|medium|high|xhigh|max, reasoning_effort (Chat Completions) = low|medium|high|xhigh (as in providers/openai).
+# freeform not declared: custom tools have not been tested on this host.
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[api.responses]
+base_url = "https://api.kosareva.cloud/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[cost.text.input]
+price = 2.541
+cache = { read = 0.1271, write = 3.176 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.082
+cache = { read = 0.2541, write = 6.353 }
+
+[cost.text.output]
+price = 12.71
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 19.06
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

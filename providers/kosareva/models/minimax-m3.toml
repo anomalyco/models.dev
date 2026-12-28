@@ -1,0 +1,27 @@
+# Prices, RUB per 1M tokens (the billing currency): input 32.4, output 129.6, cache read 6.48.
+# Sources: https://kosareva.cloud/prices/minimax-m3/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# One price at any prompt length on this host (no long-context tier).
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Toggle: thinking.type = adaptive|disabled
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3812
+cache = { read = 0.07624 }
+
+[cost.text.output]
+price = 1.525

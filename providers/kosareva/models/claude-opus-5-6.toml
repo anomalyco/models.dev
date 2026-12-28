@@ -1,0 +1,31 @@
+# Prices, RUB per 1M tokens (the billing currency): input 432, output 2,160, cache read 21.6, cache write (5 min) 540.
+# Sources: https://kosareva.cloud/prices/claude-opus-5-6/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
+# API: Anthropic Messages, POST https://api.kosareva.cloud/v1/messages, x-api-key or Bearer auth
+# (https://kosareva.cloud/docs/tekst-i-kod/, https://kosareva.cloud/docs/oshibki/). cache_control markers are passed upstream, at most 4 per request.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Effort: output_config.effort = low|medium|high|xhigh|max (adaptive thinking is always on)
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
+batch = true
+
+[api.messages]
+base_url = "https://api.kosareva.cloud/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 5.082
+cache = { read = 0.2541, write = { "5m" = 6.353 } }
+
+[cost.text.output]
+price = 25.41
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

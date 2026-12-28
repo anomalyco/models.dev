@@ -1,0 +1,14 @@
+# kosareva.cloud: one API key for Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax and other models,
+# billed in RUB with a contract and closing documents for companies; balance top-ups from 50 RUB.
+# OpenAI-compatible Chat Completions at https://api.kosareva.cloud/v1, and Responses for OpenAI models;
+# Anthropic Messages for Claude models at https://api.kosareva.cloud/v1/messages (Anthropic SDK base URL https://api.kosareva.cloud).
+# Model IDs are catalog slugs with dashes (claude-sonnet-5-5, gpt-6-1-sol): full catalog at https://kosareva.cloud/prices/,
+# one page per model at https://kosareva.cloud/prices/<model-id>/.
+# Public price list in RUB, no key: https://kosareva.cloud/panel/api/price-catalog. USD prices in model files are RUB / 85 (2026-12-28).
+# Setup guides for OpenCode, Kilo Code, Cline and Zed: https://kosareva.cloud/docs/podklyuchenie/
+name = "kosareva.cloud"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["KOSAREVA_API_KEY"]
+api = "https://api.kosareva.cloud/v1"
+doc = "https://kosareva.cloud/docs/podklyuchenie/"

@@ -1,0 +1,27 @@
+# Prices, RUB per 1M tokens (the billing currency): input 324, output 1,620, cache read 16.2.
+# Sources: https://kosareva.cloud/prices/gemini-4-neon/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Effort: reasoning_effort = low|medium|high|xhigh
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[cost.text.input]
+price = 3.812
+cache = { read = 0.1906 }
+
+[cost.text.output]
+price = 19.06
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }
