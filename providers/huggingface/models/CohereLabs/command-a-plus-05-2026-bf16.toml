@@ -1,8 +1,7 @@
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 # Reasoning: always on (no toggle). The router catalog (https://router.huggingface.co/v1/models, accessed 2026-12-28)
 #   still reports stale `reasoning.mandatory: false`, but the sole live upstream is `cohere`
-#   (`providerId: "cohere/command-a-plus"` at
-#   https://huggingface.co/api/models/CohereLabs/command-a-plus-05-2026-bf16?expand[]=inferenceProviderMapping,
+#   (https://huggingface.co/api/models/CohereLabs/command-a-plus-05-2026-bf16?expand[]=inferenceProviderMapping,
 #   accessed 2026-12-28). Cohere's POST https://api.cohere.com/v2/chat rejects `thinking.type = "disabled"` with
 #   HTTP 400 ("thinking must be enabled for this model.") and its compatibility Chat Completions API
 #   (/compatibility/v1/chat/completions) rejects `reasoning_effort = "none"` with HTTP 422 (live 2026-12-27;
