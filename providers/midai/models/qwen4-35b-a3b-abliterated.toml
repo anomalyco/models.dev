@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-28): https://mid.ai/llms.txt and https://mid.ai
+# Pricing moves with server load: $0.02-$0.06 input and $0.15-$0.36 output per 1M tokens.
+#   price = min + (max - min) * load^2, locked for 5 minutes per account, and returned in the
+#   x-price-input / x-price-output response headers. The prices below are the published maximums,
+#   so cost estimates are never too low. Cached input is a fixed $0.003.
+# Context: 1M tokens (1,048,576), as the base model. No lower output cap is published.
+# Modalities: only text input is documented.
+# Effort: reasoning_effort = none|low|high|xhigh, the levels on Qwen's model card (off = none) and
+#   on other hosts of this model (hetzner, morph). Midai documents the reasoning field on Responses.
+# structured_output: response_format takes JSON or a JSON schema (Chat Completions reference).
+# open_weights is false because the abliterated weights served here are not published by Midai.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B with refusal behavior removed, hosted by Midai"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36
