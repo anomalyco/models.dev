@@ -1,11 +1,13 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Limits: `max_output_tokens`/`context_length` of the same endpoint, lower than the maker's own caps.
 schema = 2
 base_model = "openai/gpt-oss-20b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [limit]
-context = 131072
 output = 16384
 
 [cost.text.input]

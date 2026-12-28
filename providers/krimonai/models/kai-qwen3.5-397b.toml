@@ -1,12 +1,10 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
 [capabilities]
-reasoning = { supported = true }
-
-[limit]
-context = 262144
-output = 65536
+reasoning = { supported = false }
 
 [cost.text.input]
 price = 0.51408

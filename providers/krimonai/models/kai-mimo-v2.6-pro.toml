@@ -1,12 +1,10 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 
 [capabilities]
-reasoning = { supported = true }
-
-[limit]
-context = 1048576
-output = 131072
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 
 [cost.text.input]
 price = 0.496944
