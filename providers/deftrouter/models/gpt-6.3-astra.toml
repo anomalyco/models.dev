@@ -3,11 +3,14 @@
 # low/medium/high/xhigh returned HTTP 200. reasoning_effort=none returned 400.
 # Override the lab's tool flag despite the generic tool docs. Function tools returned 400
 # with auto, named and omitted tool_choice even without an explicit effort. Named + low
-# also failed, as did auto and named with none. No claim about custom tools.
+# also failed, as did auto and named with none. Custom Chat tools returned 400 for
+# format=text, grammar/regex (ZZ[0-9]{3}), and grammar/lark (same constraint).
 # Image/PDF MIME types follow providers/{openai,aihubmix}/models/gpt-6.3-astra.toml
 # on Chat Completions. Exclude audio and Responses-only controls on this route.
 # 2026-12-28 UTC: https://api.deftrouter.com/v1/pricing and https://deftrouter.com/account/pricing
 # USD per million tokens. Above 272,000 input tokens, both input and output change for the whole call.
+# The host prices cached tokens without specifying a client marker, minimum or default TTL.
+# Use the catalog implicit default. Two identical 1,634-token requests showed zero hits.
 # cache.write is the ordinary rate. The separate cache_write_1h rate is not modeled here:
 # the host gives no TTL for the ordinary rate, so a duration-keyed pair would be ambiguous.
 # v2 only to avoid exposing v1's context_over_200k alias for a 272,000-token threshold.
@@ -20,6 +23,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "applicat
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = false }
 structured_output = true
