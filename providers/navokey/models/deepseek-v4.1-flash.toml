@@ -10,9 +10,6 @@ base_model = "deepseek/deepseek-v4.1-flash"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 
-[limit]
-output = 393_216
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
