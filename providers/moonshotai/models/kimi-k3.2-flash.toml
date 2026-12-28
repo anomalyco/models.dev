@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-28):
+# - Guide: https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md
+# - Pricing (input $0.30, output $1.20, cache hit $0.006, 5m write $0.30, 1h write $0.60 per MTok): https://platform.kimi.ai/docs/pricing/chat
+# - Parameters (five-level effort, fixed sampling): https://platform.kimi.ai/docs/api/models-overview.md
+# - Request capabilities: https://platform.kimi.ai/docs/api/chat (stream_options.include_usage, prompt_cache_key)
+# Always thinks: reasoning_effort = "low" | "medium" | "high" | "xhigh" | "max" (default "max"); there is no off toggle.
+# Tool and mid-conversation flags live-verified on api.moonshot.ai (2026-12-28), consistent with kimi-k3.1-pro on this host.
+# Batch: not offered for kimi-k3.2-flash (https://platform.kimi.ai/docs/pricing/batch lists kimi-k3.1-pro, kimi-k3, kimi-k2.7-code, and kimi-k2.6 only).
+# Web search: Responses API server-side web_search tool (live-verified 2026-12-28) bills $0.005/call ($5 per 1,000 searches): https://platform.kimi.ai/docs/pricing/websearch and https://platform.kimi.ai/docs/api/responses (accessed 2026-12-28).
+#   The quickstart's "web search is being updated" caveat also appears verbatim in the K3.1 Pro guide, which bills the same Responses web_search tool.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { tools = { updates = ["add"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
+capabilities = { tools = { choice = ["auto"], updates = ["add"] } }
+
+[api.messages]
+base_url = "https://api.moonshot.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/moonshot/messages" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = { "5m" = 0.3, "1h" = 0.6 } }
+
+[cost.text.output]
+price = 1.2
+
+[cost.web_search]
+price = 5
