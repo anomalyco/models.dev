@@ -1,10 +1,10 @@
-# Source: GET https://inferdex.dev/v1/models (accessed 2026-12-27): permanent free tier ($0 input/output, 1M context, 65K output).
+# Source: GET https://inferdex.dev/v1/models (accessed 2026-12-28): permanent free tier ($0 input/output, 1M context, 65K output).
 schema = 2
 base_model = "meta/muse-ember-1.1"
 name = "Muse Ember 1.1 Free"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
