@@ -1,5 +1,9 @@
-# Limits and capabilities: https://onixtg.shop/guide#opencode and the authenticated /v1/opencode/model/info endpoint.
-# The gateway bills prepaid Token AI credits; the catalog does not map them to fixed USD token prices.
+# Limits and effort values: https://onixtg.shop/guide#opencode and the authenticated /v1/opencode/model/info.
+# Token AI advertises low, medium, high, xhigh and max for this model; none is absent.
+# 2026-12-29 gateway probes: max returned HTTP 200 on GPT-6.3 Astra and GPT-5.6 Luna;
+# none returned HTTP 400 model_options_not_supported on GPT-5.6 Luna.
+# Chat Completions rejects custom tools at the gateway: text, regex and lark probes returned HTTP 400 tools_not_supported.
+# Billing uses prepaid Token AI credits without a fixed USD token price.
 schema = 2
 base_model = "openai/gpt-6-luna"
 
@@ -8,8 +12,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]
 context = 196608
