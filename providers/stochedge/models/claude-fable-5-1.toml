@@ -1,15 +1,20 @@
 # Pricing and cache rates:
 # https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
 # https://www.stochedge.com/models (accessed 2026-12-28)
-# Supports Anthropic native /v1/messages (with cache_control and adaptive thinking)
-# and OpenAI-compatible /v1/chat/completions. Prices are USD per million tokens (default 1.0x group).
+# Native Anthropic Messages (/v1/messages) with cache_control and adaptive thinking, plus OpenAI-compatible /v1/chat/completions.
+# Prices are USD per million tokens (default 1.0x group).
 schema = 2
 base_model = "anthropic/claude-fable-5-1"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4096 } }
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
 
 [cost.text.input]
 price = 3.4328

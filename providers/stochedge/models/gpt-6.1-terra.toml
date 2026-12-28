@@ -1,7 +1,7 @@
-# Pricing and cache rates (default 1.0x standard tier; gpt-fast 1.4x tier also available per key group):
+# Pricing and cache rates (default 1.0x standard tier only):
 # https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
 # https://www.stochedge.com/models (accessed 2026-12-28)
-# Supports OpenAI /v1/responses and /v1/chat/completions. Prices are USD per million tokens.
+# Native OpenAI Responses (/v1/responses) and OpenAI Chat Completions (/v1/chat/completions). Prices are USD per million tokens.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
@@ -10,9 +10,14 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "applicat
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = { min_tokens = 1_024 } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
 
 [cost.text.input]
 price = 0.0746
