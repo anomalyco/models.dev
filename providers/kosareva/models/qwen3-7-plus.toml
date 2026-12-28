@@ -4,7 +4,7 @@
 # Long context: a prompt over 256,000 tokens is billed entirely at the higher tier (input x3, output x3, cache x3), as the model page says.
 # Base price: $0.32 / $1.28 per 1M tokens up to 256K, the price Alibaba (us-east-1) lists for qwen3.7-plus on OpenRouter (https://openrouter.ai/qwen/qwen3.7-plus, read 2026-12-18).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below are passed on unchanged (checked 2026-12-28).
 # Toggle: enable_thinking = true|false, passed on unchanged
 # Cache: not declared, the price list has no cache-read price for this model
 # Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/qwen3-7-plus/), so the lab list is narrowed.

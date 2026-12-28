@@ -4,11 +4,11 @@
 # Long context: a prompt over 272,000 tokens is billed entirely at the higher tier (input x2, output x1.5, cache x2), as the model page says.
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
 # Cache: automatic prefix caching. Cache writes are billed at the listed write price when the upstream response reports cache-write tokens.
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below are passed on unchanged (checked 2026-12-28).
 # APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
 # Effort: reasoning.effort (Responses) = low|medium|high|xhigh|max (as in providers/openai), passed on unchanged.
 # Chat Completions has no caller control: reasoning_effort is accepted there but not passed on for this model (checked 2026-12-28), so no effort is declared for that API.
-# freeform not declared: custom tools have not been tested on this host.
+# Custom tools: text, lark and regex formats are forwarded unchanged on both APIs (gateway code path checked with a local stub, 2026-12-28). Grammar enforcement has not been probed live, so freeform is left out until it is.
 # Modalities: this host accepts text, image, file for this model (https://kosareva.cloud/prices/gpt-6-3-astra/), so the lab list is narrowed.
 schema = 2
 base_model = "openai/gpt-6.3-astra"

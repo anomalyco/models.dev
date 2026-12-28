@@ -5,10 +5,11 @@
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
 # API: Anthropic Messages, POST https://api.kosareva.cloud/v1/messages, x-api-key or Bearer auth
 # (https://kosareva.cloud/docs/tekst-i-kod/, https://kosareva.cloud/docs/oshibki/). cache_control markers are passed upstream, at most 4 per request.
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below are passed on unchanged (checked 2026-12-28).
+# Mid-conversation updates (system_updates, effort_updates, tools.updates) are not declared: they need beta headers, and forwarding of those has not been checked on this host.
 # Toggle: thinking.type = adaptive|disabled (disabled is accepted at high effort or below)
 # Effort: output_config.effort = low|medium|high|xhigh|max
-# Modalities: the model page lists file input for this model (https://kosareva.cloud/prices/claude-haiku-5-5/), so the lab list, application/pdf included, is kept.
+# Modalities: the model page lists text, image, file input (https://kosareva.cloud/prices/claude-haiku-5-5/), so the lab list is kept in full.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 

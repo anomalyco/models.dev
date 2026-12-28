@@ -3,6 +3,7 @@
 # USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
+# Modalities: the model page lists text, image, video input (https://kosareva.cloud/prices/kimi-k3-1-pro/), so the lab list is kept in full.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

@@ -8,6 +8,8 @@
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
 # structured_output = false: DeepSeek takes json_object, not strict json_schema
+# Modalities: the model page lists text, image input (https://kosareva.cloud/prices/deepseek-v4-1-flash/), so the lab list is kept in full.
+# Limits: max_input_tokens reported by GET https://api.kosareva.cloud/v1/models (needs a key), read 2026-12-28; lower than the lab limit, so it is narrowed here.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 

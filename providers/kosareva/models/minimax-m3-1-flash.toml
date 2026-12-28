@@ -4,6 +4,7 @@
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
 # The model always reasons (the lab API rejects disabling thinking).
+# Modalities: the model page lists text, image, video input (https://kosareva.cloud/prices/minimax-m3-1-flash/), so the lab list is kept in full.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 

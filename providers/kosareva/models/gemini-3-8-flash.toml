@@ -6,7 +6,7 @@
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
 # No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
-# Modalities: the model page lists file input for this model (https://kosareva.cloud/prices/gemini-3-8-flash/), so the lab list, application/pdf included, is kept.
+# Modalities: the model page lists text, image, video, file, audio input (https://kosareva.cloud/prices/gemini-3-8-flash/), so the lab list is kept in full.
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
