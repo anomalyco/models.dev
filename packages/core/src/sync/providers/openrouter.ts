@@ -61,11 +61,14 @@ const OUTPUT_LIMIT_OVERRIDES: Record<string, number> = {
 // OpenRouter fills max_completion_tokens with 90% of the context when a host publishes no
 // output cap (943,718 of 1,048,576; 942,818 of GPT-4.1 Nano's 1,047,576, where OpenAI caps
 // output at 32,768). It isn't a real limit, so the lab's output is used instead.
+function isPlaceholderForContexts(output: number, contexts: ReadonlyArray<number | null | undefined>) {
+  return contexts.some((context) => context !== null && context !== undefined && context > 0 && output === Math.floor((context * 9) / 10));
+}
+
 export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_length" | "top_provider">) {
   const output = model.top_provider.max_completion_tokens;
   if (output === null) return false;
-  return [model.context_length, model.top_provider.context_length]
-    .some((context) => context !== null && context > 0 && output === Math.floor((context * 9) / 10));
+  return isPlaceholderForContexts(output, [model.context_length, model.top_provider.context_length]);
 }
 
 // OpenRouter's metadata is stale or omits controls that the upstream routes accept:
@@ -184,6 +187,14 @@ export const OpenRouterModelEndpoints = z.object({
 
 const OpenRouterEndpointStatus = z.object({ status: z.number() });
 
+const OpenRouterEndpoint = z.object({
+  status: z.number(),
+  context_length: z.number().nullable().optional(),
+  max_completion_tokens: z.number().nullable().optional(),
+});
+
+const ENDPOINT_FETCH_CONCURRENCY = 8;
+
 export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
@@ -232,6 +243,8 @@ const OpenRouterModelFields = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
+  // Present on rolling aliases (`~...`), naming the concrete model slug they currently route to.
+  alias_target: z.object({ slug: z.string() }).passthrough().nullable().optional(),
   // The date OpenRouter retires the route. A dated route is deprecated; clearing the date clears a deprecated status while keeping other hand-set statuses (such as beta).
   expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
@@ -244,6 +257,9 @@ const OpenRouterModelFields = z.object({
   no_endpoints: z.boolean().optional(),
   // Set by fetchModels on a priced chat model that takes no parameters but has a working endpoint.
   served_without_parameters: z.boolean().optional(),
+  // Set by fetchModels when top_provider.max_completion_tokens is below the lab cap: the highest
+  // effective max_completion_tokens across active (status 0) endpoints, capped at the lab output.
+  endpoint_max_completion_tokens: z.number().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
   reasoning: z
@@ -372,6 +388,42 @@ export async function fetchOpenRouterModels(modelsDir = OPENROUTER_MODELS_DIR) {
       const parsed = OpenRouterModelEndpoints.safeParse(await response.json().catch(() => undefined));
       if (parsed.data?.data.endpoints.some((endpoint) => OpenRouterEndpointStatus.safeParse(endpoint).data?.status === 0)) {
         model.served_without_parameters = true;
+      }
+    }));
+    // top_provider tracks whichever single upstream endpoint is currently ranked #1, so a
+    // transient lower-capped host can pull max_completion_tokens far below what other active
+    // endpoints serve (https://openrouter.ai/docs/guides/routing/provider-selection). When a
+    // model's non-placeholder top_provider cap is below its lab output, check /endpoints once
+    // per target slug and take the highest effective cap across active (status 0) endpoints.
+    const belowLabBySlug = new Map<string, Array<{ model: OpenRouterModel; labOutput: number }>>();
+    for (const model of text.data) {
+      if (model.id.startsWith("openrouter/") || model.id.endsWith(":batch") || model.no_endpoints || isUnavailable(model)) continue;
+      if (isDecisionModel(model) || OUTPUT_LIMIT_OVERRIDES[model.id] !== undefined) continue;
+      const topOutput = model.top_provider.max_completion_tokens;
+      if (topOutput === null || isPlaceholderOutputLimit(model)) continue;
+      const canonical = localBaseModel(model.id, modelsDir) ?? resolveCanonicalBaseModel(model.id);
+      const labOutput = labOutputLimit(resolveOutputCanonical(model, canonical, modelsDir), model.context_length);
+      if (labOutput === undefined || topOutput >= labOutput) continue;
+      const slug = endpointSlugFor(model);
+      if (slug === undefined) continue;
+      const entries = belowLabBySlug.get(slug);
+      if (entries === undefined) belowLabBySlug.set(slug, [{ model, labOutput }]);
+      else entries.push({ model, labOutput });
+    }
+    const belowLabSlugs = [...belowLabBySlug.entries()];
+    let nextSlug = 0;
+    await Promise.all(Array.from({ length: Math.min(ENDPOINT_FETCH_CONCURRENCY, belowLabSlugs.length) }, async () => {
+      while (nextSlug < belowLabSlugs.length) {
+        const [slug, entries] = belowLabSlugs[nextSlug++]!;
+        const publicOnly = entries.some((entry) => entry.model.public_only);
+        const response = await fetch(MODEL_ENDPOINTS_URL(slug), publicOnly ? undefined : { headers });
+        if (response.status === 404) continue;
+        if (!response.ok) throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
+        const endpoints = OpenRouterModelEndpoints.parse(await response.json()).data.endpoints;
+        for (const { model, labOutput } of entries) {
+          const resolved = activeEndpointOutputLimit(endpoints, model.context_length, labOutput);
+          if (resolved !== undefined) model.endpoint_max_completion_tokens = resolved;
+        }
       }
     }));
     const images = extra.filter((model) => mediaType(model) === "image");
@@ -1418,6 +1470,56 @@ export function labOutputLimit(modelID: string | undefined, context: number) {
   return typeof output === "number" && output > 0 ? Math.min(output, context) : undefined;
 }
 
+function localBaseModel(modelID: string, modelsDir: string) {
+  try {
+    const parsed = Bun.TOML.parse(readFileSync(path.join(modelsDir, `${modelID}.toml`), "utf8")) as Record<string, unknown>;
+    return typeof parsed.base_model === "string" ? parsed.base_model : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Resolves a lab model ID strictly for output-limit lookup. Rolling aliases (`~...`) keep
+// no base_model of their own, so follow alias_target.slug without authoring base_model.
+function resolveOutputCanonical(
+  model: Pick<OpenRouterModel, "id" | "alias_target">,
+  canonical: string | undefined,
+  modelsDir = OPENROUTER_MODELS_DIR,
+) {
+  if (canonical !== undefined) return canonical;
+  const slug = model.id.startsWith("~") ? model.alias_target?.slug : undefined;
+  if (slug === undefined) return undefined;
+  return localBaseModel(slug, modelsDir) ?? resolveCanonicalBaseModel(slug);
+}
+
+// Rolling aliases return an empty /endpoints list for their own `~` ID; query the target slug
+// instead and preserve any variant suffix (such as :tee or :free) when the target lacks one.
+function endpointSlugFor(model: Pick<OpenRouterModel, "id" | "alias_target">) {
+  if (!model.id.startsWith("~")) return model.id;
+  const slug = model.alias_target?.slug;
+  if (slug === undefined) return undefined;
+  const suffix = model.id.match(/:[^/]+$/)?.[0];
+  return suffix !== undefined && !slug.includes(":") ? `${slug}${suffix}` : slug;
+}
+
+function activeEndpointOutputLimit(endpoints: unknown[], context: number, labOutput: number) {
+  let best: number | undefined;
+  for (const raw of endpoints) {
+    const endpoint = OpenRouterEndpoint.safeParse(raw).data;
+    if (endpoint === undefined || endpoint.status !== 0) continue;
+    const output = endpoint.max_completion_tokens;
+    if (output === null || output === undefined || output <= 0) continue;
+    const endpointContext = endpoint.context_length !== null && endpoint.context_length !== undefined && endpoint.context_length > 0
+      ? endpoint.context_length
+      : context;
+    const effective = isPlaceholderForContexts(output, [endpoint.context_length, context])
+      ? Math.min(labOutput, endpointContext)
+      : Math.min(labOutput, output);
+    if (best === undefined || effective > best) best = effective;
+  }
+  return best;
+}
+
 function dateFromTimestamp(timestamp: number) {
   return new Date(timestamp * 1000).toISOString().slice(0, 10);
 }
@@ -2146,17 +2248,21 @@ export function buildOpenRouterModel(
       }
     : existing?.cost;
   const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
-  const catalogOutput = isPlaceholderOutputLimit(model) ? undefined : model.top_provider.max_completion_tokens;
+  const catalogOutput = isPlaceholderOutputLimit(model) ? undefined : (model.top_provider.max_completion_tokens ?? undefined);
+  const labOutput = labOutputLimit(resolveOutputCanonical(model, canonical), context);
+  const resolvedOutput = labOutput !== undefined
+    ? (catalogOutput === undefined || catalogOutput >= labOutput
+        ? labOutput
+        : (model.endpoint_max_completion_tokens ?? catalogOutput))
+    : (catalogOutput
+        ?? model.top_provider.max_completion_tokens
+        ?? existing?.limit?.output
+        ?? context);
   const limit = {
     context,
     input: existing?.limit?.input,
     // Decision models evaluate state without generating completion tokens.
-    output: decision ? 0 : (OUTPUT_LIMIT_OVERRIDES[model.id]
-      ?? catalogOutput
-      ?? labOutputLimit(canonical, Math.min(context, model.top_provider.context_length ?? context))
-      ?? model.top_provider.max_completion_tokens
-      ?? existing?.limit?.output
-      ?? context),
+    output: decision ? 0 : (OUTPUT_LIMIT_OVERRIDES[model.id] ?? resolvedOutput),
   };
 
   if (canonical !== undefined) {
