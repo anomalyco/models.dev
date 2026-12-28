@@ -1,9 +1,12 @@
 # Maintain these four aliases by hand. https://porog.zelon.org/guides/opencode.json
 # is a static client preset with conservative limits. It omits upstream identities
 # and lifecycle data. Removing a preset entry does not retire the API model.
-# https://porog.zelon.org/prices is a live rate sheet. Check the base pricing,
-# cache reads and any temporary offers against https://zelon.org/porog/#models
-# before refreshing the standard prices.
+# https://porog.zelon.org/prices: read regularIn, cacheRead and regularOut
+# in base mode with offer=0 and appliedDiscount=0. Divide by 1,000,000.
+# Check https://zelon.org/porog/#models for rate changes. Skip temporary offers.
+# The gateway passes through choices[].delta.reasoning / message.reasoning
+# from the standard /api/v1/chat/completions endpoint, not v1legacy.
+# https://docs.nano-gpt.com/api-reference/miscellaneous/extended-thinking
 name = "POROG"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

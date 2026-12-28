@@ -1,9 +1,12 @@
 # Model and API: https://zelon.org/porog/#models and https://zelon.org/porog/#connect
 # POROG OpenCode profile limits: https://porog.zelon.org/guides/opencode.json
 # Standard USD rates per million tokens from https://porog.zelon.org/prices on 2026-12-28.
-# Divide input, cacheRead and output by 1,000,000. Cache reads apply to confirmed hits.
+# Base rates = regularIn, cacheRead and regularOut divided by 1,000,000.
+# No offer or discount. Cache reads apply to automatic hits without markers.
 # The supplier can also route a request to a fallback. The alternateInput,
 # alternateCacheRead and alternateOutput fields describe that separate rate.
+# Chat Completions uses the standard reasoning field (see provider.toml).
+# The v1 interleaved override only accepts reasoning_content or reasoning_details.
 # Effort: reasoning_effort = none|low|medium|high
 # Checked 2026-12-27 against providers.porog.models.griffin.capabilities.reasoning.effort
 # in the POROG profile above. The Uncensored variant forwards medium unchanged. An unlisted max falls back to default.
@@ -22,6 +25,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 top_k = false
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = false
