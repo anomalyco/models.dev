@@ -1,0 +1,19 @@
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1048576
+output = 131072
+
+[cost.text.input]
+price = 0.325584
+cache = { read = 0.006855 }
+
+[cost.text.output]
+price = 1.302336
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

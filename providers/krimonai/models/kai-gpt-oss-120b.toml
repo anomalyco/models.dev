@@ -1,0 +1,19 @@
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131072
+output = 16384
+
+[cost.text.input]
+price = 0.045696
+cache = { read = 0.045696 }
+
+[cost.text.output]
+price = 0.22848
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

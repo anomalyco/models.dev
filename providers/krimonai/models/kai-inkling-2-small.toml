@@ -1,0 +1,19 @@
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1048576
+output = 131072
+
+[cost.text.input]
+price = 0.34272
+cache = { read = 0.000115 }
+
+[cost.text.output]
+price = 1.1424
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

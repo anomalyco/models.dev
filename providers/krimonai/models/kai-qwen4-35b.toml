@@ -1,0 +1,19 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1048576
+output = 32768
+
+[cost.text.input]
+price = 0.051408
+cache = { read = 0.022848 }
+
+[cost.text.output]
+price = 0.34272
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

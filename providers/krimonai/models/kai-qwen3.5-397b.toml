@@ -1,0 +1,16 @@
+schema = 2
+base_model = "alibaba/qwen3.5-397b-a17b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262144
+output = 65536
+
+[cost.text.input]
+price = 0.51408
+cache = { read = 0.251328 }
+
+[cost.text.output]
+price = 3.4272

@@ -1,0 +1,19 @@
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262144
+output = 131072
+
+[cost.text.input]
+price = 0.040441
+cache = { read = 0.020221 }
+
+[cost.text.output]
+price = 0.107729
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

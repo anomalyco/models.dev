@@ -1,0 +1,9 @@
+# Chat is POST `/v1/chat/completions` (streaming supported); models are listed at GET `/v1/models`.
+# There is no `/v1/responses`. Auth: Bearer API key made on the site (Profile -> API); it works only while
+# the account has an open TON payment channel, and each request is paid from that channel in GRAM or USDT.
+name = "KrimonAi.ton"
+env = ["KRIMONAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://github.com/Krimon94/krimonai-ton/blob/main/docs/api.md"
+api = "https://krimonai.com/v1"
