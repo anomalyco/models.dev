@@ -1,0 +1,31 @@
+# Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
+# Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
+# Effort: reasoning_effort = low|medium|high|xhigh|max.
+# Cache: automatic prefix caching, as on providers/minimax, which states no minimum. Three identical 6,914-token prompts reported 128, 128 and 6,914 cached tokens (probed 2026-12-23).
+# Probed 2026-12-23 on Chat Completions: every effort level returned 200 with the reasoning in reasoning_content, a function tool returned a tool call with tool_choice "auto", a PNG was read, and a stream ended with a usage chunk. tool_choice "required", response_format with a JSON schema and a PDF each returned 400.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+stream_usage = true
+tools = { supported = true, choice = ["auto"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 256_000
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.03, write = 0.6 }
+
+[cost.text.output]
+price = 1.86
