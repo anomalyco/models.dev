@@ -8,8 +8,19 @@
 #   = low|medium|high|xhigh|max, default max. Thinking cannot be disabled: thinking.type = disabled or
 #   effort none returns 400 (https://platform.minimax.io/docs/guides/text-generation).
 # Caching: automatic prefix cache; cache_control is not supported. The caching doc (https://platform.minimax.io/docs/api-reference/text-prompt-caching, accessed 2026-12-15) states no minimum prompt length, and ~330-token prompts read 320-332 cached tokens on their second call (Chat Completions on MiniMax-M3, MiniMax-M3.1-Flash and MiniMax-M4, live 2026-12-15), so min_tokens isn't set.
-# tool_choice: only auto (ToolChoice schema, https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
-# Structured output: not documented; response_format is not part of the OpenAI-compatible request schema.
+# tool_choice (accessed 2026-12-28): full support on all three APIs for MiniMax-M4 — auto/any/tool/none (plus
+#   disable_parallel_tool_use) on Messages, and auto/none/required/named function (plus parallel_tool_calls) on
+#   Chat Completions and Responses (https://platform.minimax.io/docs/guides/text-models-matrix,
+#   https://platform.minimax.io/docs/api-reference/text-chat-anthropic,
+#   https://platform.minimax.io/docs/api-reference/text-chat-openai,
+#   https://platform.minimax.io/docs/api-reference/responses-create). Live-checked on api.minimax.io 2026-12-28
+#   (effort low): none, any/required and named tool all enforced on Messages, Chat Completions and Responses;
+#   Messages any with no declared tools returned 400 (2013). US Hosting (api-us.minimax.io) remains auto-only and
+#   does not support disable_parallel_tool_use, parallel_tool_calls or json_object.
+# Structured output (accessed 2026-12-28): json_object only on Chat Completions (response_format) and Responses
+#   (text.format), not on Messages or US Hosting; json_schema is undocumented and was ignored live on
+#   api.minimax.io Chat Completions (2026-12-28, returned plain text outside the schema enum while json_object
+#   returned valid JSON), so structured_output stays false.
 # service_tier: not set. The pricing page lists a priority tier for MiniMax-M3 only.
 # Web search: server tool web_search (Beta, Messages and Responses APIs), $0.01 per request
 #   (https://platform.minimax.io/docs/guides/server-tools, https://platform.minimax.io/docs/pricing/overview#tools/tools).
@@ -24,7 +35,7 @@ schema = 2
 base_model = "minimax/MiniMax-M4"
 
 [capabilities]
-tools = { supported = true, choice = ["auto"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 cache = { implicit = true }
