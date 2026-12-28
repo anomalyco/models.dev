@@ -1,0 +1,8 @@
+# Chat Completions endpoint, base URL and key: https://deftrouter.com/help#chat
+# Monochrome mark from https://deftrouter.com/favicon.svg
+name = "Deftrouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["DEFTROUTER_API_KEY"]
+api = "https://api.deftrouter.com/v1"
+doc = "https://deftrouter.com/help"
