@@ -8,9 +8,6 @@ name = "Hy4.1 Flash"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
-[limit]
-context = 1_000_000
-
 [cost.text.input]
 price = 0.07
 cache = { read = 0.003 }
