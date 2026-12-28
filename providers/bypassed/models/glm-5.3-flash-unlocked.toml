@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-28):
+# - Model page & live pricing ($0.13/1M input, $0.013/1M cached read, $0.50/1M output):
+#   https://bypassed.sh/models/glm-5-3-flash-unlocked
+# - Context 1,048,576, max output 131,072, text-only, reasoning_effort: low, medium, high,
+#   automatic prompt caching.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Unlocked"
+description = "Unlocked GLM 5.3 Flash weights for everyday coding and bulk jobs"
+open_weights = false
+release_date = "2026-11-06"
+last_updated = "2026-12-28"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.13
+cache = { read = 0.013 }
+
+[cost.text.output]
+price = 0.50

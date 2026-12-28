@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-28):
+# - Public pricing ($0.40/1M input, $0.25/1M cached read, $3.75/1M output):
+#   https://bypassed.sh/
+# - Context 1,048,576, max output 131,072, text + image input (no video), reasoning_effort: low, high, max.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro"
+description = "Standard Kimi K3.1 Pro weights for planning, reasoning, and coding"
+release_date = "2026-11-06"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+temperature = true
+top_p = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.40
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 3.75

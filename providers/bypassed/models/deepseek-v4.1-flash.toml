@@ -1,0 +1,26 @@
+# Sources (accessed 2026-12-28):
+# - Public pricing ($0.015/1M input, $0.003/1M cached read, $0.12/1M output):
+#   https://bypassed.sh/
+# - Context 1,048,576, max output 262,144, text + image input, reasoning_effort: off, low, high, max.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash"
+description = "Standard DeepSeek V4.1 Flash weights for low-cost inference"
+release_date = "2026-12-14"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0.015
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.12

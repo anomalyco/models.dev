@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-28):
+# - Model page & live pricing ($0.18/1M input, $0.025/1M cached read, $0.60/1M output):
+#   https://bypassed.sh/models/deepseek-v4-1-flash-unlocked-fast
+# - Context 1,048,576, max output 128,000, reasoning_effort: off, low, high, max,
+#   inline image input supported, automatic prompt caching.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash Unlocked Fast"
+description = "Fast-tier unlocked DeepSeek V4.1 Flash (1214) for interactive coding and tool use"
+open_weights = false
+release_date = "2026-12-21"
+last_updated = "2026-12-28"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.60
