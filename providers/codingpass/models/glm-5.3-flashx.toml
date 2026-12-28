@@ -1,0 +1,20 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/glm-5-3-flashx (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: effort levels from the CodingPass page; toggle and default follow providers/zai/models/glm-5.3-flashx.toml.
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.299
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 1.05

@@ -1,0 +1,12 @@
+# CodingPass is a monthly coding plan that relays first-party models; usage is metered
+# against the plan allowance at the labs' official API prices.
+# Base URLs (https://codingpass.ai/docs, accessed 2026-12-28):
+#   OpenAI-compatible (Chat Completions, Responses): https://codingpass.ai/v1
+#   Anthropic Messages: https://codingpass.ai (SDKs append /v1/messages)
+# Model list and per-plan availability: https://codingpass.ai/models, https://codingpass.ai/llms.txt
+name = "CodingPass"
+env = ["CODINGPASS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://codingpass.ai/v1"
+doc = "https://codingpass.ai/docs"

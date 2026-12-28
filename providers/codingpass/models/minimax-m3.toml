@@ -1,0 +1,20 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/minimax-m3 (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: the CodingPass page lists no levels; controls follow providers/minimax/models/MiniMax-M3.toml (CodingPass relays the lab's API).
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1.2

@@ -1,0 +1,18 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/muse-ember-1-1 (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: effort levels from the CodingPass page; toggle and default follow providers/meta/models/muse-ember-1.1.toml.
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
+
+[limit]
+output = 270_000
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35

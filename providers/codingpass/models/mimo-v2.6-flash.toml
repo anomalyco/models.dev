@@ -1,0 +1,15 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/mimo-v2-6-flash (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: the CodingPass page lists no levels; controls follow providers/xiaomi/models/mimo-v2.6-flash.toml (CodingPass relays the lab's API).
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.28

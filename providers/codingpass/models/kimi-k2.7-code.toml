@@ -1,0 +1,23 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/kimi-k2-7-code (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: the CodingPass page lists no levels; controls follow providers/moonshotai/models/kimi-k2.7-code.toml (CodingPass relays the lab's API).
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.95
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 4
