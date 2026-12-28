@@ -1,5 +1,7 @@
 # https://navokey.com/en/models/claude-opus-5-5/ and https://navokey.com/models.json (accessed 2026-12-28):
 # price, effort levels, input types, structured output. Cached input has its own price; the usage object reports cached tokens.
+# Effort: reasoning_effort on /v1/chat/completions. On /v1/messages, thinking and output_config.effort have no
+# effect on most models (https://navokey.com/en/docs/messages/), so no caller control is listed for that API.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
@@ -7,6 +9,12 @@ base_model = "anthropic/claude-opus-5-5"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.3697

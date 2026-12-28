@@ -12,6 +12,11 @@ cache = { implicit = true }
 [limit]
 output = 393_216
 
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
 [cost.text.input]
 price = 0.01276
 cache = { read = 0.0012 }

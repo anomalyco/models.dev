@@ -1,6 +1,9 @@
 # https://navokey.com/en/models/gpt-5.6-terra/ and https://navokey.com/models.json (accessed 2026-12-28):
 # price, effort levels, input types, structured output. Cached input has its own price; the usage object reports cached tokens.
 # Live 2026-12-25 on this host's /v1/chat/completions: reasoning_effort = "max" returned 200.
+# Custom tools: /v1/responses takes them, and a grammar can be treated as a hint that is not enforced
+# (https://navokey.com/en/docs/responses/), so only "text" is listed there. Custom tools on
+# /v1/chat/completions are not documented and were not tested, so freeform is left out on that API.
 schema = 2
 base_model = "openai/gpt-5.6-terra"
 
@@ -8,6 +11,12 @@ base_model = "openai/gpt-5.6-terra"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text"] } }
 
 [cost.text.input]
 price = 0.1066
