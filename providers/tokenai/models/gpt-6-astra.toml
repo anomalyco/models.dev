@@ -1,0 +1,19 @@
+# Limits and capabilities: https://onixtg.shop/guide#opencode and the authenticated /v1/opencode/model/info endpoint.
+# The gateway bills prepaid Token AI credits; the catalog does not map them to fixed USD token prices.
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+
+[limit]
+context = 196608
+input = 192512
+output = 8192
+
+[api.chat-completions]
