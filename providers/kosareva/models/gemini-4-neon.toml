@@ -4,13 +4,15 @@
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
-# No caller control declared: reasoning_effort is accepted on Chat Completions, but low and high gave similar reasoning-token counts in live checks on this host (2026-12-28).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Effort: reasoning_effort = low|medium|high, passed on to the model (accepted live 2026-12-28); minimal and none are sent as low, xhigh and max as high.
+# On two short prompts low and high gave similar reasoning-token counts here, so expect a small effect on easy tasks.
 # Modalities: the model page lists text, image, video, file, audio input (https://kosareva.cloud/prices/gemini-4-neon/), so the lab list is kept in full.
 schema = 2
 base_model = "google/gemini-4-neon"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 batch = true

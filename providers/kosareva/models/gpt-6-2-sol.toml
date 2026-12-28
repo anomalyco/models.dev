@@ -8,8 +8,8 @@
 # APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
 # Effort: reasoning.effort (Responses) = low|medium|high|xhigh|max, reasoning_effort (Chat Completions) = low|medium|high|xhigh, as in providers/openai.
 # On Chat Completions other values are mapped to the nearest supported level instead of returning a 400.
-# Custom tools: text, lark and regex definitions are passed on unchanged (gateway code path checked with a local stub, 2026-12-28), and Codex clients use this Responses endpoint in production.
-# Formats as in providers/openai; grammar enforcement was not re-probed on this host.
+# Custom tools (Responses only): text, lark and regex definitions are passed on unchanged (gateway code path checked with a local stub, 2026-12-28), and Codex clients use this endpoint in production.
+# Formats as in providers/openai; grammar enforcement was not re-probed. Not declared on Chat Completions: custom tools have not been tried there on this host.
 # Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/gpt-6-2-sol/), so the lab list is narrowed.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
