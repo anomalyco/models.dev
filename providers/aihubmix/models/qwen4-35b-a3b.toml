@@ -3,13 +3,14 @@
 # https://aihubmix.com/api/v1/models?type=llm&sort_by=order
 # Route details: https://aihubmix.com/call/mdl_info/qwen4-35b-a3b
 # Public listing: https://aihubmix.com/call/models_square?q=qwen4-35b-a3b
-# Paid service. Cost omitted while the public catalog and supplier disagree.
+# Cost uses the public model ID listing. Actual charges may depend on the route.
 # Catalog and public listing USD/MTok: 0.1178 input, 0.7068 output, 0.00589 cached input.
 # The only listed active supplier, alicloud-qwen4-35b-a3b, quotes 0.0589 / 0.3534 / 0.002945.
 # Toggle: $.enable_thinking = true|false on /v1/chat/completions.
 # AIHubMix Chat probe 2026-12-07: default returned reasoning_content and 22 reasoning
 # tokens. With false, neither field appeared. The host catalog lists a toggle only.
-# Graded effort and budget have not been verified on this relay.
+# For model_id=qwen4-35b-a3b the AIHubMix catalog returns reasoning_options=[{"type":"toggle"}].
+# No effort levels or budget appear in this model-specific list, so only the toggle is published.
 # Implicit cache: https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b and the
 # host cached input price. Explicit creation is not verified on the relay.
 # Catalog text, image and video match the lab kinds. Output matches at 262144.
@@ -27,3 +28,10 @@ context = 1_000_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1178
+cache = { read = 0.00589 }
+
+[cost.text.output]
+price = 0.7068
