@@ -10850,6 +10850,34 @@ test("Kilo sync keeps the catalog display name on linked files", () => {
   expect(buildKiloModel(model!, unnamed, undefined, unnamed)).not.toHaveProperty("name");
 });
 
+test("Kilo sync overrides reasoning metadata for cohere/command-a-plus", () => {
+  const [model] = kilo.parseModels({
+    data: [{
+      id: "cohere/command-a-plus",
+      name: "Cohere: Command A+",
+      created: 1_790_102_896,
+      context_length: 192_000,
+      architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+      pricing: { prompt: "0.0000003", completion: "0.0000015", input_cache_read: "0.00000015" },
+      top_provider: { context_length: 192_000, max_completion_tokens: 64_000 },
+      supported_parameters: ["reasoning", "include_reasoning", "tools", "structured_outputs"],
+      inference_provider_ids: ["cohere"],
+      opencode: {
+        variants: {
+          instant: { reasoning: { enabled: false, effort: "none" } },
+          thinking: { reasoning: { enabled: true, effort: "high" } },
+        },
+      },
+    }],
+  });
+  const existing = {
+    base_model: "cohere/command-a-plus-05-2026",
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["none", "high"] }],
+  } as ExistingModel;
+  expect(buildKiloModel(model!, existing).reasoning_options).toEqual([]);
+});
+
 test("OpenRouter and Kilo syncs drop the lab's input when the served context is smaller", () => {
   // models/stepfun/step-5-preview.toml has context and input 1_000_000; the resolved
   // file inherits both, and both gateways now serve 262_144.
