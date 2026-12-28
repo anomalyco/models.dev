@@ -2,19 +2,24 @@
 # Standard "default" group (group_ratio = 0.55): USD/1M input = 0.5 * 2 * 0.55 = 0.55;
 # output = input * completion_ratio (5) = 2.75.
 # Selectable per-key group "claude-eco" (0.15x) bills at $0.15 / $0.75 per 1M tokens.
-# Toggle: thinking.type = enabled|disabled (Anthropic Messages /v1/messages surface, matching lab baseline)
+# Reasoning: passthrough of upstream Anthropic Messages controls on /v1/messages declared below;
+# chat-completions (provider default) does not expose Claude reasoning controls on this host.
+# Toggle: thinking.type = "enabled"|"disabled"
 # Budget: thinking.budget_tokens >= 1024 (no host-specific max declared)
+# Live probe 2026-12-29 on https://tokenrail.org/v1/messages and /v1/chat/completions:
+# /v1/messages accepted thinking.type="enabled" (budget_tokens=1024) and "disabled" (HTTP 200);
+# /v1/chat/completions returned 0 reasoning_tokens and no reasoning_content across reasoning_effort
+# (none|low|medium|high) and thinking.type="enabled", so [api.chat-completions] is omitted.
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 
-[api.chat-completions]
-
 [api.messages]
 base_url = "https://tokenrail.org/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
 [cost.text.input]
 price = 0.55
 
