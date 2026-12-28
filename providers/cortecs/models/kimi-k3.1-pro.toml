@@ -13,8 +13,8 @@ structured_output = true
 output = 328_000
 
 [cost.text.input]
-price = 2.04
+price = 2.041
 cache = { read = 0.204 }
 
 [cost.text.output]
-price = 10.2
+price = 10.208
