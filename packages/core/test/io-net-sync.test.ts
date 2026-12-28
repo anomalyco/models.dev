@@ -184,7 +184,7 @@ test("MiniMax-M2.7's row lists another model's window, so the file keeps the lab
     model({ id: "MiniMaxAI/MiniMax-M2.7", context_window: 262_100, max_tokens: 65_536 }),
     none,
   ));
-  expect(translated.model.base_model).toBe("minimax/MiniMax-M2.7");
+  expect(translated.model).toMatchObject({ base_model: "minimax/MiniMax-M2.7" });
   expect(translated.model.limit).toEqual({ output: 65_536 });
 });
 
