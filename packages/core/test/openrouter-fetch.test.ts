@@ -400,8 +400,11 @@ test("above-lab, placeholder, null, override and decision rows skip /endpoints o
   const requests: { url: string; auth: boolean }[] = [];
   const models = openrouter.parseModels(await fetchWith({ key: "sk-or-test", keyed: rows, open: rows }, requests));
   expect(requests.filter((request) => request.url.endsWith("/endpoints"))).toEqual([]);
-  const built = buildOpenRouterModel(models.find((m) => m.id === "deepseek/deepseek-v4.1-flash-1214")!, undefined);
-  expect((built as { limit?: { output?: number } }).limit?.output).toBeUndefined();
+  const translated = openrouter.translateModel(
+    models.find((m) => m.id === "deepseek/deepseek-v4.1-flash-1214")!,
+    { existing: () => undefined, authored: () => undefined },
+  ) as { model: { limit?: { output?: number } } };
+  expect(translated.model.limit?.output).toBeUndefined();
 });
 
 test("below-lab /endpoints 404 or zero active endpoints falls back to top_provider; 503 throws", async () => {

@@ -537,7 +537,7 @@ export const openrouter = {
         ? undefined
         : { id: model.id, model: authored as SyncedModel, ...(existingHeader === undefined ? {} : { header: existingHeader }) };
     }
-    const built = buildOpenRouterModel(model, context.existing(model.id));
+    const built = buildOpenRouterModel(model, context.existing(model.id), undefined, { clampOutputToLab: true });
     // Factoring compares v1 modality kinds, which collapse all image formats.
     // Keep a real v2 host-format override when the catalog still lists those kinds.
     // A file only now gaining its base_model has the old standalone list, which the lab's replaces.
@@ -2205,6 +2205,7 @@ export function buildOpenRouterModel(
   model: OpenRouterModel,
   existing: ExistingModel | undefined,
   baseModel?: string,
+  options?: { clampOutputToLab?: boolean },
 ): SyncedModel {
   const params = new Set(model.supported_parameters);
   const name = model.name.replace(/^[^:]+:\s+/, "");
@@ -2250,8 +2251,11 @@ export function buildOpenRouterModel(
   const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
   const catalogOutput = isPlaceholderOutputLimit(model) ? undefined : (model.top_provider.max_completion_tokens ?? undefined);
   const labOutput = labOutputLimit(resolveOutputCanonical(model, canonical), context);
+  // Other providers (Cloudflare Workers AI, TrustedRouter) share this builder with their own
+  // documented or preserved output caps, so only OpenRouter's sync opts in to clamping above lab.
+  const clampOutputToLab = options?.clampOutputToLab === true;
   const resolvedOutput = labOutput !== undefined
-    ? (catalogOutput === undefined || catalogOutput >= labOutput
+    ? (catalogOutput === undefined || (clampOutputToLab && catalogOutput >= labOutput)
         ? labOutput
         : (model.endpoint_max_completion_tokens ?? catalogOutput))
     : (catalogOutput

@@ -5750,15 +5750,27 @@ test("uses a verified OpenRouter output limit over catalog metadata", () => {
 });
 
 test("OpenRouter caps above-lab output limits, prefers endpoint_max_completion_tokens, and resolves ~ alias output limits", () => {
-  // Non-placeholder top_provider above the lab's 384,000 cap is clamped to the lab (inherited, so omitted).
-  const aboveLab = buildOpenRouterModel(openRouterModel({
+  // Non-placeholder top_provider above the lab's 384,000 cap is clamped to the lab (inherited, so omitted)
+  // when OpenRouter opts in via clampOutputToLab.
+  const aboveLabRow = openRouterModel({
     id: "deepseek/deepseek-v4.1-flash-1214",
     name: "DeepSeek: DeepSeek V4.1 Flash 1214",
     context_length: 1_048_576,
     top_provider: { context_length: 1_048_576, max_completion_tokens: 393_216 },
-  }), undefined);
+  });
+  const aboveLab = buildOpenRouterModel(aboveLabRow, undefined, undefined, { clampOutputToLab: true });
   expect(aboveLab).toMatchObject({ base_model: "deepseek/deepseek-v4.1-flash-1214" });
   expect((aboveLab as { limit?: { output?: number } }).limit?.output).toBeUndefined();
+
+  // Shared-builder callers (Cloudflare Workers AI, TrustedRouter) omit clampOutputToLab and keep
+  // their own documented or preserved above-lab output caps.
+  const sharedAboveLab = buildOpenRouterModel(openRouterModel({
+    id: "@cf/zai-org/glm-5.3",
+    name: "Glm 5.3",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 1_048_576 },
+  }), undefined, "zhipuai/glm-5.3");
+  expect((sharedAboveLab as { limit?: { output?: number } }).limit?.output).toBe(1_048_576);
 
   // Below-lab top_provider uses endpoint_max_completion_tokens when fetchModels populated it.
   const raised = buildOpenRouterModel(openRouterModel({
