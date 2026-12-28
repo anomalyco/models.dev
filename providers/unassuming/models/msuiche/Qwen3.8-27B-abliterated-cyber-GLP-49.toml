@@ -3,11 +3,14 @@
 # First-party self-hosted bare-metal AMD Radeon AI PRO R9700 GPU deployment in Quebec, Canada (deployed 2026-11-13).
 # Strict Zero Data Retention (ZDR): no prompt/output retention after processing, never used for training.
 # Sources (accessed 2026-12-28):
-# - Provider overview, ZDR policy, and evaluation access: https://unassuming.ai
-# - Same-host r9k HIP engine feed (text-only input, 262,144 context, 32,768 max output, temperature/top_p):
+# - Provider overview and ZDR policy: https://unassuming.ai
+# - General availability for all authenticated UNASSUMING_API_KEY holders verified live via
+#   GET https://unassuming.ai/v1/models on 2026-12-28 (lists msuiche/Qwen3.8-27B-abliterated-cyber-GLP-49,
+#   max_model_len 262144); metered API rate is $0.12/1M input and $0.45/1M output.
+# - Same-host r9k HIP engine feed (text-only input, 262,144 context, 32,768 max output,
+#   supported_parameters: max_tokens, temperature, top_p, seed, stop; top_k omitted):
 #   https://unassuming.ai/openrouter/models
-# - Pricing for this LoRA variant ($0.12/$0.45 per 1M tokens) is provided via authenticated
-#   GET https://unassuming.ai/v1/models and wholesale quotes at https://unassuming.ai.
+# Sampling: temperature and top_p are supported per https://unassuming.ai/openrouter/models; top_k = false.
 # Reasoning controls on POST https://unassuming.ai/v1/chat/completions:
 # - Toggle: reasoning.enabled = false, reasoning_effort = "none", or chat_template_kwargs.enable_thinking = false.
 # - Effort: reasoning_effort (or reasoning.effort / chat_template_kwargs.reasoning_effort) = low | medium | xhigh
@@ -29,7 +32,7 @@ tools = { supported = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 temperature = true
 top_p = true
-top_k = true
+top_k = false
 
 [limit]
 context = 262_144
