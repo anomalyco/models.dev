@@ -1,0 +1,6 @@
+name = "Gooey.AI"
+env = ["GOOEY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://router.gooey.ai/v1"
+doc = "https://docs.gooey.ai/api-reference/ai-coding-agents/opencode"

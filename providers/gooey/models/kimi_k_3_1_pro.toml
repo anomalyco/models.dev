@@ -1,0 +1,21 @@
+# ID: GET https://router.gooey.ai/v1/models (needs an API key). Tool call and answer checked live on Chat Completions 2026-12-29.
+# Prices: https://platform.kimi.ai/docs/pricing/chat (lab prices, accessed 2026-12-29).
+# Usage is billed in credits ($0.01), rounded up per call: https://github.com/GooeyAI/GooeyAI/blob/master/payments/credits.py
+# Reasoning: reasoning_effort on Chat Completions; levels from the lab: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = 2 }
+
+[cost.text.output]
+price = 10
