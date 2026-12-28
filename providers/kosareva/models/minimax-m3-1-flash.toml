@@ -2,7 +2,8 @@
 # Sources: https://kosareva.cloud/prices/minimax-m3-1-flash/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
 # USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# Always reasons (the lab API rejects disabling thinking). Effort is not declared on this host: the lab sets it with output_config.effort on its Messages API, and an effort field on this host's Chat Completions is not verified for this model.
+# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
+# The model always reasons (the lab API rejects disabling thinking).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 

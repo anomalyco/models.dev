@@ -6,6 +6,7 @@
 # (https://kosareva.cloud/docs/tekst-i-kod/, https://kosareva.cloud/docs/oshibki/). cache_control markers are passed upstream, at most 4 per request.
 # Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
 # Effort: output_config.effort = low|medium|high|xhigh|max
+# Modalities: the model page lists file input for this model (https://kosareva.cloud/prices/claude-sonnet-5-6/), so the lab list, application/pdf included, is kept.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-6"
 

@@ -6,15 +6,13 @@
 # Input is capped at 900,000 tokens on this host.
 # Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
+# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
 # structured_output = false: DeepSeek takes json_object, not strict json_schema
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true }
 structured_output = false
 cache = { implicit = true }
 batch = true

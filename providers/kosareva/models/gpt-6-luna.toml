@@ -6,9 +6,10 @@
 # Cache: automatic prefix caching. Cache writes are billed at the listed write price when the upstream response reports cache-write tokens.
 # Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
 # APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
-# OpenAI does not take function tools together with reasoning_effort on Chat Completions for GPT-6 models (see providers/openai), so agents should use Responses.
-# Effort: reasoning.effort (Responses) = none|low|medium|high|xhigh|max, reasoning_effort (Chat Completions) = none|low|medium|high|xhigh (as in providers/openai).
+# Effort: reasoning.effort (Responses) = none|low|medium|high|xhigh|max (as in providers/openai), passed on unchanged.
+# Chat Completions has no caller control: reasoning_effort is accepted there but not passed on for this model (checked 2026-12-28), so no effort is declared for that API.
 # freeform not declared: custom tools have not been tested on this host.
+# Modalities: the model page lists file input for this model (https://kosareva.cloud/prices/gpt-6-luna/), so the lab list, application/pdf included, is kept.
 schema = 2
 base_model = "openai/gpt-6-luna"
 
@@ -23,7 +24,7 @@ base_url = "https://api.kosareva.cloud/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.chat-completions]
-capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.1271

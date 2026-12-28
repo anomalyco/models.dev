@@ -3,13 +3,12 @@
 # USD = RUB / 85 (2026-12-28): a fixed reference rate set by kosareva.cloud for this file.
 # One price at any prompt length on this host (no long-context tier).
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
-# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
-# Toggle: thinking.type = adaptive|disabled
+# No caller control on this host: reasoning_effort and thinking are accepted on Chat Completions but not passed on for this model (checked 2026-12-28), so it runs at its default depth.
 schema = 2
 base_model = "minimax/MiniMax-M3"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 structured_output = false
 cache = { implicit = true }
 

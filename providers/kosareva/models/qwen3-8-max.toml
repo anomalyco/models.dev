@@ -4,8 +4,8 @@
 # API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
 # Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
 # Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); request fields are forwarded upstream.
-# Toggle: enable_thinking = true|false
-# Effort: reasoning_effort = low|medium|xhigh
+# Toggle: enable_thinking = true|false, passed on unchanged
+# Effort: no caller control, reasoning_effort is accepted but not passed on for this model (checked 2026-12-28)
 # Modalities: this host accepts text for this model (https://kosareva.cloud/prices/qwen3-8-max/), so the lab list is narrowed.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
@@ -15,7 +15,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
 
