@@ -1,6 +1,7 @@
 # Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
 # Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
 # Effort: reasoning_effort = low|medium|high|xhigh|max.
+# Output: 256,000 tokens per request, from top_provider.max_completion_tokens of this model in GET https://aigrow.gg/v1/models (read 2026-12-28); the lab's limit is 262,144.
 # Cache: automatic prefix caching, as on providers/minimax, which states no minimum. Three identical 6,914-token prompts reported 128, 128 and 6,914 cached tokens (probed 2026-12-23).
 # Probed 2026-12-23 on Chat Completions: every effort level returned 200 with the reasoning in reasoning_content, a function tool returned a tool call with tool_choice "auto", a PNG was read, and a stream ended with a usage chunk. tool_choice "required", response_format with a JSON schema and a PDF each returned 400.
 schema = 2
