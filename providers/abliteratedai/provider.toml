@@ -1,0 +1,14 @@
+# Sources (accessed 2026-12-28):
+# - API base, OpenAI-compatible Chat Completions, and ABLITERATED_API_KEY:
+#   https://abliteratedai.io/docs
+# - Public catalog with model IDs, USD per 1M token rates and context window:
+#   https://abliteratedai.io/models and https://api.abliteratedai.io/v1/models
+# - Reasoning effort low|high|max on Chat Completions; DeepSeek V4.1 Flash also
+#   accepts none to disable thinking:
+#   https://abliteratedai.io/docs
+name = "AbliteratedAI"
+env = ["ABLITERATED_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.abliteratedai.io/v1"
+doc = "https://abliteratedai.io/docs"
