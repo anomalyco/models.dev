@@ -102,22 +102,23 @@ test("models without a lab entry, an API or published levels are skipped and rep
     model({ id: "ocr", supported_api_endpoints: ["ocr"] }),
     model({ id: "no-levels", reasoning: undefined }),
     model({ id: "no-switch", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: [] } }),
+    model({ id: "silent", supported_parameters: ["tools"], reasoning: undefined }),
+    model({ id: "unsendable", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["none"] } }),
     model(),
   ];
-  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, undefined, undefined, "claude-opus-5-5"]);
+  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, undefined, undefined, undefined, undefined, "claude-opus-5-5"]);
   expect(eurouter.sourceNotices(rows)).toEqual([
     "EUrouter models without a lab entry: x",
     "EUrouter models without an API this catalog covers: ocr",
-    "EUrouter models without published reasoning levels: no-levels, no-switch",
+    "EUrouter models without published reasoning levels: no-levels, no-switch, silent, unsendable",
   ]);
   expect(eurouter.missingModelID(rows[2]!)).toBe("no-levels");
 });
 
-test("reasoning is a toggle when only none is published, and off when no request field reaches it", () => {
+test("reasoning is a toggle when only none is published, and has no control when the model always thinks", () => {
   const capabilities = (overrides: Partial<EUrouterModel>) => (sync(overrides)!.v2 as any).capabilities.reasoning;
   expect(capabilities({ reasoning: { mandatory: false, supported_efforts: ["none"] } })).toEqual({ supported: true, toggle: true });
   expect(capabilities({ supported_parameters: ["tools"], reasoning: { mandatory: true, supported_efforts: [] } })).toEqual({ supported: true });
-  expect(capabilities({ supported_parameters: ["tools"], reasoning: undefined })).toEqual({ supported: false });
 });
 
 test("EUR prices convert at the fixed rate, discounts apply, and long prompts keep their tier", () => {
@@ -253,10 +254,13 @@ test("levels that can't be stated, or that no parameter sends, skip the model an
   const rows = [
     model({ id: "new-level", reasoning: { mandatory: false, supported_efforts: ["low", "ultra"] } }),
     model({ id: "no-parameter", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["low", "high"] } }),
-    model({ id: "never-thinks", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["none"] } }),
+    model({ id: "off-only", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["none"] } }),
   ];
-  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, "never-thinks"]);
-  expect(eurouter.sourceNotices(rows)).toEqual(["EUrouter models without reasoning levels this catalog can state: new-level, no-parameter"]);
+  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, undefined]);
+  expect(eurouter.sourceNotices(rows)).toEqual([
+    "EUrouter models without published reasoning levels: no-parameter, off-only",
+    "EUrouter models without reasoning levels this catalog can state: new-level",
+  ]);
 });
 
 test("an image tariff that varies by size is reported and written in the file header", () => {
@@ -337,4 +341,10 @@ test("a name and description the sync no longer writes leave the file", () => {
   expect(v2.name).toBeUndefined();
   expect(v2.description).toBeUndefined();
   expect(v2.status).toBe("beta");
+});
+
+test("the header of a switch-only model says how to turn thinking on, because the default differs per host", () => {
+  const header = sync({ reasoning: { mandatory: false, supported_efforts: ["none"] } })!.header!;
+  expect(header).toContain('Toggle: reasoning_effort = "none" turns thinking off, "high" turns it on.');
+  expect(header).not.toContain("otherwise");
 });

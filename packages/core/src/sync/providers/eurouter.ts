@@ -290,12 +290,12 @@ function skipReason(model: EUrouterModel, base = eurouterBaseModel(model)): (typ
   const type = modelType(model);
   if (type === undefined) return "an API this catalog covers";
   if (base === undefined) return "a lab entry";
-  const reasoning = model.reasoning;
-  const thinks = type === "chat" && (model.supported_parameters.includes("reasoning_effort") || reasoning != null && !reasoning.mandatory);
-  // Levels are never guessed from the lab: EUrouter's hosts can accept fewer.
-  if (thinks && !reasoning?.supported_efforts.length && labCapability(labModel(base), "reasoning")) return "published reasoning levels";
-  const levels = type === "chat" ? reasoning?.supported_efforts ?? [] : [];
-  const sendable = model.supported_parameters.includes("reasoning_effort") || levels.every((level) => level === "none");
+  const levels = type === "chat" ? model.reasoning?.supported_efforts ?? [] : [];
+  const takesEffort = model.supported_parameters.includes("reasoning_effort");
+  // A silent catalog doesn't mean a host can't think, and hosts can accept fewer levels than the lab, so neither is guessed.
+  const unstated = takesEffort ? levels.length === 0 : model.reasoning?.mandatory !== true;
+  if (type === "chat" && unstated && labCapability(labModel(base), "reasoning")) return "published reasoning levels";
+  const sendable = takesEffort || levels.every((level) => level === "none");
   if (!sendable || levels.some((level) => !EFFORT_ORDER.includes(level))) return "reasoning levels this catalog can state";
   return undefined;
 }
@@ -346,7 +346,7 @@ function table(value: unknown): Table {
 
 function reasoningCapability(model: EUrouterModel, lab: Table) {
   if (!labCapability(lab, "reasoning")) return undefined;
-  if (!model.supported_parameters.includes("reasoning_effort")) return { supported: model.reasoning?.mandatory === true };
+  if (!model.supported_parameters.includes("reasoning_effort")) return { supported: true };
   const effort = EFFORT_ORDER.filter((level) => model.reasoning?.supported_efforts.includes(level));
   return effort.join() === "none" ? { supported: true, toggle: true } : { supported: true, effort };
 }
@@ -463,9 +463,8 @@ function header(model: EUrouterModel, base: string, reasoning: ReturnType<typeof
   if (model.pricing.currency === "EUR") lines.push(`Prices: published in EUR, converted at 1 EUR = ${EUR_TO_USD} USD (ECB, ${RATE_DATE}).`);
   if (positive(model.pricing.request)) lines.push(`Price: ${model.pricing.request} ${model.pricing.currency} per request, which cost tables cannot state.`);
   if (hasVariedImagePrice(model)) lines.push("Price: varies by image size or quality, which cost tables cannot state.");
-  if (reasoning !== undefined && "toggle" in reasoning) lines.push('Toggle: reasoning_effort = "none" turns thinking off; it is on otherwise.');
+  if (reasoning !== undefined && "toggle" in reasoning) lines.push('Toggle: reasoning_effort = "none" turns thinking off, "high" turns it on.');
   if (reasoning !== undefined && "effort" in reasoning) lines.push(`Effort: reasoning_effort = ${reasoning.effort!.join("|")}.`);
-  if (reasoning?.supported === false) lines.push("Reasoning: EUrouter does not accept a reasoning setting on this model.");
   if (/^openai\/gpt-[5-9]/.test(base)) lines.push(CUSTOM_TOOLS_NOTE);
   if (PDF_TESTED.includes(model.id)) lines.push(PDF_NOTE);
   if (NOTES[model.id] !== undefined) lines.push(NOTES[model.id]!);

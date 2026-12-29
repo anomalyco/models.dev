@@ -290,7 +290,7 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 - Run with `bun models:sync eurouter`. Source: the public `https://api.eurouter.ai/v1/models` endpoint; no API key is required.
 - Every file points at a lab entry and states only what differs: price, limits, modalities, tools, reasoning levels and API tables. Limits are capped at the lab's. Models that share a lab entry keep their own name.
-- `reasoning.supported_efforts` is authoritative. A thinking model without published levels, or with levels this catalog can't state, is skipped and reported, never filled in from the lab.
+- `reasoning.supported_efforts` is authoritative. A model whose lab entry reasons is skipped and reported when the catalog is silent about its reasoning, has no levels for it or has levels this catalog can't state. It is never filled in from the lab or listed as non-reasoning. Models that always think need no levels.
 - Models with cache prices get a cache kind when their file has none: `explicit` for Claude (`cache_control` markers, 5 minutes, four per request), `implicit` for the rest. A kind the sync wrote goes when the cache price goes; authored details stay.
 - Decision models set `temperature`, `top_p` and `top_k` to false where the lab lists them: the decisions request has no such fields.
 - The sync owns name, description, limits, modalities, reasoning, `structured_output`, tool support, API tables and prices. It keeps every other field in a file, and its `base_model`.
