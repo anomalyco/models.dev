@@ -1,0 +1,8 @@
+# LLM Hub (llmhub.com.cn), a third-party gateway. Chat Completions:
+# https://docs.llmhub.com.cn/395160172e0
+name = "LLM Hub"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LLMHUB_API_KEY"]
+api = "https://api.llmhub.com.cn/v1"
+doc = "https://docs.llmhub.com.cn/"

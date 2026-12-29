@@ -1,0 +1,21 @@
+# https://www.llmhub.com.cn/pricing/qwen4-max
+# https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
+# p/c/cr in USD per million tokens, cc and cc1h for the two cache write durations.
+# Chat reasoning follows providers/alibaba/models/qwen4-max.toml.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.0625, write = { "5m" = 1.5625, "1h" = 2.5 } }
+
+[cost.text.output]
+price = 3.75

@@ -1,0 +1,21 @@
+# https://www.llmhub.com.cn/pricing/glm-5.4
+# https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
+# p/c/cr in USD per million tokens.
+# Chat reasoning follows providers/zai/models/glm-5.4.toml.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.0
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 3.5
