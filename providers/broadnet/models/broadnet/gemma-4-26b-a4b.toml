@@ -1,15 +1,17 @@
-# Sources (accessed 2026-12-17):
+# Sources (accessed 2026-12-29):
 # - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.1, output 0.22, no cached
 #   price; context_length 65536; modalities text, image)
 # - Docs: https://inference.broadnet.ai/docs (model table: "BroadNet Gemma 4 VL 26B", text and images; images are
-#   sent as data: URLs in a content list; the reasoning section names DeepSeek V4.1 Flash, GLM 5.3 and Qwen3.8 27B
-#   as the models that reason before they answer, so reasoning is off here)
+#   sent as data: URLs in a content list)
+# Effort: top-level reasoning_effort = none|high. The docs table (https://inference.broadnet.ai/docs#reasoning-effort) says the
+#   model answers directly without the field and with `none`, and any other value turns thinking on. Off is effort none,
+#   so no separate toggle.
 schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
 name = "BroadNet Gemma 4 VL 26B"
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "high"] }
 stream_usage = true
 
 [limit]

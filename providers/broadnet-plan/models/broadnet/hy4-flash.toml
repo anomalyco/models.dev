@@ -1,13 +1,15 @@
-# Sources (accessed 2026-12-17):
+# Sources (accessed 2026-12-29):
 # - Plans: https://inference.broadnet.ai/plans ("Hunyuan HY4-Flash from Tencent: text and images, 1M context"; no
 #   per-token charges on a plan)
-# Effort: top-level reasoning_effort = none|high (the levels most OpenAI-compatible hosts of this model list).
+# Effort: top-level reasoning_effort = none|low|medium|high, the list the docs give for plan keys
+#   (https://inference.broadnet.ai/docs#reasoning-effort). The model answers directly on `none`; a value outside the list gets
+#   400 unsupported_reasoning_effort.
 # Plan subscribers are not metered per token, so cost is 0.
 schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 stream_usage = true
 
 [cost.text.input]
