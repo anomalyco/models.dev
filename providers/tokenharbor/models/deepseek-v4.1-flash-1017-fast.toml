@@ -1,11 +1,11 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-fast (accessed 2026-12-28)
-# Effort: reasoning_effort = low|medium|high|xhigh|max, none (off) (model
-# page and authenticated /v1/models catalog, accessed 2026-12-28; the
-# catalog lists can_disable = true for this id, i.e. reasoning_effort =
-# "none" turns reasoning off per https://tokenharbor.ai/docs/api/models, so
-# no separate toggle is claimed). "max" is retained from the DeepSeek lab
-# baseline: TH's catalog omission means unconfirmed, not rejected.
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh, none (off)
+# (model page and authenticated /v1/models catalog, accessed 2026-12-28;
+# catalog can_disable = true for this id, i.e. reasoning_effort = "none"
+# turns reasoning off per https://tokenharbor.ai/docs/api/models, so no
+# separate toggle is claimed). "max" is retained only from the DeepSeek
+# lab baseline: TH's catalog omission means unconfirmed, not rejected.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.

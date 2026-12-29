@@ -4,18 +4,18 @@
 # lists cache-hit and cache-write prices). The 512-token minimum, 5-minute TTL and
 # four-breakpoint limit follow the underlying model's Anthropic host entry
 # (providers/anthropic/models), not a Token Harbor doc.
-# Effort: reasoning_effort = low|medium|high|xhigh|max, none (off) (model
-# page and authenticated /v1/models catalog, accessed 2026-12-28; the
-# catalog lists can_disable = true and default_effort = medium for this id,
-# i.e. reasoning_effort = "none" turns reasoning off per
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh, none (off)
+# (model page and authenticated /v1/models catalog, accessed 2026-12-28;
+# catalog can_disable = true and default_effort = medium for this id, i.e.
+# reasoning_effort = "none" turns reasoning off per
 # https://tokenharbor.ai/docs/api/models, so no separate toggle is claimed).
-# "max" is retained from the lab/peer baseline (the Anthropic first-party
-# entry, the OpenRouter peer entry, and this host's claude-sonnet-5.5
-# sibling all publish it): TH's catalog omission means unconfirmed, not
-# rejected, consistent with the DeepSeek entries in this PR. TH docs
-# describe no Anthropic output_config mapping; effort is published only as
-# reasoning_effort passthrough. Default = "medium" also follows
-# providers/anthropic/models/claude-haiku-5-5.toml.
+# "max" is retained only from the lab/peer baseline (the Anthropic
+# first-party entry, the OpenRouter peer entry, and this host's
+# claude-sonnet-5.5 sibling all publish it): TH's catalog omission means
+# unconfirmed, not rejected, consistent with the DeepSeek entries in this
+# PR. TH docs describe no Anthropic output_config mapping; effort is
+# published only as reasoning_effort passthrough. Default = "medium" also
+# follows providers/anthropic/models/claude-haiku-5-5.toml.
 # Token Harbor auto-marks prefixes over ~1,200 tokens, while client
 # cache_control works from the model's 512-token minimum. Marked entries live
 # 5 minutes with at most four marks. Implicit cache: Token Harbor adds a mark of

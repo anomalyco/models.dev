@@ -1,12 +1,12 @@
 # Pricing, context, output, cache and off-peak band:
 # https://tokenharbor.ai/models/deepseek-v4.1-flash (accessed 2026-12-28)
 # Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
-# Effort: reasoning_effort = low|medium|high|xhigh|max, none (off) (model
-# page and authenticated /v1/models catalog, accessed 2026-12-28; the
-# catalog lists can_disable = true for this id, i.e. reasoning_effort =
-# "none" turns reasoning off per https://tokenharbor.ai/docs/api/models, so
-# no separate toggle is claimed). "max" is retained from the DeepSeek lab
-# baseline: TH's catalog omission means unconfirmed, not rejected.
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh, none (off)
+# (model page and authenticated /v1/models catalog, accessed 2026-12-28;
+# catalog can_disable = true for this id, i.e. reasoning_effort = "none"
+# turns reasoning off per https://tokenharbor.ai/docs/api/models, so no
+# separate toggle is claimed). "max" is retained only from the DeepSeek
+# lab baseline: TH's catalog omission means unconfirmed, not rejected.
 # Peak prices; the page publishes off-peak as everything outside Mon-Fri
 # 01:00-04:00 and 06:00-10:00 UTC
 # (https://tokenharbor.ai/models/deepseek-v4.1-flash, accessed 2026-11-29), which
