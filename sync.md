@@ -293,7 +293,8 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - `reasoning.supported_efforts` is authoritative. A thinking model without published levels, or with levels this catalog can't state, is skipped and reported, never filled in from the lab.
 - Models with cache prices get a cache kind when their file has none: `explicit` for Claude (`cache_control` markers, 5 minutes, four per request), `implicit` for the rest. A kind the sync wrote goes when the cache price goes; authored details stay.
 - Decision models set `temperature`, `top_p` and `top_k` to false where the lab lists them: the decisions request has no such fields.
-- The sync owns name, limits, modalities, reasoning, `structured_output`, tool support, API tables and prices. It keeps every other field in a file, and its `base_model`.
+- The sync owns name, description, limits, modalities, reasoning, `structured_output`, tool support, API tables and prices. It keeps every other field in a file, and its `base_model`.
+- A catalog `expiration_date` sets `status = "deprecated"` and puts the date in the header; `null` clears `deprecated` and keeps other statuses.
 - Per-request prices and image prices that vary by size or quality have no cost field. Those models are listed without a cost, and reported.
 - EUR prices convert to USD at the fixed ECB rate in `EUR_TO_USD`. The sync reports a rate over 90 days old.
 - Models without a lab entry or without a supported API are reported and keep their files. An empty, duplicate or cut-off catalog fails before writes.

@@ -319,3 +319,22 @@ test("GPT-5 and later say in their header why they list no custom tool formats",
   expect(header("gpt-5.4")).toContain("Custom tools: not supported");
   expect(header("gpt-4.1")).not.toContain("Custom tools");
 });
+
+test("a retirement date deprecates a model, and clearing it lifts that but keeps other statuses", () => {
+  const status = (expiration_date: string | null | undefined, authored?: string) =>
+    (sync({ expiration_date } as Partial<EUrouterModel>, authored === undefined ? undefined : { base_model: "anthropic/claude-opus-5-5", status: authored })!.v2 as any).status;
+  expect(status("2027-01-04")).toBe("deprecated");
+  expect(status("2027-01-04", "beta")).toBe("deprecated");
+  expect(status(null, "deprecated")).toBeUndefined();
+  expect(status(null, "beta")).toBe("beta");
+  expect(status(undefined, "deprecated")).toBe("deprecated");
+  expect(sync({ expiration_date: "2027-01-04" } as Partial<EUrouterModel>)!.header).toContain("lists expiration_date 2027-01-04");
+  expect(sync()!.header).not.toContain("expiration_date");
+});
+
+test("a name and description the sync no longer writes leave the file", () => {
+  const v2 = sync({}, { base_model: "anthropic/claude-opus-5-5", name: "Old Name", description: "Old text.", status: "beta" })!.v2 as any;
+  expect(v2.name).toBeUndefined();
+  expect(v2.description).toBeUndefined();
+  expect(v2.status).toBe("beta");
+});
