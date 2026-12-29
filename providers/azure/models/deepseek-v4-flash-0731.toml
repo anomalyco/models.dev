@@ -12,6 +12,7 @@
 # Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't
 # document mid-conversation system messages.
 # Not verified live (no Azure deployment).
+# Cache: implicit (Azure bills cached input via "V4 Flash 0731 cached glbl" at $0.000014/1K ($0.014/1M) in Azure Deepseek Models without documenting explicit cache markers): https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&$filter=productName%20eq%20%27Azure%20Deepseek%20Models%27 (accessed 2026-12-28).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 name = "DeepSeek-V4-Flash-0731"
@@ -20,6 +21,7 @@ status = "beta"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 128_000

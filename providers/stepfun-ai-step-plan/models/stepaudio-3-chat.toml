@@ -1,0 +1,21 @@
+# Copied from providers/stepfun-ai/models/stepaudio-3-chat.toml (sources there), without [cost].
+# Sources (accessed 2026-12-28):
+# - Step Plan added StepAudio 3 on 2026-12-28, POST /step_plan/v1/chat/completions:
+#   https://platform.stepfun.ai/docs/en/announcements/step-plan-stepaudio-3.md
+#   https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api.md
+#   https://platform.stepfun.ai/docs/en/step-plan/overview.md
+# - Step Plan is a credit subscription with no separate per-token price, so no [cost].
+# - Caching: StepFun's prefix cache starts at 256 tokens (https://platform.stepfun.ai/docs/en/guides/developer/prompt-cache.md).
+# - max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens
+#   (https://platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md).
+# - Mid-conversation flags left unset: StepFun's docs say nothing about late system messages, stepaudio-3-chat has no
+#   published open weights or chat template to show where one is rendered, and no StepFun API key was available to probe
+#   it. No in-history effort or tool mechanism is documented either.
+schema = 2
+base_model = "stepfun/stepaudio-3-chat"
+
+[capabilities]
+cache = { implicit = { min_tokens = 256 } }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
