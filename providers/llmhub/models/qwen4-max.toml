@@ -10,6 +10,7 @@
 # not evidence that clients can set a TTL. Use the implicit-only catalog
 # fallback for unspecified cache controls (AGENTS.md), retaining both rates.
 # The reasoning_content mapping follows the same upstream Chat Completions entry.
+# The Chat Completions schema above does not list top_k. Override the lab default.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
@@ -19,6 +20,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+top_k = false
 structured_output = true
 cache = { implicit = true }
 
