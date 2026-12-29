@@ -4,6 +4,7 @@ schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
 [capabilities]
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
 reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
 structured_output = true
 

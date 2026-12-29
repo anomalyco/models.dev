@@ -8,6 +8,7 @@ input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 

@@ -2,6 +2,9 @@
 schema = 2
 base_model = "amazon/nova-micro"
 
+[capabilities]
+cache = { implicit = true }
+
 [api.chat-completions]
 
 [api.responses]

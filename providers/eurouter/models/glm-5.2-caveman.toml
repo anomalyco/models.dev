@@ -7,6 +7,7 @@ name = "GLM 5.2 Caveman"
 description = "GLM-5.2 served by GreenPT with a built-in prose-compression ruleset: the same upstream model and price per token as glm-5.2, with shorter answers. Code, commands, error strings, numbers and API names are kept verbatim. The injected ruleset is billed as input (~275 extra prompt tokens), so it only pays for itself above roughly 70 output tokens."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

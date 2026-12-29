@@ -7,6 +7,7 @@ name = "GLM 5.2 Honey Lite"
 description = "GLM-5.2 served by GreenPT with the Honey-lite output-compression ruleset injected as a system prompt: same upstream weights and same price per token as GLM-5.2, but shorter answers. Honey compresses both code and prose; the -lite tier's rule is to keep the explanation intact, so it sits at the bottom of the family's range (around -36% output tokens on coding work). The ruleset is merged after the caller's own system message, so it wins on conflict."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

@@ -29,8 +29,12 @@ function model(overrides: Partial<EUrouterModel> = {}): EUrouterModel {
   } as EUrouterModel;
 }
 
-function sync(overrides: Partial<EUrouterModel> = {}) {
-  return eurouter.translateModel(model(overrides));
+function sync(overrides: Partial<EUrouterModel> = {}, file?: Record<string, unknown>) {
+  return translate(model(overrides), file);
+}
+
+function translate(row: EUrouterModel, file?: Record<string, unknown>) {
+  return eurouter.translateModel(row, { existing: () => undefined, authored: () => undefined, v2: () => file });
 }
 
 function response(...data: EUrouterModel[]) {
@@ -75,7 +79,10 @@ test("a chat model only states what differs from its lab", () => {
   expect(synced.v2).toEqual({
     schema: 2,
     base_model: "anthropic/claude-opus-5-5",
-    capabilities: { reasoning: { supported: true, effort: ["none", "low", "high"] } },
+    capabilities: {
+      cache: { explicit: { ttl: ["5m"], max_breakpoints: 4 } },
+      reasoning: { supported: true, effort: ["none", "low", "high"] },
+    },
     api: {
       "chat-completions": {},
       responses: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } },
@@ -94,7 +101,7 @@ test("models without a lab entry, an API or published levels are skipped and rep
     model({ id: "no-switch", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: [] } }),
     model(),
   ];
-  expect(rows.map((row) => eurouter.translateModel(row)?.id)).toEqual([undefined, undefined, undefined, undefined, "claude-opus-5-5"]);
+  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, undefined, undefined, "claude-opus-5-5"]);
   expect(eurouter.sourceNotices(rows)).toEqual([
     "EUrouter models without a lab entry: x",
     "EUrouter models without an API this catalog covers: ocr",
@@ -138,7 +145,7 @@ test("models that share a lab entry keep their own name", () => {
     model({ id: "glm-5.2", canonical_slug: "zhipu/glm-5.2", name: "GLM-5.2" }),
     model({ id: "glm-5.2-honey", canonical_slug: "zhipu/glm-5.2-honey", hugging_face_id: "zai-org/GLM-5.2", name: "GLM 5.2 Honey" }),
   ));
-  const [plain, honey] = rows.map((row) => eurouter.translateModel(row)!.v2 as any);
+  const [plain, honey] = rows.map((row) => translate(row)!.v2 as any);
   expect(plain.name).toBeUndefined();
   expect(honey).toMatchObject({ base_model: "zhipuai/glm-5.2", name: "GLM 5.2 Honey", description: "A model." });
 });
@@ -179,8 +186,84 @@ test("an image model without a tariff table uses its price per output image", ()
 
 test("a price per request is reported and written in the file header, because no cost field can hold it", () => {
   const row = model({ pricing: { currency: "EUR", prompt: "0", completion: "0", request: "0.02" } });
-  const synced = eurouter.translateModel(row)!;
+  const synced = translate(row)!;
   expect((synced.v2 as any).cost).toBeUndefined();
   expect(synced.header).toContain("0.02 EUR per request");
   expect(eurouter.sourceNotices([row])).toEqual(["EUrouter models priced per request, listed without a cost: claude-opus-5-5"]);
+});
+
+test("a model with cache prices lists its cache kind: markers on Claude, automatic elsewhere", () => {
+  const cache = (overrides: Partial<EUrouterModel>) => (sync(overrides)!.v2 as any).capabilities.cache;
+  const pricing = { currency: "USD" as const, prompt: "0.000001", completion: "0.000002" };
+  expect(cache({})).toEqual({ explicit: { ttl: ["5m"], max_breakpoints: 4 } });
+  const glm = { id: "glm-5.2", canonical_slug: "zhipu/glm-5.2" };
+  expect(cache({ ...glm, pricing: { ...pricing, input_cache_read: "0.0000001" } })).toEqual({ implicit: true });
+  expect(cache({ ...glm, pricing })).toBeUndefined();
+});
+
+test("a sync keeps what the catalog doesn't state and replaces what it does", () => {
+  const v2 = sync({}, {
+    schema: 2,
+    base_model: "anthropic/claude-opus-5-5",
+    status: "beta",
+    experimental: { modes: { fast: { body: { speed: "fast" } } } },
+    modalities: { input: ["text"], output: ["text"] },
+    limit: { context: 1 },
+    capabilities: {
+      cache: { explicit: { ttl: ["5m", "1h"] } },
+      service_tier: ["fast"],
+      system_updates: true,
+      structured_output: true,
+      tools: { supported: false, strict: true },
+      reasoning: { supported: true, effort: ["max"] },
+    },
+    api: { messages: { capabilities: { effort_updates: true } }, embeddings: {} },
+    cost: { text: { input: { price: 99 } }, multipliers: [{ when: { service_tier: { equals: "fast" } }, factor: 2 }] },
+  })!.v2 as any;
+  expect(v2.status).toBe("beta");
+  expect(v2.experimental).toEqual({ modes: { fast: { body: { speed: "fast" } } } });
+  expect(v2.modalities).toBeUndefined();
+  expect(v2.limit).toBeUndefined();
+  expect(v2.capabilities).toEqual({
+    cache: { explicit: { ttl: ["5m", "1h"] } },
+    service_tier: ["fast"],
+    system_updates: true,
+    tools: { strict: true },
+    reasoning: { supported: true, effort: ["none", "low", "high"] },
+  });
+  expect(Object.keys(v2.api)).toEqual(["chat-completions", "responses", "messages"]);
+  expect(v2.api.messages.capabilities).toEqual({ effort_updates: true });
+  expect(v2.cost.text.input.price).toBe(5);
+  expect(v2.cost.multipliers).toHaveLength(1);
+});
+
+test("a sync keeps a file's own lab entry", () => {
+  expect((sync({}, { base_model: "anthropic/claude-opus-5" })!.v2 as any).base_model).toBe("anthropic/claude-opus-5");
+});
+
+test("a synced file translates to itself on the next run", () => {
+  const first = sync()!.v2;
+  expect(sync({}, first)!.v2).toEqual(first);
+});
+
+test("levels that can't be stated, or that no parameter sends, skip the model and are reported", () => {
+  const rows = [
+    model({ id: "new-level", reasoning: { mandatory: false, supported_efforts: ["low", "ultra"] } }),
+    model({ id: "no-parameter", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["low", "high"] } }),
+    model({ id: "never-thinks", supported_parameters: ["tools"], reasoning: { mandatory: false, supported_efforts: ["none"] } }),
+  ];
+  expect(rows.map((row) => translate(row)?.id)).toEqual([undefined, undefined, "never-thinks"]);
+  expect(eurouter.sourceNotices(rows)).toEqual(["EUrouter models without reasoning levels this catalog can state: new-level, no-parameter"]);
+});
+
+test("an image tariff that varies by size is reported and written in the file header", () => {
+  const row = model({
+    id: "black-forest-labs/flux.1-schnell", canonical_slug: "black-forest-labs/flux.1-schnell", hugging_face_id: "black-forest-labs/FLUX.1-schnell", context_length: null,
+    architecture: { input_modalities: ["text"], output_modalities: ["image"] }, supported_api_endpoints: ["images.generations"],
+    pricing: { currency: "USD", usage_prices: [{ unit: "image", tiers: [{ price: "0.01" }] }, { unit: "image", tiers: [{ price: "0.02" }] }] },
+  });
+  const synced = translate(row)!;
+  expect((synced.v2 as any).cost).toBeUndefined();
+  expect(synced.header).toContain("Price: varies by image size or quality");
+  expect(eurouter.sourceNotices([row])).toEqual(["EUrouter image models with several prices, listed without a cost: black-forest-labs/flux.1-schnell"]);
 });

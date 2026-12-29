@@ -7,6 +7,7 @@ name = "GLM 5.2 Ponytail"
 description = "GLM-5.2 served by GreenPT with the Ponytail code-compression ruleset built in: the same upstream weights, context and price per token as glm-5.2, with a YAGNI-first \"lazy senior developer\" bias for generated code (standard library and platform natives before custom code, less boilerplate, no speculative abstraction) while keeping requested validation and security. The ruleset is injected as a system prompt ahead of yours and is billed as input tokens, so the saving comes from generating fewer output tokens."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

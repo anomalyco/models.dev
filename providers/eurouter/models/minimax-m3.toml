@@ -8,6 +8,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true }
 
 [limit]

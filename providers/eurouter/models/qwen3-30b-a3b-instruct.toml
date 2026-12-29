@@ -4,6 +4,7 @@ schema = 2
 base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
 
 [capabilities]
+cache = { implicit = true }
 tools = { supported = false }
 
 [api.chat-completions]

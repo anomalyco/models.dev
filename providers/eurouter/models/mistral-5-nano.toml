@@ -4,6 +4,7 @@ schema = 2
 base_model = "mistral/mistral-5-nano"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 

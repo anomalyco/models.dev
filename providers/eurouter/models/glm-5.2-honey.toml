@@ -7,6 +7,7 @@ name = "GLM 5.2 Honey"
 description = "GLM-5.2 served by GreenPT with its \"honey\" output-compression ruleset injected as a system prompt: minimal code generation plus concise prose, at the same upstream weights, context and price per token as glm-5.2. The injected ruleset is billed as input (~335 extra prompt tokens), so it only pays for itself above roughly 85 output tokens."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

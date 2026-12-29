@@ -5,6 +5,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 

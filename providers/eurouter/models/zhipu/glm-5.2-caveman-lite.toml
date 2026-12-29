@@ -7,6 +7,7 @@ name = "GLM 5.2 Caveman Lite"
 description = "GLM-5.2 served by GreenPT with the Caveman-lite prose-compression ruleset: the gentlest tier, which cuts filler only and keeps the explanation intact. Same upstream model and price per token as glm-5.2. Code, commands, error strings, numbers and API names are kept verbatim."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

@@ -4,6 +4,7 @@ schema = 2
 base_model = "anthropic/claude-opus-4-5-20251101"
 
 [capabilities]
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 

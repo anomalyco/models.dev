@@ -7,6 +7,7 @@ name = "GLM 5.2 Caveman Ultra"
 description = "GLM-5.2 served by GreenPT with its most aggressive caveman output-compression ruleset injected as a system prompt: the same upstream weights, context and price per token as glm-5.2, answering near answer-only. Caveman compresses prose style only - code, commands, error strings, numbers and API names are kept verbatim."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

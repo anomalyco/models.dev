@@ -4,6 +4,7 @@ schema = 2
 base_model = "amazon/nova-2-lite"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = false }
 
 [limit]

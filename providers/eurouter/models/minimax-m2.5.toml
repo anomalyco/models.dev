@@ -4,6 +4,7 @@ schema = 2
 base_model = "minimax/MiniMax-M2.5"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true }
 
 [limit]

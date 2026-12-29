@@ -7,6 +7,7 @@ name = "GLM 5.2 Honey Ultra"
 description = "GLM-5.2 served by GreenPT with the Honey-ultra output-compression ruleset injected as a system prompt: same upstream weights and same price per token as GLM-5.2. Honey compresses both code (minimal, YAGNI-first) and prose; the -ultra tier is near answer-only, code plus at most one line naming the main caveat, at the cost of context you may want. The ruleset is merged after the caller's system message and wins on conflict, is billed as input tokens (~335 tokens), and can trim strict output shapes such as JSON envelopes."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

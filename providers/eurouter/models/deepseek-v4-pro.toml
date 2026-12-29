@@ -4,6 +4,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["high", "max"] }
 
 [api.chat-completions]

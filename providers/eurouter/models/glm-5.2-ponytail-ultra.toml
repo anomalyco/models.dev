@@ -7,6 +7,7 @@ name = "GLM 5.2 Ponytail Ultra"
 description = "GLM-5.2 with GreenPT's \"ponytail\" output-compression ruleset at maximum intensity: a lazy-senior-developer bias for generated code (YAGNI, stdlib and platform natives first, no speculative abstractions) that prefers deletion over addition and pushes back on the requirement itself. Same upstream weights and same price per token as GLM-5.2, with a shorter answer."
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 
 [api.chat-completions]

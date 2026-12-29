@@ -3,6 +3,7 @@ schema = 2
 base_model = "openai/gpt-4o"
 
 [capabilities]
+cache = { implicit = true }
 structured_output = true
 
 [api.chat-completions]
