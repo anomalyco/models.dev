@@ -3,7 +3,9 @@
 # - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&search=kimi-k3.2
 #   (id moonshotai/kimi-k3.2-flash; provider_price override (moonshot): input $0.315 / output $1.26 /
 #   cache read $0.0063 per MTok; context 1,048,576; vision true, video_input true, reasoning true;
-#   description lists five effort levels low/medium/high/xhigh/max, default max)
+#   capabilities: vision true, video_input true, reasoning true, function_calling true, prompt_caching true,
+#   web_search false, web_fetch false; description lists five effort levels low/medium/high/xhigh/max, default max;
+#   no web_search price is offered or billed for this model, so no [cost.web_search])
 # - Ofox Kimi docs: https://ofox.ai/docs/develop/models/kimi (automatic prefix caching; image input;
 #   response_format supports json_schema and json_object; tool calling uses the standard tools parameter)
 schema = 2
