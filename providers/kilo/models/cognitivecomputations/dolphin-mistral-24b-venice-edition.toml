@@ -10,7 +10,7 @@ description = "Venice Uncensored Dolphin Mistral 24B Venice Edition is a fine-tu
 structured_output = false
 
 [cost.text.input]
-price = 0.2
+price = 0.1
 
 [cost.text.output]
-price = 0.9
+price = 0.45
