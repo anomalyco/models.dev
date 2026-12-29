@@ -1,12 +1,15 @@
 # https://www.llmhub.com.cn/pricing/kimi-k3.1-pro
 # https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
 # p/c/cr in USD per million tokens, cc and cc1h for the two cache write durations.
-# Chat reasoning follows providers/moonshotai/models/kimi-k3.1-pro.toml.
+# The gateway documents response_format (json_object and json_schema):
+# https://docs.llmhub.com.cn/395160172e0
+# Reasoning and structured output follow providers/moonshotai/models/kimi-k3.1-pro.toml.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
