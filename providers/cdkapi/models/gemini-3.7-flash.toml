@@ -1,5 +1,7 @@
 # CDKAPI public pricing group: Gemini, group ratio 1.4.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
 # Effort: reasoning_effort = low|medium|high
 # CDKAPI billing expression: tier("standard", p * 0.75 + cr * 0.075 + c * 3.75)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.

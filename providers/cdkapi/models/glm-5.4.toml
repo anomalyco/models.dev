@@ -1,5 +1,8 @@
 # CDKAPI public pricing group: GLM-智谱, group ratio 2.8.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# Chat Completions compatibility follows providers/zhipuai/models/glm-5.4.toml (lab mapping).
 # Effort: reasoning_effort = low|high|max
 # CDKAPI billing expression: tier("standard", p * 1.4 + cr * 0.26 + cc * 0 + c * 4.4)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
@@ -10,6 +13,9 @@ base_model = "zhipuai/glm-5.4"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.56
