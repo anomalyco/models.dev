@@ -242,6 +242,7 @@ export type ModelFamily =
   | "heygen-voice-turbo-free"
   | "hunyuan"
   | "hy"
+  | "hy-decision"
   | "hy-flash"
   | "hy-flash-free"
   | "hy-free"
