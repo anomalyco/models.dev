@@ -1,4 +1,4 @@
-# Prices and limits: https://freetheai.org/models/glm-5-4 (accessed 2026-12-20)
+# Prices and limits: https://freetheai.org/models/glm-5-4 (accessed 2026-12-29)
 # Price: the highest any provider of this model charges; requests go to the cheapest by default.
 # Output: the smallest limit among its providers, so every one of them can serve the request.
 # Effort: reasoning_effort = low|high|max
@@ -25,7 +25,7 @@ output = 128_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.26
+price = 0.85
 
 [cost.text.output]
-price = 3.9
+price = 2.55
