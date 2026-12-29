@@ -1,0 +1,21 @@
+# Public CDKAPI pricing group: Claude 标准, group ratio 0.63.
+# Source: https://cdkapi.com/api/pricing and https://cdkapi.com/pricing, retrieved 2026-12-29.
+# The public response reported quota_display_type=CNY and usd_exchange_rate=1.
+# Prices below use CDKAPI's published platform conversion of CNY 1 to USD 1 quota.
+# CDKAPI billing expression: tier("standard", p * 3 + cr * 0.3 + cc * 3.75 + c * 15).
+
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+
+[cost.text.input]
+price = 1.89
+cache = { read = 0.189, write = { "5m" = 2.3625, "1h" = 3.78 } }
+
+[cost.text.output]
+price = 9.45
