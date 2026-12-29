@@ -1,0 +1,27 @@
+schema = 2
+name = "Obliteratus GLM 5.4 Obliterated"
+description = "Obliteratus GLM 5.4 Obliterated (OBLITERATUS/GLM-5.4-OBLITERATED, FP8) is an abliterated variant of Z.ai's GLM 5.4 with a 262,144-token context window and up to 131,072 output tokens. It supports text and inline image vision (up to 2 images), always-on reasoning with low, high, or max effort, tool calling, parallel tool calls, JSON object output, and prompt caching. Separate checkpoint from z-ai/glm-5.4-abliterated."
+family = "glm"
+open_weights = true
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 262_144
+input = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 2.2

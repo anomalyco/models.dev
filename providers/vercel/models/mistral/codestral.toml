@@ -2,8 +2,10 @@
 # stays as it was when the Mistral file moved to schema 2 with Mistral-API-specific values.
 # Cached-input pricing: https://docs.mistral.ai/inference/pricing (2026-09-29)
 # Mid-conversation (@ai-sdk/gateway, live 2026-10-19, default route): a mid-conversation system message is hoisted (the next request misses the cache). No per-turn effort or tool-change mechanism reaches this model on this API.
+# Deprecated: Vercel catalog lists deprecated_at 1798761599000 (2026-12-31T23:59:59Z) on https://ai-gateway.vercel.sh/v1/models and status 1 on https://ai-gateway.vercel.sh/v1/models/mistral/codestral/endpoints; Mistral deprecated Codestral 25.08 on 2026-11-30 and retires it 2026-12-31 (https://docs.mistral.ai/models/codestral-25-08, accessed 2026-12-29).
 schema = 2
 base_model = "mistral/codestral-latest"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

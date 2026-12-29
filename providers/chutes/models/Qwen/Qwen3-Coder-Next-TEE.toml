@@ -1,0 +1,23 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id Qwen/Qwen3-Coder-Next-TEE
+#   (chute https://api.chutes.ai/chutes/6320ab82-9e94-5d63-8e38-d136f61dc157, source
+#   https://api.chutes.ai/chutes/code/6320ab82-9e94-5d63-8e38-d136f61dc157, execution_backend hosted, TEE, vLLM,
+#   NVFP4, root RedHatAI/Qwen3-Coder-Next-NVFP4 @ 8ee26a72bc12750dfea53d2c92dd9cf8c6f1856a):
+#   USD per 1M tokens input 0.11 / cached input 0.0495 / output 0.8, context_length 262144, max_output_length 65536
+#   (both limits match the lab file and are inherited), input_modalities text, features json_mode, structured_outputs,
+#   tools (non-reasoning).
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+name = "Qwen3 Coder Next TEE"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.11
+cache = { read = 0.0495 }
+
+[cost.text.output]
+price = 0.8

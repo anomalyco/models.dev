@@ -20,6 +20,9 @@ cache = { implicit = true }
 structured_output = true
 temperature = false
 
+[limit]
+output = 64_000
+
 [cost.text.input]
 price = 1.055
 cache = { read = 0.1055 }

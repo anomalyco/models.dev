@@ -1,23 +1,11 @@
+# Source: https://api.llmgateway.io/v1/models (ergo-1.0-abliterated, sole upstream morph, accessed 2026-12-28)
 schema = 2
+base_model = "amazon/ergo-1.0"
 name = "Amazon Ergo Abliterated"
-description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-family = "ergo"
-open_weights = false
-release_date = "2026-12-05"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true }
 structured_output = true
-temperature = true
-
-[limit]
-context = 1_048_576
-output = 1_048_576
 
 [cost.text.input]
 price = 2
