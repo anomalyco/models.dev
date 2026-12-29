@@ -19,8 +19,31 @@ const MIN_AUTO_MODELS = 100;
 // evidence for reasoning, replay and limits.
 const COST_START = /^# (Source|Routes|Cost)\b/;
 const EVIDENCE = /^# (Toggle|Budget|Effort|Reasoning|Limit|Anthropic|LowRouter exposes)\b/;
-// Says where a tier was copied from; synced tiers come from the route instead.
-const COPIED_TIER = /^# Long-context tier /;
+// Source lines for authored cost fields, each running on over lowercase continuation
+// lines. A repricing keeps one while its field is kept from the file (the route quotes
+// no value for it) and drops it once the route quotes that field, so no header cites
+// a source that no longer applies. Tier lines are found anywhere in the header; other
+// citations only inside the cost paragraph, as the rest of the header is kept as is.
+const CITATION = /^# (Long-context tier |Cache\b)/;
+const TIER_CITATION = /^# Long-context tier /;
+const CONTINUATION = /^# [a-z]/;
+
+/** Whether a citation line is the source for a kept field (a label from quoteOver). */
+function cites(line: string, kept: string[]) {
+  if (TIER_CITATION.test(line)) return kept.includes("context tiers");
+  const field = /^# Cache (read|write)/i.exec(line)?.[1]?.toLowerCase();
+  return kept.some((label) => label.startsWith(field === undefined ? "cache" : `cache ${field}`));
+}
+
+/** Each line's citation head: the line itself, the citation it continues, or undefined. */
+function citationHeads(lines: string[]) {
+  let head: string | undefined;
+  return lines.map((line) => {
+    if (CITATION.test(line)) head = line;
+    else if (!CONTINUATION.test(line)) head = undefined;
+    return head;
+  });
+}
 
 const ContextTier = z.object({
   threshold_tokens: z.number().int().positive(),
@@ -331,12 +354,20 @@ export function costHeader(
   today: string,
   kept: string[] = [],
 ) {
-  const lines = (header ?? "").split("\n").filter((line) => line.startsWith("#") && !COPIED_TIER.test(line));
-  const start = lines.findIndex((line) => COST_START.test(line));
-  const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && EVIDENCE.test(line));
+  const all = (header ?? "").split("\n").filter((line) => line.startsWith("#"));
+  const heads = citationHeads(all);
+  const start = all.findIndex((line) => COST_START.test(line));
+  const end = start === -1 ? -1 : all.findIndex((line, index) => index > start && EVIDENCE.test(line));
+  const paragraph = start === -1 ? [] : all.slice(start, end === -1 ? undefined : end).map((_, index) => index + start);
+  // Kept-field citations from the cost paragraph move below the new cost lines.
+  const citations = paragraph.filter((index) => heads[index] !== undefined && cites(heads[index]!, kept))
+    .map((index) => all[index]!);
+  const outside = (index: number) =>
+    !paragraph.includes(index) && !(heads[index] !== undefined && TIER_CITATION.test(heads[index]!) && !cites(heads[index]!, kept));
+  const lines = all.map((line, index) => (outside(index) ? line : undefined));
   // Without a cost paragraph, every line is kept ahead of the new one.
-  const before = start === -1 ? lines : lines.slice(0, start);
-  const after = start === -1 || end === -1 ? [] : lines.slice(end);
+  const before = (start === -1 ? lines : lines.slice(0, start)).filter((line) => line !== undefined);
+  const after = (start === -1 || end === -1 ? [] : lines.slice(end)).filter((line) => line !== undefined);
   const count = model.candidates.length;
   const fx = route.fx;
   const billing = fx === undefined
@@ -350,6 +381,7 @@ export function costHeader(
     "# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the",
     "# response carries the amount debited.",
     ...(kept.length === 0 ? [] : [`# Not quoted by that route, so kept as authored before this sync: ${kept.join(", ")}.`]),
+    ...citations,
     ...after,
   ].join("\n") + "\n";
 }

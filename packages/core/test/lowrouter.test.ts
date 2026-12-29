@@ -277,6 +277,23 @@ test("a repricing keeps unquoted authored fields and names them in the header", 
   );
 });
 
+test("a repricing keeps the tier source line while the tiers stay authored, and drops it once the route quotes them", () => {
+  const authored = {
+    base_model: "openai/gpt-5.4",
+    cost: { input: 2, output: 12, cache_read: 0.2, tiers: [{ tier: { type: "context", size: 272_000 }, input: 4, output: 18, cache_read: 0.4 }] },
+  } as ExistingModel;
+  const tierLine = "# Long-context tier over 272,000 tokens copied from OpenAI's published pricing.";
+  const untiered = [gpt54[0]!, pinned("openai/openai/gpt-5.4", { global: { prompt_per_1m_tokens: 2.5, completion_per_1m_tokens: 15, cache_read_per_1m_tokens: 0.25 } })];
+  const kept = buildLowRouterModel(model("auto/openai/gpt-5.4", untiered), authored, HEADER, TODAY);
+  expect(kept.model.cost?.tiers).toEqual(authored.cost!.tiers);
+  expect(kept.header).toContain(`# Not quoted by that route, so kept as authored before this sync: context tiers.\n# Effort:`);
+  expect(kept.header).toContain(`accepted low, medium, high.\n${tierLine}\n`);
+
+  const replaced = buildLowRouterModel(model("auto/openai/gpt-5.4", gpt54), authored, HEADER, TODAY);
+  expect(replaced.model.cost?.tiers?.[0]).toMatchObject({ input: 5, output: 22.5, cache_read: 0.5 });
+  expect(replaced.header).not.toContain("Long-context tier");
+});
+
 test("never creates a file, and patches the authored overlay rather than the merged model", () => {
   const source = model("auto/openai/gpt-oss-120b", gptOss);
   const none = { existing: () => undefined, authored: () => undefined, header: () => undefined };
@@ -385,12 +402,11 @@ price = 22.5
 };
 const SHIPPED = Object.keys(FILES);
 
-async function inRoot(run: (modelsDir: string) => Promise<void>) {
+async function inRoot(run: (modelsDir: string) => Promise<void>, files: Record<string, string> = FILES) {
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-lowrouter-"));
   const modelsDir = path.join(root, "providers", "lowrouter", "models");
   try {
-    for (const id of SHIPPED) {
-      const text = shipped(id);
+    for (const [id, text] of Object.entries(files)) {
       await mkdir(path.dirname(path.join(modelsDir, `${id}.toml`)), { recursive: true });
       await writeFile(path.join(modelsDir, `${id}.toml`), text);
       const base = (Bun.TOML.parse(text) as ExistingModel).base_model!;
@@ -457,4 +473,94 @@ test("a repricing and a deprecation rewrite the cost lines, the status and nothi
       .toBe("[cost.text.input]\nprice = 0.2181\ncache = { read = 0.0436 }\n\n[cost.text.output]\nprice = 0.8726\n");
     expect(await readFile(path.join(modelsDir, "auto/openai/gpt-5.4.toml"), "utf8")).toBe(shipped("auto/openai/gpt-5.4"));
   });
+});
+
+// providers/lowrouter/models/auto/openai/gpt-6.1-terra.toml as shipped: its header cites the
+// source of the cache-write prices the listing does not quote.
+const TERRA = `# Source: https://api.lowrouter.ai/v1/models?currency=usd (read 2026-10-26): this ID has 1 route on openai
+# (openai/openai/gpt-6.1-terra/global, routing_reason only_route).
+# That route bills in USD, so this is its USD quote as the API returns it, with no currency conversion:
+# USD 1 in / 5 out / 0.05 cache read per MTok; over 272,000 tokens 2 in / 7.5 out / 0.1 cache read.
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Cache write is not quoted by the catalog; OpenAI's published 1.25 (2.5 over 272K) is used, as on gpt-6.1-sol and gpt-5.6-terra here.
+# Effort: reasoning_effort is forwarded unchanged to OpenAI (https://lowrouter.ai/docs/guides/request-parameters).
+# LowRouter itself accepts none|minimal|low|medium|high|xhigh and refuses max with 400; OpenAI's GPT-6.1 Terra takes
+# none..max and no minimal, so the overlap is none|low|medium|high|xhigh (same as gpt-5.6-terra here).
+# Input modalities: the catalog lists text and image only for this ID (no document, unlike gpt-6.1-sol).
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5
+`;
+
+// The fixed-point listing plus the terra ID, quoted as given.
+function terraListing(pricing: Record<string, unknown>) {
+  return {
+    object: "list",
+    data: [
+      ...listing().data,
+      auto("auto/openai/gpt-6.1-terra", ["openai/openai/gpt-6.1-terra/global"]),
+      pinned("openai/openai/gpt-6.1-terra", { global: pricing }),
+    ],
+  };
+}
+
+const TERRA_TIER = { threshold_tokens: 272_000, prompt_per_1m_tokens: 2.2, completion_per_1m_tokens: 8.25, cache_read_per_1m_tokens: 0.11 };
+const TERRA_CITATION = "# Cache write is not quoted by the catalog; OpenAI's published 1.25 (2.5 over 272K) is used, as on gpt-6.1-sol and gpt-5.6-terra here.";
+
+test("a repricing keeps the source line of a cache write kept from the file, and a second sync is a no-op", async () => {
+  await inRoot(async (modelsDir) => {
+    const provider = lowrouterAt(modelsDir, () =>
+      terraListing({ prompt_per_1m_tokens: 1.1, completion_per_1m_tokens: 5.5, cache_read_per_1m_tokens: 0.055, context_tiers: [TERRA_TIER] }));
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+    const after = await readFile(path.join(modelsDir, "auto/openai/gpt-6.1-terra.toml"), "utf8");
+    expect(after).toContain(
+      "# Not quoted by that route, so kept as authored before this sync: cache write, cache write over 272,000 tokens.\n"
+        + `${TERRA_CITATION}\n# Effort:`,
+    );
+    expect(after).toContain("cache = { read = 0.055, write = 1.25 }");
+    expect(await syncProvider(provider)).toMatchObject({ updated: 0, unchanged: 3 });
+    expect(await readFile(path.join(modelsDir, "auto/openai/gpt-6.1-terra.toml"), "utf8")).toBe(after);
+  }, { ...FILES, "auto/openai/gpt-6.1-terra": TERRA });
+});
+
+test("a repricing drops the cache-write source line once the route quotes the cache write", async () => {
+  await inRoot(async (modelsDir) => {
+    const provider = lowrouterAt(modelsDir, () => terraListing({
+      prompt_per_1m_tokens: 1.1,
+      completion_per_1m_tokens: 5.5,
+      cache_read_per_1m_tokens: 0.055,
+      cache_write_per_1m_tokens: 1.375,
+      context_tiers: [{ ...TERRA_TIER, cache_write_per_1m_tokens: 2.75 }],
+    }));
+    expect(await syncProvider(provider)).toMatchObject({ updated: 1 });
+    const after = await readFile(path.join(modelsDir, "auto/openai/gpt-6.1-terra.toml"), "utf8");
+    expect(after).not.toContain("Cache write is not quoted");
+    expect(after).not.toContain("Not quoted by that route");
+    expect(after).toContain("cache = { read = 0.055, write = 1.375 }");
+    expect(await syncProvider(provider)).toMatchObject({ updated: 0, unchanged: 3 });
+  }, { ...FILES, "auto/openai/gpt-6.1-terra": TERRA });
 });
