@@ -1,0 +1,21 @@
+# Source: https://inference.boundless.network/models/deepseek/deepseek-v4.1-flash-1214.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# Reasoning: https://inference.boundless.network/docs/reasoning
+# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
+# Model page: "optional reasoning". Levels are the lab's (low, high, max) plus `none`, as on providers/openrouter/models/deepseek/deepseek-v4.1-flash-1214.toml; the docs list `none` as a value.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.098
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.29

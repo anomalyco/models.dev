@@ -1,0 +1,23 @@
+# Source: https://inference.boundless.network/models/harness-hub/inkling-2-mini-pi-adapted.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# LoRA of Inkling 2 Mini tuned for the pi coding agent, published by Harness Hub. Text input only (model page).
+# The model page says it keeps the base model's always-on reasoning with adjustable depth, so the list is thinkingmachines/inkling-2-mini's on this host.
+# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+name = "Inkling 2 Mini pi-adapted"
+description = "LoRA of Inkling 2 Mini tuned for the pi coding agent, hosted by Boundless"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.034
+cache = { read = 0.0068 }
+
+[cost.text.output]
+price = 0.135

@@ -1,0 +1,18 @@
+# Source: https://inference.boundless.network/models/qwen/qwen4-35b-a3b.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# Input: the model page says "text, images and video" for the base model and text only for the uncensored variant.
+# Reasoning: https://inference.boundless.network/docs/reasoning
+# Not probed on this host: the list comes from the gateway's deployed configuration (2026-12-29).
+# The gateway maps none -> thinking off, low -> low, high -> high, xhigh -> xhigh. `minimal` (-> low), `medium` (-> high) and `max` (-> xhigh) are accepted aliases and not listed: the list holds distinct levels only.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.048
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.288

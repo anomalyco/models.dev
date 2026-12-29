@@ -1,0 +1,19 @@
+# Source: https://inference.boundless.network/models/z-ai/glm-5.3.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# Model page: "It always thinks, and reasoning effort can be set to low, high, or max."
+# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.393
+cache = { read = 0.073 }
+
+[cost.text.output]
+price = 1.236

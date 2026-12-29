@@ -1,0 +1,19 @@
+# Source: https://inference.boundless.network/models/amazon/ergo.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# Model page: "It always reasons", so there is no off value.
+# Reasoning: https://inference.boundless.network/docs/reasoning
+# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
+# Boundless documents `low`, `medium` and `high` for every reasoning model; further values are listed per model only by the authenticated GET /v1/models, so none are claimed here.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.765
+cache = { read = 0.0255 }
+
+[cost.text.output]
+price = 2.295
