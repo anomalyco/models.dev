@@ -2,7 +2,14 @@
 # - Model card and hosted specifications: https://abliteratedai.io/models/Qwen4-35b-abliterated
 # - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
 # - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
-# - Reasoning effort: aligned to the established Qwen4-35B-A3B surface ladder (none|low|high|xhigh).
+# - Reasoning effort on Chat Completions: the host gateway accepts
+#   none|low|high|xhigh for Qwen4 35B. low/high/xhigh pass through, none is
+#   normalized to the supplier's "off"/"none" spelling to disable reasoning,
+#   and minimal->low, medium->high, max->xhigh are canonicalized for the
+#   upstream. Host per-model request routing on the reasoning_effort field
+#   documented at https://abliteratedai.io/docs.
+# - Structured outputs (Chat Completions response_format json_object/json_schema):
+#   https://abliteratedai.io/docs
 # - Image input with a personal API key: https://abliteratedai.io/docs
 # Abliteration edits the served weights; this derivative is not published by us,
 # so open_weights = false. We inherit the upstream lab release date and base specs.
