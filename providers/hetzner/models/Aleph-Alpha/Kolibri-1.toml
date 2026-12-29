@@ -1,3 +1,4 @@
+# Deprecated: Aleph Alpha renamed Kolibri-1 to Bienenelfe-1; this Hetzner alias switches off after 2027-02-16 (#16917).
 # Hetzner Inference API (https://inference.hetzner.com/v1, OpenAI Chat Completions).
 # Verified against GET /v1/models with an API key (2026-11-11): id "Aleph-Alpha/Kolibri-1",
 #   max_model_len 262144. Hetzner serves the native 262,144-token context, not the 1M extrapolation.
@@ -11,6 +12,7 @@
 #   (prompt_tokens unchanged with `reasoning_content` or `reasoning`), so no reasoning_field is declared.
 schema = 2
 base_model = "aleph-alpha/kolibri-1"
+status = "deprecated"
 
 [capabilities]
 structured_output = true

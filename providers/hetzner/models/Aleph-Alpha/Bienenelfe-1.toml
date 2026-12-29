@@ -1,0 +1,20 @@
+# Hetzner Inference API (https://inference.hetzner.com/v1, OpenAI Chat Completions).
+# Sources (accessed 2026-12-29):
+#   https://docs.hetzner.com/ai/inference-api/integrations/ (hcloud inference model list):
+#     id "Aleph-Alpha/Bienenelfe-1", context 262144, 78B, NVFP4.
+#   https://docs.hetzner.com/ai/inference-api/models/models-and-licences/:
+#     Bienenelfe 1; reasoning_effort none|minimal|low|medium|high|xhigh|max (default high).
+# Bienenelfe-1 is the renamed Kolibri-1 (same model/alias). Capabilities, limits and the shared
+# prompt+output window (262144) are carried over from the Kolibri-1 entry; GET /v1/models requires
+# auth (HTTP 401 without a key), so no pricing is set here.
+schema = 2
+base_model = "aleph-alpha/bienenelfe-1"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
