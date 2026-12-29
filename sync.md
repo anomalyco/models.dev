@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync eurouter` syncs only EUrouter.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -284,6 +285,14 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept. A new ID ending in `-preview` defaults to `beta`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
+
+## EUrouter Notes
+
+- Run with `bun models:sync eurouter`. Source: the public `https://api.eurouter.ai/v1/models` endpoint; no API key is required.
+- Every file points at a lab entry and states only what differs: price, limits, modalities, tools, reasoning levels and API tables. Limits are capped at the lab's. Models that share a lab entry keep their own name.
+- `reasoning.supported_efforts` is authoritative. A thinking model without published levels is skipped and reported, never filled in from the lab.
+- EUR prices convert to USD at the fixed ECB rate in `EUR_TO_USD`.
+- Models without a lab entry or without a supported API are reported and keep their files. An empty, duplicate or cut-off catalog fails before writes.
 
 ## Keln Notes
 
