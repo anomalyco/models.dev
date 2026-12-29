@@ -1,0 +1,28 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/models
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Arlen"
+description = "Kimi K3.1 Pro variant for long coding and security tasks with image input"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 943_718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.5625
+cache = { read = 0.35625 }
+
+[cost.text.output]
+price = 11.875

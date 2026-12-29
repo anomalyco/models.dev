@@ -1,0 +1,25 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen 4 35B A3B"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.038
+cache = { read = 0.038 }
+
+[cost.text.output]
+price = 0.285
