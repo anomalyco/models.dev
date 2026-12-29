@@ -1,0 +1,27 @@
+# https://useunbound.ai/models/hy4 and https://useunbound.ai/opencode/models.json
+# https://huggingface.co/tencent/Hy4
+# Toggle: reasoning_effort = none | high (https://useunbound.ai/docs/api/create-chat-completion)
+schema = 2
+v2_only = true
+base_model = "tencent/hy4"
+name = "Tencent HY4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.990375
+cache = { read = 0.049875 }
+
+[cost.text.output]
+price = 2.9699375
