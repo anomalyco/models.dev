@@ -1,0 +1,14 @@
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.425
+
+[cost.text.output]
+price = 4.275
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

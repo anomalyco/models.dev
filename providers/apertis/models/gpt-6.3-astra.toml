@@ -1,0 +1,14 @@
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 8
+
+[cost.text.output]
+price = 40
+
+[limit]
+context = 1000000
