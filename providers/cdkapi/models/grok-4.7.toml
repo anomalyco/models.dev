@@ -1,6 +1,7 @@
 # CDKAPI public pricing group: Grok, group ratio 0.14.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
-# Effort: reasoning_effort = low|high|max
+# Reasoning follows providers/xai/models/grok-4.7.toml on Chat Completions.
+# Effort: reasoning_effort = low|medium|high|xhigh
 # CDKAPI billing expression: len <= 200000 ? tier("0_200k", p * 2 + cr * 0.5 + c * 6) : tier("200k_plus", p * 4 + cr * 1 + c * 12)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
 
@@ -8,7 +9,7 @@ schema = 2
 base_model = "xai/grok-4.7"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]

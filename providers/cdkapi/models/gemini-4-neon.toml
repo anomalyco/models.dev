@@ -1,6 +1,7 @@
 # CDKAPI public pricing group: Gemini, group ratio 1.4.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
-# Effort: reasoning_effort = low|medium|high
+# Reasoning follows providers/google/models/gemini-4-neon.toml on Chat Completions.
+# Effort: reasoning_effort = low|medium|high|xhigh
 # CDKAPI billing expression: tier("standard", p * 3 + cr * 0.15 + c * 15)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
 
@@ -8,7 +9,7 @@ schema = 2
 base_model = "google/gemini-4-neon"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]

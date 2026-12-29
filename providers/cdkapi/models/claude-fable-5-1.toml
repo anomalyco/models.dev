@@ -1,7 +1,6 @@
 # CDKAPI public pricing group: Claude 标准, group ratio 0.63.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
-# Toggle: thinking.type = enabled|disabled
-# Budget: thinking.budget_tokens with N >= 1024
+# Reasoning follows providers/anthropic/models/claude-fable-5-1.toml on Chat Completions.
 # CDKAPI billing expression: tier("standard", p * 10 + cr * 0.25 + cc * 12.5 + c * 50)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
 
@@ -9,7 +8,7 @@ schema = 2
 base_model = "anthropic/claude-fable-5-1"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+reasoning = { supported = true }
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]

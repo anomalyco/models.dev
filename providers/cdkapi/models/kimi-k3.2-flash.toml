@@ -1,6 +1,7 @@
 # CDKAPI public pricing group: Kimi, group ratio 2.8.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
-# Toggle: thinking.type = enabled|disabled
+# Reasoning follows providers/moonshotai/models/kimi-k3.2-flash.toml on Chat Completions.
+# Effort: reasoning_effort = low|medium|high|xhigh|max
 # CDKAPI billing expression: tier("base", p * 0.3 + c * 1.2 + cr * 0.006 + cc * 0.3)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
 
@@ -8,7 +9,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.2-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
 
 [cost.text.input]

@@ -1,20 +1,23 @@
-# Public CDKAPI pricing group: Claude 标准, group ratio 0.63.
-# Source: https://cdkapi.com/api/pricing and https://cdkapi.com/pricing, retrieved 2026-12-29.
+# CDKAPI public pricing group: Claude 标准, group ratio 0.63.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Reasoning follows providers/anthropic/models/claude-sonnet-4-6.toml on Chat Completions.
+# Toggle: thinking.type = enabled|disabled
+# Budget: thinking.budget_tokens (minimum 1024)
+# Cache TTLs follow Anthropic. The 1h write estimate uses 2x input because CDKAPI lists only cc.
+# https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
-# CDKAPI billing expression: tier("standard", p * 3 + cr * 0.3 + cc * 3.75 + c * 15).
+# CDKAPI billing expression: tier("standard", p * 3 + cr * 0.3 + cc * 3.75 + c * 15)
 
 schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
-[api.chat-completions]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible" }
-
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]
-price = 1.89
-cache = { read = 0.189, write = { "5m" = 2.3625, "1h" = 3.78 } }
+price = 0.27
+cache = { read = 0.027, write = { "5m" = 0.3375, "1h" = 0.54 } }
 
 [cost.text.output]
-price = 9.45
+price = 1.35

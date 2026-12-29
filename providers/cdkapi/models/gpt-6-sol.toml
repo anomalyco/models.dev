@@ -1,6 +1,8 @@
 # CDKAPI public pricing group: GPT 专业, group ratio 0.2.
 # Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
-# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# Reasoning follows providers/openai/models/gpt-6-sol.toml on Chat Completions.
+# Effort: reasoning_effort = none|low|medium|high|xhigh
+# https://doc.cdkapi.com/zh/ai-api/openai does not document freeform tools for this relay.
 # CDKAPI billing expression: len <= 272000 ? tier("0_272k", p * 2 + cr * 0.2 + cc * 2.5 + c * 10) : tier("272k_plus", p * 4 + cr * 0.4 + cc * 5 + cc12h * 10 + c * 15)
 # CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
 
@@ -8,7 +10,7 @@ schema = 2
 base_model = "openai/gpt-6-sol"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]
