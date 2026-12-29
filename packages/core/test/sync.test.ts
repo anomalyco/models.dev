@@ -5004,6 +5004,28 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
 });
 
+test("W&B resolves thinkingmachines models to their lab base_model", () => {
+  const model: WandbModel = {
+    id: "thinkingmachines/Inkling-2-Small",
+    name: "Thinking Machines: Inkling 2 Small",
+    description: "Inkling 2 Small is a multimodal MoE model from Thinking Machines for agentic coding, vision, and knowledge work.",
+    attachment: true,
+    reasoning: true,
+    reasoning_options: [],
+    tool_call: true,
+    structured_output: true,
+    release_date: "2026-11-05",
+    last_updated: "2026-11-05",
+    open_weights: true,
+    limit: { context: 1_048_576, output: 1_048_576 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  };
+  const synced = buildWandbModel(model, undefined);
+  expect(synced).toMatchObject({ base_model: "thinkingmachines/inkling-2-small" });
+  expect(synced).not.toHaveProperty("family");
+  expect(synced).not.toHaveProperty("name");
+});
+
 test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
   const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
   expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
