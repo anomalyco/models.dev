@@ -2,11 +2,18 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { SyncProvider } from "../index.js";
-import { LabModelV2 } from "../../schema-v2.js";
+import { LabModelV2, ReasoningEffortV2 } from "../../schema-v2.js";
 
 const url = "https://useunbound.ai/opencode/models.json";
 const id = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,159}$/);
 const price = z.string().regex(/^\d{1,7}(?:\.\d{1,9})?$/).transform(Number);
+const level = ReasoningEffortV2.exclude(["default"]);
+const effort = z.object({
+  levels: z.array(level).min(1),
+  default: level.optional(),
+}).refine(({ levels, default: value }) =>
+  new Set(levels).size === levels.length && (value === undefined || levels.includes(value)),
+);
 const chat = z.object({
   id,
   name: z.string().trim().min(1).max(180).regex(/^[^\x00-\x1f]+$/),
@@ -16,8 +23,9 @@ const chat = z.object({
   tools: z.boolean(),
   streaming: z.boolean(),
   reasoning: z.boolean().nullable(),
+  effort: effort.optional(),
   pricing: z.object({ input: price, output: price, cached_input: price.nullable() }),
-}).refine((m) => m.max_output_tokens <= m.context_length);
+}).refine((m) => m.max_output_tokens <= m.context_length && !(m.reasoning === false && m.effort));
 
 type Chat = z.infer<typeof chat>;
 type Entry = Chat | { retired: string };
@@ -56,15 +64,6 @@ function findLab(root: string, model: Chat) {
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-// https://useunbound.ai/openapi.json supports reasoning_effort through high.
-// Further restrict it to the efforts of the underlying family.
-function efforts(id: string) {
-  if (id === "deepseek-v4-1-flash-1017-abliterated") return ["high"];
-  if (/^(gemini-3-[56]-|deepseek-v4-1-flash-1214-uncensored|muse-wonder)/.test(id)) return ["minimal", "low", "medium", "high"];
-  if (/^(deepseek-v4-|kimi-k3-|kimi-k3$|(?:z-ai-)?glm-5-3|aion-labs-aion-3-5|abliteration-)/.test(id)) return ["low", "high"];
-  if (/^(openai-gpt-6|gemini-3-1-|gemini-4-carbon|qwen-3-8-(?:max|27b$)|qwen-4-35b-|muse-spark-open|xiaomi-mimo-v2-6-flash-rl)/.test(id)) return ["low", "medium", "high"];
-}
-
 export const unbound = {
   id: "unbound",
   name: "Unbound AI",
@@ -89,9 +88,7 @@ export const unbound = {
     if (typeof base !== "string") return;
     const lab = readLab(root, base);
     if ((lab.type ?? "chat") !== "chat") return;
-    const reasons = m.reasoning ?? lab.capabilities.reasoning.supported;
-    const effort = efforts(m.id);
-    if (!current && reasons && !effort) return;
+    const reasons = m.reasoning ?? (m.effort !== undefined || lab.capabilities.reasoning.supported);
     const cache = m.pricing.cached_input;
     const inputs = m.input_modalities.includes("image") ? ["text", "image/jpeg", "image/png", "image/webp"] : ["text"];
     const limit = {
@@ -108,9 +105,15 @@ export const unbound = {
     const rest = { ...capabilities };
     for (const key of ["tools", "top_k", "stream_usage", "cache", "reasoning"]) delete rest[key];
     const prior = z.object({ supported: z.literal(true) }).passthrough().safeParse(capabilities?.reasoning);
-    const reasoning = reasons
-      ? prior.success ? prior.data : { supported: true, ...(effort && { effort }) }
-      : { supported: false };
+    // Use the controls published for this exact ID. Missing effort data cannot establish new controls.
+    if (reasons && !m.effort && !prior.success) return;
+    const reasoning = m.effort
+      ? {
+          supported: true,
+          effort: m.effort.levels,
+          ...(m.effort.default && { default: { type: "effort", value: m.effort.default } }),
+        }
+      : reasons ? prior.data : { supported: false };
     const v2 = {
       ...keep,
       schema: 2,
