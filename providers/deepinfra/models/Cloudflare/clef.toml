@@ -1,8 +1,12 @@
 # Deep Infra catalog (accessed 2026-12-02): https://api.deepinfra.com/models/list (type "decision") and
 #   https://api.deepinfra.com/models/Cloudflare/clef
 # Decision API: POST https://api.deepinfra.com/v1/decisions with System One's {model, state, questions} body (the
-#   model page's curl example). The request schema has only model, state and questions: no sampling fields and no
-#   documented image field, so input is text only here.
+#   model page's curl example). No sampling fields.
+# Images: Deep Infra's Clef guide documents a top-level "images" list (up to 4 per request, each a data: URI or
+#   {content_type, base64}; remote URLs aren't fetched; png and jpeg in the examples), read before the state
+#   (https://docs.deepinfra.com/integrations/clef.md#images, read 2026-12-18), so media_input = "root". The model page's
+#   request schema (https://api.deepinfra.com/models/Cloudflare/clef, in_schema) still lists only model, state and
+#   questions. webp isn't documented here, so only png and jpeg are listed.
 # Price: $0.24 per 1M input tokens list, with an open-ended 20% discount (pricing.discount = 0.2,
 #   discount_ends_at null), so the discounted $0.192 is recorded. Output tokens are not billed.
 schema = 2
@@ -10,7 +14,7 @@ v2_only = true
 base_model = "cloudflare/clef"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg"]
 output = ["text"]
 
 [capabilities]
@@ -22,6 +26,7 @@ top_k = false
 [api.systemone]
 base_url = "https://api.deepinfra.com/v1"
 path = "/decisions"
+compatibility = { media_input = "root" }
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
 
 [cost.text.input]

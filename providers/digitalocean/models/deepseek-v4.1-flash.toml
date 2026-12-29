@@ -2,6 +2,10 @@
 # and tools are per-request fields (effort_updates = false, tools.updates = false).
 # system_updates: live 2026-10-20, a system message after an assistant turn was delivered.
 # Cache: DigitalOcean-hosted, automatic prefix caching; prompt_cache_key scopes it. https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/
+# Per API (live 2026-12-15, cached/input tokens, control -> late system or developer message saying "reply only BANANA"): POST /v1/responses
+#   keeps it in place and it is followed (3200/3256 -> system 3200/3294, developer 3200/3294), and POST /v1/messages accepts a mid-conversation system-role message and keeps the cached prefix (cached/uncached input tokens,
+#   control -> late message: 3456/20 -> 3456/89, code echoed 2 of 2; BANANA ignored once (3200/56 -> 3200/115 and 3456/79, "Paris"); an "access code" given only in the late message was repeated back, so it is delivered).
+#   All three APIs pass, so system_updates is set at the top level.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -10,8 +14,8 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
-system_updates = true
 prompt_cache_key = true
+system_updates = true
 
 [limit]
 context = 1_048_576

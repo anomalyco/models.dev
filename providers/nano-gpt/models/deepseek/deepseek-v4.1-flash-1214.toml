@@ -25,11 +25,11 @@ input = 1_048_576
 output = 393_216
 
 [cost.text.input]
-price = 0.15
+price = 0.1425
 cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.6
+price = 0.57
 
 [[cost.multipliers]]
 when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }

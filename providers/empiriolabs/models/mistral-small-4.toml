@@ -8,6 +8,9 @@ base_model = "mistral/mistral-small-2603"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+top_p = false
+top_k = false
+batch = true
 
 [limit]
 context = 262_144
@@ -15,7 +18,10 @@ output = 65_536
 
 [cost.text.input]
 price = 0.188
-cache = { read = 0.188 }
 
 [cost.text.output]
 price = 0.75
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.65 }

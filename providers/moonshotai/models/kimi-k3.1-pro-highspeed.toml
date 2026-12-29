@@ -20,6 +20,7 @@
 #   overrides choice. strict: Chat Completions defaults function tools to strict = true, Responses function tools take strict,
 #   Messages has no strict field but needs MFJS input schemas and is served by the Chat Completions backend
 #   (https://platform.kimi.ai/docs/api/chat, https://platform.kimi.ai/docs/api/messages).
+# Web search: Responses API server-side web_search tool bills $0.005/call ($5 per 1,000 searches): https://platform.kimi.ai/docs/pricing/websearch and https://platform.kimi.ai/docs/api/responses (accessed 2026-12-21).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
@@ -50,3 +51,6 @@ cache = { read = 0.2, write = { "5m" = 4, "1h" = 8 } }
 
 [cost.text.output]
 price = 20
+
+[cost.web_search]
+price = 5

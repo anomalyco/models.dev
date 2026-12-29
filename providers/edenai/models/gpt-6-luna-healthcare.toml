@@ -1,17 +1,16 @@
 # Capabilities the catalog doesn't state (capabilities.cache, capabilities.prompt_cache_key) come from gpt-6-luna, this host's previous model in the family.
 schema = 2
 base_model = "openai/gpt-6-luna-healthcare"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model_omit = ["limit.input"]
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
 prompt_cache_key = true
+
+[limit]
+context = 922_000
 
 [cost.text.input]
 price = 0.1

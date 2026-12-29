@@ -1,0 +1,22 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls follow TrustedRouter's Qwen3 siblings (providers/trustedrouter/models/qwen/qwen3-14b.toml,
+# qwen3-30b-a3b.toml, qwen3-32b.toml) and upstream SiliconFlow's toggle (https://trustedrouter.com/docs).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "alibaba/qwen3-8b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+temperature = false
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.0633
+
+[cost.text.output]
+price = 0.0633

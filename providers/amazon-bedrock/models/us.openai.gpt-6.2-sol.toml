@@ -7,6 +7,7 @@
 # Converse accepts user text/image blocks and rejects document blocks and images inside toolResult, per the model card. Documents use Runtime Responses input_file.
 # Image formats: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html
 # Converse caching is implicit only; native cachePoint is unsupported. The card documents the 1,024-token minimum and 30m cache-write prices.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 name = "GPT-6.2 Sol (US)"

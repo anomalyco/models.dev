@@ -1,0 +1,27 @@
+# Serves GLM-5.3 on OpenCode's own B300 "Fast" capacity (with standard Zen GLM-5.3 fallback).
+# Pricing: 2x non-discounted GLM-5.3 (input 2.8, cache read 0.52, output 8.8 per 1M; set 2026-12-19).
+# Endpoint (Chat Completions): https://opencode.ai/inference/openai/v1
+# Effort: reasoning_effort = low|high|max
+# Cache: implicit (cached tokens reported without cache markers).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Fast"
+release_date = "2026-12-19"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.8
+cache = { read = 0.52 }
+
+[cost.text.output]
+price = 8.8

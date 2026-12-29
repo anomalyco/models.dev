@@ -1,0 +1,36 @@
+# Name, description, context (1M), max output (128K), knowledge cutoff (Oct 2026), release date (2026-12-21): https://platform.claude.com/docs/en/models/opus-5-6/overview and https://platform.claude.com/docs/en/models/overview
+# Image and PDF input: https://platform.claude.com/docs/en/build-with-claude/vision and https://platform.claude.com/docs/en/build-with-claude/pdf-support list claude-opus-5-6; GET /v1/models reports image_input and pdf_input (2026-12-21).
+# temperature/top_p/top_k: sending sampling parameters can return a 400 error even at default values: https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#sampling-parameters-return-an-error
+# tools.choice: forced tool use (any/tool) returns a 400 on every host: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use and https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#forced-tool-use-is-not-supported
+schema = 2
+name = "Claude Opus 5.6"
+description = "Claude model for long-running agentic coding and knowledge work"
+family = "claude-opus"
+open_weights = false
+knowledge = "2026-10"
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[[links]]
+label = "Overview"
+url = "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+type = "docs"
+
+[[links]]
+label = "System card"
+url = "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
+type = "model_card"

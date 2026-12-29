@@ -1,0 +1,26 @@
+# Source: https://router.requesty.ai/v1/models/managed (accessed 2026-12-16): deepseek-v4.1-flash-1214 and
+#   deepseek-v4.1-flash-1214@eu at $0.33 input, $0.066 cached input, $1.32 output per 1M tokens, context_window 1,048,576,
+#   max_output_tokens 64,000, supports_reasoning, supports_output_json_schema, supports_system_mid_conversation.
+# Reasoning effort levels follow Requesty's deepseek-v4.1-flash-1017 files (https://docs.requesty.ai/features/reasoning).
+# system_updates = true: supports_system_mid_conversation on https://router.requesty.ai/v1/models/managed, as on the
+#   deepseek-v4.1-flash-1017 files
+# effort_updates = false, tools.updates = false: Chat Completions takes reasoning_effort per request and has no tool-change message (https://docs.requesty.ai/features/reasoning)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 (EU)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+output = 64_000
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.066 }
+
+[cost.text.output]
+price = 1.32

@@ -3,7 +3,8 @@
 #   team $16/$50/$100 per seat per month) with a monthly Credits quota (https://mimo.mi.com/docs/en-US/price/token-plan.md). Not expressible
 #   as a per-token USD price, so cost is zeroed per this provider's subscription convention.
 # - mimo-v2.6-pro-ultraspeed is served by the Pro and Max tiers only (Lite and Standard do not include it)
-#   (https://mimo.mi.com/docs/en-US/price/token-plan.md). It consumes 25 / 3000 / 6000 Credits per cache-hit /
+#   (https://mimo.mi.com/docs/en-US/price/token-plan.md), for a limited time (platform changelog V2.2.3,
+#   https://mimo.mi.com/docs/en-US/updates/feature/platform.md). It consumes 25 / 3000 / 6000 Credits per cache-hit /
 #   cache-miss input / output token; off-peak (UTC 16:00-24:00) the consumption coefficient is 0.8x (same page).
 #   Neither has a v2 field.
 # - The plan serves the platform API on its own hosts (https://mimo.mi.com/docs/en-US/tokenplan/Token%20Plan/quick-access.md):

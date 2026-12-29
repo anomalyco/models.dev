@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to scaledown (https://ai-gateway.vercel.sh/v1/models/scaledown/toolcall/endpoints, 2026-12-18); neither Vercel nor scaledown documents mid-conversation system messages, and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 name = "Toolcall"
 description = "Tool-capable chat model for instruction following and agentic application workflows"

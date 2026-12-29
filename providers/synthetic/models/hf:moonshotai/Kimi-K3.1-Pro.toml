@@ -1,4 +1,11 @@
-# https://synthetic.new/pricing/models
+# Sources (accessed 2026-12-22):
+# - Live model catalog: GET https://api.synthetic.new/openai/v1/models (hf:moonshotai/Kimi-K3.1-Pro)
+#   lists context_length 524,288, max_output_length 65,536, text and image input (no video), text output,
+#   tools, structured_outputs, reasoning_parameters.efforts low|high|max,
+#   and supported_sampling_parameters temperature, top_p and top_k.
+# - Pricing: https://synthetic.new/pricing/models — $2 input / $0.20 cached input / $10 output per MTok
+#   (matches per-token prompt $0.000002, input_cache_reads $0.0000002, completion $0.00001).
+# - Docs: https://dev.synthetic.new/docs/api/models (Always-On).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -10,6 +17,9 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
 
 [limit]
 context = 524_288

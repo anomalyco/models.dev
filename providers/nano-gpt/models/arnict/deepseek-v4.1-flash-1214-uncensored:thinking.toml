@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored (FP8) Thinking"
+description = "An independent uncensored build of DeepSeek V4.1 Flash 1214 with separate reasoning, tool calling and a 1M-token context. Accepts inline base64 PNG, JPEG and WebP images up to 8 MiB each. Unavailable in Private Mode."
+family = "deepseek"
+open_weights = false
+release_date = "2026-12-22"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.2

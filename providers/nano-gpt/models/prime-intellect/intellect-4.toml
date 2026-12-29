@@ -1,0 +1,17 @@
+schema = 2
+base_model = "prime-intellect/intellect-4"
+name = "Prime Intellect: INTELLECT-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.4

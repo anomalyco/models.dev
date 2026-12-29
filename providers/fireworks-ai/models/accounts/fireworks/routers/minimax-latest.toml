@@ -7,8 +7,9 @@
 # $0.30 / $0.06 / $1.20; Priority $0.45 / $0.09 / $1.80
 # - https://docs.fireworks.ai/serverless/pricing
 # - https://fireworks.ai/models/fireworks/minimax-m3
-# Context/output ceilings and text-only modalities match the pinned minimax-m3
-# sibling on this host (Fireworks serverless context 512k).
+# Context/output ceilings and multimodal (text, image, video) inputs match the
+# pinned minimax-m3 sibling on this host (Fireworks serverless context 512k;
+# https://docs.fireworks.ai/guides/video-audio-inputs, live 2026-12-20 on minimax-m3).
 # Effort: $.reasoning_effort = "low" | "medium" | "high" (same surface as
 # accounts/fireworks/models/minimax-m3).
 # https://docs.fireworks.ai/guides/reasoning
@@ -24,12 +25,15 @@
 #   effort_updates = false: changing reasoning_effort low → high on the last turn left 107/133/107 cached tokens in 3 trials.
 #   tools.updates = false: adding a second tool on the last turn left 123/207 cached tokens in 2 trials (tools render before the messages).
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "minimax/MiniMax-M3"
 name = "MiniMax Latest"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
 output = ["text"]
 
 [capabilities]
@@ -50,6 +54,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.3

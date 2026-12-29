@@ -13,6 +13,7 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 13824/14072 -> 0/14123; 13824/14072 -> 0/14123]
 # Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
 #   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 4096/4271 -> 0/4307], so system_updates is left out.
+# Output limit: inherits lab 384,000 (https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4-Pro reports max_output_tokens = 393216, checked 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
@@ -26,7 +27,6 @@ service_tier = ["flex", "priority"]
 
 [limit]
 context = 1_048_576
-output = 16_384
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

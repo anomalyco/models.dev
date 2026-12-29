@@ -1,0 +1,17 @@
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5 (flexai)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 1_000_000
+
+[cost.text.input]
+price = 0.291
+cache = { read = 0.0388 }
+
+[cost.text.output]
+price = 1.164

@@ -1,7 +1,8 @@
 # Sources:
 # https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model
 # https://huggingface.co/meta-models/Muse-Glimmer-30B
-# https://developer.meta.com/ai/models/muse-glimmer/
+# https://dev.meta.ai/docs/muse-glimmer
+# Checkpoints: https://dev.meta.ai/docs/muse-glimmer/get-the-model#muse-glimmer-1-0
 # Sampling (temperature 1.0, top_p 0.95, top_k 64): https://dev.meta.ai/docs/muse-glimmer/prompting
 # `image` stays generic: Muse Glimmer is self-hosted only, not on Model API (https://dev.meta.ai/docs/models), and its
 # deploy guide (https://dev.meta.ai/docs/muse-glimmer/deploy) takes a URL, data URI or local path without naming formats.
@@ -30,8 +31,16 @@ context = 131_072
 output = 131_072
 
 [[weights]]
-label = "Hugging Face"
+label = "Hugging Face (BF16)"
 url = "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF"
+
+[[weights]]
+label = "Hugging Face (ExecuTorch)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-30B-ExecuTorch-PTE"
 
 [[links]]
 label = "Announcement"
@@ -45,7 +54,7 @@ type = "model_card"
 
 [[links]]
 label = "Developer docs"
-url = "https://developer.meta.com/ai/models/muse-glimmer/"
+url = "https://dev.meta.ai/docs/muse-glimmer"
 type = "docs"
 
 [[benchmarks]]

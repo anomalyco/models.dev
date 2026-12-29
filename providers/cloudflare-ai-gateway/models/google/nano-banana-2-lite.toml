@@ -10,7 +10,6 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["image/jpeg", "image/png"]
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true }
 
 [api.workers-ai-run]

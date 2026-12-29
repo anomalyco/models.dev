@@ -1,0 +1,29 @@
+# Source: https://routellm.abacus.ai/v1/models
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM input_modalities: ["text","image"]
+# RouteLLM output_modalities: ["text"]
+# RouteLLM context_length: 1048576
+# RouteLLM max_completion_tokens: 262144
+# RouteLLM input_token_rate: 0.00000021
+# RouteLLM output_token_rate: 0.0000006
+# RouteLLM cached_input_token_rate: 0.000000025
+# RouteLLM thinking: None
+# RouteLLM tools: True
+schema = 2
+base_model = "mistral/mistral-5-flash"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.6

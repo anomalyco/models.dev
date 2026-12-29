@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-18):
+# - Pricing (CNY per 1M tokens): 2.70 input, 0.70 cache hit, 22.00 output:
+#   https://platform.stepfun.com/docs/zh/announcements/stepaudio-3-release.md, https://platform.stepfun.com/docs/zh/guides/pricing/details.md
+# CNY→USD rate: 6.713024, 2026-12-18, source: https://open.er-api.com/v6/latest/USD
+# - Caching: listed with a cache-hit price; StepFun's prefix cache starts at 256 tokens (https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache).
+# - Chat Completions only (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create).
+# max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create)
+# Mid-conversation flags left unset: StepFun's docs say nothing about late system messages, stepaudio-3-chat has no published open weights or chat template to show where one is rendered, and our StepFun key is rejected, so it couldn't be probed. No in-history effort or tool mechanism is documented either.
+schema = 2
+base_model = "stepfun/stepaudio-3-chat"
+
+[capabilities]
+cache = { implicit = { min_tokens = 256 } }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.4022
+cache = { read = 0.10427 }
+
+[cost.text.output]
+price = 3.2772

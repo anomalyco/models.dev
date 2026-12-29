@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-15):
+# - https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1 (model IDs gemini-transcribe-1 and gemini-transcribe-live-1, both
+#   "Launch stage: GA", released December 2026; GenerateContent, Interactions and Live API; us and eu multi-region only; Standard PayGo only;
+#   system instructions, structured output and context caching not supported)
+# - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Transcribe 1, synchronous and asynchronous:
+#   $1.25 audio input, $7.50 text output per 1M tokens)
+# The model page gives no token limits, so limits come from the base model. Input is audio only; the v1 converter
+# needs a text input price, so text input repeats the audio rate, as in the google provider's file and Vertex's
+# gemini-3.5-transcribe.
+# Synchronous transcription uses generateContent with an audio transcription config, as for Vertex's gemini-3.5-transcribe;
+# @opencode/ai/providers/google-vertex/transcriptions sends it to Vertex's publisher endpoint.
+# Interactions API: supported for synchronous and background=True long-form transcription (up to 8 hours, with transcription_config) per https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1 and https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions (accessed 2026-12-21); opencodeai = "none" because no @opencode/ai transcription entry point speaks Interactions.
+schema = 2
+v2_only = true
+base_model = "google/gemini-transcribe-1"
+
+[capabilities]
+structured_output = false
+cache = false
+
+[api.transcriptions]
+sdk = { opencodeai = "@opencode/ai/providers/google-vertex/transcriptions" }
+
+[api.interactions]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.25

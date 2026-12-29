@@ -1,0 +1,42 @@
+# Source: Meta's Muse Spark 1.3 in Microsoft Foundry, public preview since 2026-12-18, deployed as Global Standard (catalog ID muse-spark-1.3):
+#   https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/announcing-availability-of-muse-models-from-meta-in-microsoft-foundry/4582214
+#   (catalog link https://aka.ms/MuseSpark -> https://ai.azure.com/catalog/models/muse-spark-1.3; accessed 2026-12-19).
+# Status beta: listed as "(public preview)" in the Meta table of
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners (accessed 2026-12-19). Self-serve Global Standard
+#   deployment from the Foundry catalog; no registration or approval step is documented.
+# Same table: types chat-completion and responses; input text and images only; output text up to 128,000 tokens; 1,048,576-token context;
+#   "Tool calling: Responses API only, one call at a time"; response formats (Responses API) text, JSON object or JSON schema with strict mode.
+#   "For all three Muse models, the Chat Completions API requires streaming."
+# API: Responses only. Chat Completions is streaming-only and takes no tools here, so it isn't listed. Endpoint as this host's other
+#   Responses partner models (grok-4.7.toml): https://<resource>.services.ai.azure.com/openai/v1/responses.
+# Modalities: text and images per the Azure table (the lab file adds video, PDF and audio). Image MIME types are Meta's (https://dev.meta.ai/docs/media-understanding).
+# Effort: Azure documents no Muse-specific levels; reasoning.effort = minimal|low|medium|high|xhigh|max is copied from Meta's own API for the same
+#   model (providers/meta/models/muse-spark-1.3.toml; https://dev.meta.ai/docs/reasoning). Not tested on Azure (no Foundry resource available).
+# Tools: tool_choice "auto" only, as on Meta's API (https://dev.meta.ai/docs/tool-calling#guidelines). Azure documents no tool search.
+# Cache: left out. Azure publishes no cached-input price or caching behaviour for Muse.
+# Mid-conversation flags: left out. Azure documents no way to change tools or effort mid-conversation and doesn't document mid-conversation system messages.
+# Pricing: Global Standard, USD per 1M tokens, from the announcement's "Pricing and availability" table: input 1.25, output 4.25. The Azure
+#   Retail Prices API has no Muse inference meters yet (only Muse Glimmer fine-tuning meters, checked 2026-12-19).
+schema = 2
+base_model = "meta/muse-spark-1.3"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[api.responses]
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 4.25

@@ -1,0 +1,29 @@
+# Model ID and release (2026-08-09, "Realtime TTS-2 Flash"): https://docs.inworld.ai/release-notes/tts
+# Model overview (20 ms P90 TTFB, 200+ languages and locales, instant voice cloning, timestamp alignment;
+#   no steering instructions or deliveryMode): https://docs.inworld.ai/tts/tts-models
+# Output formats (audioConfig.audioEncoding LINEAR16/WAV, MP3, OGG_OPUS, ALAW, MULAW, FLAC, PCM) and
+#   temperature (ignored on inworld-tts-2 only; supported on other models):
+#   https://docs.inworld.ai/api-reference/ttsAPI/texttospeech/synthesize-speech
+schema = 2
+v2_only = true
+type = "speech"
+name = "Realtime TTS-2 Flash"
+family = "inworld-tts-flash"
+description = "Ultra-low-latency text-to-speech model with instant voice cloning, timestamp alignment and 200+ languages"
+open_weights = false
+release_date = "2026-08-09"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav", "audio/mpeg", "audio/ogg", "audio/alaw", "audio/basic", "audio/flac", "audio/pcm"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

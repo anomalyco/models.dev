@@ -1,18 +1,20 @@
-# Sources (accessed 2026-11-05):
-# - Model id, name, 1,048,576 context, 32,768 max output, text-only input and USD prices per
-#   1M tokens (input 0.20, cached input 0.19, output 0.60): https://api.unrestricted.sh/v1/models
-# - Prices, context, text input, reasoning in reasoning_content, tool calls, served by an
-#   outside inference partner: https://unrestricted.sh/models/glm-5.3-flash-uncensored
-#   and https://unrestricted.sh/pricing
+# Sources (accessed 2026-11-05; display name and description re-checked 2026-11-16; image
+# input and prices re-checked 2026-12-20):
+# - Model id, name, 1,048,576 context, 32,768 max output, text and image input
+#   (input_modalities) and USD prices per 1M tokens: https://api.unrestricted.sh/v1/models
+#   (prices are kept current by the sync in packages/core/src/sync/providers/unrestricted.ts)
+# - Prices, context, "Input types: Text and images", reasoning in reasoning_content, tool
+#   calls, served by an outside inference partner:
+#   https://unrestricted.sh/models/glm-5.3-flash-uncensored and https://unrestricted.sh/pricing
 # - Output limit (32,768 in the provider config): https://unrestricted.sh/guides/opencode
 # - Base URL and endpoints: https://unrestricted.sh/reference
 # - Cache: cached-input prices apply when a tool resends the start of a conversation
 #   (https://unrestricted.sh/pricing); no cache markers are documented, so caching is implicit.
 # - release_date: the day the current model went live on this API.
-# Standalone entry, not base_model: an uncensored GLM-5.3 Flash served text-only, like
-# qwen3.8-27b-uncensored here and the uncensored GLM-5.3 entries
-# providers/nano-gpt/models/z-ai/glm-5.3-flash-uncensored.toml and
-# providers/abliteration-ai/models/abliterated-model-large-v2.toml.
+# Standalone entry, not base_model: authored when this host served the model text-only, like
+# the uncensored GLM-5.3 entries providers/nano-gpt/models/z-ai/glm-5.3-flash-uncensored.toml
+# and providers/abliteration-ai/models/abliterated-model-large-v2.toml. Kept standalone so
+# the published v1 fields do not move.
 # Effort: reasoning_effort = low|high|max, GLM-5.3 Flash's native levels, as on
 # providers/zai/models/glm-5.3-flash.toml and providers/nano-gpt/models/z-ai/glm-5.3-flash-uncensored.toml.
 # none is left out: Z.AI's own API cannot turn GLM-5.3 Flash thinking off (thinking.type
@@ -23,17 +25,20 @@
 #   for a poem, so the schema is enforced rather than followed by chance.
 # - temperature: temperature 0 gave identical outputs on repeat; 1.8 gave visibly
 #   different, incoherent sampling.
+# Live-tested on Unrestricted's /v1/chat/completions (2026-12-20):
+# - image input: solid-colour 64x64 PNG, JPEG, WebP and GIF data URLs in image_url; the model
+#   named the colour of each (red, blue, green, yellow), 4/4.
 # family from models/zhipuai/glm-5.3-flash.toml; open_weights = true as on the nano-gpt
 # uncensored entry and the lab file.
 schema = 2
-name = "GLM-5.3 Flash Uncensored"
-description = "Uncensored GLM-5.3 Flash for coding and security research"
+name = "GLM-5.3 Flash Abliterated"
+description = "Abliterated GLM-5.3 Flash for coding and security research"
 family = "glm-flash"
 open_weights = true
 release_date = "2026-10-23"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
@@ -51,8 +56,8 @@ output = 32_768
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.19 }
+price = 0.25
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 0.6
+price = 0.65

@@ -7,6 +7,7 @@
 # Long context: Azure lists a separate rate (meters ending in L); xAI documents it from 200K prompt tokens (https://docs.x.ai/developers/pricing).
 # Data zone (Azure Retail Prices API, Azure Grok Models product, accessed 2026-12-13): "4.7 Inp / Cached / Outp DZ" US 2.2 / 0.55 / 6.6 per 1M (1.1x) in 9 US regions, EU 2.4 / 0.6 / 7.2 (1.2x) in 13 EU regions; long-context "DZ L" meters US 4.4 / 1.1 / 13.2, EU 4.8 / 1.2 / 14.4.
 #   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
+# Cache: implicit (Azure bills cached input via "4.7 Cached glbl" at $0.50/1M in Azure Grok Models without documenting explicit cache markers): https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&$filter=productName%20eq%20%27Azure%20Grok%20Models%27 (accessed 2026-12-28).
 schema = 2
 base_model = "xai/grok-4.7"
 
@@ -14,6 +15,7 @@ base_model = "xai/grok-4.7"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }

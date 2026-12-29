@@ -127,3 +127,20 @@ score = 1656
 metric = "Elo"
 source = "https://deepmind.google/models/gemini/flash/"
 date = "2026-05-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 36.1
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 92.8
+metric = "accuracy"
+variant = "Epoch AI; gemini-3.5-flash_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-05-22"

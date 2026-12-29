@@ -1,0 +1,36 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Lifecycle: lifecycle.state = "experimental" in https://trustedtokens.eu/api/public/models (accessed 2026-12-20); hence status = "beta".
+# Generated from the catalog API; no lab model matches this id.
+# release_date is the host catalog listing date, not the model's publication date.
+# Router: `auto` picks an available model per request; it is not a single model.
+# Image input: image/jpeg and image/png are the formats every TrustedTokens vision model accepts
+# (GLM-5.3-Flash and Nemotron-3.5-Super-VL list only these two; the others are supersets).
+# Output limit: the catalog API publishes none (`max_output_tokens: null`); live probe 2026-12-18 on
+# this host: max_completion_tokens=1_000_000 accepted (200, routed to GLM-5.3-Flash and
+# DeepSeek-V4.1-Flash-1214); 1_048_576 accepted; 1_048_577 rejected 422 ("cannot be greater than
+# max_model_len=1048576"). The served ceiling is the full context, capped at the catalog's 1,000,000.
+# Pricing: the host publishes EUR per token; omitted here rather than converted to USD.
+schema = 2
+name = "auto"
+description = "auto is not a single model but a router: each request goes to whichever available model fits the task and the current load best, drawing on vision, tools, and long context where the chosen model supports them."
+family = "auto"
+open_weights = false
+release_date = "2026-12-17"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+output = 1_000_000

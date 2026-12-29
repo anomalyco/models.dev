@@ -16,8 +16,8 @@ temperature = false
 context = 256_000
 
 [cost.text.input]
-price = 0.617
+price = 0.593
 cache = { read = 0.052 }
 
 [cost.text.output]
-price = 3.119
+price = 2.997

@@ -105,3 +105,11 @@ variant = "max effort"
 dataset = "internal"
 source = "https://api-docs.deepseek.com/updates/"
 date = "2026-07-31"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.04
+metric = "accuracy"
+variant = "Epoch AI; deepseek-v4-flash-0731_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-02"

@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-16):
+# - Model ID, request fields and limits: https://dev.meta.ai/docs/muse-video (4 to 30 s clips at 720p, ratios
+#   16:9, 9:16, 4:3, 3:4, 1:1 and 21:9, H.264 MP4 at 24 fps with an AAC audio track)
+# - Input formats: https://dev.meta.ai/docs/api-reference/videos/schemas (reference images JPEG, PNG, GIF, WebP and ICO;
+#   reference and previous videos MP4 or MOV; reference audio MP3, WAV, OGG, FLAC and M4A)
+# ICO is left out: it has no registered MIME type.
+# A different model from the earlier Muse Video preview (models/meta/muse-video.toml), which had no public API.
+schema = 2
+v2_only = true
+type = "video"
+name = "Muse Video 2"
+description = "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations"
+family = "muse-video"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/quicktime",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+  "audio/flac",
+  "audio/mp4",
+]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+label = "Guide"
+url = "https://dev.meta.ai/docs/muse-video"
+type = "docs"

@@ -1,0 +1,54 @@
+# Retirement: effective December 22, 2026; current status is deprecated.
+# Source: https://melious.ai/docs/announcements#amazon-ergo-retired-on-december-22-2026
+# Cost: Melious list price -- EUR 0.94 in / EUR 2.80 out / EUR 0.03 cache read per
+# 1M tokens, converted at 1.0733 USD/EUR (ECB euro reference rate, 2026-12-15; the
+# 2026-12-16 rate is not published yet. Prices from GET /v1/models?include_meta=true
+# on 2026-12-16: 0.94 x 1.0733 = 1.008902, 2.80 x 1.0733 = 3.00524, 0.03 x 1.0733 =
+# 0.032199). The hub page shows EUR 0.95 / 2.85 / 0.03 for the balanced route; the
+# API catalog's billed rates (pricing block above) are what is published. Cache read:
+# the API catalog bills usage.cached_tokens at cache_read_cost_per_million_eur.
+# Sources: GET https://api.melious.ai/v1/models?include_meta=true and
+# https://melious.ai/hub/models/amazon-ergo (both accessed 2026-12-16)
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Status: the hub page labeled the model "Preview" ("During the preview, capacity is
+# limited and speed and limits may change"); it was listed as beta before retirement.
+# Modalities: text only on this host and in the lab file (catalog input_modalities
+# ["text"]), so [modalities] is inherited unchanged.
+# Effort: the lab publishes low/medium/high/xhigh/max for ergo-1.0 (relayed by
+# providers/vercel/models/amazon/ergo-1.0.toml and providers/openrouter). The host
+# folds its none|minimal|low|medium|high|xhigh|max ladder to off plus low/medium/high
+# (minimal -> low, xhigh and max -> high; only glm-5.3/glm-5.3-flash receive xhigh
+# and max as sent), so medium is forwarded as its own level. Measured on this
+# deployment 2026-12-16 (max_tokens 2048 probe prompt, 3 samples per level): `none`
+# returns usage.reasoning_tokens = 0 with no reasoning_content (0/0/0), so the off
+# state is published as `none` inside the effort list -- no toggle; medium
+# 155/176/166 vs high 175/187/180 reasoning tokens -- a distinct shallower band, so
+# medium is published. xhigh and max fold into high here: not distinct depths, but
+# kept as lab-level names to match the lab's level set, same rule as the
+# deepseek-v4.1-flash siblings. No reasoning budget is forwarded, so no budget.
+# https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
+# https://melious.ai/hub/models/amazon-ergo (accessed 2026-12-16)
+# Reasoning text is returned in choices[].message.reasoning_content.
+# Cache: implicit prefix caching (providers/melious/provider.toml); no TTLs or
+# minimums are documented, so `cache = { implicit = true }`.
+# limit: the catalog reports context_length 1_048_576 and max_output_tokens null; the
+# hub says "up to 128K output tokens", matching the lab's 131_072, so [limit] is
+# inherited unchanged.
+schema = 2
+base_model = "amazon/ergo-1.0"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.008902
+cache = { read = 0.032199 }
+
+[cost.text.output]
+price = 3.00524

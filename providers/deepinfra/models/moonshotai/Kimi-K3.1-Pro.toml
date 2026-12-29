@@ -1,8 +1,8 @@
 # DeepInfra OpenAI chat (POST https://api.deepinfra.com/v1/openai/chat/completions)
 # model = "moonshotai/Kimi-K3.1-Pro".
-# Prices, cached-read rate, service tiers and max_output_tokens (accessed 2026-11-07):
-#   https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro ($2 in, cached read 0.1x, $10 out,
-#   priority 1.5x, flex 0.8x; no explicit cache write price, so caching is implicit only)
+# Prices, cached-read rate, service tiers and max_output_tokens (accessed 2026-12-22):
+#   https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro ($2 in / $10 out list with open-ended 5% discount = $1.90/$9.50,
+#   cached read 0.1x, priority 1.5x, flex 1x; no explicit cache write price, so caching is implicit only)
 # Context 1,048,576: https://api.deepinfra.com/v1/openai/models
 # Request fields (prompt_cache_key, service_tier, response_format):
 #   https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro/schema/openai-chat-completions
@@ -45,4 +45,4 @@ factor = 1.5
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = 0.8
+factor = 1

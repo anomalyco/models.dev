@@ -1,6 +1,7 @@
 # Model/profile IDs, modalities and lifecycle: AWS Bedrock API (get-foundation-model, get-inference-profile), verified 2026-12-11.
 # Limits and reasoning controls: base model openai/gpt-6.3-astra; same Converse control surface as GPT-6.2 Astra on Bedrock (sibling files).
 # Pricing: Global CRIS rows of https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html (accessed 2026-12-12).
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 name = "GPT-6.3 Astra (Global)"

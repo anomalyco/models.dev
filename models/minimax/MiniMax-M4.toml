@@ -36,3 +36,12 @@ top_k = false
 [limit]
 context = 1_000_000
 output = 262_144
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 56.6
+metric = "success rate"
+variant = "max effort"
+version = "4.1"
+source = "https://www.minimax.io/blog/m4"
+date = "2026-12-03"

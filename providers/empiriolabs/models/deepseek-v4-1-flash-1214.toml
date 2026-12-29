@@ -1,3 +1,4 @@
+# Toggle: enable_thinking = true|false
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -5,6 +6,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 reasoning = { supported = true, toggle = true }
 structured_output = false
 cache = { implicit = true }
+top_k = false
 
 [limit]
 context = 1_048_576

@@ -96,8 +96,6 @@ function translatedContext(id: string, context: number) {
 
 test("pins the served context window when search reports a larger one", () => {
   expect(translatedContext("@cf/zai-org/glm-5.3", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/zai-org/glm-5.3-flash", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/deepseek-ai/deepseek-v4-flash-0731", 1_310_720)).toBe(1_048_576);
 });
 
 test("never raises a context window or pins other models", () => {
@@ -184,7 +182,7 @@ test("keeps the file's own API address, which search does not report", () => {
   expect(buildWorkersAiModel(source!, undefined).provider).toBeUndefined();
 });
 
-test("marks a model deprecated once search schedules its retirement", () => {
+test("applies Workers AI deprecations on the scheduled UTC date", () => {
   // The flat shape search returns with format=openrouter.
   const row = {
     id: "@cf/test/retiring",
@@ -193,13 +191,43 @@ test("marks a model deprecated once search schedules its retirement", () => {
     context_length: 65_536,
     pricing: { prompt: "0.000001", completion: "0.000002" },
   };
-  const [retiring] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date: "2026-11-20" }] });
-  expect(buildWorkersAiModel(retiring!, undefined).status).toBe("deprecated");
-  expect(buildWorkersAiModel(retiring!, { status: "beta" }).status).toBe("deprecated");
+  const [scheduled] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date: "2026-12-28" }] });
+  const before = "2026-12-27";
+  expect(buildWorkersAiModel(scheduled!, undefined, before).status).toBeUndefined();
+  expect(buildWorkersAiModel(scheduled!, { status: "beta" }, before).status).toBe("beta");
+  // Repair an early flag from a previous sync, including when the date moves out.
+  expect(buildWorkersAiModel(scheduled!, { status: "deprecated" }, before).status).toBeUndefined();
+  expect(buildWorkersAiModel(scheduled!, { status: "beta" }, "2026-12-28").status).toBe("deprecated");
+  expect(buildWorkersAiModel(scheduled!, {}, "2026-12-29").status).toBe("deprecated");
+});
 
-  const [current] = cloudflareWorkersAi.parseModels({ data: [row] });
-  expect(buildWorkersAiModel(current!, { status: "beta" }).status).toBe("beta");
-  expect(buildWorkersAiModel(current!, undefined).status).toBeUndefined();
+test("keeps curated status without a valid Workers AI deprecation date", () => {
+  const row = searchRow("@cf/test/current", 65_536);
+  for (const deprecation_date of [undefined, null, "", "2026-02", "2026-02-30", "2026-1-1"]) {
+    const [model] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date }] });
+    expect(buildWorkersAiModel(model!, { status: "beta" }, "2026-12-27").status).toBe("beta");
+    expect(buildWorkersAiModel(model!, { status: "deprecated" }, "2026-12-27").status).toBe("deprecated");
+  }
+});
+
+test("only applies a February 29 deprecation in a leap year", () => {
+  const row = searchRow("@cf/test/leap-day", 65_536);
+  function status(deprecation_date: string) {
+    const [model] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date }] });
+    return buildWorkersAiModel(model!, { status: "beta" }, "2028-02-29").status;
+  }
+  expect(status("2027-02-29")).toBe("beta");
+  expect(status("2028-02-29")).toBe("deprecated");
+});
+
+test("catches up on missed retirements without recreating removed Workers AI models", () => {
+  const row = { ...searchRow("@cf/test/retired", 65_536), deprecation_date: "2020-01-01" };
+  const [model] = cloudflareWorkersAi.parseModels({ data: [row] });
+  expect(cloudflareWorkersAi.translateModel(model!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  })).toBeUndefined();
+  expect(buildWorkersAiModel(model!, {}).status).toBe("deprecated");
 });
 
 test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
@@ -210,12 +238,38 @@ test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "audio", "video"]);
 });
 
-test("adds Clairic's PDF input, which search leaves out", () => {
-  const row = searchRow("@cf/cloudflare/clairic", 65_536);
-  const [source] = cloudflareWorkersAi.parseModels({
-    result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+test("adds Clairic and Clairic Flash's PDF input, which search leaves out", () => {
+  for (const id of ["@cf/cloudflare/clairic", "@cf/cloudflare/clairic-flash"]) {
+    const row = searchRow(id, 65_536);
+    const [source] = cloudflareWorkersAi.parseModels({
+      result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+    });
+    expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+  }
+});
+
+test("prices Clairic and PhoneLLM Mini Alpha 2 from their model pages, not search's stale prices", () => {
+  const clairicRow = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [clairic] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...clairicRow, pricing: { prompt: "0.0000001000", completion: "0" } }] },
   });
-  expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+  expect(buildWorkersAiModel(clairic!, undefined).cost).toMatchObject({ input: 0.24, output: 0 });
+  const phoneRow = searchRow("@cf/daily-co/phonellm-mini-alpha-2", 262_140);
+  const [phonellm] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...phoneRow, pricing: { prompt: "0.0000000011", completion: "0.0000000011" } }] },
+  });
+  expect(buildWorkersAiModel(phonellm!, undefined).cost).toMatchObject({ input: 0.06, output: 0.24 });
+  // Other models keep search's price.
+  const [other] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clairic-flash", 65_536)] } });
+  expect(buildWorkersAiModel(other!, undefined).cost).toMatchObject({ input: 1, output: 2 });
+});
+
+test("skips legacy unpriced LoRA-only models returned by search with placeholder prices", () => {
+  const row = searchRow("@cf/mistral/mistral-7b-instruct-v0.2-lora", 15_000);
+  const [lora] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, pricing: { prompt: "0.0000000000", completion: "0.0000000001" } }] },
+  });
+  expect(cloudflareWorkersAi.translateModel(lora!, { authored: () => undefined, existing: () => undefined })).toBeUndefined();
 });
 
 test("detects Workers AI request schemas that take a Responses body", () => {

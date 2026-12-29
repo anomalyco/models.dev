@@ -3,8 +3,14 @@
 # Effort: reasoning_effort = low|medium|xhigh (accepted 2026-10-25)
 # Budget: reasoning.max_tokens (positive only; gateway rejects 0, reasoning.rs:30–31); 64 returned 2 reasoning tokens (2026-10-25); bounds not verified on this host.
 # Limits: catalog context_length 1000000; catalog max_output_length 262144 (a separate field from the native thinking_budget).
+# Deprecated (checked 2026-12-28T15:31Z): Phala's catalog deprecation_date was 2026-12-28T15:00:00Z (model page previously
+#   stated "This model will be deprecated on Dec 28, 2026, 3:00 PM UTC."). Absent from https://inference.phala.com/v1/models;
+#   https://inference.phala.com/v1/models/qwen/qwen3.8-27b/endpoints and https://phala.com/models/qwen/qwen3.8-27b both
+#   return HTTP 404. Retained as deprecated (not deleted) because Phala sync uses deleteMissing: false and no API key was
+#   available to probe POST /v1/chat/completions for shutdown.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
@@ -12,7 +18,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 1_000_000
+context = 1_048_576
 output = 262_144
 
 [api.chat-completions]

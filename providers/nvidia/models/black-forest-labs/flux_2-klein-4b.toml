@@ -1,12 +1,20 @@
 # In the build.nvidia.com catalog (https://build.nvidia.com/black-forest-labs/flux_2-klein-4b, accessed 2026-10-21).
-# Live 2026-10-21: POST https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b returned a JPEG image.
-# Linked to the lab: image model, text and image in. The old entry had attachment = false next to image input,
-# temperature = true and a 40,960-token context, none of which apply to this endpoint.
+# Input text only: the hosted preview endpoint's `image` field accepts "only a predefined set of images"
+#   (`data:image/png;example_id,{example_id}` for 0-3), not caller images
+#   (https://build.nvidia.com/qc69jvmznzxy/flux_2-klein-4b/apireference.md). Live 2026-12-21: sending a caller
+#   base64 PNG to POST https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b returned 422
+#   ("Expected: example_id, got: base64"). Matches sibling flux-3-image-klein on this host.
+# Output JPEG only: `Artifact.base64` is a base64-encoded JPEG with no `output_format` option
+#   (https://build.nvidia.com/qc69jvmznzxy/flux_2-klein-4b/apireference.md; live 2026-10-21 returned a JPEG image).
 # Knowledge 2025-06: kept from NVIDIA's earlier entry; unsourced (the lab publishes no cutoff).
 schema = 2
 base_model = "black-forest-labs/flux-2-klein-4b"
 name = "FLUX.2 Klein 4B"
 knowledge = "2025-06"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg"]
 
 [api.images]
 base_url = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b"

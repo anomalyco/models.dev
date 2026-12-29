@@ -1,0 +1,15 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from anthropic/claude-opus-5-5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20

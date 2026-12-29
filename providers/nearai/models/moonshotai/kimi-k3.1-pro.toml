@@ -1,28 +1,28 @@
-# Effort: reasoning_effort = low|high|max (default max); always thinks, no off toggle.
-# Catalog and price: https://cloud-api.near.ai/v1/models (moonshotai/kimi-k3.1-pro, owned_by moonshotai, no
-#   supported_features; accessed 2026-10-26). Prices match Moonshot's own (https://platform.kimi.ai/docs/pricing/chat).
-# Route: NEAR AI relays it to Moonshot as an external passthrough provider
-#   (https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs, "external passthrough
-#   providers: Anthropic, Gemini, OpenAI, moonshotai"). Its openai_compatible backend forwards extra request fields such
-#   as reasoning_effort unchanged and strips them only for api.openai.com and Azure
-#   (https://github.com/nearai/cloud-api/blob/main/crates/inference_providers/src/non_attested/external/openai_compatible.rs).
-# Reasoning controls are Moonshot's, as NEAR documents for third-party gateway models
-#   (https://docs.near.ai/cloud/reasoning-models.md); NEAR's Kimi section covers only the TEE-hosted K2.5/K2.6
-#   (chat_template_kwargs.thinking). Moonshot: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart
-# Reasoning comes back in reasoning_content (https://docs.near.ai/cloud/reasoning-models.md).
-# Input: text and images. The gateway refuses video parts up front for models whose catalog input_modalities don't
-#   declare video (GATED_INPUT_MODALITIES in https://github.com/nearai/cloud-api/blob/main/crates/api/src/models.rs),
-#   and this one declares only text and image. Image parts aren't gated and go through to Moonshot, which takes them.
-#   Not tested live (no NEARAI_API_KEY).
+# Catalog and price: https://cloud-api.near.ai/v1/models (moonshotai/kimi-k3.1-pro, owned_by nearai, text-only input,
+#   327,680-token context, $2 in / $10 out / $0.20 cache read per 1M; accessed 2026-12-19). Now served in NEAR AI's
+#   attested TEE rather than relayed to Moonshot; this host's earlier passthrough route was removed in #16877.
+#   https://near.ai/models/moonshotai/kimi-k3.1-pro
+# The catalog sets no max output, so the output cap is the context window (the lab's 1,048,576 exceeds it).
+# Effort: reasoning_effort = low|high|max (default max); always thinks, no off toggle. This is the self-hosted
+#   serving control on the model card (https://huggingface.co/moonshotai/Kimi-K3.1-Pro) and the control on this
+#   host's earlier route. Not live-probed (no NEARAI_API_KEY).
+# TEE reasoning output in reasoning_content: https://docs.near.ai/cloud/reasoning-models
+# Cache: https://docs.near.ai/cloud/guides/prompt-caching
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+output = 327_680
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

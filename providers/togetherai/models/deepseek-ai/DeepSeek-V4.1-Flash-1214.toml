@@ -1,0 +1,35 @@
+# DeepSeek V4.1 Flash 1214 on Together AI Serverless (FP4): $0.24 input, $0.0048 cached input, $0.96 output per 1M; context 1,048,576.
+#   Sources (accessed 2026-12-16): GET https://api.together.xyz/v1/models, https://docs.together.ai/docs/serverless-models,
+#   https://docs.together.ai/docs/changelog (2026-12-15, "now available on serverless": 1M context, function calling, structured outputs).
+# Controls, cache and flags follow this host's DeepSeek-V4.1-Flash-1017. Live 2026-12-16 on this ID (Chat Completions): reasoning_effort
+#   none returned 0 reasoning tokens, low and max reasoned (reasoning in message.reasoning_content); a mid-conversation system message was
+#   obeyed; a forced tool call was honored.
+# Chat Completions only: Together's Responses and Messages pages ("Supported models", https://docs.together.ai/docs/inference/responses-api,
+#   https://docs.together.ai/docs/inference/messages-api) list DeepSeek-V4.1-Flash-1017 but not this ID yet.
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($0.30/$0.006/$1.20 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+prompt_cache_key = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.0048 }
+
+[cost.text.output]
+price = 0.96
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }

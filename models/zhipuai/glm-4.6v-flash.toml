@@ -6,12 +6,14 @@
 # - https://docs.z.ai/api-reference/llm/chat-completion
 # - https://docs.bigmodel.cn/api-reference/模型-api/对话补全 (names the GLM-5.3-Flash, GLM-5V-Turbo, GLM-4.6V and GLM-4.5V series)
 # Context 131,072: Z.AI documents "128K" (https://docs.z.ai/guides/vlm/glm-4.6v); max_position_embeddings 131,072 in https://huggingface.co/zai-org/GLM-4.6V-Flash/blob/main/config.json (accessed 2026-12-01).
+# License (MIT): https://huggingface.co/zai-org/GLM-4.6V-Flash
 schema = 2
 name = "GLM-4.6V-Flash"
 description = "Lightweight GLM vision model for visual reasoning, documents, and multimodal agents"
 family = "glmv-flash"
 open_weights = true
 release_date = "2025-12-08"
+license = "MIT"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]

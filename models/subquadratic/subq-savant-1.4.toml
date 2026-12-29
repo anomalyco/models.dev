@@ -31,3 +31,14 @@ top_k = false
 [limit]
 context = 4_194_304
 output = 4_194_304
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 66.4
+metric = "avg@4"
+source = "https://subq.ai/introducing-subq-savant"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 92.4
+source = "https://subq.ai/introducing-subq-savant"

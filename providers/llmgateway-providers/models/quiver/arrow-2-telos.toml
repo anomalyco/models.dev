@@ -1,0 +1,14 @@
+schema = 2
+base_model = "quiverai/arrow-2-telos"
+name = "Arrow 2 Telos (QuiverAI)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 6
+cache = { read = 0.6, write = 7.5 }
+
+[cost.text.output]
+price = 30

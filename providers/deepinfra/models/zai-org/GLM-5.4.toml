@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-24):
+# - Catalog & pricing: https://api.deepinfra.com/models/list?type=text-generation,
+#   https://api.deepinfra.com/models/zai-org/GLM-5.4, https://api.deepinfra.com/v1/openai/models,
+#   https://deepinfra.com/zai-org/GLM-5.4 ($1.19 input, $3.74 output, cached read 0.18571429x = $0.221 per 1M tokens;
+#   no discount, cache write, explicit cache retention, or service tier multipliers; fp4, is_partner = false;
+#   tags: openai, cc-native, tools, json, structured-output, reasoning, disable-penalty, multimodal, input-video).
+# - Limits: inherits lab context 1,000,000 and output 131,072, matching max_tokens = 1000000 and
+#   max_output_tokens = 131072 on https://api.deepinfra.com/models/zai-org/GLM-5.4.
+# - Modalities: Deep Infra lists text, image, and video input (no PDF/document tag). Image formats jpg, png, webp
+#   from https://docs.deepinfra.com/chat/vision (Limitations); video formats are the lab's (mp4, mkv, mov).
+# - Effort: reasoning_effort = low|high|max (default max); always on, cannot be turned off (no toggle or budget).
+#   https://deepinfra.com/zai-org/GLM-5.4 (Usage Notes), https://docs.deepinfra.com/chat/reasoning,
+#   https://api.deepinfra.com/models/zai-org/GLM-5.4/schema/openai-chat-completions, https://docs.z.ai/guides/llm/glm-5.4.
+# - Reasoning field: reasoning_content; the model page instructs sending earlier reasoning_content back on
+#   multi-turn conversations (clear_thinking is false by default).
+# - Mid-conversation: system_updates, effort_updates, and tools.updates left out, following this host's
+#   zai-org/GLM-5.3 (where a late system message lost the cached prefix). Verified from docs and catalog API only.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.19
+cache = { read = 0.221 }
+
+[cost.text.output]
+price = 3.74

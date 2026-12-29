@@ -8,13 +8,17 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
+[modalities]
+input = ["image", "application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [cost.text.input]
-price = 0.1806
-cache = { read = 0.0053 }
+price = 0.0903
+cache = { read = 0.0026 }
 
 [cost.text.output]
-price = 0.3333
+price = 0.1667

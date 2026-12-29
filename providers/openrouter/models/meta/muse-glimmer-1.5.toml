@@ -1,0 +1,27 @@
+# Sources:
+# https://openrouter.ai/meta/muse-glimmer-1.5
+# https://openrouter.ai/api/v1/models/meta/muse-glimmer-1.5/endpoints
+# Effort: reasoning_effort = low|medium|high|xhigh (https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5)
+# Mid-conversation: follows providers/openrouter/models/meta/muse-glimmer-30b.toml (no system_updates, effort_updates or tools.updates).
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.2

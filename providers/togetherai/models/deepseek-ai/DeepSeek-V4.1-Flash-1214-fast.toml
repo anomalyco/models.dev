@@ -1,0 +1,31 @@
+# Serverless Fast deployment of DeepSeek V4.1 Flash 1214: $0.48 input, $0.0096 cached input, $1.92 output per 1M; context 1,048,576.
+#   Sources (accessed 2026-12-18): GET https://api.together.xyz/v1/models (id deepseek-ai/DeepSeek-V4.1-Flash-1214-fast,
+#   display_name "DeepSeek V4.1 Flash 1214 Fast", pricing input 0.48 / cached_input 0.0096 / output 1.92, context_length 1048576) and
+#   https://docs.together.ai/docs/serverless-models ("DeepSeek V4.1 Flash 1214 Fast" row: $0.48 input, $0.0096 cached input,
+#   $1.92 output, NVFP4, function calling and structured outputs Yes).
+# Controls, cache, flags and API layout follow this host's DeepSeek-V4.1-Flash-1214 (same model, Chat Completions only; Together's
+#   Responses and Messages "Supported models" lists don't include 1214) and DeepSeek-V4.1-Flash-1017-fast (same Fast tier). Not
+#   re-tested live on this ID: the account returned 402 credit_limit on 2026-12-18.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+prompt_cache_key = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.0096 }
+
+[cost.text.output]
+price = 1.92

@@ -4,8 +4,11 @@
 # Effort: reasoning_effort = low|medium|high
 # Default effort: GET https://api.sarvam.ai/v2/models publishes reasoning.default_effort = "low" (accessed 2026-11-17).
 # Context: GET https://api.sarvam.ai/v2/models publishes context_length 128000 for this host, below the lab's 131072. The output cap follows the host's window.
-# max_tokens: this model rejects max_completion_tokens above 32,768 but accepts max_tokens up to the window, so consumers must send the older field.
+# max_completion_tokens: the host accepts and honours it above 32,768 (verified on POST https://api.sarvam.ai/v2/chat/completions 2026-12-14), so no max_tokens_field.
 # Structured output: https://docs.sarvam.ai/api/token-factory/models says every chat model supports response_format (accessed 2026-11-27); json_schema (strict) and json_object verified on POST https://api.sarvam.ai/v2/chat/completions (2026-11-27).
+# APIs: /v2/chat/completions and the stateless /v2/responses: GET https://api.sarvam.ai/v2/models lists both endpoints and https://docs.sarvam.ai/api/token-factory/responses-api lists the model (accessed 2026-12-17).
+# Responses verified on POST https://api.sarvam.ai/v2/responses with @ai-sdk/openai and store: false (2026-12-17): text, a tool call and its result in the next turn, streaming, strict json_schema.
+# store = false: the Responses route holds no state; store: true, previous_response_id and item_reference return 400 (same docs page, verified 2026-12-17).
 schema = 2
 base_model = "sarvam/sarvam-105b"
 name = "Sarvam-105B"
@@ -13,6 +16,7 @@ name = "Sarvam-105B"
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "low" } }
 structured_output = true
+store = false
 cache = { implicit = true }
 
 [limit]
@@ -20,7 +24,10 @@ context = 128_000
 output = 128_000
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.10638298

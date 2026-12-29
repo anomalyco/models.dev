@@ -1,3 +1,6 @@
+# Mid-conversation (Venice /api/v1/chat/completions): system_updates = false. Venice hoists a later system message into the leading system
+# block (live probes 2026-10-20 on 12 models, re-checked 2026-12-16 on 8 open models; see provider.toml). effort_updates and tools.updates = false:
+# reasoning effort and tools are request-level, with no per-turn field or tool-change message (https://docs.venice.ai/swagger.yaml).
 schema = 2
 name = "Obliteratus Kimi K3.1 Pro"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
@@ -26,11 +29,11 @@ base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.2 }
+price = 1
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 10
+price = 5
 
 [cost.web_search]
 price = 10

@@ -1,0 +1,23 @@
+# Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+# Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# Beta: Cloudflare's catalog tags it Preview, and Kling calls it an early look ahead of the full Kling 4.5 release (https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access), so the file sets status by hand.
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v4.5-preview"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["video/mp4"]
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.197
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.049

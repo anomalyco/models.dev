@@ -8,6 +8,7 @@
 #   Wafer self-hosts the model. Its docs say none turns reasoning off and single out GLM-5.3 and
 #   GLM-5.3-Flash as models where none doesn't fully stop reasoning.
 # Reasoning text is returned in reasoning_content.
+# List prices re-read 2026-12-19 from GET https://pass.wafer.ai/v1/models (the microcents fields where set).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0423"
 
@@ -23,8 +24,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.14
-cache = { read = 0.028 }
+price = 0.12
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 0.28
+price = 0.17

@@ -1,0 +1,27 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls follow Google's Gemini 2.5 Flash toggle (providers/google/models/gemini-2.5-flash.toml) and
+# OpenRouter's request shape (providers/openrouter/models/google/gemini-2.5-flash-lite.toml; https://trustedrouter.com/docs).
+# No reasoning budget is listed: TrustedRouter does not publish supports_max_tokens and no live budget probe was run.
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "google/gemini-2.5-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = false
+temperature = false
+
+[cost.text.input]
+price = 0.3165
+cache = { read = 0.03165 }
+
+[cost.text.output]
+price = 2.6375

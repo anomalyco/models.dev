@@ -9,7 +9,7 @@
 # Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named function; function.strict).
 #   All five tool_choice forms worked live with a strict function (2026-10-28).
 # Structured output: json_schema response_format returned schema-valid JSON live (model page lists Structured Outputs).
-# Cache: Mistral prompt caching (https://docs.mistral.ai/studio/conversations/advanced/prompt-caching) and the model page's
+# Cache: Mistral prompt caching (https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) and the model page's
 #   cached-input price. Two identical 5.5k-token requests reported no cached tokens live, so no minimum is recorded.
 # Mid-conversation (live 2026-12-15, api.eu.mistral.ai, prompt_cache_key set): a system message after the first assistant turn was
 #   accepted, the 12,032-token cached prefix before it was kept (same as the no-system control) and it was obeyed ("BANANA").

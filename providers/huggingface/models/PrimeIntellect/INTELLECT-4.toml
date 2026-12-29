@@ -1,0 +1,33 @@
+# Router: https://router.huggingface.co/v1/models (accessed 2026-12-20) lists PrimeIntellect/INTELLECT-4 with one live
+#   inference provider, primeintellect (is_model_author true): context_length 1,048,576, max_completion_tokens 131,072,
+#   input ["text"], output ["text"], supports_tools true, supports_structured_output true, pricing $0.10 in / $0.40 out /
+#   $0.01 cache read per 1M tokens.
+# Mapping: https://huggingface.co/api/models/PrimeIntellect/INTELLECT-4?expand[]=inferenceProviderMapping routes it to
+#   Prime Intellect's prime-intellect/intellect-4 (status live, task conversational).
+# Effort: reasoning_effort = low|high|max, default max, always on (no none, no toggle). The router's reasoning block is
+#   {"mandatory": true, "supported_efforts": ["max","high","low"], "default_effort": "max"}, matching Prime Intellect's
+#   model card (https://huggingface.co/PrimeIntellect/INTELLECT-4: "reasoning_effort takes low, high or max (the default)").
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens
+#   (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24).
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "prime-intellect/intellect-4"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.4

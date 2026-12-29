@@ -1,4 +1,6 @@
 # Capabilities the catalog doesn't state (capabilities.cache) come from qwen3-8-27b, this host's previous model in the family.
+# Effort: reasoning_effort = none|low|medium|high|max
+# Budget: thinking_budget (integer reasoning tokens)
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 

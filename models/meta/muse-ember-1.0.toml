@@ -112,3 +112,13 @@ variant = "max effort"
 version = "5"
 source = "https://research.meta.ai/blog/muse-ember"
 date = "2026-11-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 30.61
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-09"

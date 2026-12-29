@@ -1,0 +1,21 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-18).
+# Confidential (TEE) id of ergo-1.0 (listed with confidential true, context 1,048,576, max_completion_tokens 131,072).
+# Follows the Amazon-FMR/Ergo-TEE enclave deployment at https://llm.chutes.ai/v1/models (context_length 1,048,576,
+#   max_output_length 131,072, text input), like SayGM's other TEE entries. The list gives this id no reasoning_efforts and
+#   providers/chutes' Ergo-TEE has no caller control, so reasoning is always on here (no effort list).
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 TEE"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

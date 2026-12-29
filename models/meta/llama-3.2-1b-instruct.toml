@@ -27,3 +27,11 @@ output = 32_000
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 23.93
+metric = "accuracy"
+variant = "Epoch AI; Llama-3.2-1B-Instruct"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-30"

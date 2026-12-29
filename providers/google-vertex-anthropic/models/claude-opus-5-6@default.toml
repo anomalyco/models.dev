@@ -1,0 +1,52 @@
+# Availability & model ID (claude-opus-5-6, GA, released 2026-12-21, global/us/eu endpoints, 1M context, 128K output, text/image/PDF input, adaptive thinking only): https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/opus-5-6 (canonical target of https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/opus-5-6)
+# Pricing (https://cloud.google.com/model-garden/partner-models/pricing, verified 2026-12-22): Global $4.00 input / $20.00 output, $5.00 5m cache write, $8.00 1h cache write, $0.20 cache hit across full 1M context; US and EU multi-region $4.40 / $22.00 / $5.50 / $8.80 / $0.22 (1.1x); Batch $2.00 / $10.00 / $2.50 / $4.00 / $0.10 global and $2.20 / $11.00 / $2.75 / $4.40 / $0.11 regional (0.5x).
+# Fast mode: explicitly supported on Google Cloud (Google managed) for claude-opus-5-6 (unlike Anthropic's direct API):
+#   - Model page (https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/opus-5-6): lists Fast mode under Capabilities -> Supported, and states `Set "speed": "fast" in online prediction requests to claude-opus-5-6: Pricing. Fast mode is priced at 2x the standard-speed token rates across all token types (input, output, 5-minute and 1-hour cache write, and cache hit tokens). Web search tool calls are billed at the standard rate.`
+#   - Vertex fast-mode docs (https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/fast-mode): lists `Anthropic's Claude Opus 5.6 on Google Cloud (claude-opus-5-6)` on global, us, eu.
+#   - Anthropic fast-mode docs (https://platform.claude.com/docs/en/build-with-claude/fast-mode): confirms `For Claude Opus 5.6, it's available on Claude Models on Google Cloud (Google managed).`
+# Batch predictions: supported on Vertex for claude-opus-5-6 on single-region endpoints (us-central1, us-east1, us-east5, us-south1, europe-west1, europe-west4, europe-north1, asia-southeast1): https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/opus-5-6 and https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/batch (verified 2026-12-22). Bills batch input, output, cache writes and cache hits at 50% (https://cloud.google.com/model-garden/partner-models/pricing); token-only factor leaves cost.web_search unscaled.
+# Reasoning: adaptive thinking is always on (thinking.type: "enabled" with a budget returns 400 per the Vertex model page; "disabled" also returns 400 per https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#thinking-cant-be-disabled); output_config.effort = low|medium|high|xhigh|max, default medium (https://platform.claude.com/docs/en/build-with-claude/effort#default-effort-level).
+# Cache: explicit 5m and 1h TTLs, up to 4 breakpoints on tools/system/messages, 512-token minimum: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/prompt-caching and https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+# Structured outputs & tools.strict: supported on all Claude 4.5 and later models on Google Cloud: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/structured-outputs
+# tools.choice: inherited from models/anthropic/claude-opus-5-6.toml (["auto", "none"]; forced tool use returns 400).
+# tools.search: left out (Claude on Google Cloud does not document Anthropic's tool search server tool).
+# Mid-conversation updates (system_updates, effort_updates, tools.updates) & tools.async: follow Vertex's prior Opus model on the same Messages API (claude-opus-5-5@default, where tools.updates add/redefine/remove passed live 2026-11-17 on Vertex rawPredict) and Anthropic's Messages API docs for Opus 5.6 (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages, https://platform.claude.com/docs/en/build-with-claude/effort-per-message, https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools).
+# Web search: supported on claude-opus-5-6 (https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/web-search) at $10 per 1,000 searches across all endpoints and speeds (https://cloud.google.com/model-garden/partner-models/pricing), so token multipliers use the object form and leave cost.web_search unscaled.
+# Matches providers/google-vertex/models/claude-opus-5-6@default.toml (same host and model).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+tools = { supported = true, strict = true, updates = ["add", "remove", "replace"], async = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+service_tier = ["fast"]
+batch = true
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "fast" } }
+factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
+
+[experimental.modes.fast]
+body = { speed = "fast" }
