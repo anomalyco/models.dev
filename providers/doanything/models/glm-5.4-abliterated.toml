@@ -34,8 +34,8 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
-price = 1.44
-cache = { read = 0.24 }
+price = 1.2
+cache = { read = 0.225 }
 
 [cost.text.output]
-price = 2.64
+price = 2.4
