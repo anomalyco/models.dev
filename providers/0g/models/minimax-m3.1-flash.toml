@@ -5,6 +5,10 @@
 # turns thinking off on every row; effort levels are the vendor's documented levels that every row accepts and that
 # measurably change how much the model thinks. No controls listed: reasoning_effort cannot turn thinking off.
 # Reasoning block reviewed: 2026-11-24
+# output_config.effort, MiniMax's own effort field (MiniMax documents it on its Messages API), checked 2026-12-28 on mainnet,
+# sent on Chat Completions, the only API 0G serves this model on (/v1/messages returns 400 "not available"), pinned to the
+# only row (minimax), three runs each. Completion tokens: default 51-58, low 54-55, max 54-60 (the two ends of MiniMax's
+# levels); reasoning_effort low 24-56, high 51-55. Neither field changes how much the model thinks, so no controls are listed.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
