@@ -7,25 +7,27 @@ const API_ENDPOINT = "https://router.inference.ai.exchange/v1/exchange/models";
 // USD per 1M tokens, with the exchange fee.
 const Rate = z.number().nonnegative().finite();
 
-// Every hour the exchange takes the lowest rate of each independent seller, then
-// the median across sellers. reference_price is the median of those samples over
-// the last 24 hours, so a seller whose quote is late at one sample does not move
-// it, and a seller with two offers has one vote. A kind that no offer meters is
-// absent. The whole field is absent on non-chat rows and for about two hours
-// after the exchange restarts.
-const ReferencePrice = z
+// The price of the exchange's cheapest offer. The openrouter and huggingface
+// entries list their cheapest provider too. Every hour the exchange picks the offer
+// that charges least for a typical job; lowest_price is the median of those
+// picks over the last 24 hours, and its three rates come from one offer. The
+// samples are kept in memory: the field is absent for about two hours after an
+// exchange release, and `since`, the oldest sample, restarts.
+const LowestPrice = z
   .object({
-    input_usd_per_mtok: Rate.optional(),
-    cache_read_usd_per_mtok: Rate.optional(),
-    output_usd_per_mtok: Rate.optional(),
-    since: z.string(),
+    input_usd_per_mtok: Rate,
+    cache_read_usd_per_mtok: Rate,
+    output_usd_per_mtok: Rate,
+    since: z.string().datetime({ offset: true }),
   })
   .passthrough();
 
+// One row for each model and kind of job. A chat row has no `kind`.
 export const LiquidModel = z
   .object({
     model: z.string().min(1),
-    reference_price: ReferencePrice.optional(),
+    kind: z.string().nullish(),
+    lowest_price: LowestPrice.nullish(),
   })
   .passthrough();
 
@@ -64,11 +66,12 @@ export const liquid = {
     return LiquidResponse.parse(raw);
   },
   translateModel(model, context) {
+    if (model.kind != null) return undefined;
     const authored = context.authored(model.model);
     if (authored === undefined) return undefined;
     return {
       id: model.model,
-      model: { ...authored, cost: referenceCost(model, authored.cost) } as SyncedModel,
+      model: { ...authored, cost: lowestCost(model, authored.cost) } as SyncedModel,
     };
   },
 } satisfies SyncProvider<LiquidModel>;
@@ -83,22 +86,34 @@ export async function fetchLiquidModels(fetcher: typeof fetch = fetch) {
 
 type Cost = SyncedModel["cost"];
 
-// Rewrites the input, cache read and output prices of a file that has a cost
-// with the reference price. A kind that the reference omits keeps its authored
-// value, and a file with no cost stays without one.
-export function referenceCost(model: LiquidModel, current: Cost): Cost {
-  const reference = model.reference_price;
-  if (reference === undefined || current === undefined) return current;
-  return {
-    ...current,
-    input: usd(reference.input_usd_per_mtok) ?? current.input,
-    output: usd(reference.output_usd_per_mtok) ?? current.output,
-    cache_read: usd(reference.cache_read_usd_per_mtok) ?? current.cache_read,
+// A price from fewer hours than this follows the market of those hours only.
+const MIN_WINDOW_MS = 20 * 60 * 60 * 1000;
+
+// A smaller move than this is not worth a pull request.
+const DEADBAND = 0.02;
+
+// Rewrites the input, cache read and output prices of a file that has a cost.
+// The three rates come from one offer, so they change together or not at all.
+export function lowestCost(model: LiquidModel, current: Cost, now = Date.now()): Cost {
+  const lowest = model.lowest_price;
+  if (lowest == null || current === undefined) return current;
+  if (now - Date.parse(lowest.since) < MIN_WINDOW_MS) return current;
+  const next = {
+    input: usd(lowest.input_usd_per_mtok),
+    output: usd(lowest.output_usd_per_mtok),
+    cache_read: usd(lowest.cache_read_usd_per_mtok),
   };
+  // A free offer is the lowest price only when a model has no paid offer.
+  if (next.input === 0 || next.output === 0) return current;
+  const moved = (["input", "output", "cache_read"] as const).some((kind) => {
+    const before = current[kind];
+    return before === undefined || Math.abs(next[kind] - before) > before * DEADBAND;
+  });
+  return moved ? { ...current, ...next } : current;
 }
 
 // The exchange counts in nano-USD, so nine decimals keep the published value
 // and drop the float error of the JSON number.
-function usd(value: number | undefined): number | undefined {
-  return value === undefined ? undefined : Math.round(value * 1e9) / 1e9;
+function usd(value: number): number {
+  return Math.round(value * 1e9) / 1e9;
 }

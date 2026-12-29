@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { groups, providers, syncProvider, type SyncProvider } from "../src/sync/index.js";
-import { fetchLiquidModels, liquid, type LiquidModel } from "../src/sync/providers/liquid.js";
+import { fetchLiquidModels, liquid, lowestCost, type LiquidModel } from "../src/sync/providers/liquid.js";
 
 const REPO = path.join(import.meta.dirname, "..", "..", "..");
 const SHIPPED_DIR = path.join(REPO, "providers", "liquid", "models");
@@ -23,29 +23,36 @@ const SHIPPED = Object.fromEntries(
 );
 const PRICED = Object.keys(SHIPPED).filter((id) => SHIPPED[id]!.toml.cost !== undefined);
 
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+
 // The row of GET /v1/exchange/models that leaves a shipped file alone: its own
-// prices as the reference price, scaled by `factor`.
-function row(id: string, factor = 1): LiquidModel {
+// prices as the lowest price, scaled by `factor`.
+function row(id: string, factor = 1, since = hoursAgo(23)): LiquidModel {
   const text = SHIPPED[id]!.toml.cost.text;
   return {
     model: id,
-    kind: null,
     providers: 4,
-    reference_price: {
+    lowest_price: {
       input_usd_per_mtok: text.input.price * factor,
-      cache_read_usd_per_mtok: text.input.cache.read * factor,
+      cache_read_usd_per_mtok: (text.input.cache?.read ?? text.input.price) * factor,
       output_usd_per_mtok: text.output.price * factor,
-      since: "2026-12-14T14:10:01.124100701Z",
+      since,
     },
   };
 }
 
-// Chat models the exchange prices that have no file, and a video model, which has no reference price.
+// Rows the exchange prices that have no file: a chat model, a model with only a
+// free offer, a chat model with no price yet, and a video model.
 const UNLISTED: LiquidModel[] = [
   {
     model: "MiniMax-M3.1-Flash",
-    reference_price: { input_usd_per_mtok: 0.315, output_usd_per_mtok: 1.26, since: "2026-12-14T14:10:01Z" },
+    lowest_price: { input_usd_per_mtok: 0.315, cache_read_usd_per_mtok: 0.063, output_usd_per_mtok: 1.26, since: hoursAgo(23) },
   },
+  {
+    model: "aplomb-1",
+    lowest_price: { input_usd_per_mtok: 0, cache_read_usd_per_mtok: 0, output_usd_per_mtok: 0, since: hoursAgo(23) },
+  },
+  { model: "new-model", lowest_price: null },
   { model: "Kling 4.0", kind: "video_generation" },
 ];
 
@@ -93,7 +100,7 @@ test("every shipped file is a fixed point, and models with no file are skipped s
   });
 });
 
-test("a new reference price rewrites the price lines and nothing else", async () => {
+test("a new lowest price rewrites the price lines and nothing else", async () => {
   await inRoot(PRICED, async (modelsDir) => {
     const catalog = PRICED.map((id) => row(id, 2));
     const result = await syncProvider(liquidAt(modelsDir, () => catalog));
@@ -101,16 +108,15 @@ test("a new reference price rewrites the price lines and nothing else", async ()
     for (const id of PRICED) {
       const before = SHIPPED[id]!.text.split("\n");
       const after = (await read(modelsDir, id)).split("\n");
-      expect(after.length).toBe(before.length);
-      const changed = after.filter((line, index) => line !== before[index]);
+      const changed = after.filter((line) => !before.includes(line));
       expect(changed).toHaveLength(3);
       for (const line of changed) expect(line).toMatch(/^(price = |cache = \{ read = )/);
       const text = (Bun.TOML.parse(await read(modelsDir, id)) as Table).cost.text;
-      const reference = row(id, 2).reference_price!;
+      const lowest = row(id, 2).lowest_price!;
       expect([text.input.price, text.input.cache.read, text.output.price]).toEqual([
-        reference.input_usd_per_mtok,
-        reference.cache_read_usd_per_mtok,
-        reference.output_usd_per_mtok,
+        lowest.input_usd_per_mtok,
+        lowest.cache_read_usd_per_mtok,
+        lowest.output_usd_per_mtok,
       ]);
     }
     expect(await syncProvider(liquidAt(modelsDir, () => catalog))).toMatchObject({ updated: 0 });
@@ -120,26 +126,51 @@ test("a new reference price rewrites the price lines and nothing else", async ()
 test("a price drops the float error of the JSON number", async () => {
   await inRoot(["glm-5.3"], async (modelsDir) => {
     const glm = row("glm-5.3");
-    glm.reference_price!.input_usd_per_mtok = 0.1 + 0.2;
+    glm.lowest_price!.input_usd_per_mtok = 0.1 + 0.2;
     await syncProvider(liquidAt(modelsDir, () => [glm]));
     expect((Bun.TOML.parse(await read(modelsDir, "glm-5.3")) as Table).cost.text.input.price).toBe(0.3);
   });
 });
 
-test("a missing reference price or kind keeps the authored price", async () => {
-  // The exchange keeps its samples in memory, so for about two hours after a
-  // restart every row has no reference price.
-  await inRoot(["glm-5.3", "kimi-k3"], async (modelsDir) => {
-    const { reference_price: _, ...glm } = row("glm-5.3", 2);
-    const kimi = row("kimi-k3", 2);
-    delete kimi.reference_price!.cache_read_usd_per_mtok;
-    const result = await syncProvider(liquidAt(modelsDir, () => [glm, kimi]));
-    expect(result).toMatchObject({ updated: 1, unchanged: 1 });
-    expect(await read(modelsDir, "glm-5.3")).toBe(SHIPPED["glm-5.3"]!.text);
-    const shipped = SHIPPED["kimi-k3"]!.toml.cost.text;
-    const text = (Bun.TOML.parse(await read(modelsDir, "kimi-k3")) as Table).cost.text;
-    expect(text.input.cache.read).toBe(shipped.input.cache.read);
-    expect(text.input.price).toBe(shipped.input.price * 2);
+test("a row that gives no usable price keeps the authored price", async () => {
+  const free = row("glm-5.3", 2);
+  free.lowest_price!.output_usd_per_mtok = 0;
+  const { lowest_price: _, ...absent } = row("glm-5.3", 2);
+  const kept: Record<string, LiquidModel> = {
+    "absent after an exchange release": absent,
+    "null": { ...absent, lowest_price: null },
+    "samples of 19 hours": row("glm-5.3", 2, hoursAgo(19)),
+    "a free offer": free,
+    "a move of 1%": row("glm-5.3", 1.01),
+  };
+  await inRoot(["glm-5.3"], async (modelsDir) => {
+    for (const [reason, glm] of Object.entries(kept)) {
+      const result = await syncProvider(liquidAt(modelsDir, () => [glm]));
+      expect([reason, result.updated]).toEqual([reason, 0]);
+      expect(await read(modelsDir, "glm-5.3")).toBe(SHIPPED["glm-5.3"]!.text);
+    }
+    const result = await syncProvider(liquidAt(modelsDir, () => [row("glm-5.3", 2, hoursAgo(21))]));
+    expect(result.updated).toBe(1);
+  });
+});
+
+test("a move of one rate writes all three, because they come from one offer", () => {
+  const glm = row("glm-5.3", 1.01);
+  const lowest = glm.lowest_price!;
+  lowest.output_usd_per_mtok *= 2;
+  const text = SHIPPED["glm-5.3"]!.toml.cost.text;
+  const current = { input: text.input.price, output: text.output.price, cache_read: text.input.cache.read };
+  const cost = lowestCost(glm, current)!;
+  expect(cost.input).toBeCloseTo(lowest.input_usd_per_mtok, 9);
+  expect(cost.cache_read).toBeCloseTo(lowest.cache_read_usd_per_mtok, 9);
+  expect(cost.output).toBeCloseTo(lowest.output_usd_per_mtok, 9);
+});
+
+test("a row of another kind that shares a chat id is skipped", async () => {
+  await inRoot(["glm-5.3"], async (modelsDir) => {
+    const embeddings = { model: "glm-5.3", kind: "embeddings" };
+    const result = await syncProvider(liquidAt(modelsDir, () => [embeddings, row("glm-5.3", 2)]));
+    expect(result).toMatchObject({ created: 0, updated: 1, deleted: 0 });
   });
 });
 
@@ -156,7 +187,7 @@ test("an empty list deletes nothing and names the retained priced files", async 
 test("a negative or non-numeric rate, or a body that is not a list, fails the run", () => {
   for (const input_usd_per_mtok of [-0.1, "0.1", null]) {
     const glm = row("glm-5.3");
-    (glm.reference_price as Table).input_usd_per_mtok = input_usd_per_mtok;
+    (glm.lowest_price as Table).input_usd_per_mtok = input_usd_per_mtok;
     expect(() => liquid.parseModels([glm])).toThrow();
   }
   expect(() => liquid.parseModels({ data: [row("glm-5.3")] })).toThrow();
@@ -164,11 +195,12 @@ test("a negative or non-numeric rate, or a body that is not a list, fails the ru
 
 test("fetches the public list without auth and fails on an error status", async () => {
   const calls: unknown[][] = [];
+  const rows = [row("glm-5.3")];
   const ok = (async (...args: unknown[]) => {
     calls.push(args);
-    return new Response(JSON.stringify([row("glm-5.3")]));
+    return new Response(JSON.stringify(rows));
   }) as unknown as typeof fetch;
-  expect(await fetchLiquidModels(ok)).toEqual([row("glm-5.3")]);
+  expect(await fetchLiquidModels(ok)).toEqual(rows);
   expect(calls).toEqual([["https://router.inference.ai.exchange/v1/exchange/models"]]);
   const down = (async () => new Response("", { status: 503, statusText: "Service Unavailable" })) as unknown as typeof fetch;
   await expect(fetchLiquidModels(down)).rejects.toThrow("Architect Inference models request failed: 503 Service Unavailable");
