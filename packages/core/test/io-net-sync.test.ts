@@ -179,13 +179,14 @@ test("a published max_tokens is the output limit, and a measured context cap win
   expect(capped.model).toMatchObject({ limit: { context: 131_072 } });
 });
 
-test("MiniMax-M2.7's row lists another model's window, so the file keeps the lab's", () => {
-  const translated = synced(ioNet.translateModel(
-    model({ id: "MiniMaxAI/MiniMax-M2.7", context_window: 262_100, max_tokens: 65_536 }),
-    none,
-  ));
-  expect(translated.model).toMatchObject({ base_model: "minimax/MiniMax-M2.7" });
-  expect(translated.model.limit).toEqual({ output: 65_536 });
+test("a row that carries another model's name and limits leaves the limits alone until it is corrected", () => {
+  const row = { id: "MiniMaxAI/MiniMax-M2.7", context_window: 262_100, max_tokens: 65_536 };
+  const mislabeled = synced(ioNet.translateModel(model({ ...row, name: "DeepSeek: DeepSeek V4 Flash 0731" }), none));
+  expect(mislabeled.model).toMatchObject({ base_model: "minimax/MiniMax-M2.7", cost: { input: 0.4786 } });
+  expect((mislabeled.model as { limit?: unknown }).limit).toBeUndefined();
+
+  const corrected = synced(ioNet.translateModel(model({ ...row, name: "MiniMax: MiniMax M2.7" }), none));
+  expect(corrected.model).toMatchObject({ limit: { context: 262_100, output: 65_536 } });
 });
 
 test("an input narrower than the lab's takes the lab's MIME types for the kinds served", () => {

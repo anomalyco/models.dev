@@ -18,19 +18,15 @@
 # Nemotron 3.5 Super VL, added after that, on 2026-10-26):
 #   Toggle: reasoning.enabled = true|false; reasoning.effort = "none" also switches thinking off and is the
 #           form every toggle-able model honours (three deployments ignore reasoning.enabled; see their files).
-#   Effort: reasoning.effort = low|medium|high (max and xhigh are accepted too). Levels are only listed on a
-#           model where raising the effort lengthened usage.completion_tokens_details.reasoning_tokens; on the
-#           others they are accepted with no consistent effect, so only the on/off control is listed. The
-#           always-on models checked reject reasoning.effort = "none" with HTTP 400, and most reject
-#           reasoning.enabled = false as well.
-#   How forwarding was measured: one fixed prompt ("How many positive integers n with 1 <= n <= 1000 satisfy:
+#   Effort: reasoning.effort. Every model lists the levels its lab documents and no others; all of those checked
+#           were accepted. The always-on models checked reject reasoning.effort = "none" with HTTP 400, and most
+#           reject reasoning.enabled = false as well.
+#   How it was measured: one fixed prompt ("How many positive integers n with 1 <= n <= 1000 satisfy:
 #           n^2 + n + 1 is divisible by 7? Think it through, then give only the final number.") at temperature 0.7,
 #           max_tokens 8000, two to five samples per level, reading usage.completion_tokens_details.reasoning_tokens.
-#           The samples are few, so neighbouring levels can overlap (GLM-5.3, GLM-5.3-Flash and both DeepSeek-V4-Pro
-#           files do) and a listed level is not a claim that it differs from the next one. The candidates are the
-#           levels the lab documents. They are kept when the highest level's range sits above the lowest level's at
-#           both ends and no level falls wholly below a weaker one; a level that only repeats another is dropped.
-#           Each model file carries its measured ranges so the check can be repeated with any IO Intelligence key.
+#           The samples are few, so ranges overlap on several models and a listed level is not a claim that it
+#           differs from the next one here. Each model file carries its measured ranges so the check can be
+#           repeated with any IO Intelligence key.
 # The sync does not author reasoning controls: a model that newly reports reasoning opens a missing-model issue
 # and waits for a check like the one above.
 name = "IO.NET"

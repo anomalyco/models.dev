@@ -8,7 +8,7 @@ description = "Open Llama instruction model for multilingual chat, reasoning, an
 cache = false
 
 [cost.text.input]
-price = 0.4786
+price = 0.5066
 
 [cost.text.output]
-price = 1.0946
+price = 0.9946

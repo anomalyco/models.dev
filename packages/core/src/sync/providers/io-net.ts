@@ -16,9 +16,12 @@ const CONTEXT_CAPS: Record<string, number> = {
   // A live check on 2026-10-13 had POST /chat/completions reject requests above 131,072 tokens on both.
   "Qwen/Qwen3-Next-80B-A3B-Instruct": 131_072,
   "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": 131_072,
-  // The row is named "DeepSeek: DeepSeek V4 Flash 0731" and lists that model's 262,100 (accessed
-  // 2026-12-29), so the lab's window applies until io.net publishes this model's own.
-  "MiniMaxAI/MiniMax-M2.7": 204_800,
+};
+
+// Rows that carry another model's name and limits, by the name they carry (accessed 2026-12-29). Their
+// limits are not used: the file keeps its own or the lab's until io.net corrects the row's name.
+const MISLABELED_ROWS: Record<string, string> = {
+  "MiniMaxAI/MiniMax-M2.7": "DeepSeek: DeepSeek V4 Flash 0731",
 };
 
 // The API reference describes prices as USD-per-million strings and the list as paginated; the endpoint
@@ -28,6 +31,7 @@ const PerTokenPrice = z.number().finite().nonnegative().max(0.001, "IO.NET price
 
 export const IoNetModel = z.object({
   id: z.string().min(1),
+  name: z.string().nullish(),
   context_window: z.number().int().positive(),
   // Null on many models; the output limit is then kept as authored or inherited from the lab.
   max_tokens: z.number().int().positive().nullish(),
@@ -121,7 +125,8 @@ export const ioNet = {
       return parsed.success ? [parsed.data] : [];
     });
     const { base_model: _base, base_model_omit: omit, ...current } = authored ?? {};
-    const limit = {
+    const mislabeled = model.name != null && MISLABELED_ROWS[model.id] === model.name;
+    const limit = mislabeled ? { ...current.limit } : {
       ...current.limit,
       context: Math.min(model.context_window, CONTEXT_CAPS[model.id] ?? Infinity),
       output: model.max_tokens ?? current.limit?.output,
