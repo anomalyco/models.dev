@@ -2,11 +2,18 @@
 # https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
 # p/c/cr in USD per million tokens, cc and cc1h for the two cache write durations.
 # Chat reasoning follows providers/alibaba/models/qwen4-max.toml.
+# As in that entry, thinking_budget is an alternative to reasoning_effort.
+# The gateway describes text, image and video inputs. Omit the lab PDF input.
+# The reasoning_content mapping follows the same upstream Chat Completions entry.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 cache = { implicit = true }
 

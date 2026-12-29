@@ -4,6 +4,7 @@
 # The gateway documents response_format (json_object and json_schema):
 # https://docs.llmhub.com.cn/395160172e0
 # Reasoning and structured output follow providers/moonshotai/models/kimi-k3.1-pro.toml.
+# The reasoning_content mapping follows the same upstream Chat Completions entry.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

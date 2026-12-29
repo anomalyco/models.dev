@@ -4,17 +4,17 @@
 # The gateway documents response_format (json_object and json_schema):
 # https://docs.llmhub.com.cn/395160172e0
 # Reasoning and structured output follow providers/zai/models/glm-5.4.toml.
+# The reasoning_content mapping follows the same upstream Chat Completions entry.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
-top_k = false
 structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.0
