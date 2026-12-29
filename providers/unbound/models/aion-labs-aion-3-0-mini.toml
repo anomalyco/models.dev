@@ -9,9 +9,6 @@ reasoning = { supported = true }
 stream_usage = true
 cache = { implicit = true }
 
-[limit]
-output = 4_096
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

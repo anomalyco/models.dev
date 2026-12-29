@@ -16,7 +16,6 @@ cache = { implicit = true }
 
 [limit]
 context = 256_000
-output = 8_192
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -10,10 +10,6 @@ top_k = false
 stream_usage = true
 cache = { implicit = true }
 
-[limit]
-context = 198_000
-output = 4_096
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

@@ -16,14 +16,13 @@ cache = { implicit = true }
 
 [limit]
 context = 272_000
-output = 8_192
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 3.221649485
-cache = { read = 0.32216495 }
+price = 9.5
+cache = { read = 0.95 }
 
 [cost.text.output]
-price = 16.108247424
+price = 47.5

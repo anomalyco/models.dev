@@ -13,15 +13,12 @@ top_k = false
 stream_usage = true
 cache = { implicit = true }
 
-[limit]
-output = 8_192
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.531572166
-cache = { read = 0.053157218 }
+price = 0.289948455
+cache = { read = 0.028994846 }
 
 [cost.text.output]
-price = 2.657860826
+price = 1.449742269

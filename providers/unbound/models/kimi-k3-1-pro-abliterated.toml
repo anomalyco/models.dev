@@ -13,7 +13,6 @@ stream_usage = true
 cache = { implicit = true }
 
 [limit]
-context = 1_040_384
 output = 131_072
 
 [api.chat-completions]

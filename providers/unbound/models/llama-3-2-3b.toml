@@ -10,7 +10,7 @@ top_k = false
 stream_usage = true
 
 [limit]
-output = 4_096
+output = 117_964
 
 [api.chat-completions]
 

@@ -14,7 +14,7 @@ top_k = false
 stream_usage = true
 
 [limit]
-output = 4_096
+output = 235_929
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

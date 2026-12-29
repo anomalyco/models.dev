@@ -14,13 +14,14 @@ top_k = false
 stream_usage = true
 
 [limit]
-output = 131_072
+context = 1_048_576
+output = 256_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.378
+price = 0.223
 
 [cost.text.output]
-price = 1.512
+price = 0.891

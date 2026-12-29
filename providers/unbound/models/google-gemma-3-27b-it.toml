@@ -1,0 +1,28 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "google/gemma-3-27b-it"
+name = "Google Gemma 3 27B Instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 40_000
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.114
+cache = { read = 0.114 }
+
+[cost.text.output]
+price = 0.19

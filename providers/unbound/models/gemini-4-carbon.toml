@@ -13,8 +13,7 @@ stream_usage = true
 cache = { implicit = true }
 
 [limit]
-context = 200_000
-output = 8_192
+output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -10,7 +10,7 @@ stream_usage = true
 
 [limit]
 context = 131_072
-output = 4_096
+output = 16_384
 
 [api.chat-completions]
 
