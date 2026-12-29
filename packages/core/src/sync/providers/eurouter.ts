@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
@@ -58,6 +58,7 @@ const BASE_MODELS: Record<string, string> = {
   "cohere-rerank-3.5": "cohere/rerank-v3.5",
   "cohere-rerank-4.0-fast": "cohere/rerank-v4.0-fast",
   "cohere-rerank-4.0-pro": "cohere/rerank-v4.0-pro",
+  "deepseek-r1": "deepseek/deepseek-r1-0528",
   "devstral-2-123b-instruct-2512": "mistral/devstral-2512",
   "faster-whisper-large-v3": "openai/whisper-large-v3",
   "green-l": "mistral/mistral-small-3.2-24b-instruct",
@@ -76,12 +77,46 @@ const BASE_MODELS: Record<string, string> = {
   "voxtral-small-transcribe-3": "mistral/voxtral-small-transcribe-3-0",
 };
 
+const TITAN_PRICE_NOTE = "Price: AWS charges 0.0002 USD per 1K tokens in Frankfurt, more than in US regions (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-central-1/index.json).";
 // What the catalog can't say about a model, written in its file header.
 const NOTES: Record<string, string> = {
   "deepseek/deepseek-v4.1-flash": "Levels: EUrouter accepts all five on this ID, minimal and medium included (live 2026-12-29). The dated releases are separate IDs with their own levels.",
   "faster-whisper-large-v3": "Base: Systran's CTranslate2 conversion of OpenAI's Whisper Large V3 weights (https://huggingface.co/Systran/faster-whisper-large-v3), so the lab model is OpenAI's.",
   "titan-multimodal-embed": "Input: EUrouter's embeddings API takes text only; it rejects images (live 2026-12-29).",
+  "gpt-5-mini": 'Levels: "none" is accepted and uses no reasoning tokens (live 2026-12-29).',
+  "gpt-5-nano": 'Levels: "none" is accepted and uses no reasoning tokens (live 2026-12-29).',
+  "green-l": "Base: GreenPT runs Mistral Small 3.2 under this ID (https://docs.greenpt.ai/model-cards).",
+  "green-l-raw": "Base: GreenPT runs Mistral Small 3.2 under this ID (https://docs.greenpt.ai/model-cards).",
+  "kimi-k2.6": 'Reasoning: always on at Inceptron, the host that stays; "none", "low" and "high" all still think (live 2026-12-29).',
+  "mistral-small-24b": "Base: IONOS links this ID to Mistral-Small-3.2-24B-Instruct-2506 (https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/mistral-small-24b).",
+  "titan-embed-text-v1": TITAN_PRICE_NOTE,
+  "titan-embed-text-v2": TITAN_PRICE_NOTE,
   metis: "Base: GreenPT runs Cloudflare's Clef Flash under this ID (https://docs.greenpt.ai/systemone). Answers are typed JSON, so structured_output is true.",
+};
+// Hosts that answer an ID with another model while a second host still runs the real one.
+const SWAPPED_HOSTS: Record<string, { host: string; note: string }> = {
+  "deepseek-v3.2": { host: "tensorix", note: "Hosts: Tensorix is still listed, answers with a newer model and sets the listed price (https://docs.tensorx.ai/api-reference/model-deprecation). Amazon Bedrock runs this model." },
+  "glm-5": { host: "tensorix", note: "Hosts: Tensorix is still listed, answers with a newer model and sets the listed price (https://docs.tensorx.ai/api-reference/model-deprecation). Amazon Bedrock runs this model." },
+  "kimi-k3": { host: "greenpt", note: "Hosts: GreenPT is still listed, answers with kimi-k3.1-pro and sets the listed price (https://docs.greenpt.ai/support/changelog). Nebul runs this model." },
+};
+const MINIMAX_NOTE = "Retired: GreenPT answers this ID with minimax-m3 (https://docs.greenpt.ai/support/changelog) and Tensorix with a newer model (https://docs.tensorx.ai/api-reference/model-deprecation).";
+const REPLACEMENT_SWITCH_TESTED = ["deepseek-r1", "glm-5-turbo", "glm-5.1", "glm-5v-turbo", "minimax-m2.5", "minimax-m3"];
+const TENSORIX_RETIRED = ["deepseek-r1", "deepseek-v4-pro", "glm-5-turbo", "glm-5.1", "glm-5v-turbo", "minimax-m3"];
+const TENSORIX_NOTE = "Retired: Tensorix answers this ID with a newer model until it goes (https://docs.tensorx.ai/api-reference/model-deprecation).";
+const GREENPT_NOTE = 'Retired: GreenPT answers this ID with glm-5.3 until it goes (https://docs.greenpt.ai/support/changelog). Since that switch "none" no longer turns thinking off reliably (live 2026-12-29).';
+const GLM_52_NOTE = "Retired: Tensorix and GreenPT both answer this ID with glm-5.3 until it goes (https://docs.tensorx.ai/api-reference/model-deprecation, https://docs.greenpt.ai/support/changelog). \"none\" turns thinking off at Tensorix; GreenPT keeps thinking (live 2026-12-29).";
+const DECISION_NOTE = "Decisions: requests go to POST /v1/systemone (https://www.eurouter.ai/docs/guides/decisions).";
+const MAX_NOTE = 'Effort on Responses: "max" works there only; Chat Completions rejects it on all nine GPT-5.6 to 6.2 IDs and Messages on gpt-6-sol (live 2026-12-29).';
+const RESPONSES_MAX = [
+  "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol",
+];
+const SWITCH_TESTED = [
+  "deepseek-v3.1", "deepseek-v3.2", "gemma-4", "glm-4.7", "glm-4.7-flash", "glm-5", "google/gemma-4-26b-a4b-it", "kimi-k2.5",
+  "kimi-k2.7-code", "nemotron-3-nano-30b-a3b", "nemotron-3-nano-omni", "qwen3-32b", "qwen3.5-0.8b", "qwen3.5-122b-a10b",
+  "qwen3.5-397b-a17b", "qwen3.5-9b", "qwen3.6-27b", "qwen3.6-35b",
+];
+const SWITCH_EXCEPTIONS: Record<string, string> = {
+  "gemma-4": '; Infercom rejects "none" and thinks only when asked',
 };
 const PDF_NOTE = "Input: reads PDFs through EUrouter although the lab entry lists none (a PDF sent live 2026-12-29).";
 const PDF_TESTED = [
@@ -126,6 +161,7 @@ const EUrouterModel = z.object({
   pricing: Pricing,
   // The date EUrouter stops serving the model; null when none is planned.
   expiration_date: z.string().nullish(),
+  providers: z.array(z.object({ slug: z.string() }).passthrough()).nullish(),
 }).passthrough();
 
 export const EUrouterResponse = z.object({
@@ -160,7 +196,7 @@ export const eurouter = {
     }));
   },
   sourceNotices(models) {
-    const skipped = Map.groupBy(models, (model) => skipReason(model));
+    const skipped = Map.groupBy(models, (model) => skipReason(model, fileBaseModel(model.id) ?? eurouterBaseModel(model)));
     const listed = skipped.get(undefined) ?? [];
     const perRequest = listed.filter((model) => positive(model.pricing.request)).map((model) => model.id);
     const variedImages = listed.filter(hasVariedImagePrice).map((model) => model.id);
@@ -189,22 +225,29 @@ export const eurouter = {
     const type = modelType(model)!;
     const reasoning = type === "chat" ? reasoningCapability(model, lab) : undefined;
     const limit = limits(model, lab, type);
+    const documentLab = type === "chat" && isDocumentLab(lab);
     const ownName = source.sharesLab === true && plain(model.name) !== plain(String(lab.name));
     return {
       id: model.id,
       header: header(model, base, reasoning),
       v2: withUnownedFields(file, compact({
         schema: 2,
-        v2_only: type !== "chat" && type !== "decision" || lab.v2_only === true ? true : undefined,
+        v2_only: documentLab ? false : type !== "chat" && type !== "decision" || lab.v2_only === true ? true : undefined,
         base_model: base,
-        base_model_omit: labLimit(lab, "input") > (limit.context ?? labLimit(lab, "context")) ? ["limit.input"] : undefined,
+        base_model_omit: list([
+          ...(documentLab ? ["limit.image", "limit.pdf"] : []),
+          ...(labLimit(lab, "input") > (limit.context ?? labLimit(lab, "context")) ? ["limit.input"] : []),
+        ]),
         name: ownName ? model.name : undefined,
         description: ownName ? model.description ?? undefined : undefined,
         status: lifecycleStatus(model, file.status),
         modalities: modalities(model, lab, type),
-        capabilities: compact({ cache: cacheKinds(model, base), tools: type === "chat" ? tools(model, lab) : undefined, reasoning, ...structuredOutput(model, type), ...samplingControls(lab, type) }),
+        capabilities: compact({ cache: cacheKinds(model, base), tools: type === "chat" ? tools(model, lab) : undefined, reasoning, ...structuredOutput(model, type), ...samplingControls(model, lab, type) }),
         limit: compact(limit),
-        api: Object.fromEntries(servedApis(model).map((api) => [api.table, api.sdk === undefined ? {} : { sdk: api.sdk }])),
+        api: Object.fromEntries(servedApis(model).map((api) => [api.table, compact({
+          sdk: api.sdk,
+          capabilities: api.table === "responses" ? responsesReasoning(model, reasoning) : undefined,
+        })])),
         cost: cost(model, type),
       })),
     };
@@ -230,6 +273,12 @@ function localModelCount() {
   } catch {
     return 0;
   }
+}
+
+/** The base a file states wins over the catalog's, as in translateModel. */
+function fileBaseModel(id: string) {
+  const file = path.join(ROOT, MODELS_DIR, `${id}.toml`);
+  return existsSync(file) ? /^base_model = "(.+)"$/m.exec(readFileSync(file, "utf8"))?.[1] : undefined;
 }
 
 export function eurouterBaseModel(model: Pick<EUrouterModel, "id" | "canonical_slug" | "hugging_face_id">) {
@@ -268,6 +317,11 @@ function labModel(id: string): Table {
   return lab;
 }
 
+/** A lab that serves a model only on a document API states an output limit of 0, and byte caps and sampling of that API. */
+function isDocumentLab(lab: Table) {
+  return (lab.limit as { output?: number } | undefined)?.output === 0;
+}
+
 function labCapability(lab: Table, name: string) {
   return ((lab.capabilities as Table | undefined)?.[name] as { supported?: boolean } | undefined)?.supported === true;
 }
@@ -293,7 +347,7 @@ function skipReason(model: EUrouterModel, base = eurouterBaseModel(model)): (typ
   const levels = type === "chat" ? model.reasoning?.supported_efforts ?? [] : [];
   const takesEffort = model.supported_parameters.includes("reasoning_effort");
   // A silent catalog doesn't mean a host can't think, and hosts can accept fewer levels than the lab, so neither is guessed.
-  const unstated = takesEffort ? levels.length === 0 : model.reasoning?.mandatory !== true;
+  const unstated = model.reasoning?.mandatory !== true && (!takesEffort || levels.length === 0);
   if (type === "chat" && unstated && labCapability(labModel(base), "reasoning")) return "published reasoning levels";
   const sendable = takesEffort || levels.every((level) => level === "none");
   if (!sendable || levels.some((level) => !EFFORT_ORDER.includes(level))) return "reasoning levels this catalog can state";
@@ -313,8 +367,8 @@ function cacheKinds({ pricing }: EUrouterModel, base: string) {
 
 /** Adds what a file holds beyond the catalog's own fields, such as service tiers, multipliers and cache details. */
 function withUnownedFields(file: Table, synced: Table): Table {
-  const { v2_only, base_model_omit, name, description, status, modalities, limit, api, cost, capabilities, ...rest } = file;
-  const { reasoning, structured_output, tools, cache, ...restCapabilities } = table(capabilities);
+  const { base_model_omit, name, description, status, modalities, limit, api, cost, capabilities, ...rest } = file;
+  const { reasoning, structured_output, tools, cache, temperature, top_p, top_k, ...restCapabilities } = table(capabilities);
   const syncWroteCache = [MARKER_CACHE, AUTOMATIC_CACHE].some((kind) => isDeepStrictEqual(cache, kind));
   const { text, audio, image, ...restCost } = table(cost);
   const { supported, ...toolDetails } = table(tools);
@@ -323,6 +377,7 @@ function withUnownedFields(file: Table, synced: Table): Table {
   return compact({
     ...rest,
     ...synced,
+    base_model_omit: list([...new Set([...omitted(synced), ...omitted(file).filter((key) => key !== "limit.input")])]),
     capabilities: compact({
       ...syncedCapabilities,
       ...restCapabilities,
@@ -330,9 +385,20 @@ function withUnownedFields(file: Table, synced: Table): Table {
       cache: cache === undefined || syncWroteCache ? syncedCapabilities.cache : cache,
       tools: syncedTools.supported === false ? syncedTools : { ...toolDetails, ...syncedTools },
     }),
-    api: Object.fromEntries(Object.entries(table(synced.api)).map(([name, value]) => [name, { ...table(table(api)[name]), ...table(value) }])),
+    api: Object.fromEntries(Object.entries(table(synced.api)).map(([name, value]) => [name, withAuthoredApi(table(table(api)[name]), table(value))])),
     cost: synced.cost === undefined ? undefined : { ...table(synced.cost), ...restCost },
   });
+}
+
+/** The sync owns an API table's reasoning; its other capabilities stay as authored. */
+function withAuthoredApi(file: Table, synced: Table) {
+  const { reasoning, ...authored } = table(file.capabilities);
+  const capabilities = { ...authored, ...table(synced.capabilities) };
+  return compact({ ...file, ...synced, capabilities: Object.keys(capabilities).length === 0 ? undefined : capabilities });
+}
+
+function omitted({ base_model_omit: keys }: Table) {
+  return Array.isArray(keys) ? keys as string[] : [];
 }
 
 function lifecycleStatus(model: EUrouterModel, authored: unknown) {
@@ -346,9 +412,15 @@ function table(value: unknown): Table {
 
 function reasoningCapability(model: EUrouterModel, lab: Table) {
   if (!labCapability(lab, "reasoning")) return undefined;
-  if (!model.supported_parameters.includes("reasoning_effort")) return { supported: true };
+  if (!model.supported_parameters.includes("reasoning_effort") || model.reasoning?.supported_efforts.length === 0) return { supported: true };
   const effort = EFFORT_ORDER.filter((level) => model.reasoning?.supported_efforts.includes(level));
   return effort.join() === "none" ? { supported: true, toggle: true } : { supported: true, effort };
+}
+
+/** The catalog lists one set of levels per model; these models take one more on Responses. */
+function responsesReasoning(model: EUrouterModel, reasoning: ReturnType<typeof reasoningCapability>) {
+  if (!RESPONSES_MAX.includes(model.id) || reasoning === undefined || !("effort" in reasoning) || reasoning.effort!.includes("max")) return undefined;
+  return { reasoning: { supported: true, effort: [...reasoning.effort!, "max"] } };
 }
 
 function tools(model: EUrouterModel, lab: Table) {
@@ -362,7 +434,11 @@ function structuredOutput(model: EUrouterModel, type: ModelType) {
 }
 
 /** Decision requests have no sampling fields (https://www.eurouter.ai/docs/guides/decisions), whatever the lab's own API takes. */
-function samplingControls(lab: Table, type: ModelType) {
+function samplingControls(model: EUrouterModel, lab: Table, type: ModelType) {
+  const accepts = model.supported_parameters;
+  if (type === "chat" && accepts.includes("temperature") && table(lab.capabilities).temperature === false) {
+    return { temperature: true, top_p: accepts.includes("top_p") || undefined };
+  }
   if (type !== "decision") return {};
   const listed = ["temperature", "top_p", "top_k"].filter((name) => (lab.capabilities as Table | undefined)?.[name] === true);
   return Object.fromEntries(listed.map((name) => [name, false]));
@@ -397,7 +473,7 @@ function limits(model: EUrouterModel, lab: Table, type: ModelType): { context?: 
   const labOutput = (lab.limit as { output?: number } | undefined)?.output;
   const context = Math.min(model.context_length ?? labContext, labContext);
   if (type !== "chat") return { context: context === labContext ? undefined : context, output: labOutput === undefined ? 0 : undefined };
-  const output = Math.min(model.top_provider.max_completion_tokens ?? Infinity, labOutput ?? Infinity, context);
+  const output = Math.min(model.top_provider.max_completion_tokens ?? Infinity, labOutput || Infinity, context);
   return {
     context: context === labContext ? undefined : context,
     output: output === labOutput ? undefined : output,
@@ -421,7 +497,7 @@ function cost(source: EUrouterModel, type: ModelType) {
   if (!positive(pricing.prompt) && !positive(pricing.completion)) return audio && { audio };
 
   // Embedding and reranking models generate no tokens, so an output price can never be charged.
-  const billsOutput = positive(pricing.completion) && type !== "embedding" && type !== "reranking";
+  const billsOutput = type === "decision" || positive(pricing.completion) && type !== "embedding" && type !== "reranking";
   return {
     text: compact({
       input: compact({
@@ -463,12 +539,32 @@ function header(model: EUrouterModel, base: string, reasoning: ReturnType<typeof
   if (model.pricing.currency === "EUR") lines.push(`Prices: published in EUR, converted at 1 EUR = ${EUR_TO_USD} USD (ECB, ${RATE_DATE}).`);
   if (positive(model.pricing.request)) lines.push(`Price: ${model.pricing.request} ${model.pricing.currency} per request, which cost tables cannot state.`);
   if (hasVariedImagePrice(model)) lines.push("Price: varies by image size or quality, which cost tables cannot state.");
-  if (reasoning !== undefined && "toggle" in reasoning) lines.push('Toggle: reasoning_effort = "none" turns thinking off, "high" turns it on.');
+  if (reasoning !== undefined && "toggle" in reasoning) {
+    lines.push(`Toggle: reasoning_effort = "none" turns thinking off, "high" turns it on${switchEvidence(model)}.`);
+  }
   if (reasoning !== undefined && "effort" in reasoning) lines.push(`Effort: reasoning_effort = ${reasoning.effort!.join("|")}.`);
   if (/^openai\/gpt-[5-9]/.test(base)) lines.push(CUSTOM_TOOLS_NOTE);
   if (PDF_TESTED.includes(model.id)) lines.push(PDF_NOTE);
+  if (RESPONSES_MAX.includes(model.id)) lines.push(MAX_NOTE);
+  if (modelType(model) === "decision") lines.push(DECISION_NOTE);
+  if (model.expiration_date) lines.push(...retirementNotes(model.id));
+  const swapped = SWAPPED_HOSTS[model.id];
+  if (swapped !== undefined && model.providers?.some(({ slug }) => slug === swapped.host)) lines.push(swapped.note);
   if (NOTES[model.id] !== undefined) lines.push(NOTES[model.id]!);
   return `${lines.map((line) => `# ${line}`).join("\n")}\n`;
+}
+
+function switchEvidence({ id, expiration_date }: EUrouterModel) {
+  if (SWITCH_TESTED.includes(id)) return ` (both sent live to every host, 2026-12-29${SWITCH_EXCEPTIONS[id] ?? ""})`;
+  return expiration_date && REPLACEMENT_SWITCH_TESTED.includes(id) ? " (both sent live to the newer model that answers now, 2026-12-29)" : "";
+}
+
+/** What the hosts of a retiring ID already answer with. */
+function retirementNotes(id: string) {
+  if (id === "glm-5.2") return [GLM_52_NOTE];
+  if (id === "minimax-m2.5") return [MINIMAX_NOTE];
+  if (TENSORIX_RETIRED.includes(id)) return [TENSORIX_NOTE];
+  return /(^|\/)glm-5\.2-(caveman|honey|ponytail)/.test(id) ? [GREENPT_NOTE] : [];
 }
 
 function positive(price: string | undefined) {

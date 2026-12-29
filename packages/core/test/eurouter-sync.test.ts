@@ -54,7 +54,7 @@ test("EUrouter is registered and reads its public catalog without a key", async 
   expect(request!.url).toBe("https://api.eurouter.ai/v1/models");
   expect(request!.headers.get("authorization")).toBeNull();
   const down = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
-  expect(fetchEUrouterModels(down)).rejects.toThrow("503");
+  await expect(fetchEUrouterModels(down)).rejects.toThrow("503");
 });
 
 test("an empty, duplicate or cut-off catalog stops the sync before any file is removed", () => {
@@ -119,6 +119,7 @@ test("reasoning is a toggle when only none is published, and has no control when
   const capabilities = (overrides: Partial<EUrouterModel>) => (sync(overrides)!.v2 as any).capabilities.reasoning;
   expect(capabilities({ reasoning: { mandatory: false, supported_efforts: ["none"] } })).toEqual({ supported: true, toggle: true });
   expect(capabilities({ supported_parameters: ["tools"], reasoning: { mandatory: true, supported_efforts: [] } })).toEqual({ supported: true });
+  expect(capabilities({ reasoning: { mandatory: true, supported_efforts: [] } })).toEqual({ supported: true });
 });
 
 test("EUR prices convert at the fixed rate, discounts apply, and long prompts keep their tier", () => {
@@ -347,4 +348,87 @@ test("the header of a switch-only model says how to turn thinking on, because th
   const header = sync({ reasoning: { mandatory: false, supported_efforts: ["none"] } })!.header!;
   expect(header).toContain('Toggle: reasoning_effort = "none" turns thinking off, "high" turns it on.');
   expect(header).not.toContain("otherwise");
+});
+
+test("a switch checked on every host carries the date, and names a host where it differs", () => {
+  const header = (id: string) => sync({ id, reasoning: { mandatory: false, supported_efforts: ["none"] } })!.header!;
+  expect(header("glm-4.7")).toContain('"high" turns it on (both sent live to every host, 2026-12-29).');
+  expect(header("gemma-4")).toContain('2026-12-29; Infercom rejects "none" and thinks only when asked).');
+  expect(header("brand-new")).toContain('"high" turns it on.');
+});
+
+test("a document lab entry served as a chat model gets the host's limits and sampling", () => {
+  const v2 = sync({
+    id: "zhipu/glm-ocr", canonical_slug: "zhipu/glm-ocr", hugging_face_id: "zai-org/GLM-OCR", context_length: 8192,
+    top_provider: { max_completion_tokens: null }, supported_parameters: ["temperature", "top_p"], reasoning: undefined,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+  } as Partial<EUrouterModel>)!.v2 as any;
+  expect(v2.limit).toEqual({ context: 8192, output: 8192 });
+  expect(v2.base_model_omit).toEqual(["limit.image", "limit.pdf"]);
+  expect(v2.v2_only).toBe(false);
+  expect(v2.capabilities).toMatchObject({ temperature: true, top_p: true });
+});
+
+test("a decision model states that its answers are free, so its input price is published", () => {
+  const cost = (sync({
+    id: "clef-2", canonical_slug: "cloudflare/clef-2", architecture: { input_modalities: ["text"], output_modalities: ["decision"] },
+    supported_parameters: [], supported_api_endpoints: ["decisions"], reasoning: undefined, pricing: { currency: "USD", prompt: "0.00000024", completion: "0" },
+  } as Partial<EUrouterModel>)!.v2 as any).cost;
+  expect(cost.text.output).toEqual({ price: 0 });
+});
+
+test("an authored base_model_omit and v2_only stay in the file", () => {
+  const row = model();
+  const file = { ...(translate(row)!.v2 as object), base_model_omit: ["limit.pdf"], v2_only: false };
+  const v2 = eurouter.translateModel(row, { v2: () => file } as any)!.v2 as any;
+  expect(v2.base_model_omit).toContain("limit.pdf");
+  expect(v2.v2_only).toBe(false);
+});
+
+test("a model its host already reroutes says so, and carries no switch test", () => {
+  const header = (id: string) => sync({ id, reasoning: { mandatory: false, supported_efforts: ["none"] } })!.header!;
+  const retired = (id: string) => sync({ id, expiration_date: "2027-01-04", reasoning: { mandatory: false, supported_efforts: ["none"] } })!.header!;
+  expect(retired("glm-5.1")).toContain("Retired: Tensorix");
+  expect(retired("glm-5.1")).toContain("(both sent live to the newer model that answers now, 2026-12-29)");
+  expect(retired("minimax-m2.5")).toContain("Retired: GreenPT answers this ID with minimax-m3");
+  expect(header("minimax-m2.5")).not.toContain("Retired:");
+  expect(retired("glm-5.2-honey")).toContain("Retired: GreenPT");
+  expect(retired("glm-5.2")).toContain("Retired: Tensorix and GreenPT");
+  expect(header("glm-5.1")).not.toContain("Retired:");
+});
+
+test("max is published for the Responses API only on the GPT models that take it there", () => {
+  const efforts = ["none", "low", "medium", "high", "xhigh"];
+  const gpt = { id: "gpt-6-sol", canonical_slug: "openai/gpt-6-sol", reasoning: { mandatory: false, supported_efforts: efforts } };
+  const v2 = sync(gpt)!.v2 as any;
+  expect(v2.capabilities.reasoning.effort).toEqual(efforts);
+  expect(v2.api.responses.capabilities.reasoning).toEqual({ supported: true, effort: [...efforts, "max"] });
+  expect(v2.api["chat-completions"].capabilities).toBeUndefined();
+  const authored = { ...v2, api: { ...v2.api, responses: { ...v2.api.responses, capabilities: { ...v2.api.responses.capabilities, effort_updates: true } } } };
+  expect((sync(gpt, authored)!.v2 as any).api.responses.capabilities).toEqual({ reasoning: { supported: true, effort: [...efforts, "max"] }, effort_updates: true });
+  const everywhere = { ...gpt, reasoning: { mandatory: false, supported_efforts: [...efforts, "max"] } };
+  expect((sync(everywhere, authored)!.v2 as any).api.responses.capabilities).toEqual({ effort_updates: true });
+  expect((sync(everywhere, v2)!.v2 as any).api.responses.capabilities).toBeUndefined();
+  expect((sync({ ...gpt, id: "gpt-5.4", canonical_slug: "openai/gpt-5.4" })!.v2 as any).api.responses.capabilities).toBeUndefined();
+});
+
+test("sampling follows the catalog when a parameter goes", () => {
+  const kimi = { id: "kimi-k3", canonical_slug: "moonshotai/kimi-k3", reasoning: { mandatory: false, supported_efforts: ["none", "high"] } };
+  const first = sync({ ...kimi, supported_parameters: ["temperature", "top_p", "reasoning_effort"] })!.v2 as any;
+  expect(first.capabilities).toMatchObject({ temperature: true, top_p: true });
+  const next = sync({ ...kimi, supported_parameters: ["reasoning_effort"] }, first)!.v2 as any;
+  expect(next.capabilities.temperature).toBeUndefined();
+  expect(next.capabilities.top_p).toBeUndefined();
+});
+
+test("a host that answers with another model is named only while the catalog lists it", () => {
+  const header = (...slugs: string[]) => sync({ id: "kimi-k3", providers: slugs.map((slug) => ({ slug })) } as Partial<EUrouterModel>)!.header!;
+  expect(header("nebul", "greenpt")).toContain("GreenPT is still listed");
+  expect(header("nebul")).not.toContain("GreenPT");
+});
+
+test("a model that syncs through its file's own base_model is not reported as skipped", () => {
+  const row = model({ canonical_slug: "acme/unknown", hugging_face_id: "" });
+  expect(translate(row, { base_model: "anthropic/claude-opus-5-5" })?.id).toBe("claude-opus-5-5");
+  expect(eurouter.sourceNotices([row])).toEqual([]);
 });

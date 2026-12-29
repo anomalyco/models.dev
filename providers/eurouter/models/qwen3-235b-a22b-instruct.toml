@@ -3,11 +3,7 @@ schema = 2
 base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
 
 [capabilities]
-cache = { implicit = true }
 structured_output = true
-
-[limit]
-context = 131_000
 
 [api.chat-completions]
 
@@ -18,8 +14,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.072
-cache = { read = 0.018 }
+price = 0.29
 
 [cost.text.output]
-price = 0.464
+price = 1.16
