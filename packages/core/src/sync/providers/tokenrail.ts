@@ -26,7 +26,10 @@ export type TokenRailModel = z.infer<typeof TokenRailModel>;
 export type TokenRailPrices = { input: number; output: number };
 export type TokenRailSourceModel = TokenRailModel & { prices: TokenRailPrices };
 
-/** USD per million tokens for the default TokenRail group, rounded to the catalog's 4 decimals. */
+/**
+ * USD per million tokens for the default TokenRail group. The pricing page formats
+ * $1+ prices with 4 decimals and sub-dollar prices with 6 (new-api `formatPrice`).
+ */
 export function tokenrailPrices(model: TokenRailModel, groupRatio: number): TokenRailPrices | undefined {
   if ((model.quota_type ?? 0) !== 0 || (model.model_price ?? 0) > 0) return undefined;
   if (!model.enable_groups?.includes("default")) return undefined;
@@ -37,7 +40,8 @@ export function tokenrailPrices(model: TokenRailModel, groupRatio: number): Toke
 }
 
 function roundPrice(value: number) {
-  return Math.round(value * 10_000) / 10_000;
+  const factor = Math.abs(value) >= 1 ? 10_000 : 1_000_000;
+  return Math.round(value * factor) / factor;
 }
 
 /**

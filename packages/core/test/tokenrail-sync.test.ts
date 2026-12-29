@@ -21,6 +21,10 @@ test("rounds output prices to the catalog's 4 decimals", () => {
   expect(tokenrailPrices(model({ model_ratio: 6.5, completion_ratio: 5.230769 }), 0.55)).toEqual({ input: 7.15, output: 37.4 });
 });
 
+test("keeps 6 decimals for sub-dollar prices", () => {
+  expect(tokenrailPrices(model({ model_ratio: 0.0123, completion_ratio: 4 }), 0.55)).toEqual({ input: 0.01353, output: 0.05412 });
+});
+
 test.each([
   { quota_type: 1 },
   { model_price: 0.056 },
