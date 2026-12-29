@@ -4,6 +4,7 @@
 # Not probed on this host: the list comes from the gateway's deployed configuration (2026-12-29).
 # The gateway maps none -> thinking off, low -> low, high -> high, xhigh -> xhigh. `minimal` (-> low), `medium` (-> high) and `max` (-> xhigh) are accepted aliases and not listed: the list holds distinct levels only.
 # Cache: Boundless hosts the weights; the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
+# Structured output: left out on purpose. The gateway's deployed configuration (2026-12-29) does not enable json_schema for this model, so response_format json_schema gets a 400 `structured_output_unsupported`.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
