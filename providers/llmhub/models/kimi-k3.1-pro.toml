@@ -5,6 +5,10 @@
 # https://docs.llmhub.com.cn/395160172e0
 # Reasoning and structured output follow providers/moonshotai/models/kimi-k3.1-pro.toml.
 # The reasoning_content mapping follows the same upstream Chat Completions entry.
+# https://www.llmhub.com.cn/pricing/kimi-k3.1-pro lists image and video
+# understanding alongside text. The lab already contains just those input
+# families, so its MIME list needs no override. The two cache write prices
+# follow cc/cc1h. The gateway does not document client-side cache controls.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

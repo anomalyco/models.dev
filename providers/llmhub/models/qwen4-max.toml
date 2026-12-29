@@ -3,7 +3,12 @@
 # p/c/cr in USD per million tokens, cc and cc1h for the two cache write durations.
 # Chat reasoning follows providers/alibaba/models/qwen4-max.toml.
 # As in that entry, thinking_budget is an alternative to reasoning_effort.
-# The gateway describes text, image and video inputs. Omit the lab PDF input.
+# https://www.llmhub.com.cn/pricing/qwen4-max explicitly lists text, image and
+# video as the inputs, so only those families are exposed (no PDF).
+# https://docs.llmhub.com.cn/395160172e0 does not document cache_control
+# or prompt_cache_options. The feed's cc and cc1h are billing coefficients,
+# not evidence that clients can set a TTL. Use the implicit-only catalog
+# fallback for unspecified cache controls (AGENTS.md), retaining both rates.
 # The reasoning_content mapping follows the same upstream Chat Completions entry.
 schema = 2
 base_model = "alibaba/qwen4-max"

@@ -5,16 +5,22 @@
 # https://docs.llmhub.com.cn/395160172e0
 # Reasoning and structured output follow providers/zai/models/glm-5.4.toml.
 # The reasoning_content mapping follows the same upstream Chat Completions entry.
+# https://docs.llmhub.com.cn/395160172e0 lists max_tokens and max_completion_tokens
+# for the gateway in general, with no top_k. Use max_tokens and disable top_k for
+# this model, matching providers/zai/models/glm-5.4.toml on Chat Completions.
+# The model page identifies native vision but does not enumerate MIME types.
+# Keep the lab inputs: the chat schema includes image_url, video_url and file.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+top_k = false
 structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 1.0
