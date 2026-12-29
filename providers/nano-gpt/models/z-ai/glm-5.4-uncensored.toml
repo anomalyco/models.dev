@@ -1,0 +1,27 @@
+schema = 2
+name = "GLM 5.4 Uncensored"
+description = "An uncensored version of Z.ai’s GLM 5.4 with a 1,048,576-token context window, always-on reasoning (low to max effort), vision, tool calling, parallel tool calls, and structured output."
+family = "glm"
+open_weights = false
+release_date = "2026-12-28"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 2
