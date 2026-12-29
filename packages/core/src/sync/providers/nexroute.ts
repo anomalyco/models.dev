@@ -35,14 +35,14 @@ export const NexrouteResponse = z
 
 export type NexrouteModel = z.infer<typeof NexrouteModel>;
 
-/** The prices of a row in USD per million tokens; undefined for a row billed another way. */
-export function tokenPrices(model: NexrouteModel): { input: number; output: number } | undefined {
+/** A row's token price in USD per million tokens. Output is absent on embedding rows, which bill input only. */
+export function tokenPrices(model: NexrouteModel): { input: number; output?: number } | undefined {
   const pricing = model.pricing;
   if (pricing?.unit !== "per_1m_tokens") return undefined;
   const input = pricing.input_per_1m_usd;
+  if (input == null || input <= 0) return undefined;
   const output = pricing.output_per_1m_usd;
-  if (input == null || output == null || input <= 0 || output <= 0) return undefined;
-  return { input, output };
+  return output == null ? { input } : { input, output };
 }
 
 /** The image price of a row in USD per image; undefined for a row billed another way. */
@@ -83,19 +83,26 @@ export const nexroute = {
   },
   translateModel(model, context) {
     const authored = context.authored(model.id);
+    // An id with no file is a new model: reported through the notices, never created.
     if (authored === undefined) return undefined;
     const tokens = tokenPrices(model);
+    const image = imagePrice(model);
+    if (tokens === undefined && image === undefined) {
+      // Listed, but priced another way (speech per character, transcription per minute): the
+      // file stays hand-authored, and unchanged here, so it does not read as delisted.
+      return { id: model.id, model: authored as SyncedModel };
+    }
+    const { id: _authoredID, ...preserved } = authored;
     if (tokens !== undefined) {
-      const { id: _authoredID, ...preserved } = authored;
-      const cost = { ...authored.cost, input: tokens.input, output: tokens.output };
+      // An embedding row states its input price only; the file's output price stays as authored.
+      const cost = { ...authored.cost, input: tokens.input, output: tokens.output ?? authored.cost?.output };
       return { id: model.id, model: { ...preserved, cost } as SyncedModel };
     }
     // An image price is v2 data (`[cost.image.output]`, per image): set on the file, not
     // through the v1 shape.
-    const image = imagePrice(model);
-    if (image !== undefined && context.v2?.(model.id)?.cost !== undefined) {
+    if (context.v2?.(model.id)?.cost !== undefined) {
       return { id: model.id, model: authored as SyncedModel, v2Set: { "cost.image.output": { unit: "image", price: image } } };
     }
-    return undefined;
+    return { id: model.id, model: authored as SyncedModel };
   },
 } satisfies SyncProvider<NexrouteModel>;

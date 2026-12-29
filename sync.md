@@ -566,7 +566,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - NexRoute is implemented in `packages/core/src/sync/providers/nexroute.ts`.
 - Source endpoint: the public `https://nexroute.run/v1/models` (no API key).
-- Existing models are repriced: token prices from `pricing.input_per_1m_usd` and `pricing.output_per_1m_usd` (USD per 1M tokens), image prices from `pricing.per_image_usd` (USD per image, into `[cost.image.output]`). Speech (per character) and transcription (per minute, with a minimum the catalog cannot express) stay hand-authored.
+- Existing models are repriced: token prices from `pricing.input_per_1m_usd` and `pricing.output_per_1m_usd` (USD per 1M tokens), image prices from `pricing.per_image_usd` (USD per image, into `[cost.image.output]`). An embedding row states its input price only, so only that is written. Speech (per character) and transcription (per minute, with a minimum the catalog cannot express) are listed but left hand-authored: their files compare as unchanged, so they are not reported as missing.
 - Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported. The host reprices by itself every three hours, so a price can move between two runs.
 
