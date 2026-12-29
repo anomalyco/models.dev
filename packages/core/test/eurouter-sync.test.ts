@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, setSystemTime, test } from "bun:test";
 
 import { syncProviderMatrix } from "../src/sync/index.js";
 import {
@@ -10,6 +10,9 @@ import {
   EUrouterResponse,
   fetchEUrouterModels,
 } from "../src/sync/providers/eurouter.js";
+
+beforeAll(() => { setSystemTime(new Date("2026-12-29T00:00:00Z")); });
+afterAll(() => { setSystemTime(); });
 
 function model(overrides: Partial<EUrouterModel> = {}): EUrouterModel {
   return {
@@ -266,4 +269,39 @@ test("an image tariff that varies by size is reported and written in the file he
   expect((synced.v2 as any).cost).toBeUndefined();
   expect(synced.header).toContain("Price: varies by image size or quality");
   expect(eurouter.sourceNotices([row])).toEqual(["EUrouter image models with several prices, listed without a cost: black-forest-labs/flux.1-schnell"]);
+});
+
+test("a decision model turns off the sampling settings its lab lists", () => {
+  const clef: Partial<EUrouterModel> = {
+    id: "clef-2", canonical_slug: "cloudflare/clef-2", architecture: { input_modalities: ["text"], output_modalities: ["decision"] },
+    supported_parameters: [], supported_api_endpoints: ["decisions"], reasoning: undefined, pricing: { currency: "USD", prompt: "0.00000024", completion: "0" },
+  };
+  const v2 = sync(clef)!.v2 as any;
+  expect(v2.capabilities).toMatchObject({ temperature: false, top_p: false, top_k: false });
+  expect((sync()!.v2 as any).capabilities.temperature).toBeUndefined();
+  expect(JSON.stringify(sync(clef, v2)!.v2)).toBe(JSON.stringify(v2));
+});
+
+test("a cache kind the sync wrote goes when the cache price goes, and authored details stay", () => {
+  const cache = (authored: unknown) => (sync(
+    { pricing: { currency: "USD", prompt: "0.000005", completion: "0.000025" } },
+    { base_model: "anthropic/claude-opus-5-5", capabilities: { cache: authored } },
+  )!.v2 as any).capabilities.cache;
+  expect(cache({ implicit: true })).toBeUndefined();
+  expect(cache({ explicit: { ttl: ["5m"], max_breakpoints: 4 } })).toBeUndefined();
+  expect(cache({ explicit: { ttl: ["5m"], max_breakpoints: 4, min_tokens: 512 } })).toEqual({ explicit: { ttl: ["5m"], max_breakpoints: 4, min_tokens: 512 } });
+  expect(cache(false)).toBe(false);
+});
+
+test("an exchange rate over 90 days old is reported while models are priced in EUR", () => {
+  const eur = model({ pricing: { currency: "EUR", prompt: "0.000002", completion: "0.000004" } });
+  try {
+    setSystemTime(new Date("2027-03-28T00:00:00Z"));
+    expect(eurouter.sourceNotices([eur])).toEqual([]);
+    setSystemTime(new Date("2027-03-29T00:00:00Z"));
+    expect(eurouter.sourceNotices([eur])).toEqual(["EUrouter's EUR prices use the ECB rate of 2026-12-28, over 90 days old: update EUR_TO_USD"]);
+    expect(eurouter.sourceNotices([model()])).toEqual([]);
+  } finally {
+    setSystemTime(new Date("2026-12-29T00:00:00Z"));
+  }
 });

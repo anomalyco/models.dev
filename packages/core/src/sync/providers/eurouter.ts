@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
 import type { SyncProvider } from "../index.js";
@@ -9,9 +10,11 @@ const API_ENDPOINT = "https://api.eurouter.ai/v1/models";
 const ROOT = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const LABS_DIR = path.join(ROOT, "models");
 const MODELS_DIR = "providers/eurouter/models";
-// 63 of 176 models are priced in EUR (2026-12-29). ECB euro reference rate for 2026-12-28 (USD per EUR):
+// 63 of 176 models are priced in EUR (2026-12-29). ECB euro reference rate for RATE_DATE (USD per EUR):
 // https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
 export const EUR_TO_USD = 1.0677;
+const RATE_DATE = "2026-12-28";
+const RATE_MAX_DAYS = 90;
 const SKIP_REASONS = ["a lab entry", "an API this catalog covers", "published reasoning levels", "reasoning levels this catalog can state"] as const;
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
@@ -158,6 +161,10 @@ export const eurouter = {
     // Cost tables have no unit for a price per request.
     if (perRequest.length > 0) notices.push(`EUrouter models priced per request, listed without a cost: ${perRequest.join(", ")}`);
     if (variedImages.length > 0) notices.push(`EUrouter image models with several prices, listed without a cost: ${variedImages.join(", ")}`);
+    const rateDays = (Date.now() - Date.parse(RATE_DATE)) / 86_400_000;
+    if (rateDays > RATE_MAX_DAYS && listed.some((model) => model.pricing.currency === "EUR")) {
+      notices.push(`EUrouter's EUR prices use the ECB rate of ${RATE_DATE}, over ${RATE_MAX_DAYS} days old: update EUR_TO_USD`);
+    }
     return notices;
   },
   missingModelID(model) {
@@ -184,7 +191,7 @@ export const eurouter = {
         name: ownName ? model.name : undefined,
         description: ownName ? model.description ?? undefined : undefined,
         modalities: modalities(model, lab, type),
-        capabilities: compact({ cache: cacheKinds(model, base), tools: type === "chat" ? tools(model, lab) : undefined, reasoning, ...structuredOutput(model, type) }),
+        capabilities: compact({ cache: cacheKinds(model, base), tools: type === "chat" ? tools(model, lab) : undefined, reasoning, ...structuredOutput(model, type), ...samplingControls(lab, type) }),
         limit: compact(limit),
         api: Object.fromEntries(servedApis(model).map((api) => [api.table, api.sdk === undefined ? {} : { sdk: api.sdk }])),
         cost: cost(model, type),
@@ -286,15 +293,18 @@ function skipReason(model: EUrouterModel, base = eurouterBaseModel(model)): (typ
  * Claude needs `cache_control` markers (https://www.eurouter.ai/docs/guides/openai-sdk). The router forwards at most
  * four per request, always as 5-minute caches. It drops them for every other model, whose hosts cache on their own.
  */
+const MARKER_CACHE = { explicit: { ttl: ["5m"], max_breakpoints: 4 } };
+const AUTOMATIC_CACHE = { implicit: true };
 function cacheKinds({ pricing }: EUrouterModel, base: string) {
   if (!positive(pricing.input_cache_read) && !positive(pricing.input_cache_write)) return undefined;
-  return base.startsWith("anthropic/") ? { explicit: { ttl: ["5m"], max_breakpoints: 4 } } : { implicit: true };
+  return base.startsWith("anthropic/") ? MARKER_CACHE : AUTOMATIC_CACHE;
 }
 
 /** Adds what a file holds beyond the catalog's own fields, such as status, service tiers, multipliers and cache details. */
 function withUnownedFields(file: Table, synced: Table): Table {
   const { v2_only, base_model_omit, modalities, limit, api, cost, capabilities, ...rest } = file;
-  const { reasoning, structured_output, tools, ...restCapabilities } = table(capabilities);
+  const { reasoning, structured_output, tools, cache, ...restCapabilities } = table(capabilities);
+  const syncWroteCache = [MARKER_CACHE, AUTOMATIC_CACHE].some((kind) => isDeepStrictEqual(cache, kind));
   const { text, audio, image, ...restCost } = table(cost);
   const { supported, ...toolDetails } = table(tools);
   const syncedCapabilities = table(synced.capabilities);
@@ -305,6 +315,8 @@ function withUnownedFields(file: Table, synced: Table): Table {
     capabilities: compact({
       ...syncedCapabilities,
       ...restCapabilities,
+      ...syncedCapabilities,
+      cache: cache === undefined || syncWroteCache ? syncedCapabilities.cache : cache,
       tools: syncedTools.supported === false ? syncedTools : { ...toolDetails, ...syncedTools },
     }),
     api: Object.fromEntries(Object.entries(table(synced.api)).map(([name, value]) => [name, { ...table(table(api)[name]), ...table(value) }])),
@@ -331,6 +343,13 @@ function tools(model: EUrouterModel, lab: Table) {
 function structuredOutput(model: EUrouterModel, type: ModelType) {
   const listed = type === "chat" && model.supported_parameters.includes("structured_outputs");
   return listed || type === "decision" ? { structured_output: true } : {};
+}
+
+/** Decision requests have no sampling fields (https://www.eurouter.ai/docs/guides/decisions), whatever the lab's own API takes. */
+function samplingControls(lab: Table, type: ModelType) {
+  if (type !== "decision") return {};
+  const listed = ["temperature", "top_p", "top_k"].filter((name) => (lab.capabilities as Table | undefined)?.[name] === true);
+  return Object.fromEntries(listed.map((name) => [name, false]));
 }
 
 function kindOf(value: string) {
@@ -424,7 +443,7 @@ function imageCost({ usage_prices: prices, image_output }: z.infer<typeof Pricin
 
 function header(model: EUrouterModel, reasoning: ReturnType<typeof reasoningCapability>) {
   const lines = ["Generated by bun models:sync eurouter from https://api.eurouter.ai/v1/models."];
-  if (model.pricing.currency === "EUR") lines.push(`Prices: published in EUR, converted at 1 EUR = ${EUR_TO_USD} USD (ECB, 2026-12-28).`);
+  if (model.pricing.currency === "EUR") lines.push(`Prices: published in EUR, converted at 1 EUR = ${EUR_TO_USD} USD (ECB, ${RATE_DATE}).`);
   if (positive(model.pricing.request)) lines.push(`Price: ${model.pricing.request} ${model.pricing.currency} per request, which cost tables cannot state.`);
   if (hasVariedImagePrice(model)) lines.push("Price: varies by image size or quality, which cost tables cannot state.");
   if (reasoning !== undefined && "toggle" in reasoning) lines.push('Toggle: reasoning_effort = "none" turns thinking off; it is on otherwise.');
