@@ -3,6 +3,7 @@
 # https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
 # usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
 # Reasoning follows providers/openai/models/gpt-6.2-sol.toml on Chat Completions.
+# Explicit cache TTLs follow the priced writes in CDKAPI's billing expression (cc = 30m, cc12h = 12h above 272k tokens).
 # Effort: reasoning_effort = low|medium|high|xhigh
 # https://doc.cdkapi.com/zh/ai-api/openai does not document freeform tools for this relay.
 # CDKAPI billing expression: len <= 272000 ? tier("0_272k", p * 2 + cr * 0.1 + cc * 2.5 + c * 10) : tier("272k_plus", p * 4 + cr * 0.2 + cc * 5 + cc12h * 10 + c * 15)
@@ -13,7 +14,7 @@ base_model = "openai/gpt-6.2-sol"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
-cache = { implicit = true }
+cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
 
 [cost.text.input]
 price = 0.057143
