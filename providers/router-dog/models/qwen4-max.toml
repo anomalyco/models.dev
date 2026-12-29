@@ -1,4 +1,4 @@
-# Price: https://router.dog/models/qwen4-max (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Price: https://router.dog/pricing/qwen4-max (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
 # Effort: reasoning_effort = none|low|high|xhigh
 # Budget: thinking_budget
 # Cache: cache_control markers with ttl 5m or 1h pass through on Chat Completions (checked 2026-12-27: a 1h marker wrote 1,620 tokens, reported as ephemeral_1h_input_tokens).

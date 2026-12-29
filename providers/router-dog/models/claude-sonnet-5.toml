@@ -1,4 +1,4 @@
-# Price: https://router.dog/models/claude-sonnet-5 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Price: https://router.dog/pricing/claude-sonnet-5 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
 # Toggle: thinking.type = adaptive|disabled on /v1/messages
 # Effort: output_config.effort on /v1/messages, reasoning_effort on /v1/chat/completions = low|medium|high|xhigh|max
 # Cache: cache_control with 5m and 1h TTL, writes and reads billed at the prices below (checked live on this host 2026-12-28, not on every Claude model).
