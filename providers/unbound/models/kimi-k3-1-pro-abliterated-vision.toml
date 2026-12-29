@@ -5,7 +5,7 @@ base_model = "yetalabs/kimi-k3.1-pro-abliterated"
 name = "Kimi K3.1 Pro Abliterated Vision"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 stream_usage = true
 cache = { implicit = true }
 

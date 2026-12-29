@@ -9,7 +9,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = false }
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 top_k = false
 stream_usage = true
 

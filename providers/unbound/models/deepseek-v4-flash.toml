@@ -5,7 +5,7 @@ base_model = "deepseek/deepseek-v4-flash"
 name = "DeepSeek V4 Flash 0423"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["high", "xhigh"], default = { type = "effort", value = "high" } }
 top_k = false
 stream_usage = true
 cache = { implicit = true }

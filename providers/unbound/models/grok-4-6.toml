@@ -1,0 +1,24 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "xai/grok-4.6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 192_000
+output = 192_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.1565
+cache = { read = 0.5415 }
+
+[cost.text.output]
+price = 6.46

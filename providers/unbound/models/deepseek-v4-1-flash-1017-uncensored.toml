@@ -9,7 +9,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
