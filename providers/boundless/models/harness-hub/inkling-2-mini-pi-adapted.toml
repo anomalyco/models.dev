@@ -1,7 +1,9 @@
 # Source: https://inference.boundless.network/models/harness-hub/inkling-2-mini-pi-adapted.md and https://inference.boundless.network/api/catalog, 2026-12-29
 # LoRA of Inkling 2 Mini tuned for the pi coding agent, published by Harness Hub. Text input only (model page).
 # The model page says it keeps the base model's always-on reasoning with adjustable depth, so the list is thinkingmachines/inkling-2-mini's on this host.
-# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
+# Not probed on this host: the list comes from the gateway's deployed configuration (2026-12-29).
+# `none` is accepted but runs as `low`, and `max` is the same level as `xhigh`, so neither is listed.
+# Cache: Boundless hosts the weights; the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 name = "Inkling 2 Mini pi-adapted"

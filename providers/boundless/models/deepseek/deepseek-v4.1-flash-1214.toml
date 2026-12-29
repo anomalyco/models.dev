@@ -1,12 +1,14 @@
 # Source: https://inference.boundless.network/models/deepseek/deepseek-v4.1-flash-1214.md and https://inference.boundless.network/api/catalog, 2026-12-29
 # Reasoning: https://inference.boundless.network/docs/reasoning
-# Not probed on this host: reasoning controls come from the public pages named here, not from a live call.
-# Model page: "optional reasoning". Levels are the lab's (low, high, max) plus `none`, as on providers/openrouter/models/deepseek/deepseek-v4.1-flash-1214.toml; the docs list `none` as a value.
+# Not probed on this host: the list comes from the gateway's deployed configuration (2026-12-29).
+# The gateway maps low -> low, high -> high, xhigh -> xhigh, max -> max, and none turns thinking off. `minimal` (-> low) and `medium` (-> high) are accepted aliases and not listed.
+# xhigh is a level of its own, as on deepseek-v4.1-flash-1017: vLLM's deepseek_v41 tokenizer takes low, high, xhigh and max.
+# Cache: Boundless hosts the weights; the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
