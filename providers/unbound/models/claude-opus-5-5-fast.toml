@@ -9,7 +9,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 stream_usage = true
 cache = { implicit = true }
 
@@ -17,8 +17,8 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 7.6
-cache = { read = 0.38 }
+price = 8.928571429
+cache = { read = 0.446428573 }
 
 [cost.text.output]
-price = 38
+price = 44.642857144
