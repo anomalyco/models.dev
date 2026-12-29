@@ -7,6 +7,7 @@
 # Messages, live 2026-12-27: thinking.type = "disabled" is also ignored; the reply still has a thinking block.
 # Stream usage, live 2026-12-27: stream_options.include_usage returns a usage chunk.
 # Effort, live 2026-12-29: medium and xhigh are rejected with HTTP 400 on this ID; kimi-k3.1-pro accepts all five levels.
+# Prices rechecked 2026-12-29: the 2026-12-29 price cut did not change this model (https://doanything.dev/blog/pricing-update-2026-12-29).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Fast"

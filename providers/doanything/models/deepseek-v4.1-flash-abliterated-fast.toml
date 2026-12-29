@@ -6,6 +6,7 @@
 # Output cap, live 2026-12-24: max_completion_tokens alone is enforced on Chat Completions (cap 40 -> finish_reason length), so max_tokens_field is left out.
 # Messages toggle, live 2026-12-27: thinking.type = "disabled" returns no thinking block, "enabled" or unset does. No effect from thinking.budget_tokens was established, so no budget is listed.
 # Stream usage, live 2026-12-26: stream_options.include_usage returns a usage chunk.
+# Prices rechecked 2026-12-29: the 2026-12-29 price cut did not change this model (https://doanything.dev/blog/pricing-update-2026-12-29).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Abliterated Fast"

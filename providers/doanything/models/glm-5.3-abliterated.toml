@@ -5,6 +5,7 @@
 # Output cap, live 2026-12-27: max_completion_tokens alone is enforced on Chat Completions (cap 40 -> finish_reason length), so max_tokens_field is left out.
 # Messages, live 2026-12-27: thinking.type = "disabled" is also ignored; the reply still has a thinking block.
 # Stream usage, live 2026-12-26: stream_options.include_usage returns a usage chunk.
+# Prices rechecked 2026-12-29: the 2026-12-29 price cut did not change this model (https://doanything.dev/blog/pricing-update-2026-12-29).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Abliterated"
