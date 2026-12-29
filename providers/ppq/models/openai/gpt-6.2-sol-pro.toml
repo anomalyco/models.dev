@@ -4,7 +4,7 @@ base_model = "openai/gpt-6.2-sol"
 name = "GPT-6.2 Sol Pro"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 

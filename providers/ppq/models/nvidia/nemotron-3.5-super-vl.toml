@@ -4,7 +4,7 @@ name = "Nemotron 3.5 Super VL"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
 
 [limit]

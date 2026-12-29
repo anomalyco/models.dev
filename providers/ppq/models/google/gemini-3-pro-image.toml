@@ -4,7 +4,7 @@ name = "Nano Banana Pro (Gemini 3 Pro Image)"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
 structured_output = true
 top_k = false
 

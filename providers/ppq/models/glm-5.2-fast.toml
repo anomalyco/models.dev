@@ -4,7 +4,7 @@ name = "GLM 5.2 (Fast)"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["high", "max"] }
 structured_output = true
 
 [limit]

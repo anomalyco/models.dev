@@ -3,7 +3,7 @@ base_model = "thinkingmachines/inkling-2-small"
 name = "Inkling 2 Small (Private via TEE)"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
 
 [limit]
 context = 524_288

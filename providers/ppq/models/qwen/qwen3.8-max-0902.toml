@@ -7,7 +7,7 @@ input = ["text", "image", "video"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
 [limit]

@@ -4,7 +4,7 @@ name = "Abliterated Large Flash (DeepSeek V4.1 Flash)"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 temperature = false
 top_p = false
 top_k = false

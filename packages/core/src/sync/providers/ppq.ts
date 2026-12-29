@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.ppq.ai/v1/models";
@@ -94,6 +95,15 @@ export function buildPpqModel(model: PpqModel, existing: ExistingModel | undefin
   const reasoning = params === undefined
     ? existing?.reasoning ?? (typeof labReasoning === "boolean" ? labReasoning : undefined)
     : params.has("reasoning") || params.has("reasoning_effort");
+  // A reasoning model whose file states no controls would otherwise be stamped
+  // "no caller control" by the runner. Fail closed instead: keep the file and
+  // route the id to the missing-model issue flow for hand-authored controls.
+  if (reasoning === true && existing?.reasoning_options === undefined) {
+    throw new MissingReasoningOptionsError(
+      model.id,
+      "PPQ publishes no effort levels; author reasoning controls in the file from the lab entry and same-surface peers before syncing",
+    );
+  }
   return factorBaseModel(baseModel, {
     name: existing?.name ?? model.name ?? undefined,
     attachment: input.some((value) => value !== "text") || undefined,
@@ -125,6 +135,12 @@ function buildStandalonePpqModel(model: PpqModel, existing: ExistingModel | unde
   const reasoning = params === undefined
     ? existing?.reasoning
     : params.has("reasoning") || params.has("reasoning_effort");
+  if (reasoning === true && existing?.reasoning_options === undefined) {
+    throw new MissingReasoningOptionsError(
+      model.id,
+      "PPQ publishes no effort levels; author reasoning controls in the file from the lab entry and same-surface peers before syncing",
+    );
+  }
   const name = existing?.name ?? model.name ?? humanizeModelName(model.id);
   return {
     name,

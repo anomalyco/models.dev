@@ -4,7 +4,7 @@ name = "DeepSeek V4.1 Flash 1017 (Ultra-fast)"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]

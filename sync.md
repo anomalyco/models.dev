@@ -792,5 +792,5 @@ PPQ is implemented in `packages/core/src/sync/providers/ppq.ts`.
 
 - Run it with `bun models:sync ppq` or `bun ppq:sync`. Source: the public `https://api.ppq.ai/v1/models` endpoint (override with `PPQ_MODELS_URL`); no API key or workflow secret is needed.
 - Prices are already USD per 1M tokens. `-1` and `null` prices are sentinels and are skipped; `0` is kept.
-- `supported_parameters` is authoritative for `temperature`, `top_p`, `top_k`, `reasoning`, `tool_call` and `structured_output`. PPQ publishes no effort levels, so `reasoning_options` is always preserved from the file.
+- `supported_parameters` is authoritative for `temperature`, `top_p`, `top_k`, `reasoning`, `tool_call` and `structured_output`. PPQ publishes no effort levels, so authored reasoning controls are preserved from the file; an explicit bare `reasoning = { supported = true }` (`[]`) stays an authored no-control statement. A reasoning model whose file states no controls fails with `MissingReasoningOptionsError` - the file is retained and the id routed to the missing-model issue flow - instead of being stamped "no caller control".
 - IDs resolve to lab files by full ID, then dot-to-dash, then the slash-less slug (unique suffix match). IDs without a lab file are skipped (`skipCreates`) and reported as missing-model issues.

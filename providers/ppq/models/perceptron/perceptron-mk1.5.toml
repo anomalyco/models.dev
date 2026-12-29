@@ -2,7 +2,7 @@ schema = 2
 base_model = "perceptron/perceptron-mk1.5"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 structured_output = true
 
 [limit]

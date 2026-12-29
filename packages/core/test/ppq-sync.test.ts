@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { ppq, resolvePpqBaseModel } from "../src/sync/providers/ppq.js";
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 
 function row(id: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -28,7 +29,7 @@ test("PPQ resolves base models by slug and dot-to-dash", () => {
 });
 
 test("PPQ sampling flags come from supported_parameters", () => {
-  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol")] })[0]!;
+  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol", { supported_parameters: ["tools", "structured_outputs"] })] })[0]!;
   const translated = ppq.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   expect(translated.model).toMatchObject({ base_model: "openai/gpt-6-sol", temperature: false, structured_output: true });
@@ -37,7 +38,7 @@ test("PPQ sampling flags come from supported_parameters", () => {
 });
 
 test("PPQ builds standalone models when no lab file resolves", () => {
-  const model = ppq.parseModels({ data: [row("~anthropic/claude-fable-latest", { created_at: 1781029944000 })] })[0]!;
+  const model = ppq.parseModels({ data: [row("~anthropic/claude-fable-latest", { created_at: 1781029944000, supported_parameters: ["tools", "structured_outputs"] })] })[0]!;
   const context = { existing: () => undefined, authored: () => undefined };
   const translated = ppq.translateModel(model, context)!;
   expect(translated).toMatchObject({
@@ -74,4 +75,34 @@ test("PPQ fetches PPQ_MODELS_URL when set", async () => {
     globalThis.fetch = originalFetch;
     if (previous === undefined) delete process.env.PPQ_MODELS_URL; else process.env.PPQ_MODELS_URL = previous;
   }
+});
+
+test("PPQ throws MissingReasoningOptionsError for a reasoning model without authored controls", () => {
+  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol")] })[0]!;
+  expect(() => ppq.translateModel(model, { existing: () => undefined, authored: () => undefined })).toThrow(MissingReasoningOptionsError);
+});
+
+test("PPQ preserves authored reasoning controls", () => {
+  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol")] })[0]!;
+  const options = [{ type: "effort", values: ["low", "high"] }];
+  const existing = { base_model: "openai/gpt-6-sol", reasoning: true, reasoning_options: options };
+  const translated = ppq.translateModel(model, { existing: () => existing, authored: () => existing })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  // `reasoning: true` matches the base and may be factored away; the controls must survive.
+  expect(translated.model).toMatchObject({ reasoning_options: options });
+});
+
+test("PPQ keeps an explicit bare no-control statement", () => {
+  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol")] })[0]!;
+  const existing = { base_model: "openai/gpt-6-sol", reasoning: true, reasoning_options: [] };
+  const translated = ppq.translateModel(model, { existing: () => existing, authored: () => existing })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.model).toMatchObject({ reasoning_options: [] });
+});
+
+test("PPQ does not throw for a non-reasoning model", () => {
+  const model = ppq.parseModels({ data: [row("openai/gpt-6-sol", { supported_parameters: ["tools"] })] })[0]!;
+  const translated = ppq.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.model).toMatchObject({ reasoning: false });
 });

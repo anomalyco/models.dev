@@ -3,7 +3,7 @@ base_model = "openai/gpt-6.2-astra"
 name = "GPT-6.2 Astra Pro"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 
 [limit]

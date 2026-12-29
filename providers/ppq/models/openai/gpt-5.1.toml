@@ -6,7 +6,7 @@ input = ["image", "text", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 temperature = false
 top_p = false

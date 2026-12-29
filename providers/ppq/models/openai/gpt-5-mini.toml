@@ -6,7 +6,7 @@ input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 
 [limit]

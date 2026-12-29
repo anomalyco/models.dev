@@ -3,7 +3,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 
 [limit]

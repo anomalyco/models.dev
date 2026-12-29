@@ -2,7 +2,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.2-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 temperature = true
 top_p = true

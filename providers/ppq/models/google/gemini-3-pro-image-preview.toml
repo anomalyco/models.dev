@@ -3,7 +3,7 @@ base_model = "google/gemini-3-pro-image-preview"
 name = "Nano Banana Pro (Gemini 3 Pro Image Preview)"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
 structured_output = true
 top_k = false
 
