@@ -4,15 +4,23 @@
 # Listed in the plan overview's 支持模型 table with 上下文窗口 1049K (1,048,576 tokens decimal-rounded),
 #   最大输出 1024K (1,048,576 tokens), and 输入模态 文本、图片、视频
 #   (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models,
-#   accessed 2026-12-23). Limits, modalities, and fixed sampling (temperature/top_p/top_k = false) are inherited
-#   from the lab file.
+#   accessed 2026-12-29). Limits and modalities are inherited from the lab file (no application/pdf, matching the plan
+#   overview and Coding Plan peers).
 # Subscription tier: no per-token price.
-# Always thinks: effort = reasoning_effort low|high|max (default high), POST /api/coding/v3/chat/completions,
-#   mirroring the first-party Kimi K3.2 Flash entry (providers/kimi-code-plan-cn/models/k3.2-flash.toml and
-#   https://www.kimi.com/code/docs/en/kimi-code/models.html, accessed 2026-12-22: always-on thinking, default high,
-#   off/none/disabled rejected) and this plan's kimi-k3.1-pro peer. Not probed live (no Coding Plan key).
+# Always thinks: reasoning_effort = low|medium|high|xhigh|max (default max), POST /api/coding/v3/chat/completions;
+#   the thinking parameter is not used. Ark's 兼容映射 table
+#   (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-29) lists
+#   kimi-k3-2-flash-261221 with default max, "始终开启思考，不使用 thinking 参数", and no level-collapsing mappings;
+#   the model card's 能力规格 (https://ark.volcengine.com/models/kimi-k3-2-flash.md, accessed 2026-12-29) lists all five
+#   levels (low, medium, high, xhigh, max), matching providers/volcengine/models/kimi-k3-2-flash-261221.toml.
 #   No thinking.type toggle is declared because the model does not support turning thinking off.
-# Structured output: supported, matching Coding Plan peer kimi-k3.1-pro.toml and the first-party Kimi K3.2 Flash entry.
+#   Not probed live (no Coding Plan key).
+# Sampling: https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md (accessed 2026-12-29) documents top_p
+#   default 0.95 with range [0, 1] for kimi-k3-2-flash-261221 (unlike kimi-k3-1-pro-261024, which is fixed at 0.95),
+#   so top_p is overridden to true (matching providers/volcengine/models/kimi-k3-2-flash-261221.toml); temperature is
+#   fixed at 1.0 (other values error) and top_k is not exposed, matching the lab file.
+# Structured output: supported per Ark's model list (https://ark.volcengine.com/region:cn-beijing/docs/model-list.md,
+#   accessed 2026-12-29) and Coding Plan peer kimi-k3.1-pro.toml.
 # Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
 #   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
 #   Moonshot's in-place system message and tool-carrying system message
@@ -21,7 +29,8 @@ schema = 2
 base_model = "moonshotai/kimi-k3.2-flash"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+top_p = true
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [api.chat-completions]
