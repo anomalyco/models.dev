@@ -1,0 +1,20 @@
+# CDKAPI public pricing group: Claude 标准, group ratio 0.63.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Toggle: thinking.type = enabled|disabled
+# Budget: thinking.budget_tokens with N >= 1024
+# CDKAPI billing expression: tier("base", p * 4 + c * 20 + cr * 0.2)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.018 }
+
+[cost.text.output]
+price = 1.8

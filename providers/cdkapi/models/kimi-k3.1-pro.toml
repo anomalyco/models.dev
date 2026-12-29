@@ -1,0 +1,19 @@
+# CDKAPI public pricing group: Kimi, group ratio 2.8.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Toggle: thinking.type = enabled|disabled
+# CDKAPI billing expression: tier("standard", p * 2 + cr * 0.2 + cc * 0 + c * 10)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.08, write = { "5m" = 0 } }
+
+[cost.text.output]
+price = 4

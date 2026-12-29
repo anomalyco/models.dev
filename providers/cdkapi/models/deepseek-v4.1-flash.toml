@@ -1,0 +1,19 @@
+# CDKAPI public pricing group: DeepSeek, group ratio 1.4.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Toggle: thinking.type = enabled|disabled
+# CDKAPI billing expression: (tier("base", p * 0.3 + c * 1.2 + cr * 0.006))
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.0012 }
+
+[cost.text.output]
+price = 0.24

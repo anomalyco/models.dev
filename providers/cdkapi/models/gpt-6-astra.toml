@@ -1,0 +1,28 @@
+# CDKAPI public pricing group: GPT 专业, group ratio 0.2.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# CDKAPI billing expression: len <= 272000 ? tier("0_272k", p * 10 + cr * 1 + cc * 12.5 + c * 50) : tier("272k_plus", p * 20 + cr * 2 + cc * 25 + c * 75)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.285714
+cache = { read = 0.028571, write = { "30m" = 0.357143 } }
+
+[cost.text.output]
+price = 1.428571
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 0.571429
+cache = { read = 0.057143, write = { "30m" = 0.714286 } }
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 2.142857

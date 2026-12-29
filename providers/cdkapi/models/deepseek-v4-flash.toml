@@ -1,0 +1,24 @@
+# CDKAPI public pricing group: DeepSeek, group ratio 1.4.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Toggle: thinking.type = enabled|disabled
+# CDKAPI billing expression: weekday("UTC") >= 1 && weekday("UTC") <= 5 && ((hour("UTC") >= 1 && hour("UTC") < 4) || (hour("UTC") >= 6 && hour("UTC") < 10)) ? tier("peak", p * 0.44 + cr * 0.0014 + c * 1.32) : tier("off_peak", p * 0.22 + cr * 0.0007 + c * 0.66)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "deepseek/deepseek-v4-flash"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.044
+cache = { read = 0.00014 }
+
+[cost.text.output]
+price = 0.132
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

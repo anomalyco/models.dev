@@ -1,0 +1,19 @@
+# CDKAPI public pricing group: GLM-智谱, group ratio 2.8.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Effort: reasoning_effort = low|high|max
+# CDKAPI billing expression: tier("standard", p * 0.37 + cr * 0.075 + cc * 0 + c * 1.25)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.148
+cache = { read = 0.03, write = { "5m" = 0 } }
+
+[cost.text.output]
+price = 0.5

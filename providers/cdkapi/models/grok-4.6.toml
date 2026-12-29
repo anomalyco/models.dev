@@ -1,0 +1,28 @@
+# CDKAPI public pricing group: Grok, group ratio 0.14.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Effort: reasoning_effort = low|high|max
+# CDKAPI billing expression: len <= 200000 ? tier("0_200k", p * 2 + cr * 0.5 + c * 6) : tier("200k_plus", p * 4 + cr * 1 + c * 12)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "xai/grok-4.6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.12
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200000 } }
+price = 0.08
+cache = { read = 0.02 }
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200000 } }
+price = 0.24

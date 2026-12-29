@@ -1,0 +1,19 @@
+# CDKAPI public pricing group: Gemini, group ratio 1.4.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# Effort: reasoning_effort = low|medium|high
+# CDKAPI billing expression: tier("standard", p * 4 + cr * 0.2 + c * 20)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 4
