@@ -1,5 +1,6 @@
 # Live pricing verified 2026-12-28 from https://open.scenepond.ai/api/pricing
 # Supported endpoints reported by /api/pricing: openai, openai-response.
+# tools.freeform: intentionally unset — https://open.scenepond.ai/openapi.json does not publish custom-tool grammar support (text/lark/regex) and no authenticated live grammar probe was run.
 schema = 2
 base_model = "openai/gpt-6-astra"
 
