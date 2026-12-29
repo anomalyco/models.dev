@@ -1,11 +1,12 @@
 # Price: https://flatkey.ai/models/MiniMax-M4 (accessed 2026-12-23), USD per million tokens.
-# Controls follow the lab's entry (providers/minimax/models/MiniMax-M4.toml).
+# Effort and cache follow the lab's entry (providers/minimax/models/MiniMax-M4.toml).
 # Always thinks. Effort: reasoning_effort = low|medium|high|xhigh|max
+# tool_choice isn't listed: the lab's entry has auto, none, required and a named tool since 2026-12-28, but none of
+# them was checked on Flatkey.
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
 [capabilities]
-tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
 
