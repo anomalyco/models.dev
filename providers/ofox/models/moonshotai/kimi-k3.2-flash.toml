@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-29):
+# - Ofox model page: https://ofox.ai/models/moonshotai/kimi-k3.2-flash
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&search=kimi-k3.2
+#   (id moonshotai/kimi-k3.2-flash; provider_price override (moonshot): input $0.315 / output $1.26 /
+#   cache read $0.0063 per MTok; context 1,048,576; vision true, video_input true, reasoning true;
+#   description lists five effort levels low/medium/high/xhigh/max, default max)
+# - Ofox Kimi docs: https://ofox.ai/docs/develop/models/kimi (automatic prefix caching; image input;
+#   response_format supports json_schema and json_object; tool calling uses the standard tools parameter)
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.315
+cache = { read = 0.0063 }
+
+[cost.text.output]
+price = 1.26
