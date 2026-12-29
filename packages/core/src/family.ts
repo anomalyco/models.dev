@@ -277,6 +277,7 @@ export const ModelFamilyValues = [
   "hy-flash",
   "hy",
   "hy-image",
+  "hy-decision",
 
   // Yi
   "yi",
