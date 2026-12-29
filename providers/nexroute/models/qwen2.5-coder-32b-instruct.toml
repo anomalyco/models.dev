@@ -1,11 +1,7 @@
 # Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
-# The host reprices by itself, every three hours: a model that at least one other seller lists in
-# the public catalogs it reads (OpenRouter, DeepInfra, fal.ai, Deepgram) is led to 2.5x below the
-# cheapest of those listings and kept between 2x and 3x below it. The host's own supplier is not
-# a competitor: a model only it lists, like every model the catalogs do not list, sells at the
-# host's base price.
-# Its export script rewrites this file from that endpoint, and a pull request brings the change
-# here.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
 
 schema = 2
 base_model = "alibaba/qwen2.5-coder-32b-instruct"
