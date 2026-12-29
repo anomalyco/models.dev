@@ -1,6 +1,7 @@
 # Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
 schema = 2
 name = "Jev Router"
+type = "decision"
 description = "Jev Router on PayPerQ."
 open_weights = false
 release_date = "2026-09-25"
