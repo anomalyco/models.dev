@@ -3,6 +3,8 @@
 # - OpenRouter provider feed (supported_features): https://orvado.dev/openrouter/v1/models
 # - Effort levels follow the upstream lab + OpenAI-compatible relay baseline.
 # - tools.freeform omitted: Orvado's OpenAI-compatible Chat Completions gateway does not document or guarantee grammar-enforced custom tool formats (text/lark/regex).
+# - modalities: audio input omitted. Orvado serves this model through Chat Completions only, where OpenAI returns 400 for audio input
+#   (Responses-only, see providers/openai/models/gpt-6.3-astra.toml): https://developers.openai.com/api/docs/guides/audio-understanding
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
