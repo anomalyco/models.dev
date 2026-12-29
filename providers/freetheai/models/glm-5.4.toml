@@ -1,8 +1,10 @@
 # Prices and limits: https://freetheai.org/models/glm-5-4 (accessed 2026-12-29)
-# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Price: USD per million tokens, the highest any provider of this model charges;
+# requests go to the cheapest by default.
 # Output: the smallest limit among its providers, so every one of them can serve the request.
 # Effort: reasoning_effort = low|high|max
-# Both fields, reasoning_content in replies, and max_tokens or max_completion_tokens:
+# No toggle: thinking.type = disabled does not stop the reasoning on this model (tested 2026-12-29).
+# reasoning_effort, reasoning_content in replies, and max_tokens or max_completion_tokens:
 # https://docs.freetheai.org/api/chat-completions and https://docs.freetheai.org/concepts/reasoning
 # (accessed 2026-12-20). Effort levels and top_k follow the first-party entry
 # (providers/zhipuai/models/glm-5.4.toml).

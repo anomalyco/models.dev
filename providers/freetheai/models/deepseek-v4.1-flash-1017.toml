@@ -1,5 +1,6 @@
 # Prices and limits: https://freetheai.org/models/deepseek-v4-1-flash-1017 (accessed 2026-12-29)
-# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Price: USD per million tokens, the highest any provider of this model charges;
+# requests go to the cheapest by default.
 # Output: one provider stops at 2,048 tokens; a request that asks for more goes to the others.
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max

@@ -1,5 +1,6 @@
 # Prices and limits: https://freetheai.org/models/glm-5-2 (accessed 2026-12-29)
-# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Price: USD per million tokens, the highest any provider of this model charges;
+# requests go to the cheapest by default.
 # Output: the smallest limit among its providers, so every one of them can serve the request.
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = high|max
