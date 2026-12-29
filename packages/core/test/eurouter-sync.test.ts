@@ -305,3 +305,17 @@ test("an exchange rate over 90 days old is reported while models are priced in E
     setSystemTime(new Date("2026-12-29T00:00:00Z"));
   }
 });
+
+test("an input the catalog lists and the lab lacks is stated", () => {
+  const v2 = sync({
+    id: "codestral", canonical_slug: "mistral/codestral", supported_parameters: ["tools"], reasoning: undefined,
+    architecture: { input_modalities: ["text", "file"], output_modalities: ["text"] },
+  })!.v2 as any;
+  expect(v2.modalities).toEqual({ input: ["text", "application/pdf"], output: ["text"] });
+});
+
+test("GPT-5 and later say in their header why they list no custom tool formats", () => {
+  const header = (id: string) => sync({ id, canonical_slug: `openai/${id}` })!.header;
+  expect(header("gpt-5.4")).toContain("Custom tools: not supported");
+  expect(header("gpt-4.1")).not.toContain("Custom tools");
+});

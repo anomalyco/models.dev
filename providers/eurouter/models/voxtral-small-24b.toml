@@ -2,6 +2,10 @@
 schema = 2
 base_model = "mistral/voxtral-small-24b-2507"
 
+[modalities]
+input = ["text", "audio/wav", "audio/mpeg", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 cache = { implicit = true }
 structured_output = true

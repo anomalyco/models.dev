@@ -3,6 +3,10 @@
 schema = 2
 base_model = "mistral/mistral-large-4"
 
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
