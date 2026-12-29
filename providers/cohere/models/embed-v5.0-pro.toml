@@ -1,7 +1,8 @@
 # Embed API (POST https://api.cohere.com/v2/embed): https://docs.cohere.com/reference/embed
 # Served: GET /v1/models lists it with the `embed` endpoint; live text and image embeddings returned 200
 #   (2026-10-19; v3 image requests need images of at least 2x2 px).
-# Pricing: https://cohere.com/pricing (Embed 5 Pro: $0.12 per 1M tokens).
+# Pricing: https://cohere.com/pricing (Embed 5 Pro: $0.12 per 1M text tokens); https://cohere.com/blog/embed-5
+#   ($0.40 per 1M image tokens).
 # API: OpenAI-compatible POST https://api.cohere.ai/compatibility/v1/embeddings (https://docs.cohere.com/docs/compatibility-api);
 #   live text request returned 200 (2026-11-08). The native /v2/embed is a different format.
 schema = 2
@@ -14,3 +15,6 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [cost.text.input]
 price = 0.12
+
+[cost.image.input]
+price = 0.4

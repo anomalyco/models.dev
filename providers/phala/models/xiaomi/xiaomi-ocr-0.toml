@@ -1,0 +1,22 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/xiaomi/xiaomi-ocr-0
+# Served on /v1/chat/completions from the upstream weights (catalog supported_endpoints and description).
+# Limits: catalog context_length 8192, max_output_length 8192.
+# Structured output: catalog supported_features json_mode, structured_outputs.
+# Cache: catalog pricing.input_cache_read. No reasoning or tools in the catalog's supported_parameters.
+schema = 2
+base_model = "xiaomi/xiaomi-ocr-0"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 8_192
+output = 8_192
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.03

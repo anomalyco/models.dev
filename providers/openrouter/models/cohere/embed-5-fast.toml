@@ -10,3 +10,6 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.text.input]
 price = 0.08
+
+[cost.image.input]
+price = 0.4

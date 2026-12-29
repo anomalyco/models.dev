@@ -1,0 +1,31 @@
+# OrcaRouter's OrcaCyber build of DeepSeek V4.1 Flash 1214 for authorized security research, relayed by NanoGPT.
+# Name, description, limits, capabilities and prices: https://nano-gpt.com/api/v1/models?detailed=true (id orca/orcacyber-flash-1214, accessed 2026-12-15).
+# NanoGPT sells it pay-as-you-go with no access gate (unlike OrcaRouter's own business-verified cyber tier,
+# https://docs.orcarouter.ai/getting-started/cyber-models). Weights are not published (catalog open_weights = false).
+# Effort: reasoning_effort = low|medium|high|xhigh|max; reasoning is always on
+# Modalities (image: NanoGPT Chat Completions accepts png, jpeg, webp): https://docs.nano-gpt.com/api-reference/endpoint/chat-completion#image-input
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "OrcaCyber Flash 1214"
+description = "An OrcaCyber model built on DeepSeek V4.1 Flash (December 14, 2026 build) for authorized security research, vulnerability analysis, code auditing, and tool use. Accepts text and inline images, with reasoning always enabled and selectable effort, native tool calling, and structured output. Supports a 1,048,576-token context window and up to 393,216 output tokens. Offensive work is permitted only within an authorized security engagement."
+open_weights = false
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_064
+input = 1_048_064
+output = 393_216
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 3.2

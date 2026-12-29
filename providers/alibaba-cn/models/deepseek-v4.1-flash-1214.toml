@@ -1,0 +1,62 @@
+# Sources (accessed 2026-12-15):
+# https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash - 1214 capability table:
+# text+image input, thinking toggle, Chat Completions / Responses / Anthropic Messages,
+# function calling, structured output, implicit cache; prefix completion supported.
+# Console catalog, China (Beijing): GET https://dashscope.aliyuncs.com/api/v1/models?model=deepseek-v4.1-flash-1214
+# - max_input 1_000_000, max_output 393_216 (also the thinking cap), busy CNY 2 input /
+# 8 output / 0.04 cache-hit per 1M tokens, idle half.
+# CNY->USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
+# Reasoning: enable_thinking true|false toggles thinking; reasoning_effort = low|high|max
+# (default high), reasoning_content streams in deltas. top_k: the DeepSeek series does not support it.
+# Peak/off-peak pricing (updated 2026-12-18 00:00 UTC+8; https://docs.qwencloud.com/changelog/model-updates/118983, https://platform.qianwenai.com/docs/changelog/model-updates/118983): peak is Mon-Fri 09:00-12:00 and 14:00-18:00 UTC+8 (01:00-04:00 and 06:00-10:00 UTC), excluding Chinese statutory holidays; all other hours (including weekends and Chinese statutory holidays all day) are off-peak at 0.5x. Base = peak price, off-peak multiplier 0.5.
+# Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the
+# Responses and Anthropic web_search tool rate):
+# https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-12-16).
+# Tools: tool_choice auto|none|required|named on every API except Responses (no required with
+# more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates on every API: live on dashscope.aliyuncs.com 2026-12-17 (first user message ~4k tokens,
+# then an assistant turn, a role "system" message asking for the single word BANANA and a user question;
+# Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages):
+# input/cached tokens, control -> late: Chat Completions 4046/4032 -> 4073/3968, 4073/4032, followed 2/2;
+# Responses 4048/3968 -> 4075/3968, 4075/3968, followed 2/2; Anthropic Messages 4048/3968 -> 4075/3968,
+# 4075/3968, followed 2/2. Control-after stayed cached and answered Paris on every API.
+# effort_updates stays unset: no in-history effort message on these APIs.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+capabilities = { tools = { choice = ["auto", "none", "tool"] } }
+
+[api.messages]
+base_url = "https://dashscope.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0.298429
+cache = { read = 0.005969 }
+
+[cost.text.output]
+price = 1.193717
+
+[[cost.multipliers]]
+when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
+factor = { text = 0.5 }
+
+[cost.web_search]
+price = 0.573411
+
+[limit]
+output = 393_216

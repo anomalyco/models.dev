@@ -7,10 +7,10 @@
 # Prices (Singapore, USD): https://www.alibabacloud.com/help/en/model-studio/model-pricing (accessed 2026-10-19)
 # Tiers: 0-32K $0.2/$1.6, 32K-128K $0.3/$2.4, 128K-256K $0.6/$4.8; one output price for thinking and non-thinking modes.
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qwencloud.com/models/qwen3-vl-plus, accessed 2026-10-23).
-# Per-API flags: system_updates sits on [api.chat-completions] only. The late system message was only checked on Chat Completions (2026-10-23 audit); the Responses and Anthropic-compatible Messages endpoints have no documented or tested in-place system message.
 # max_tokens_field: ignores max_completion_tokens, max_tokens caps output (live probe 2026-10-24); Model Studio lists it outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 5947/0 -> 5970/0, 5970/0, followed 2/2. Chat Completions was checked in place earlier (see above). effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 name = "Qwen3-VL Plus"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
@@ -32,13 +32,13 @@ top_p = true
 top_k = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+system_updates = true
 
 [limit]
 context = 262_144
 output = 32_768
 
 [api.chat-completions]
-capabilities = { system_updates = true }
 compatibility = { max_tokens_field = "max_tokens" }
 
 [api.messages]

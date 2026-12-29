@@ -187,3 +187,32 @@ score = 1314
 metric = "Elo"
 source = "https://deepmind.google/models/gemini/flash/"
 date = "2026-05-19"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 2.73
+metric = "resolution rate"
+harness = "Antigravity CLI"
+variant = "high effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-02-19"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 2.73
+metric = "resolution rate"
+harness = "Antigravity CLI"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-02-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 11.7
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

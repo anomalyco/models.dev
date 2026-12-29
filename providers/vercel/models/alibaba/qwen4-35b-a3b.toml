@@ -7,7 +7,7 @@ name = "Qwen 4 35B A3B"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
@@ -15,9 +15,6 @@ reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budge
 cache = { implicit = true, explicit = true }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
-
-[limit]
-context = 1_000_000
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -32,7 +29,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 0.06
-cache = { read = 0.003, write = 0.075 }
+cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.36

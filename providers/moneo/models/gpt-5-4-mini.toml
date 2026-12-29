@@ -1,0 +1,21 @@
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models):
+#   id/model=`gpt-5-4-mini`, context_tokens=128000,
+#   input_per_1m_usd="0.75", output_per_1m_usd="4.50",
+#   has_tools=true, has_reasoning=true.
+# Moneo exposes this model through OpenAI-compatible Chat Completions and
+# forwards reasoning.effort values: none, low, medium, high, xhigh.
+schema = 2
+base_model = "openai/gpt-5.4-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+
+[limit]
+context = 128_000
+input = 128_000
+
+[cost.text.input]
+price = 0.75
+
+[cost.text.output]
+price = 4.50

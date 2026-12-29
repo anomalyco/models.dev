@@ -1,0 +1,29 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/qwen4-35b-a3b-uncensored
+# Model: Phala's rank-1 refusal-direction LoRA on Qwen/Qwen4-35B-A3B: https://huggingface.co/PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA
+# Toggle: reasoning.enabled = true|false (catalog reasoning.mandatory false, default_enabled true; same gateway control as
+#   providers/phala/models/qwen/qwen3.8-27b.toml)
+# Effort: reasoning_effort = low|high|xhigh, default high (catalog reasoning.supported_efforts xhigh/high/low, default_effort high)
+# Limits: catalog context_length 1048576 (the model page text says 262K; the catalog value is used, as the sync does),
+#   max_output_length 131072
+# Modalities: catalog input_modalities text,image,video (the lab's list). Cache: catalog pricing.input_cache_read.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Uncensored"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

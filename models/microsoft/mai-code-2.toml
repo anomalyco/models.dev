@@ -31,3 +31,21 @@ output = 128_000
 label = "Announcement"
 url = "https://microsoft.ai/news/introducing-mai-code-2-and-mai-code-2-flash/"
 type = "announcement"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 73.2
+metric = "mean single-attempt pass rate"
+harness = "GitHub Copilot CLI 1.0.102"
+variant = "max effort; no subagents; 3 runs"
+version = "1.1"
+source = "https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 84.6
+metric = "mean single-attempt pass rate"
+harness = "GitHub Copilot CLI 1.0.102"
+variant = "max effort; no subagents; 3 runs"
+version = "2.1"
+source = "https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf"

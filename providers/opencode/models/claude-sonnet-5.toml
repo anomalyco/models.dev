@@ -4,11 +4,12 @@
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/anthropic/models/claude-sonnet-5.toml (Zen passes requests through).
 # Tools follow Anthropic's Messages API: https://platform.claude.com/docs/en/build-with-claude/structured-outputs (strict), https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#model-compatibility (search), https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use (choice); Zen passes requests through.
 # Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
+# tools.async (live 2026-12-12 through Zen /inference/anthropic/v1/messages, after https://github.com/anomalyco/opencode-console/pull/11640): wait_20261101 + tool_result.status = "running" and late tool_result both return 200 (400 without status = "running"). Mechanism: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools
 schema = 2
 base_model = "anthropic/claude-sonnet-5"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, async = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 system_updates = true

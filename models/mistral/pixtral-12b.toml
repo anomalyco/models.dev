@@ -1,10 +1,12 @@
 # Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
 # Release date: https://docs.mistral.ai/models/pixtral-12b-24-09 (2024-09-11)
+# License: Apache-2.0 (https://huggingface.co/mistralai/Pixtral-12B-2409, accessed 2026-12-21).
 schema = 2
 name = "Pixtral 12B"
 description = "Mistral vision-language model for image understanding and multimodal chat"
 family = "pixtral"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2024-09"
 release_date = "2024-09-11"
 

@@ -133,3 +133,11 @@ variant = "1M pointwise, 8-needle"
 version = "v2"
 source = "https://deepmind.google/models/evals-methodology/gemini-3-6-flash/"
 date = "2026-07-21"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94.13
+metric = "accuracy"
+variant = "Epoch AI; gemini-3.6-flash_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-02"

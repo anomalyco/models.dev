@@ -1,0 +1,19 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
+# https://vercel.com/docs/ai-gateway/modalities/realtime
+# Price: session duration billed as audio input per second
+# Reasoning: the catalog lists reasoning_options effort minimal|low|medium|high|xhigh and the reasoning parameter (https://ai-gateway.vercel.sh/v1/models, 2026-12-19)
+schema = 2
+v2_only = true
+base_model = "meta/muse-realtime-voice-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+temperature = true
+
+[api.realtime]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.0003334

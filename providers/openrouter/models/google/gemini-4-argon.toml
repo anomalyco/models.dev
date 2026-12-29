@@ -24,7 +24,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 4
-cache = { read = 0.2, write = 0.375 }
+cache = { read = 0.2 }
 
 [cost.text.output]
 price = 20
@@ -42,4 +42,4 @@ price = 14
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.5, cache = { read = 0.5, write = 1 } }, output = 0.5 }, image = 0.5, audio = 0.5 }
+factor = { text = 0.5, image = 0.5, audio = 0.5 }

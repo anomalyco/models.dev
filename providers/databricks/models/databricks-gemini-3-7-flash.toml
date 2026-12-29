@@ -3,9 +3,9 @@
 # Reasoning (accessed 2026-11-24): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
 # Effort: Chat `reasoning_effort` = low|medium|high; `medium` is the default and `minimal` is not supported.
 # Pricing (accessed 2026-11-24): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI and SpaceXAI on AWS Premium/Enterprise, every region).
-# Standard DBU per 1M input/output/cache-read tokens: 10.714/53.571/1.071 (the Gemini 3.7 Flash, 3.8 Flash row).
+# Listed DBU per 1M input/output/cache-read tokens: 10.714/53.571/1.071 (the Gemini 3.7 Flash, 3.8 Flash row, at the promotional rate; standard is twice that).
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
-# Gemini 3.6-3.8 Flash promotion: listed rates are 50% off through 2026-12-31; the standard rates, twice those shown, apply from 2027-01-01.
+# Gemini 3.7/3.8 Flash promotion (pricing page footnote **, accessed 2026-12-18): "The Gemini 3.7 Flash, and 3.8 Flash DBU rates shown here reflect a 50% promotion in effect through December 31, 2026. Afterward, the standard rates, twice those shown, will take effect." Base prices are the standard rates (USD 1.5/7.5/0.15); a 0.5x multiplier applies before 2027-01-01.
 # Audio uses the text rates: the page shows one row when modalities share a price.
 # Priority: request `service_tier = "priority"` (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode); priority DBU rates are 1.8x standard.
 # Batch inference is billed per DBU-hour, not per token; not modeled.
@@ -64,23 +64,23 @@ image = { max_per_request = 50 }
 compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 3.75
+price = 7.5
 
 [cost.audio.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 1.5
+cache = { read = 0.15 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
 factor = 1.8
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = 2
+when = { date = { lt = "2027-01-01" } }
+factor = 0.5
 
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }

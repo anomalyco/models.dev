@@ -1,9 +1,11 @@
+# License (MIT): https://huggingface.co/deepseek-ai/DeepSeek-V3-0324
 schema = 2
 name = "DeepSeek V3 0324"
 description = "March 2025 checkpoint of DeepSeek-V3 with improved reasoning and coding"
 family = "deepseek"
 open_weights = true
 release_date = "2025-03-24"
+license = "MIT"
 
 [modalities]
 input = ["text"]
@@ -24,3 +26,11 @@ output = 163_840
 label = "Model weights"
 url = "https://huggingface.co/deepseek-ai/DeepSeek-V3-0324"
 format = "safetensors"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 67.61
+metric = "accuracy"
+variant = "Epoch AI; DeepSeek-V3-0324"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-01"

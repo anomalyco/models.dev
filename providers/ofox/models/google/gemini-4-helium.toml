@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-19):
+# - https://api.ofox.ai/v2/models/catalog?include=provider_price (google/gemini-4-helium, released 2026-12-18, aliases
+#   gemini-helium and gemini-4-helium; Ofox lists no separate google/gemini-helium row. provider_price override (gemini):
+#   input $1.575, output $7.875, cache read $0.0788, audio input $1.575, web search $0.0147 per request; list price
+#   $1.50 / $7.50 / $0.075. Thinking levels minimal, low, medium, high (default), xhigh; implicit caching; protocols openai + gemini).
+# - https://ofox.ai/models/google/gemini-4-helium
+# - Google lists gemini-4-helium alongside gemini-helium in its Models API with the same limits; Google's docs document
+#   gemini-helium (https://ai.google.dev/gemini-api/docs/models/gemini-helium), hence the base model.
+# Reasoning: multi-model relay, so the lab effort set minimal/low/medium/high/xhigh from providers/google/models/gemini-helium.toml;
+#   the Ofox catalog confirms the same levels.
+# Layout, tools and flags follow this host's gemini-4-hydrogen (Ofox Gemini native API, https://ofox.ai/docs/api/gemini/generate-content:
+#   systemInstruction, thinkingConfig and tools are request-level and content roles are user/model, so no mid-conversation flags).
+# Cache: implicit only (Ofox catalog; Google rejects explicit cachedContents for gemini-helium).
+schema = 2
+base_model = "google/gemini-helium"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.generate-content]
+base_url = "https://api.ofox.ai/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.575
+cache = { read = 0.0788 }
+
+[cost.text.output]
+price = 7.875
+
+[cost.audio.input]
+price = 1.575
+
+[cost.web_search]
+price = 14.7

@@ -1,5 +1,5 @@
-# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4-Pro-0813:
-#   USD per 1M tokens input 0.85 / cached input 0.15 / output 2.65, context_length 1000000, max_output_length 393216,
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4-Pro-0813:
+#   USD per 1M tokens input 0.85 / cached input 0.12 / output 2.65, context_length 1000000, max_output_length 393216,
 #   input_modalities text, features json_mode, structured_outputs, tools, reasoning.
 # Toggle: chat_template_kwargs.thinking = true|false
 # Effort: chat_template_kwargs.reasoning_effort = low|high|max
@@ -16,13 +16,14 @@ base_model = "deepseek/deepseek-v4-pro-0813"
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 393_216
 
 [cost.text.input]
 price = 0.85
-cache = { read = 0.15 }
+cache = { read = 0.12 }
 
 [cost.text.output]
 price = 2.65

@@ -15,11 +15,11 @@ cache = { implicit = { min_tokens = 1_024 } }
 output = 131_072
 
 [cost.text.input]
-price = 0.06
+price = 0.057
 cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.36
+price = 0.339
 
 [cost.web_search]
 price = 0.573411

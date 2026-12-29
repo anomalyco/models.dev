@@ -2,12 +2,14 @@
 # Output inherits the lab's 32,768: the router reports no output limit.
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: live provider(s) (deepinfra, parasail) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 schema = 2
 base_model = "alibaba/qwen3-next-80b-a3b-instruct"
 name = "Qwen3-Next-80B-A3B-Instruct"
 
 [capabilities]
 tools = { supported = true }
+structured_output = true
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

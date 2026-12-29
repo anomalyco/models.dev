@@ -1,0 +1,14 @@
+# structured_output = true: https://api.llmgateway.io/v1/models (structured_outputs: true on sole upstream quiver, accessed 2026-12-28)
+schema = 2
+base_model = "quiverai/arrow-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4, write = 5 }
+
+[cost.text.output]
+price = 20

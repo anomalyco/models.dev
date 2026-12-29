@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-10):
+# - Model card, release date and Apache-2.0 license: https://huggingface.co/allenai/Molmo3-4B
+# - config.json, text_config.max_position_embeddings 16,384: https://huggingface.co/allenai/Molmo3-4B/blob/main/config.json
+# Input: the card documents images, multi-image sets, videos, points and an optional depth map
+# without naming image formats, so the generic image and video kinds are used.
+# No canonical output cap is published. Munito serves a 12,800-token context and an
+# 11,520-token output cap; those host limits live in the two provider files.
+schema = 2
+name = "Molmo 3 4B"
+description = "Open vision-language model from Ai2 for spatial understanding: pointing at, counting and locating objects in images"
+family = "molmo"
+open_weights = true
+release_date = "2026-11-24"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 16_384
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/allenai/Molmo3-4B"

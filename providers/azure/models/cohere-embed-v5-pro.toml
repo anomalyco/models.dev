@@ -7,10 +7,12 @@
 # - Price: $0.12 per 1M text tokens (https://cohere.com/blog/embed-5; Azure AI Foundry listing via
 #   https://models.litellm.ai/models/cohere-embed-v5-pro); Azure now publishes the image price (see Pricing below).
 # - Pricing: Azure Retail Prices API, Cohere Models product, Global meters "Embed V5 Pro Txt Glbl" 0.00012/1K ($0.12 per 1M text tokens) and
-#   "Embed V5 Pro Img Glbl" 0.0004/1K ($0.40 per 1M image tokens); data-zone meters are 1.1x (accessed 2026-12-09):
+#   "Embed V5 Pro Img Glbl" 0.0004/1K ($0.40 per 1M image tokens) (accessed 2026-12-09; data zone below):
 #   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models'
 # - Lifecycle: GA. The retirement schedule lists Cohere-Embed-V5-Pro (version 1) as "GA", retiring 2027-08-10 (Foundry Models sold by Azure, Cohere; accessed 2026-12-09):
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+# Data zone (Azure Retail Prices API, Cohere Models product, accessed 2026-12-13): "Embed V5 Pro Txt / Img DZ" US 0.000132 / 0.00044 per 1K (1.1x) in 9 US regions, EU 0.000144 / 0.00048 (1.2x) in 12 EU regions.
+#   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models'
 schema = 2
 v2_only = true
 base_model = "cohere/embed-v5.0-pro"
@@ -27,3 +29,11 @@ price = 0
 
 [cost.image.input]
 price = 0.4
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = 1.2

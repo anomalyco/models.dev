@@ -2,6 +2,7 @@
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 # Output: capped at the served context (the lab's output is larger).
+# Structured output: live provider(s) (digitalocean) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 schema = 2
 base_model = "minimax/MiniMax-M2.5"
 description = "MiniMax model for chat, coding, office work, and agentic tasks"
@@ -9,6 +10,7 @@ description = "MiniMax model for chat, coding, office work, and agentic tasks"
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [limit]

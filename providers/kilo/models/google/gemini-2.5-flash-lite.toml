@@ -17,11 +17,11 @@ output = 65_535
 
 [cost.text.input]
 price = 0.1
-cache = { read = 0.01, write = 0.041667 }
+cache = { read = 0.01, write = 0.083333 }
 
 [cost.text.output]
 price = 0.4
-reasoning = 0.2
+reasoning = 0.4
 
 [cost.web_search]
-price = 35
+price = 14

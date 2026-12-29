@@ -1,3 +1,4 @@
+# Toggle: thinking.type = enabled|disabled (https://platform.claude.com/docs/en/build-with-claude/extended-thinking; matches Anthropic Claude API, Bedrock, and Azure Foundry).
 # v2 capabilities and prices:
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/prompt-caching (5m and 1h TTLs; 1h writes cost 2x input)
 # - https://platform.claude.com/docs/en/build-with-claude/prompt-caching (4 breakpoints; minimum cacheable length on Google Cloud)
@@ -19,7 +20,7 @@ base_model = "anthropic/claude-haiku-4-5-20251001"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, budget = { min = 1_024 } }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
 batch = true

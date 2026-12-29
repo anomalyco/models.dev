@@ -1,0 +1,28 @@
+# AMD Token Factory catalog (accessed 2026-12-05): https://developer.amd.com.cn/radeon/api/tokenfactory/model?id=model_gateway%3AHy4-flash
+# Section "Public Free Model APIs"; pricing note "Free to use. Points show relative usage, not a charge.", so every price is 0.
+# vision: true, context_length 1048320, tools and reasoning true; supported_parameters temperature, max_tokens, top_p,
+#   stream, response_format, tools, tool_choice (no top_k). Image formats are not documented.
+# Effort: reasoning_effort = none|high (Tencent's no_think|high, default high: https://cloud.tencent.com/document/product/1823/131208),
+#   as on other Hy4-flash hosts; the catalog lists reasoning_effort. Not verified on this host (no key).
+# Structured output: the catalog's supported_parameters list response_format, as on AMD's other entries.
+# capability "VLM (Vision)": input is text plus the lab's image types (no audio or video listed).
+# APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
+# Context Limit follows AMD API, No input or output limit stated on the AMD API.
+
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+top_k = false
+
+[limit]
+context = 1_048_320
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

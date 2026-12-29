@@ -1,6 +1,14 @@
 # https://novita.ai/models/model-detail/deepseek-deepseek-v4-flash-0731
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max (current same-surface baseline; all three values verified on Novita).
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 6144/7185 -> 6912/7222, 4096/4350 -> 4096/4387, obeyed 4 of 4. A 2026-10-20 probe had seen cache misses after the
+#   late message on Novita's DeepSeek models; two trials now keep the prefix.
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed).
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
@@ -16,6 +24,7 @@ output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

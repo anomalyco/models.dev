@@ -5,6 +5,9 @@ base_model = "moonshotai/kimi-k2.7-code"
 reasoning = { supported = true }
 structured_output = true
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
 price = 0.68
 cache = { read = 0.136 }

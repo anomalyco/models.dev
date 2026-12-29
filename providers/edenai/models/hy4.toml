@@ -6,8 +6,8 @@ reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
 
 [cost.text.input]
-price = 0.7089
-cache = { read = 0.0357 }
+price = 0.834
+cache = { read = 0.042 }
 
 [cost.text.output]
-price = 2.12585
+price = 2.501

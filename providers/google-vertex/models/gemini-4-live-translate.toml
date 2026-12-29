@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-20):
+# - Model page (model ID gemini-4-live-translate, Launch stage: GA, released 2026-12-02, retirement 2027-12-02 or later;
+#   Gemini Live API only; global endpoint only; Standard PayGo only; audio/pcm input and output, text/plain output transcripts;
+#   thinking, tools, structured output, context caching, batch and Provisioned Throughput not supported):
+#   https://docs.cloud.google.com/gemini/platform/models/gemini/4-live-translate.md.txt
+# - Pricing: https://cloud.google.com/model-garden/pricing currently lists the Live Translate rate under Gemini 3.5 Live Translate
+#   ($3.50 audio input, $21.00 audio output per 1M tokens; 25 tokens/sec; optional text transcripts carry no separate price);
+#   Google's Gemini 4 Live Translate migration guide confirms it is a drop-in upgrade with unchanged token pricing
+#   (https://ai.google.dev/gemini-api/docs/models/gemini-4-live-translate).
+# Limits come from the base model (16,384 input; output capped at 16,384 because text output cannot exceed context; model page
+# lists 32,768 output).
+# System instructions are accepted only in the initial setup message (not mid-session), so system_updates stays unset.
+# Live API WebSocket: wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent
+# (global endpoint only, pinned to aiplatform.googleapis.com as in gemini-3.5-live-translate-preview).
+# No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
+# v2_only: realtime models stay out of v1 (AGENTS.md).
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-live-translate"
+
+[capabilities]
+structured_output = false
+cache = false
+
+[api.bidi-generate-content]
+base_url = "wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService"
+path = "/BidiGenerateContent"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+price = 3.5
+
+[cost.audio.output]
+price = 21

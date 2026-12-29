@@ -1,0 +1,53 @@
+# Google Standard API prices in USD per million tokens; checked 2026-12-12.
+# https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon
+# https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
+# https://ai.google.dev/gemini-api/docs/openai
+# Regular rates $4/$20/$0.20 since 2026-12-01 (the introductory 50% discount
+# ended 2026-11-30). Cache reads are implicit only; explicit caching is not
+# supported. From 2027-01-12 cache writes cost 1.25x the input rate:
+# https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes
+# Aixy's gemini route uses OpenAI Chat Completions; effort: reasoning_effort
+# (low|medium|high, medium is the default; xhigh is Neon and Hydrogen only).
+# Mid-conversation system and tool updates exist only on Google's Interactions
+# API, so system_updates is not set here.
+# Strict tools and tool_choice required/named are accepted on Chat Completions.
+# Keep the non-streaming output cap (/v1beta/models reports 32,768); native long
+# decode is not advertised on this route.
+# Input modalities are limited to the documented OpenAI-compatible surface.
+# MIME: the lab's image types (image_url) and OpenAI input_audio formats wav|mp3.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "audio/wav", "audio/mp3"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20
+
+[cost.audio.input]
+price = 4
+cache = { read = 0.2 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 4
+cache = { read = 0.2, write = 5 }

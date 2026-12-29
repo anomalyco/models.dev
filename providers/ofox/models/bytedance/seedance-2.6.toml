@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-21):
+# - Ofox model page: https://ofox.ai/models/bytedance/seedance-2.6
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (id bytedance/seedance-2.6,
+#   canonical_slug bytedance/seedance-2.6-20261215, mode video_generation, endpoint /v1/videos, default_resolution 720p,
+#   resolutions 720p/1080p/4k, 4-30 s, supports_audio true; provider_price override (volcengine, is_override true):
+#   billed per million video tokens: 720p t2v $11.865 (v2v $7.14), 1080p t2v $13.02 (v2v $7.77), 4k t2v $5.25 (v2v $3.255);
+#   base list token prices $11.3 / $6.8, $12.4 / $7.4, $5 / $3.1).
+# API: no AI SDK or @opencode/ai package targets Ofox's /v1/videos task API, so both are "none" (as on bytedance/seedance-2.5-flash).
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+price = 11.865
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 13.02
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 5.25
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 7.14
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 7.77
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" }, input_video = { equals = true } }
+price = 3.255

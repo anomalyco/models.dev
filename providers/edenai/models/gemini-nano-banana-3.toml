@@ -1,0 +1,17 @@
+schema = 2
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "text"]
+output = ["text", "image/png", "image/jpeg", "image/svg+xml"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5

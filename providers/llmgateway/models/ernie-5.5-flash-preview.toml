@@ -1,0 +1,17 @@
+# Source: https://api.llmgateway.io/v1/models (ernie-5.5-flash-preview, sole upstream baidu, max_output 1,024,000, accessed 2026-12-28)
+schema = 2
+base_model = "baidu/ernie-5.5-flash-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+output = 1_024_000
+
+[cost.text.input]
+price = 0.28
+cache = { read = 0.028 }
+
+[cost.text.output]
+price = 1.13

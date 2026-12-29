@@ -3,11 +3,14 @@
 #   temperature and top_p.
 # Family: StepFun's Step series ("step" in packages/core/src/family.ts; providers already publish it for this model);
 #   https://huggingface.co/stepfun-ai/Step-3.5-Flash
+# Weights: no public 2603 checkpoint. https://huggingface.co/api/models/stepfun-ai/Step-3.5-Flash-2603 returns 401,
+#   an HF search of stepfun-ai for "2603" is empty, and the Step-3.5-Flash card doesn't mention 2603 (checked 2026-12-10).
+# Input: text only ("推理 / 文本" on https://platform.stepfun.com/docs/zh/guides/models/list).
 schema = 2
 name = "Step 3.5 Flash 2603"
-description = "StepFun flash model for efficient multimodal reasoning, coding, and tool use"
+description = "StepFun flash model for efficient reasoning, coding, and tool use"
 family = "step-flash"
-open_weights = true
+open_weights = false
 knowledge = "2025-01"
 release_date = "2026-04-02"
 
@@ -26,10 +29,6 @@ top_k = true
 context = 256_000
 input = 256_000
 output = 256_000
-
-[[weights]]
-label = "Hugging Face"
-url = "https://huggingface.co/stepfun-ai/Step-3.5-Flash"
 
 [[benchmarks]]
 name = "Artificial Analysis Coding Index"

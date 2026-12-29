@@ -1,9 +1,14 @@
+# Release date 2026-06-16 (accessed 2026-12-10): Z.AI release notes (https://docs.z.ai/release-notes/new-released),
+# Zhipu release log (https://docs.bigmodel.cn/cn/update/new-releases), Hugging Face repo created 2026-06-16
+# (https://huggingface.co/zai-org/GLM-5.2), api.z.ai /models created 2026-06-16.
+# License (MIT): https://huggingface.co/zai-org/GLM-5.2
 schema = 2
 name = "GLM-5.2"
 description = "Open flagship GLM for long-horizon coding agents and million-token context work"
 family = "glm"
 open_weights = true
-release_date = "2026-06-13"
+release_date = "2026-06-16"
+license = "MIT"
 
 [modalities]
 input = ["text"]
@@ -167,3 +172,22 @@ score = 48.2
 metric = "score"
 source = "https://z.ai/blog/glm-5.2"
 date = "2026-06-16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 4.59
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 43.8
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

@@ -23,3 +23,65 @@ top_k = false
 context = 1_050_000
 input = 922_000
 output = 128_000
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 71.9
+metric = "resolve rate"
+variant = "max effort"
+version = "1.1"
+source = "https://openai.com/index/introducing-gpt-6-1-sol/"
+date = "2026-09-29"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 55.9
+metric = "success rate"
+variant = "max effort"
+version = "4.0"
+source = "https://openai.com/index/introducing-gpt-6-1-terra/"
+date = "2026-10-26"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 96.11
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.28
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 95.4
+metric = "pass@1"
+harness = "Mercor APEX"
+variant = "max effort"
+dataset = "original public subset (130 tasks)"
+source = "https://www.mercor.com/apex/mercor-extended/ots-held-out-browsecomp-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 95.4
+metric = "accuracy"
+variant = "max effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 60.91
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-29"

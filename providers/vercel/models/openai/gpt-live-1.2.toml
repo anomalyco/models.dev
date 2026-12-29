@@ -1,0 +1,26 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
+# https://vercel.com/docs/ai-gateway/modalities/realtime
+# Price: session duration billed as audio input per second
+# Input: Vercel's WebSocket GPT-Live route lists text and audio only (no WebRTC video input or video pricing):
+#   https://ai-gateway.vercel.sh/v1/models/openai/gpt-live-1.2/endpoints
+schema = 2
+v2_only = true
+base_model = "openai/gpt-live-1.2"
+
+[modalities]
+input = ["text", "audio/pcm", "audio/pcmu", "audio/pcma"]
+output = ["text", "audio/pcm", "audio/pcmu", "audio/pcma"]
+
+[capabilities]
+temperature = true
+
+[api.live]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.0008334
+
+[cost.web_search]
+price = 10

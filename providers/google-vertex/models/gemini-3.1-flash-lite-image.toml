@@ -20,7 +20,6 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "high"] }
 structured_output = false
 cache = { implicit = { min_tokens = 4_096 } }

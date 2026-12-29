@@ -1,0 +1,69 @@
+# Sources: https://developers.openai.com/api/docs/changelog (Dec 11, 2026, Responses API) and
+# https://developers.openai.com/api/docs/pricing#healthcare-model-configurations (accessed 2026-12-12; Standard, Long context and Fast tables).
+# Access: "available to API organizations through the Responses API" (https://help.openai.com/en/articles/20001656-healthcare-model-configurations-in-the-openai-api);
+# a regular API key lists and calls it (live 2026-12-12), like the Nov 24 configurations.
+# Prices (Standard, per 1M): $0.1 input, $0.01 cached input, $0.5 output, $0.125 30m and $0.25 12h cache writes; >272K input tokens: $0.2 input,
+# $0.02 cached, $0.75 output, $0.25 / $0.5 cache writes. Promotional pricing "available at least through December 31, 2026" (pricing footnote).
+# Fast mode is 2x Standard ($0.2 / $1 / $0.02; >272K $0.4 / $1.5 / $0.04, Fast table on the pricing page). Regional processing endpoints: +10% (pricing footnote for
+# this table). Token-only factors, so cost.web_search is unscaled. Web search: $10 per 1,000 calls (all models):
+# https://developers.openai.com/api/docs/pricing#built-in-tools
+# APIs: Responses only, per the changelog entry (Chat Completions also answers live, but isn't documented for these configurations).
+# Live 2026-12-12 on /v1/responses (every capability below):
+# - reasoning.effort none/low/medium/high/xhigh/max complete; 'minimal' returns 400 "Supported values are: 'none', 'low', 'medium', 'high', 'xhigh', and 'max'".
+# - service_tier "priority" completes; "flex" returns 400 "Flex is not available for this model" and "ultrafast" returns 400.
+# - strict function tools with tool_choice required, named and none; custom tools with free-form text and grammar-enforced output
+#   (regex `ZZ[0-9]{3}` returned "ZZ001", lark `start: "QQ" INT` returned "QQ" + digits when asked for "hello world"); hosted
+#   tool_search loaded a deferred namespace function; strict json_schema output; web_search (external_web_access false).
+# - Mid-conversation: a developer message took effect; a configuration_update item is accepted (effort_updates, as on gpt-6-luna);
+#   additional_tools (every tool declared in additional_tools, as @opencode/ai sends them): an added tool is called, a later
+#   redefinition is used 3/3 (the call uses the new schema), and a removal announced in a developer message is followed.
+# - Caching: prompt_cache_key with prompt_cache_options.ttl "12h" wrote 10,810 tokens (ttl_12h_tokens), then read them back.
+#   Explicit breakpoints are not re-tested here; the cache shape follows gpt-6-luna. https://developers.openai.com/api/docs/guides/prompt-caching
+# - tools.async: a function tool with async: true comes back with async: true, and a later request leaving it unanswered completes
+#   ("GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling).
+# Pro mode (reasoning.mode "pro") is left out, as on the other healthcare configurations: the request is accepted live, but it isn't
+# documented for these configurations. Flex and Batch are left out: the healthcare tables price only Standard and Fast (gpt-6-luna has both).
+schema = 2
+base_model = "openai/gpt-6-luna-healthcare"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+effort_updates = true
+store = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+prompt_cache_key = true
+service_tier = ["priority"]
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01, write = { "30m" = 0.125, "12h" = 0.25 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.2
+cache = { read = 0.02, write = { "30m" = 0.25, "12h" = 0.5 } }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.75
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = { text = 1.1 }
+
+[experimental.modes.fast]
+service_tier = "priority"
+body = { service_tier = "priority" }

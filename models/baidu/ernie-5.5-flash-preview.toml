@@ -1,0 +1,29 @@
+# Announcement: https://ernie.baidu.com/release/ernie-5-5-flash-preview/
+# Model card and sampling: https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview
+# The released weights have a 1M context and no separate generation cap.
+schema = 2
+name = "ERNIE 5.5 Flash Preview"
+description = "Baidu's open ERNIE 5.5 Flash checkpoint uses 14B active parameters for coding, reasoning and tool use."
+family = "ernie"
+open_weights = true
+release_date = "2026-11-11"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"

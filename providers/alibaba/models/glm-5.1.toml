@@ -7,9 +7,16 @@
 # effort_updates: left out. Changing enable_thinking or thinking_budget on the next request keeps the cache, but there's no in-history effort message, so it doesn't count.
 # Implicit cache read: $0.26 per 1M, 18.57% of input (https://www.qwencloud.com/models/glm-5.1 and the context-cache doc, accessed 2026-10-23; no explicit cache price is published).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Limits: Alibaba lists max input length and context window 202,745 tokens (max output 131,072, thinking-mode max input 169,984):
+#   https://docs.qwencloud.com/models/glm-5-1.md (accessed 2026-12-12); the catalog API reports context_window 202745.
+# system_updates on [api.messages]. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 5244/5228 -> 5268/5228, 5268/5228, followed 2/2. Chat Completions stays out (moved, 2026-10-19). effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-5.1"
+
+[limit]
+context = 202_745
+input = 202_745
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
@@ -24,6 +31,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 [api.messages]
 base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 1.4

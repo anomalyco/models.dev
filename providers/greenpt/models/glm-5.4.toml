@@ -1,0 +1,33 @@
+# Cost: GreenPT EUR list prices (EUR 1.20 in / EUR 3.95 out / EUR 0.20 cache read per 1M)
+# converted at 1.0695 USD/EUR (ECB, 2026-12-24).
+# Sources: https://api.greenpt.ai/v1/pricing, https://docs.greenpt.ai/pricing and https://docs.greenpt.ai/prompt-caching
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Effort: reasoning_effort = low|high|max, the model's three levels; max when omitted. Thinking cannot be turned off.
+# GreenPT also accepts none, minimal, medium and xhigh and maps each to one of the three, so they are not listed:
+# none does not disable thinking on this model. Source: https://docs.greenpt.ai/reasoning
+# Limits, image input and json_schema: https://docs.greenpt.ai/model-limits (128,000 output tokens, also
+# maxOutputTokens on the pricing endpoint). Video and PDF are not documented GreenPT inputs, so they are not listed.
+# Image formats: the six this host's glm-5.3-flash reads on the same API; each was read by glm-5.4 on GreenPT's
+# pre-production API on 2026-12-24.
+# Cache writes are not charged: https://docs.greenpt.ai/prompt-caching
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.2834
+cache = { read = 0.2139 }
+
+[cost.text.output]
+price = 4.224525

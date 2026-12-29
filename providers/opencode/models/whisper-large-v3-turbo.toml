@@ -1,0 +1,16 @@
+# Endpoint (OpenAI Transcription): POST https://opencode.ai/inference/openai/v1/audio/transcriptions, OpenAI's multipart
+#   upload, served through Zen's DeepInfra transcription endpoint (POST https://api.deepinfra.com/v1/openai/audio/transcriptions,
+#   model openai/whisper-large-v3-turbo), asked for verbose_json, whose duration it's billed by. language and prompt go as written. Only
+#   response_format json, and no streaming.
+# Pricing: DeepInfra's price, $0.0002 per minute of audio, without a markup (https://deepinfra.com/openai/whisper-large-v3-turbo, accessed 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3-turbo"
+
+[api.transcriptions]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0002

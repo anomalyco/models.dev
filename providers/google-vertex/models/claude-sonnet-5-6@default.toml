@@ -1,0 +1,44 @@
+# Availability & model ID (claude-sonnet-5-6, GA, released 2026-12-21, global/us/eu endpoints, 1M context, 128K output, text/image/PDF input, adaptive thinking only): https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/sonnet-5-6 (canonical target of https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-5-6)
+# Pricing (https://cloud.google.com/model-garden/partner-models/pricing, verified 2026-12-21): Global $2.00 input / $10.00 output, $2.50 5m cache write, $4.00 1h cache write, $0.10 cache hit across full 1M context; US and EU multi-region $2.20 / $11.00 / $2.75 / $4.40 / $0.11 (1.1x); Batch $1.00 / $5.00 / $1.25 / $2.00 / $0.05 global and $1.10 / $5.50 / $1.375 / $2.20 / $0.055 regional (0.5x).
+# Fast mode: not supported on Vertex for claude-sonnet-5-6 (absent from model page and https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/fast-mode).
+# Batch predictions: supported on Vertex for claude-sonnet-5-6 on single-region endpoints (us-east1, us-east5, us-south1, europe-west1, europe-west4, europe-north1, asia-southeast1): https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/sonnet-5-6 and https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/batch. Bills batch input, output, cache writes and cache hits at 50% (https://cloud.google.com/model-garden/partner-models/pricing); token-only factor leaves cost.web_search unscaled.
+# Reasoning: adaptive thinking is always on (thinking.type: "enabled" with a budget returns 400 per the Vertex model page; "disabled" also returns 400 per https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled); output_config.effort = low|medium|high|xhigh|max, default medium (https://platform.claude.com/docs/en/build-with-claude/effort#default-effort-level).
+# Cache: explicit 5m and 1h TTLs, up to 4 breakpoints on tools/system/messages, 512-token minimum: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/prompt-caching and https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+# Structured outputs & tools.strict: supported on all Claude 4.5 and later models on Google Cloud: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/structured-outputs
+# tools.choice: inherited from models/anthropic/claude-sonnet-5-6.toml (["auto", "none"]; forced tool use returns 400).
+# tools.search: left out (Claude on Google Cloud does not document Anthropic's tool search server tool).
+# Mid-conversation updates (system_updates, effort_updates, tools.updates) & tools.async: follow Vertex's prior Sonnet model on the same Messages API (claude-sonnet-5-5@default) and Anthropic's Messages API docs for Sonnet 5.6 (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages, https://platform.claude.com/docs/en/build-with-claude/effort-per-message, https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools).
+# Web search: supported on claude-sonnet-5-6 (https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/web-search) at $10 per 1,000 searches across all endpoints (https://cloud.google.com/model-garden/partner-models/pricing), so token multipliers use the object form and leave cost.web_search unscaled.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+tools = { supported = true, strict = true, updates = ["add", "remove", "replace"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+batch = true
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/google-vertex/anthropic", opencodeai = "@opencode/ai/providers/google-vertex/messages" }
+capabilities = { tools = { async = true } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

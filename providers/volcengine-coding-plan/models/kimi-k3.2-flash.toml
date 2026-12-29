@@ -1,0 +1,35 @@
+# Coding Plan model name `kimi-k3.2-flash` launched 2026-12-23
+#   (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md#202612, accessed 2026-12-23;
+#   launch quota discount noted at https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-discount.md).
+# Listed in the plan overview's 支持模型 table with 上下文窗口 1049K (1,048,576 tokens decimal-rounded),
+#   最大输出 1024K (1,048,576 tokens), and 输入模态 文本、图片、视频
+#   (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models,
+#   accessed 2026-12-23). Limits, modalities, and fixed sampling (temperature/top_p/top_k = false) are inherited
+#   from the lab file.
+# Subscription tier: no per-token price.
+# Always thinks: effort = reasoning_effort low|high|max (default high), POST /api/coding/v3/chat/completions,
+#   mirroring the first-party Kimi K3.2 Flash entry (providers/kimi-code-plan-cn/models/k3.2-flash.toml and
+#   https://www.kimi.com/code/docs/en/kimi-code/models.html, accessed 2026-12-22: always-on thinking, default high,
+#   off/none/disabled rejected) and this plan's kimi-k3.1-pro peer. Not probed live (no Coding Plan key).
+#   No thinking.type toggle is declared because the model does not support turning thinking off.
+# Structured output: supported, matching Coding Plan peer kimi-k3.1-pro.toml and the first-party Kimi K3.2 Flash entry.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Moonshot's in-place system message and tool-carrying system message
+#   (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) are documented for Moonshot's API, not Ark's.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

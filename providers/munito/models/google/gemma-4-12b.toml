@@ -1,0 +1,44 @@
+# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.
+# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Images are not accepted on this route; audio-only input (https://docs.munito.ai/features/vision).
+# A forced tool_choice answers 400 on this route (https://docs.munito.ai/changelog,
+# 2026-10-24); the other choice forms work.
+# Deprecated 2026-12-22 (https://docs.munito.ai/changelog); from 2027-01-05 the ID aliases
+# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-18.
+schema = 2
+base_model = "google/gemma-4-12b-it"
+status = "deprecated"
+
+[modalities]
+input = ["text", "audio/wav", "audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 32_768
+output = 29_491
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.3
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.766667 } }
