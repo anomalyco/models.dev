@@ -12,13 +12,16 @@ description = "Abliterated GLM-5.3-Flash for high-volume alert triage and record
 open_weights = false
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+context = 1_000_000
 
 [cost.text.input]
 price = 0.15

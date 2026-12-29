@@ -11,10 +11,6 @@ name = "DeepSeek V4.1 Flash 1214 Abliterated"
 description = "Abliterated DeepSeek V4.1 Flash 1214 for coding agents, terminal tasks and security reviews"
 open_weights = false
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true

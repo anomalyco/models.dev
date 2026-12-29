@@ -2,7 +2,8 @@
 # - Model card and hosted specifications: https://abliteratedai.io/models/Qwen4-35b-abliterated
 # - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
 # - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
-# - Reasoning effort and image input with a personal API key: https://abliteratedai.io/docs
+# - Reasoning effort: aligned to the established Qwen4-35B-A3B surface ladder (none|low|high|xhigh).
+# - Image input with a personal API key: https://abliteratedai.io/docs
 # Abliteration edits the served weights; this derivative is not published by us,
 # so open_weights = false. We inherit the upstream lab release date and base specs.
 schema = 2
@@ -12,13 +13,16 @@ description = "Abliterated Qwen4 35B-A3B for bilingual data extraction and sensi
 open_weights = false
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+context = 1_000_000
 
 [cost.text.input]
 price = 0.075

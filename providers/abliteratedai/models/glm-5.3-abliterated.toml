@@ -11,14 +11,13 @@ name = "GLM 5.3 Abliterated"
 description = "Abliterated GLM-5.3 for complex code reviews and security report analysis"
 open_weights = false
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+context = 1_000_000
 
 [cost.text.input]
 price = 1.2
