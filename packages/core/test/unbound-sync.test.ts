@@ -18,6 +18,11 @@ test("Unbound rejects incomplete feeds, duplicate IDs, ambiguous retirements and
     { data: [] }, { data: [chat, chat] }, { retired: [chat.id] }, { currency: "EUR" },
     { unit: "per_token" }, { data: [{ ...chat, id: "../example" }] },
     { data: [{ ...chat, max_output_tokens: 999999 }] },
+    { data: [{ ...chat, reasoning: true, effort: { levels: [] } }] },
+    { data: [{ ...chat, reasoning: true, effort: { levels: ["unknown"] } }] },
+    { data: [{ ...chat, reasoning: true, effort: { levels: ["low", "low"] } }] },
+    { data: [{ ...chat, reasoning: true, effort: { levels: ["low"], default: "high" } }] },
+    { data: [{ ...chat, reasoning: false, effort: { levels: ["low"] } }] },
     { data: [{ ...chat, pricing: { ...chat.pricing, input: "" } }] },
   ]) expect(() => unbound.parseModels({ ...feed, ...change })).toThrow();
 });
@@ -66,6 +71,25 @@ output = 32768
       limit: { output: 4096 }, cost: { text: { input: { price: 0.5 }, output: { price: 1 } } },
     });
     expect((await sync(changed)).unchanged).toBe(1);
+    const control = { ...chat, reasoning: null, effort: { levels: ["low", "high", "max"], default: "high" } };
+    const expected = {
+      supported: true, effort: ["low", "high", "max"], default: { type: "effort", value: "high" },
+    };
+    expect((await sync({ ...feed, data: [control] })).updated).toBe(1);
+    expect(Bun.TOML.parse(await file.text())).toMatchObject({ capabilities: { reasoning: expected } });
+    const revised = { ...control, effort: { levels: ["medium", "high"] } };
+    expect((await sync({ ...feed, data: [revised] })).updated).toBe(1);
+    expect(Bun.TOML.parse(await file.text())).toMatchObject({
+      capabilities: { reasoning: { supported: true, effort: ["medium", "high"] } },
+    });
+    expect(await file.text()).not.toContain("default =");
+    expect((await sync({ ...feed, data: [revised] })).unchanged).toBe(1);
+    const withoutEffort = { ...feed, data: [{ ...chat, reasoning: true }] };
+    expect((await sync(withoutEffort)).unchanged).toBe(1);
+    expect((await sync({ ...feed, data: [{ ...chat, id: "other" }], retired: [chat.id] })).deleted).toBe(1);
+    expect((await sync(withoutEffort)).created).toBe(0);
+    expect((await sync({ ...feed, data: [control] })).created).toBe(1);
+    expect(Bun.TOML.parse(await file.text())).toMatchObject({ capabilities: { reasoning: expected } });
     const unavailable = { ...feed, data: [{ ...chat, id: "unknown-fine-tune" }] };
     expect((await sync(unavailable)).deleted).toBe(0);
     expect(existsSync(path.join(modelsDir, chat.id + ".toml"))).toBe(true);
