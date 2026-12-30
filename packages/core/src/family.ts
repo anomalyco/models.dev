@@ -900,6 +900,7 @@ export const ModelFamilyValues = [
   "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
+  "sov-omni-mini",
   "span",
   "subq-savant",
   "subq-snap",
