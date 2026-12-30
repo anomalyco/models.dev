@@ -1,0 +1,58 @@
+# Cost: Melious list price for the default `balanced` route -- EUR 1.30 in / EUR 3.50
+# out / EUR 0.22 cache read per 1M tokens -- converted at 1.0662 USD/EUR (ECB euro
+# reference rate, 2026-12-29; the 2026-12-30 rate is not published yet. Prices from
+# GET /v1/models?include_meta=true on 2026-12-30: 1.30 x 1.0662 = 1.38606, 3.50 x
+# 1.0662 = 3.7317, 0.22 x 1.0662 = 0.234564). Cache read: the API catalog bills
+# usage.cached_tokens at cache_read_cost_per_million_eur = 0.22; a repeated
+# 1220-token prompt on 2026-12-30 returned cached_tokens = 1216 on the second request.
+# Sources: GET https://api.melious.ai/v1/models?include_meta=true and
+# https://melious.ai/hub/models/glm-5.4 (both accessed 2026-12-30)
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Status: the hub page labels the model "Beta" and "Preview" ("During the preview,
+# capacity is limited and speed and limits may change"), so it is listed as beta.
+# Modalities: the host serves text and image only -- the catalog reports
+# input_modalities ["text","image"] and the hub says it "takes text and image input"
+# -- so the lab's video and PDF inputs are dropped and its image MIME types are kept.
+# `output = ["text"]` is required by the schema in every [modalities] table and is
+# identical to the lab's output.
+# Effort: the lab publishes low/high/max (default max, providers/zhipuai/models/glm-5.4.toml);
+# the host exposes low/high/max and defaults to high (hub "Reasoning: Default On High",
+# catalog _meta.reasoning_effort "high"). Measured on this deployment 2026-12-30 (two
+# prompts, 2-3 samples per level): default 33-77 and high 26-99 reasoning tokens, low
+# 1-30, max 169-481 -- max is distinct from high, so the host does not fold it into
+# high here even though the docs' fold note names only glm-5.3/glm-5.3-flash. `none`
+# still reasons (17-70 tokens, not an off state), so `none` is not published. xhigh
+# and medium are accepted but are not lab levels and are not published. No reasoning
+# budget is forwarded, so no budget.
+# https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-12-30)
+# Reasoning text is returned in choices[].message.reasoning_content.
+# Cache: implicit prefix caching (providers/melious/provider.toml); no TTLs or
+# minimums are documented, so `cache = { implicit = true }`.
+# limit: the catalog reports context_length 1_048_576 (hub "1.0M tokens"), above the
+# lab's 1_000_000, so [limit] overrides context. max_output_tokens is null in the
+# catalog and the hub lists no output cap, so the lab's 131_072 output is inherited.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.38606
+cache = { read = 0.234564 }
+
+[cost.text.output]
+price = 3.7317
