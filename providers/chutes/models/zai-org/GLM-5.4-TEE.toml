@@ -1,0 +1,26 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output, capabilities.cache) come from zai-org/GLM-5.3, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4 TEE"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 0
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.25998 }
+
+[cost.text.output]
+price = 4.4
