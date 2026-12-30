@@ -1,6 +1,6 @@
-# Price-only refresh: https://synap402.com/v1/models read 2026-12-10; no fresh inference test.
-# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, route upstream (brokered),
-# USD 0.979 input / 1.7358 output per 1M tokens, top_provider context
+# Price-only refresh: https://synap402.com/v1/models read 2026-12-30; no fresh inference test.
+# Source: https://synap402.com/v1/models (read 2026-12-30): available=true, route upstream (brokered),
+# USD 1.43 input / 2.86 output per 1M tokens, top_provider context
 # 1048576 / max_completion_tokens 393216. No cached-input price is published, so no cache is asserted.
 # Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
 # Feed metadata provenance: https://openrouter.ai/api/v1/models/deepseek/deepseek-v4-pro/endpoints
@@ -11,9 +11,6 @@
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
 structured_output = false
@@ -22,8 +19,11 @@ structured_output = false
 context = 1_048_576
 output = 393_216
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
-price = 0.979
+price = 1.43
 
 [cost.text.output]
-price = 1.7358
+price = 2.86
