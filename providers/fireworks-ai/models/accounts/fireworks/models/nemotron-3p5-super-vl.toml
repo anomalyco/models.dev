@@ -18,8 +18,9 @@
 #   GET /inference/v1/models all report context_length 1_048_576. A live over-limit Chat Completions probe
 #   (2026-12-30, 1_200_016 prompt tokens) returned HTTP 400 "The prompt is too long: 1200016, model maximum context
 #   length: 1048573" — the enforced cap, recorded here (matching kimi-k3p2-flash, glm-5p4, and qwen4-max).
-#   Output is set to 1_048_573 because Fireworks documents no lower output cap (a live probe with max_tokens = 2_000_000
-#   returned HTTP 200; the lab file records 8_192).
+#   Output is omitted so it inherits the lab file's 8_192 (matching glm-5p3-flash, glm-5p4, and qwen4-max): Fireworks
+#   documents no separate output cap for this model, and a live probe with max_tokens = 2_000_000 returned HTTP 200
+#   only because Fireworks performs no pre-flight max_tokens validation on this endpoint.
 # - Toggle: reasoning_effort = "none" or thinking.type = "disabled" turns reasoning off; omitted or
 #   thinking.type = "enabled" leaves it on (default). Wire reference:
 #   https://docs.fireworks.ai/api-reference/post-chatcompletions. Live Chat Completions probes with raw_output = true
@@ -67,7 +68,6 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_573
-output = 1_048_573
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
