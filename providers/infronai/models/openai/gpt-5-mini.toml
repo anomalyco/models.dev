@@ -1,0 +1,17 @@
+# https://llm.onerouter.pro/v1/models and https://infron.ai/models/openai/gpt-5-mini
+# Azure Standard rates in USD per million tokens, checked 2026-12-30.
+# Effort levels follow the Azure and OpenRouter GPT-5 Mini entries on Chat Completions.
+schema = 2
+base_model = "openai/gpt-5-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 1.6

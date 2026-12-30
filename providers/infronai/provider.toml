@@ -1,0 +1,7 @@
+# https://infron.ai/docs/frameworks-and-integrations/opencode
+name = "Infron"
+env = ["INFRON_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://llm.onerouter.pro/v1"
+doc = "https://infron.ai/docs/frameworks-and-integrations/opencode"
