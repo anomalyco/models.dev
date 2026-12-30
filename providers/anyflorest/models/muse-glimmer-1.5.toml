@@ -2,6 +2,10 @@
 # AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
 # x 1.30. Converting back to USD, the exchange rate cancels, so the USD
 # prices below are underlying USD cost x 1.30 per million tokens.
+# Reasoning: AnyFlorest docs list `reasoning_effort` as an accepted
+# chat-completions parameter and the gateway forwards it to the model;
+# low|medium|high|xhigh matches the lab settings doc cited in
+# models/meta/muse-glimmer-1.5.toml.
 schema = 2
 base_model = "meta/muse-glimmer-1.5"
 

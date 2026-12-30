@@ -2,15 +2,18 @@
 # AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
 # x 1.30. Converting back to USD, the exchange rate cancels, so the USD
 # prices below are underlying USD cost x 1.30 per million tokens.
-# Toggle: reasoning.enabled = true|false
-# Output: the host gateway accepts max_tokens up to 32,768 in general, but
-# this model's lab cap is 8,192, inherited from the base model (no override
-# below), so its effective output limit here is 8,192, not 32,768.
+# Reasoning: no `reasoning.enabled` toggle is exposed on this host; the
+# gateway only forwards the documented `reasoning_effort` parameter, and
+# no per-model effort values are published for this safety model, so no
+# toggle/effort control is declared.
+# Output: this model's cap is 8,192, inherited from the base model (no
+# override below); GET /v1/models publishes max_output_tokens = 8192 for
+# it, unlike the 32,768 host-wide cap on the other chat models.
 schema = 2
 base_model = "nvidia/nemotron-3.5-content-safety"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 structured_output = true
 
 [limit]
