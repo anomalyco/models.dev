@@ -1,10 +1,13 @@
 # https://llm.onerouter.pro/v1/models and https://infron.ai/models/openai/gpt-5-mini
 # Azure Standard rates in USD per million tokens, checked 2026-12-30.
 # Effort levels follow the Azure and OpenRouter GPT-5 Mini entries on Chat Completions.
+# Infron delegates implicit caching to the provider: https://infron.ai/docs/features/prompt-caching
+# Azure OpenAI caches matching prefixes from 1,024 tokens: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
 schema = 2
 base_model = "openai/gpt-5-mini"
 
 [capabilities]
+cache = { implicit = { min_tokens = 1_024 } }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 
 [api.chat-completions]
