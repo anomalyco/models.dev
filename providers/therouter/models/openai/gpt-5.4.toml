@@ -1,7 +1,7 @@
 # Pricing and capabilities: https://therouter.ai/models/openai--gpt-5.4/ (checked 2026-12-31).
 # Token pricing in USD/MTok: $2.875 input / $17.25 output / $0.2875 cache read
 # up to 272,000 tokens; $5.75 / $25.875 / $0.575 cache read above 272,000.
-# Context 1,000,000; max output 128,000; reasoning effort low/medium/high.
+# Context 1,000,000; max output 128,000; reasoning effort none/low/medium/high/xhigh.
 schema = 2
 base_model = "openai/gpt-5.4"
 base_model_omit = ["limit.input"]
@@ -11,7 +11,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
