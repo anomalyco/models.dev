@@ -8,7 +8,7 @@ import type { SyncProvider, SyncedV2Model } from "../index.js";
 export const HIPS_ENDPOINT = "https://hips.com/api/models";
 const catalogRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
 
-// HIPS model IDs and their lab files. A live open-weight chat model missing here is reported as missing.
+// HIPS model IDs and their lab files. A live model missing here is reported as missing.
 const baseModels: Record<string, string> = {
   "deepseek-v4-pro": "deepseek/deepseek-v4-pro",
   "deepseek-v4-pro-0813": "deepseek/deepseek-v4-pro-0813",
@@ -35,10 +35,70 @@ const baseModels: Record<string, string> = {
   "qwen3.5-9b": "alibaba/qwen3.5-9b",
   "qwen3.6-35b-a3b": "alibaba/qwen3.6-35b-a3b",
   "qwen3.8-27b": "alibaba/qwen3.8-27b",
+  "claude-opus-5-5": "anthropic/claude-opus-5-5",
+  "claude-sonnet-5-5": "anthropic/claude-sonnet-5-5",
+  "gemini-carbon-latest": "google/gemini-4-carbon",
+  "gemini-helium": "google/gemini-helium",
+  "gemini-nano-banana-3": "google/gemini-nano-banana-3",
+  "gemini-neon-latest": "google/gemini-4-neon",
+  "deepseek-v4.1-flash-1214-uncensored": "deepseek/deepseek-v4.1-flash-1214",
+  "huihui-qwen3.8-27b-abliterated": "alibaba/qwen3.8-27b",
+  "qwen3-embedding-8b": "alibaba/qwen3-embedding-8b",
+  "chatterbox-multilingual": "resemble-ai/chatterbox-multilingual",
+  "chatterbox-turbo": "resemble-ai/chatterbox-turbo",
+  "kokoro-82m": "hexgrad/kokoro-82m",
+  "realtime-tts-2": "inworld/inworld-tts-2",
+  "nemotron-3.5-asr-streaming-0.6b": "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b",
+  "nvidia-nemotron-3.5-transcribe-30b-a4b": "nvidia/nemotron-3.5-transcribe-30b-a4b",
+  "qwen3-asr-0.6b": "alibaba/qwen3-asr-0.6b",
+  "qwen3-asr-1.7b": "alibaba/qwen3-asr-1.7b",
+  "voxtral-mini-3b-2507": "mistral/voxtral-mini-3b-2507",
+  "voxtral-small-24b-2507": "mistral/voxtral-small-24b-2507",
+  "whisper-large-v3": "openai/whisper-large-v3",
+  "whisper-large-v3-turbo": "openai/whisper-large-v3-turbo",
+  "flux-2-max": "black-forest-labs/flux-2-max",
+  "flux-2-pro": "black-forest-labs/flux-2-pro",
+  "nano-banana-2": "google/gemini-3.1-flash-image",
+  "nano-banana-2-lite": "google/gemini-3.1-flash-lite-image",
+  "nano-banana-pro": "google/gemini-3-pro-image",
+  "p-image-edit": "pruna/p-image-edit",
+  "qwen-image-3.0-pro": "alibaba/qwen-image-3.0-pro",
+  "seedream-4": "bytedance-seed/seedream-4.0",
+  "seedream-4.5": "bytedance-seed/seedream-4.5",
+  "seedream-5.0-pro": "bytedance-seed/seedream-5.0-pro",
+  "seedream-5.5": "bytedance-seed/seedream-5.5",
 };
 
-// Image types HIPS's chat completions accept.
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+// IDs that are a variant or an alias of the lab file's model, under their own names.
+const ownNames: Record<string, { name: string; description: string }> = {
+  "deepseek-v4.1-flash-1214-uncensored": {
+    name: "DeepSeek V4.1 Flash 1214 Uncensored",
+    description: "Uncensored version of DeepSeek V4.1 Flash 1214 for security research and red teaming",
+  },
+  "gemini-carbon-latest": {
+    name: "Gemini Carbon Latest",
+    description: "Alias that points to the latest model in the Gemini Carbon family",
+  },
+  "gemini-neon-latest": {
+    name: "Gemini Neon Latest",
+    description: "Alias that points to the latest model in the Gemini Neon family",
+  },
+  "huihui-qwen3.8-27b-abliterated": {
+    name: "Huihui Qwen3.8 27B abliterated",
+    description: "Abliterated version of Qwen3.8 27B",
+  },
+};
+
+// Image types HIPS's chat completions accept, the image routes read, and the image routes write.
+const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+const INPUT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const OUTPUT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+// Audio types the transcription route reads and the speech route writes.
+const INPUT_AUDIO_TYPES = ["audio/flac", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/wav", "audio/webm"];
+const OUTPUT_AUDIO_TYPES = ["audio/mpeg", "audio/wav", "audio/flac"];
+
+const MEDIA_TASKS = ["embedding", "speech", "transcription", "image_generation", "image_edit"];
+const COMPATIBLE = "@opencode/ai/providers/openai-compatible";
 
 const HipsCatalog = z.object({
   data: z.object({
@@ -46,9 +106,7 @@ const HipsCatalog = z.object({
       id: z.string().min(1),
       type: z.string(),
       status: z.string(),
-      license: z.object({ id: z.string() }).nullish(),
-      tags: z.array(z.string()).nullish(),
-      modalities: z.object({ input: z.array(z.string()) }).nullish(),
+      modalities: z.object({ input: z.array(z.string()), output: z.array(z.string()).nullish() }).nullish(),
       limits: z.object({
         context_tokens: z.number().int().positive().nullish(),
         max_output_tokens: z.number().int().positive().nullish(),
@@ -57,6 +115,18 @@ const HipsCatalog = z.object({
       tool_calls: z.object({ state: z.string() }).nullish(),
       reasoning_effort: z.enum(["levels", "on_off", "own"]).nullish(),
       reasoning_levels: z.array(z.string()).nullish(),
+      endpoints: z.array(z.object({ task: z.string() })).nullish(),
+      options: z.object({
+        resolution: z.object({ default: z.string().nullish() }).nullish(),
+        size: z.object({ default: z.string().nullish() }).nullish(),
+      }).nullish(),
+      prices: z.array(z.object({
+        pool: z.string().nullish(),
+        unit: z.string(),
+        per: z.number().positive(),
+        setting: z.record(z.string(), z.string()).nullish(),
+        amount_micros: z.number().nonnegative(),
+      })).nullish(),
     })).min(1),
     prices: z.array(z.object({
       model: z.string().nullish(),
@@ -71,14 +141,18 @@ const HipsCatalog = z.object({
 });
 
 type CatalogModel = z.infer<typeof HipsCatalog>["data"]["models"][number];
-export type HipsModel = CatalogModel & { price: { input?: number; output?: number; cached?: number } };
+export type HipsModel = CatalogModel & {
+  price: { input?: number; output?: number; cached?: number; cacheWrite?: number; imageOutput?: number };
+};
 
-// Live open-weight chat models. Proprietary models and models tagged nsfw are not listed.
 function listed(model: CatalogModel) {
-  return model.type === "language"
-    && model.status === "live"
-    && model.license?.id !== "proprietary"
-    && !model.tags?.includes("nsfw");
+  return model.status === "live"
+    && (model.type === "language" || (model.endpoints ?? []).some((endpoint) => MEDIA_TASKS.includes(endpoint.task)));
+}
+
+// HIPS quotes the Certified pool's price. A model that is in no pool has one price.
+function quotedPool(model: CatalogModel) {
+  return model.pools?.some((pool) => pool.pool === "certified") ? "certified" : null;
 }
 
 export function parseHipsModels(raw: unknown): HipsModel[] {
@@ -86,26 +160,33 @@ export function parseHipsModels(raw: unknown): HipsModel[] {
   if (models.filter(listed).length < 10) {
     throw new Error("HIPS returned an undersized catalog; refusing to delete models from a truncated response");
   }
-  // Amounts are micro-dollars per million tokens. The price listed is the Certified pool's.
-  const certified = new Map(
+  // Amounts are micro-dollars per million tokens.
+  const rows = new Map(
     prices
-      .filter((price) => price.pool === "certified" && !price.batch && !price.plan && !price.scheduled)
-      .map((price) => [`${price.model} ${price.kind}`, price.amount_micros / 1_000_000]),
+      .filter((price) => !price.batch && !price.plan && !price.scheduled)
+      .map((price) => [`${price.model} ${price.pool ?? null} ${price.kind}`, price.amount_micros / 1_000_000]),
   );
-  return models.map((model) => ({
-    ...model,
-    price: {
-      input: certified.get(`${model.id} language_input`),
-      output: certified.get(`${model.id} language_output`),
-      cached: certified.get(`${model.id} language_input_cached`),
-    },
-  }));
+  return models.map((model) => {
+    const amount = (kind: string) => rows.get(`${model.id} ${quotedPool(model)} ${kind}`);
+    return {
+      ...model,
+      price: {
+        input: amount("language_input"),
+        output: amount("language_output"),
+        cached: amount("language_input_cached"),
+        cacheWrite: amount("language_input_cache_write"),
+        imageOutput: amount("image_output"),
+      },
+    };
+  });
 }
 
-function reasoningControls(model: HipsModel) {
+function reasoningControls(model: HipsModel): { supported: boolean; effort?: string[]; toggle?: boolean } | undefined {
   if (model.reasoning_effort === "levels") return { supported: true, effort: model.reasoning_levels ?? [] };
   if (model.reasoning_effort === "on_off") return { supported: true, toggle: true };
-  return { supported: model.reasoning_effort === "own" };
+  if (model.reasoning_effort === "own") return { supported: true };
+  // The catalog names no thinking control. For a model in a pool that means it does not think.
+  return quotedPool(model) === "certified" ? { supported: false } : undefined;
 }
 
 function labDocument(baseModel: string, root: string) {
@@ -121,6 +202,167 @@ export async function fetchHipsModels(fetcher: typeof fetch = fetch) {
   return response.json();
 }
 
+// The lab's values of the types HIPS accepts, or HIPS's types when the lab names none of them.
+function accepted(labTypes: string[] | undefined, types: string[]) {
+  const shared = types.filter((type) => labTypes?.includes(type));
+  return shared.length ? shared : types;
+}
+
+function document(model: HipsModel, baseModel: string, header: string[], fields: Record<string, unknown>) {
+  const v2 = { schema: 2, base_model: baseModel, ...ownNames[model.id], ...fields };
+  // Drop the undefined keys, which TOML cannot hold.
+  return { id: model.id, v2: JSON.parse(JSON.stringify(v2)), header: `${header.join("\n")}\n` };
+}
+
+function translateLanguage(model: HipsModel, baseModel: string, lab: Record<string, any>) {
+  const certified = quotedPool(model) === "certified";
+  const pool = model.pools?.find((entry) => (entry.pool ?? null) === quotedPool(model));
+  const { input, output, cached, cacheWrite, imageOutput } = model.price;
+  if (!pool || input === undefined || output === undefined) return undefined;
+
+  // The v1 output needs a reasoning model to state its controls here, none included.
+  const reasoning = reasoningControls(model)
+    ?? (lab.capabilities?.reasoning?.supported ? { supported: true } : undefined);
+  const contextTokens = model.limits?.context_tokens;
+  const outputTokens = model.limits?.max_output_tokens;
+  if (!contextTokens || !outputTokens) throw new Error(`HIPS model ${model.id} has no limits`);
+
+  const capabilities: Record<string, unknown> = {
+    // An image model keeps the maker's answer on tool calls.
+    tools: lab.type === "image" ? undefined : { supported: model.tool_calls?.state === "validated" },
+    reasoning,
+    structured_output: pool.supported_parameters?.includes("response_format") || undefined,
+    // How a model outside the pools caches depends on its maker's API.
+    cache: certified && cached !== undefined ? { implicit: true } : undefined,
+  };
+  for (const [key, value] of Object.entries(capabilities)) {
+    const stated = lab.capabilities?.[key];
+    // A bare "supported" adds nothing to a lab entry that says the same and more.
+    const same = key === "tools" ? (value as { supported: boolean } | undefined)?.supported === stated?.supported : false;
+    const needed = key === "reasoning" && reasoning?.supported;
+    if (!needed && (same || Bun.deepEquals(value, stated, true))) delete capabilities[key];
+  }
+
+  const limit: Record<string, number> = { context: contextTokens, output: Math.min(outputTokens, contextTokens) };
+  for (const [key, value] of Object.entries(limit)) {
+    if (lab.limit?.[key] === value) delete limit[key];
+  }
+
+  const labOutput: string[] = lab.modalities?.output ?? [];
+  const modalities = {
+    input: model.modalities?.input.includes("image")
+      ? ["text", ...accepted(lab.modalities?.input, CHAT_IMAGE_TYPES)]
+      : ["text"],
+    output: model.modalities?.output?.includes("image")
+      ? ["text", ...labOutput.filter((type) => type.startsWith("image/"))]
+      : ["text"],
+  };
+
+  const sideChannel = certified ? "; side channel: reasoning_content" : "";
+  const header = [
+    `# Sync: ${HIPS_ENDPOINT}; prices are USD per million tokens${certified ? " (Certified pool)" : ""}.`,
+    reasoning?.effort && `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}${sideChannel}.`,
+    reasoning?.toggle && `# Toggle: reasoning_effort = "none" turns thinking off${sideChannel}.`,
+  ].filter((line): line is string => Boolean(line));
+
+  return document(model, baseModel, header, {
+    v2_only: lab.v2_only || undefined,
+    capabilities: Object.keys(capabilities).length ? capabilities : undefined,
+    limit: Object.keys(limit).length ? limit : undefined,
+    modalities: Bun.deepEquals(modalities, lab.modalities, true) ? undefined : modalities,
+    api: certified && reasoning?.supported
+      ? { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } }
+      : undefined,
+    cost: {
+      text: {
+        input: {
+          price: input,
+          cache: cached === undefined && cacheWrite === undefined ? undefined : { read: cached, write: cacheWrite },
+        },
+        output: { price: output },
+      },
+      image: imageOutput === undefined ? undefined : { output: { price: imageOutput } },
+    },
+  });
+}
+
+type MediaPrice = NonNullable<HipsModel["prices"]>[number];
+
+// An image price: the default resolution or size is the price, any other that differs is an override.
+function imagePrice(model: HipsModel, rows: MediaPrice[]) {
+  const fallback = model.options?.resolution?.default ?? model.options?.size?.default;
+  const tier = (row: MediaPrice) => row.setting?.resolution ?? row.setting?.size;
+  const base = rows.find((row) => tier(row) === undefined || tier(row) === fallback);
+  if (!base) return undefined;
+  const price = base.amount_micros / base.per / 1_000_000;
+  const overrides = rows
+    .map((row) => ({ tier: tier(row), price: row.amount_micros / row.per / 1_000_000 }))
+    .filter((row) => row.tier !== undefined && row.price !== price)
+    .map((row) => ({ when: { resolution: { equals: row.tier } }, price: row.price }));
+  return { unit: "image", price, overrides: overrides.length ? overrides : undefined };
+}
+
+function translateMedia(model: HipsModel, baseModel: string, lab: Record<string, any>) {
+  const tasks = (model.endpoints ?? []).map((endpoint) => endpoint.task);
+  const rows = (model.prices ?? []).filter((row) => (row.pool ?? null) === quotedPool(model));
+  const unit = (name: string) => rows.filter((row) => row.unit === name);
+  const limit: Record<string, number> = {};
+  let api: Record<string, unknown>;
+  let cost: Record<string, unknown>;
+  let modalities: { input: string[]; output: string[] };
+  let priced: string;
+
+  if (tasks.includes("speech")) {
+    const [row] = unit("characters");
+    if (!row) return undefined;
+    api = { speech: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: `${COMPATIBLE}/speech` } } };
+    // Micro-dollars per `per` characters are dollars per million characters.
+    cost = { text: { input: { unit: "character", price: row.amount_micros / row.per } } };
+    modalities = { input: ["text"], output: OUTPUT_AUDIO_TYPES };
+    priced = "million input characters";
+  } else if (tasks.includes("transcription")) {
+    const [row] = unit("audio_second");
+    if (!row) return undefined;
+    api = { transcriptions: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: `${COMPATIBLE}/transcriptions` } } };
+    cost = { audio: { input: { unit: "minute", price: (row.amount_micros * 60) / row.per / 1_000_000 } } };
+    modalities = { input: accepted(lab.modalities?.input, INPUT_AUDIO_TYPES), output: ["text"] };
+    priced = "minute of audio";
+  } else if (tasks.includes("embedding")) {
+    const [row] = unit("token");
+    if (!row) return undefined;
+    api = { embeddings: { sdk: { opencodeai: `${COMPATIBLE}/embeddings` } } };
+    cost = { text: { input: { price: row.amount_micros / row.per } } };
+    modalities = { input: ["text"], output: ["embedding"] };
+    const contextTokens = model.limits?.context_tokens;
+    if (contextTokens && lab.limit?.context !== contextTokens) limit.context = contextTokens;
+    priced = "million tokens";
+  } else {
+    const output = imagePrice(model, unit("image"));
+    if (!output) return undefined;
+    api = { images: { sdk: { opencodeai: `${COMPATIBLE}/images` } } };
+    cost = { image: { input: imagePrice(model, unit("input_image")), output } };
+    modalities = {
+      input: model.modalities?.input.includes("image")
+        ? ["text", ...accepted(lab.modalities?.input, INPUT_IMAGE_TYPES)]
+        : ["text"],
+      output: OUTPUT_IMAGE_TYPES,
+    };
+    priced = "image";
+  }
+
+  // The v1 output needs a reasoning model to state its controls; HIPS offers none on these routes.
+  const capabilities = lab.capabilities?.reasoning?.supported ? { reasoning: { supported: true } } : undefined;
+
+  return document(model, baseModel, [`# Sync: ${HIPS_ENDPOINT}; prices are USD per ${priced}.`], {
+    v2_only: true,
+    capabilities,
+    limit: Object.keys(limit).length ? limit : undefined,
+    modalities: Bun.deepEquals(modalities, lab.modalities, true) ? undefined : modalities,
+    api,
+    cost,
+  });
+}
+
 export const hips = {
   id: "hips",
   name: "HIPS",
@@ -133,63 +375,9 @@ export const hips = {
     return listed(model) && !baseModels[model.id] ? model.id : undefined;
   },
   translateModel(model: HipsModel, context): SyncedV2Model | undefined {
-    const base_model = baseModels[model.id];
-    const certified = model.pools?.find((pool) => pool.pool === "certified");
-    const { input, output, cached } = model.price;
-    if (!listed(model) || !base_model || !certified || input === undefined || output === undefined) return undefined;
-
-    const lab = labDocument(base_model, context.catalogRoot ?? catalogRoot);
-    const reasoning = reasoningControls(model);
-    const contextTokens = model.limits?.context_tokens;
-    const outputTokens = model.limits?.max_output_tokens;
-    if (!contextTokens || !outputTokens) throw new Error(`HIPS model ${model.id} has no limits`);
-
-    const capabilities: Record<string, unknown> = {
-      tools: { supported: model.tool_calls?.state === "validated" },
-      reasoning,
-      structured_output: certified.supported_parameters?.includes("response_format") || undefined,
-      cache: cached === undefined ? undefined : { implicit: true },
-    };
-    for (const [key, value] of Object.entries(capabilities)) {
-      if (Bun.deepEquals(value, lab.capabilities?.[key], true)) delete capabilities[key];
-    }
-
-    const limit: Record<string, number> = { context: contextTokens, output: Math.min(outputTokens, contextTokens) };
-    for (const [key, value] of Object.entries(limit)) {
-      if (lab.limit?.[key] === value) delete limit[key];
-    }
-
-    const labImages = IMAGE_TYPES.filter((type) => lab.modalities?.input?.includes(type));
-    const modalities = {
-      input: model.modalities?.input.includes("image")
-        ? ["text", ...(labImages.length ? labImages : IMAGE_TYPES)]
-        : ["text"],
-      output: ["text"],
-    };
-
-    const header = [
-      `# Sync: ${HIPS_ENDPOINT}; prices are USD per million tokens (Certified pool).`,
-      reasoning.effort && `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.`,
-      reasoning.toggle && `# Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.`,
-    ].filter(Boolean).join("\n");
-
-    const v2 = {
-      schema: 2,
-      base_model,
-      capabilities,
-      limit: Object.keys(limit).length ? limit : undefined,
-      modalities: Bun.deepEquals(modalities, lab.modalities, true) ? undefined : modalities,
-      api: reasoning.supported
-        ? { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } }
-        : undefined,
-      cost: {
-        text: {
-          input: { price: input, cache: cached === undefined ? undefined : { read: cached } },
-          output: { price: output },
-        },
-      },
-    };
-    // Drop the undefined keys, which TOML cannot hold.
-    return { id: model.id, v2: JSON.parse(JSON.stringify(v2)), header: `${header}\n` };
+    const baseModel = baseModels[model.id];
+    if (!listed(model) || !baseModel) return undefined;
+    const lab = labDocument(baseModel, context.catalogRoot ?? catalogRoot);
+    return model.type === "language" ? translateLanguage(model, baseModel, lab) : translateMedia(model, baseModel, lab);
   },
 } satisfies SyncProvider<HipsModel>;

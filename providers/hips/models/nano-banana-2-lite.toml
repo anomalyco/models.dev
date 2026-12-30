@@ -1,0 +1,18 @@
+# Sync: https://hips.com/api/models; prices are USD per image.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.1-flash-lite-image"
+
+[modalities]
+input = ["text"]
+output = ["image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0476

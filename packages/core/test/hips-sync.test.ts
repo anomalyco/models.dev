@@ -40,11 +40,84 @@ test("HIPS sync writes the Certified price and a documented toggle", () => {
   expect(result.header).toContain(`# Toggle: reasoning_effort = "none"`);
 });
 
-test("HIPS sync skips proprietary, nsfw and preview models and rejects a truncated catalog", () => {
-  for (const extra of [{ license: { id: "proprietary" } }, { tags: ["nsfw"] }, { status: "preview" }]) {
-    const [parsed] = parseHipsModels(catalog([{ ...model, ...extra }]));
-    expect(hips.translateModel(parsed!, context)).toBeUndefined();
-    expect(hips.missingModelID(parsed!)).toBeUndefined();
+test("HIPS sync lists a model that is in no pool at its one price", () => {
+  const frontier = {
+    ...model,
+    id: "claude-opus-5-5",
+    pools: [{ pool: null, supported_parameters: ["response_format", "tools"] }],
+    limits: { context_tokens: 1_000_000, max_output_tokens: 128_000 },
+    reasoning_effort: "levels",
+    reasoning_levels: ["low", "high"],
+  };
+  const price = (kind: string, amount_micros: number) =>
+    ({ model: frontier.id, kind, pool: null as unknown as string, plan: null, batch: false, scheduled: false, amount_micros });
+  const raw = catalog([frontier]);
+  raw.data.prices.push(
+    price("language_input", 5_600_000),
+    price("language_input_cached", 280_000),
+    price("language_input_cache_write", 7_000_000),
+    price("language_output", 28_000_000),
+  );
+  const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+  expect(result.v2.cost).toEqual({ text: { input: { price: 5.6, cache: { read: 0.28, write: 7 } }, output: { price: 28 } } });
+  // Neither the cache kind nor a reasoning field is stated for a model outside the pools.
+  expect(result.v2.api).toBeUndefined();
+  expect((result.v2.capabilities as Record<string, unknown>).cache).toBeUndefined();
+  expect(result.header).not.toContain("Certified");
+});
+
+function media(id: string, type: string, task: string, prices: Array<Record<string, unknown>>, extra = {}) {
+  const raw = catalog([{ id, type, status: "live", endpoints: [{ task }], prices, ...extra }]);
+  return hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+}
+
+const row = (unit: string, per: number, amount_micros: number, setting = {}) => ({ pool: null, unit, per, setting, amount_micros });
+
+test("HIPS sync writes speech, transcription, embedding and image prices in their own units", () => {
+  expect(media("kokoro-82m", "audio", "speech", [row("characters", 1000, 1386)]).v2).toMatchObject({
+    v2_only: true,
+    cost: { text: { input: { unit: "character", price: 1.386 } } },
+    modalities: { output: ["audio/mpeg", "audio/wav", "audio/flac"] },
+  });
+  expect(media("whisper-large-v3", "audio", "transcription", [row("audio_second", 60, 630)]).v2.cost)
+    .toEqual({ audio: { input: { unit: "minute", price: 0.00063 } } });
+  expect(media("qwen3-embedding-8b", "specialist", "embedding", [row("token", 1_000_000, 14_000)]).v2.cost)
+    .toEqual({ text: { input: { price: 0.014 } } });
+
+  const image = media("seedream-5.0-pro", "image", "image_generation", [
+    row("image", 1, 69_300, { resolution: "1K" }),
+    row("image", 1, 69_300, { resolution: "1.5K" }),
+    row("image", 1, 138_600, { resolution: "2K" }),
+    row("input_image", 1, 4_620),
+  ], { modalities: { input: ["text", "image"], output: ["image"] }, options: { resolution: { default: "1K" } } });
+  expect(image.v2.cost).toEqual({
+    image: {
+      input: { unit: "image", price: 0.00462 },
+      output: { unit: "image", price: 0.0693, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.1386 }] },
+    },
+  });
+});
+
+test("HIPS sync names a variant and reports a model with no lab file", () => {
+  const uncensored = {
+    ...model,
+    id: "deepseek-v4.1-flash-1214-uncensored",
+    limits: { context_tokens: 1_048_576, max_output_tokens: 393_216 },
+  };
+  const raw = catalog([uncensored]);
+  for (const kind of ["language_input", "language_output"]) {
+    raw.data.prices.push({ model: uncensored.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 315_000 });
   }
+  expect(hips.translateModel(parseHipsModels(raw)[0]!, context)!.v2.name).toBe("DeepSeek V4.1 Flash 1214 Uncensored");
+
+  const [unmapped] = parseHipsModels(catalog([{ ...model, id: "no-lab-file" }]));
+  expect(hips.translateModel(unmapped!, context)).toBeUndefined();
+  expect(hips.missingModelID(unmapped!)).toBe("no-lab-file");
+});
+
+test("HIPS sync skips preview models and rejects a truncated catalog", () => {
+  const [parsed] = parseHipsModels(catalog([{ ...model, status: "preview" }]));
+  expect(hips.translateModel(parsed!, context)).toBeUndefined();
+  expect(hips.missingModelID(parsed!)).toBeUndefined();
   expect(() => parseHipsModels({ data: { models: [model], prices: catalog([]).data.prices } })).toThrow("undersized");
 });
