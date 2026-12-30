@@ -1,11 +1,15 @@
-# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+# Model ID: openai/gpt-6.2-sol/chat (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models; https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids)
+# Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+# Reasoning: reasoning_effort = low|medium|high|xhigh|max (default medium; reasoning text returned in reasoning_content; per GET /api/v1/models/openai/gpt-6.2-sol/chat inputSchema and https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields)
+# Custom tools (tools.freeform): left out — SpicyAPI's /v1/chat/completions supports JSON function tools only (responses emit tool_calls with {id, type, function} and do not support custom/freeform text, lark, or regex tool formats; https://docs.spicyapi.ai/docs/text-and-streaming#parameter-mapping and https://docs.spicyapi.ai/docs/chat-recipes)
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.7

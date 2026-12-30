@@ -1,9 +1,20 @@
+# SpicyAPI is an OpenAI-compatible multi-model API gateway (https://spicyapi.ai/models).
+# Canonical model IDs returned by GET /v1/models and GET /api/v1/models use a 3-segment
+# <publisher>/<model>/<task> format: chat models end in `/chat` (e.g.
+# `anthropic/claude-haiku-5.5/chat`, `alibaba/qwen-4-35b-a3b/chat`) and embedding models
+# end in `/embedding` (e.g. `openai/text-embedding-3-large/embedding`, required on
+# POST /v1/embeddings).
+# Sources (audited 2026-12-30):
+# - Model IDs, Chat Completions parameters, and reasoning_content output:
+#   https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids
+#   https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields
+#   https://docs.spicyapi.ai/docs/migrate-from-openai#responses-and-streams
+# - Live catalog & per-model inputSchema: https://docs.spicyapi.ai/docs/models#fields-clients-should-consume
+# - OpenAPI specification: https://docs.spicyapi.ai/openapi.yaml
+# - Pricing & model directory: https://spicyapi.ai/pricing and https://spicyapi.ai/models
 name = "SpicyAPI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-# Audited 2026-12-30 against https://docs.spicyapi.ai/docs/migrate-from-openai and https://spicyapi.ai/models.
-# Exposes OpenAI-compatible Chat Completions (/v1/chat/completions), Responses (/v1/responses),
-# Anthropic Messages (/v1/messages), and Embeddings (/v1/embeddings) under a single pay-as-you-go USD balance.
 env = ["SPICY_API_KEY"]
 doc = "https://spicyapi.ai/models"
 api = "https://api.spicyapi.ai/v1"
