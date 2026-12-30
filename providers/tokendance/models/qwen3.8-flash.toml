@@ -1,0 +1,30 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/qwen3.8-flash
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/alibaba-cn/models/qwen3.8-flash.toml.
+# Toggle: enable_thinking = true|false.
+# Effort: reasoning_effort = low|medium|xhigh.
+# Budget: thinking_budget.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
+cache = { implicit = true, explicit = { ttl = ["5m"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.1198937352
+cache = { read = 0.0149867169, explicit = { read = 0.0149867169, write = 0.1873339612 } }
+
+[cost.text.output]
+price = 0.4046413561

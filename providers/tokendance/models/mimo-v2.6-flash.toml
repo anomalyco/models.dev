@@ -1,0 +1,31 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/mimo-v2.6-flash
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/xiaomi/models/mimo-v2.6-flash.toml.
+# Toggle: thinking.type = enabled|disabled.
+schema = 2
+v2_only = true
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.1498671689
+cache = { read = 0.0029973434 }
+
+[cost.text.output]
+price = 0.2997343379

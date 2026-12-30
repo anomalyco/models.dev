@@ -1,0 +1,6 @@
+name = "TokenDance"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOKENDANCE_API_KEY"]
+api = "https://tokendance.space/gateway/v1"
+doc = "https://tokendance.space/docs/quickstart"

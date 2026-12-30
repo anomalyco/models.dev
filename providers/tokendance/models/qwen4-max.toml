@@ -1,0 +1,33 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/qwen4-max
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/alibaba-cn/models/qwen4-max.toml.
+# Effort: reasoning_effort = none|low|high|xhigh.
+# Budget: thinking_budget.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.4986716894
+cache = { read = 0.0749335845, explicit = { read = 0.0749335845, write = { "5m" = 1.8733396118, "1h" = 2.9973433788 } } }
+
+[cost.text.output]
+price = 4.4960150682

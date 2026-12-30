@@ -1,0 +1,32 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/kimi-k3.2-flash
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/moonshotai-cn/models/kimi-k3.2-flash.toml.
+# Effort: reasoning_effort = low|medium|high|xhigh|max.
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.2997343379
+cache = { read = 0.0059946868, write = { "5m" = 0.2997343379, "1h" = 0.5994686758 } }
+
+[cost.text.output]
+price = 1.1989373515

@@ -1,0 +1,32 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/glm-5.4
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/zai/models/glm-5.4.toml.
+# Effort: reasoning_effort = low|high|max.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.0790436164
+cache = { read = 0.2697609041 }
+
+[cost.text.output]
+price = 3.7766526573

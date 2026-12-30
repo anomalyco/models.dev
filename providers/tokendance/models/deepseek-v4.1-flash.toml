@@ -1,0 +1,34 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/deepseek-v4.1-flash
+# Use pricing.time_pricing.base_items. The weekday peak doubles all three rates
+# from 09:00 to 12:00 and 14:00 to 18:00 UTC+8.
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Toggle: thinking.type = enabled|disabled. Effort: reasoning_effort = low|high|max.
+# https://api-docs.deepseek.com/guides/thinking_mode/
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.1198937352
+cache = { read = 0.0023978747 }
+
+[cost.text.output]
+price = 0.4795749406
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

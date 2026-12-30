@@ -1,0 +1,28 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/deepseek-v4-pro
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Toggle: thinking.type = enabled|disabled. Effort: reasoning_effort = low|high|max.
+# https://api-docs.deepseek.com/guides/thinking_mode/
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.21392407
+cache = { read = 0.04046414 }
+
+[cost.text.output]
+price = 3.64177221

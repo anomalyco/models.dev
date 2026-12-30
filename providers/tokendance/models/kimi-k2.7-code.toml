@@ -1,0 +1,25 @@
+# Protocols, context and prices (2026-12-30): https://tokendance.space/portal/api/models/kimi-k2.7-code
+# CNY per million tokens converted at EUR 1 = USD 1.0662 = CNY 7.1143 (ECB, 2026-12-29).
+# https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml
+# Reasoning controls follow providers/moonshotai-cn/models/kimi-k2.7-code.toml.
+# Reasoning is always on.
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.9741365981
+cache = { read = 0.1948273196 }
+
+[cost.text.output]
+price = 4.0464135614
