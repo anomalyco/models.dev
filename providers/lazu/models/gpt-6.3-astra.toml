@@ -1,18 +1,22 @@
 # Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
 # Context pricing: above 272,000 input tokens, input, cache read and cache write x2 ($16 / $0.80 / $20 30m / $40 12h), output x1.5 ($60).
-# Audio input: not served on Lazu (`supports_audio_input = false` in https://api.lazu.ai/v1/models, accessed 2026-12-29).
+# Modalities: text + image only on Lazu (`input_modalities = ["text", "image"]`, `supports_audio_input = false`, `supports_pdf_input = false` in https://api.lazu.ai/v1/models, accessed 2026-12-29).
 # APIs: OpenAI Responses at https://api.lazu.ai/v1/responses and Chat Completions at https://api.lazu.ai/v1/chat/completions (https://api.lazu.ai/v1/models).
 # Effort: reasoning.effort (Responses) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max.
-# Cache: OpenAI automatic prompt caching (implicit); cache writes are 30m $10 / 12h $20 ($20 / $40 above 272K) in https://lazu.ai/api/pricing.
+# Cache: Lazu forwards OpenAI Responses prompt cache retention / explicit cache TTLs (`prompt_cache_retention`, 30m and 12h; see https://github.com/lazu-ai/lazu `internal/dto/openai_request.go` & `internal/usage/fact.go`) and bills 30m $10 / 12h $20 ($20 / $40 above 272K) in https://lazu.ai/api/pricing.
 # tools.freeform: text, lark and regex on [api.responses] per providers/openai/models/gpt-6.3-astra.toml and same-host GPT-6 /v1/responses precedent (gpt-6.1-sol, gpt-6-luna); omitted on [api.chat-completions] because Lazu's GPT-6 tool helper injects reasoning_effort = "none" when omitted.
 # Chat Completions narrows effort: OpenAI rejects reasoning_effort = "max" there (providers/openai/models/gpt-6.3-astra.toml, live 2026-12-21); Lazu forwards reasoning_effort verbatim.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-cache = { implicit = true }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
