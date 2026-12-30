@@ -1,0 +1,33 @@
+# Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
+# Context pricing: above 272,000 input tokens, input and cache read x2 ($16 / $0.80), output x1.5 ($60).
+# APIs: OpenAI Responses at https://api.lazu.ai/v1/responses and Chat Completions at https://api.lazu.ai/v1/chat/completions (https://api.lazu.ai/v1/models).
+# Effort: reasoning.effort (Responses) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max.
+# Cache: OpenAI automatic prompt caching (implicit); cache_read_per_mtok is $0.40 ($0.80 above 272K) in https://lazu.ai/api/pricing.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60
