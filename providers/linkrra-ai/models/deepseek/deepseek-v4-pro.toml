@@ -1,5 +1,5 @@
-# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
-# USD 0.979 input / 1.7358 output per 1M tokens, context_length 1048576. Served through an upstream route.
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-30),
+# USD 1.43 input / 2.86 output per 1M tokens, context_length 1048576. Served through an upstream route.
 # No cached-input or batch price is published for this id, so neither is asserted.
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4-pro.toml;
@@ -10,9 +10,6 @@
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
 structured_output = false
@@ -20,8 +17,11 @@ structured_output = false
 [limit]
 context = 1_048_576
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
-price = 0.979
+price = 1.43
 
 [cost.text.output]
-price = 1.7358
+price = 2.86

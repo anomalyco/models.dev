@@ -15,7 +15,9 @@ const PerMillion = z.number().finite().nonnegative();
 const Pricing = z.object({
   currency: z.literal("USD"),
   prompt_per_million: PerMillion,
-  completion_per_million: PerMillion,
+  // The input-only embedding row publishes null: there is no output price to bill.
+  // Chat rows still need a numeric price before they can be translated.
+  completion_per_million: PerMillion.nullable(),
   cached_prompt_per_million: PerMillion.optional(),
 }).passthrough();
 
@@ -115,7 +117,7 @@ export function linkrraAiOutputLimit(model: LinkrraAiModel) {
 export function buildLinkrraAiModel(model: LinkrraAiModel, existing: ExistingModel): SyncedModel {
   const pricing = model.pricing;
   const context = model.context_length;
-  if (pricing === undefined || context === null) {
+  if (pricing === undefined || pricing.completion_per_million === null || context === null) {
     throw new Error(`Linkrra AI model ${model.id} is missing a price or context length in the feed`);
   }
 

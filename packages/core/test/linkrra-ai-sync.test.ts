@@ -83,6 +83,16 @@ test("fails on a chat row without a price or context", () => {
   expect(() => buildLinkrraAiModel(model, authored())).toThrow("missing a price or context length");
 });
 
+test("accepts a null output price on the embedding row, and refuses one on a chat row", () => {
+  const nullOutput = (id: string) => ({
+    data: (fixture as { data: LinkrraAiModel[] }).data.map((model) =>
+      model.id === id ? { ...model, pricing: { ...model.pricing!, completion_per_million: null } } : model),
+  });
+  expect(parseLinkrraAiModels(nullOutput("qwen3-embedding-0.6b"))).toHaveLength(16);
+  const chat = parseLinkrraAiModels(nullOutput("gpt-oss-20b")).find((model) => model.id === "gpt-oss-20b")!;
+  expect(() => buildLinkrraAiModel(chat, authored())).toThrow("missing a price or context length");
+});
+
 test("skips the embedding row silently", () => {
   const embedding = row("qwen3-embedding-0.6b");
   expect(linkrraAi.sourceID(embedding)).toBeUndefined();
