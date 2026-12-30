@@ -12,6 +12,7 @@ cache = { explicit = { ttl = ["5m"] } }
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [api.messages]
 base_url = "https://api.latentide.com/v1"
