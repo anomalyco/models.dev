@@ -1,5 +1,5 @@
 # Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
-# Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/). Hand-converted 2026-12-31 from PixVerse's official API credit rates (480p 8, 720p 16, 1080p 32, 2K 60 credits/s at 225 credits per USD; audio included at the same rate) listed at https://docs.platform.pixverse.ai/pixverse-api-pricing-2394995m0 — the catalog's provider_details for this model do not break prices out per resolution. If the catalog starts publishing per-resolution prices, the sync owns [cost.*] and will rewrite these.
 schema = 2
 v2_only = true
 base_model = "pixverse/pixverse-v7"
