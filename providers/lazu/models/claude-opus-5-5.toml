@@ -1,8 +1,8 @@
-# Pricing: https://lazu.ai/api/pricing (`channel_group = "direct"`, USD per MTok, accessed 2026-11-18).
+# Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
 # APIs: Anthropic Messages at https://api.lazu.ai/v1/messages and OpenAI-compatible Chat Completions (https://api.lazu.ai/v1/models).
 # Effort: output_config.effort (Messages) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max,
 # passed through to Anthropic as on providers/anthropic and relay peers (teamorouter, openrouter).
-# Cache: Anthropic cache_control passed through with 5m and 1h TTLs (direct lane: read $0.20, 5m write $5.00, 1h write $8.00 per MTok).
+# Cache: Anthropic cache_control passed through with 5m and 1h TTLs (stable lane: read $0.20, 5m write $5.00, 1h write $8.00 per MTok).
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
