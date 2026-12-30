@@ -3,13 +3,14 @@
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
-# - structured_output: response_format is forwarded, not enforced by Plixt; structured_output stays unset
+# - structured_output: a strict json_schema response_format returned schema-valid JSON 3/3 on Plixt (live probe 2026-12-30)
 # Always reasons at a fixed effort level; no caller control
 schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 stream_usage = true
 
