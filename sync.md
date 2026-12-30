@@ -550,7 +550,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 ## 0G Private API Notes
 
-- 0G Private Computer is implemented in `packages/core/src/sync/providers/0g.ts`.
+- 0G Private API is implemented in `packages/core/src/sync/providers/0g.ts`.
 - Source endpoint: the public `https://router-api.0g.ai/v1/models` (no API key).
 - Only chat models (`type = "chatbot"`) are in scope; image, video, speech, transcription, embedding and decision models are skipped silently.
 - `NOT_SERVING` in the module keeps catalog-listed chat models out while they do not serve, each with its evidence. It holds `qwen2.5-vl-72b-instruct` (404 on every chat and image probe, 2026-11-18). Remove an entry once a probe succeeds again; the next run then creates the model like any other.
