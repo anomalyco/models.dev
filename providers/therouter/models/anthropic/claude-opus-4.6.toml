@@ -1,0 +1,17 @@
+# Pricing and capabilities: https://therouter.ai/models/anthropic--claude-opus-4.6/ (checked 2026-12-31).
+# Token pricing in USD/MTok ($5.75 input / $28.75 output); structured_output and
+# reasoning effort controls (low, medium, high; off via none) match the gateway
+# catalog and OpenAI-compatible Chat Completions routing config.
+schema = 2
+base_model = "anthropic/claude-opus-4-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 5.75
+
+[cost.text.output]
+price = 28.75

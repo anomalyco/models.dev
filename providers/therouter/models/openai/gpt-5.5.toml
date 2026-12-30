@@ -1,0 +1,35 @@
+# Pricing and capabilities: https://therouter.ai/models/openai--gpt-5.5/ (checked 2026-12-31).
+# Token pricing in USD/MTok: $5.75 input / $34.50 output / $0.575 cache read
+# up to 272,000 tokens; $11.50 / $51.75 / $1.15 cache read above 272,000.
+# Context 1,000,000; max output 128,000; reasoning effort low/medium/high.
+schema = 2
+base_model = "openai/gpt-5.5"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 5.75
+cache = { read = 0.575 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 11.5
+cache = { read = 1.15 }
+
+[cost.text.output]
+price = 34.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 51.75

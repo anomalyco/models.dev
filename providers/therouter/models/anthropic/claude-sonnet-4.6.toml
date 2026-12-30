@@ -1,0 +1,20 @@
+# Pricing and capabilities: https://therouter.ai/models/anthropic--claude-sonnet-4.6/ (checked 2026-12-31).
+# Token pricing in USD/MTok ($3.45 input / $17.25 output); max_completion_tokens
+# cap in the catalog is 64,000 (below the lab's 128,000); structured_output and
+# reasoning effort controls (low, medium, high; off via none) match gateway config.
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+top_k = false
+
+[limit]
+output = 64_000
+
+[cost.text.input]
+price = 3.45
+
+[cost.text.output]
+price = 17.25
