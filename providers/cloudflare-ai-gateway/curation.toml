@@ -1159,3 +1159,6 @@ note = [
 
 [models."pixverse/v6"]
 base_model = "pixverse/pixverse-v6"
+
+[models."pixverse/v7"]
+base_model = "pixverse/pixverse-v7"
