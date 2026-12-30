@@ -1,0 +1,26 @@
+schema = 2
+name = "Inkling 2 Mini Uncensored (non-TEE)"
+description = "OpenUncensored's orthogonal uncensored build of Thinking Machines Lab's Inkling 2 Mini (26.4B total, 3.4B active parameters) with text and image input, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 256K-token context window. Non-TEE listing separate from the retired TEE variant."
+family = "inkling"
+open_weights = true
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 65_535
+
+[cost.text.input]
+price = 0.225
+
+[cost.text.output]
+price = 0.9
