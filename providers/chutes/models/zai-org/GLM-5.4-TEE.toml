@@ -9,14 +9,12 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
+reasoning = { supported = true }
 structured_output = true
 cache = { implicit = true }
 
 [limit]
 context = 262_144
-output = 0
 
 [cost.text.input]
 price = 1.4
