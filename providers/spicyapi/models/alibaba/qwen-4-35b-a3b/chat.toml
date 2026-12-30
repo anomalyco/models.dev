@@ -1,11 +1,13 @@
 # Model ID: alibaba/qwen-4-35b-a3b/chat (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models; note the hyphenated spelling `alibaba/qwen-4-35b-a3b/chat`; https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids)
 # Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
 # Reasoning: reasoning_effort = none|low|medium|high (default medium; off is effort=none, so no separate toggle; SpicyAPI's /v1/chat/completions does not accept enable_thinking or thinking_budget and returns reasoning text in reasoning_content; per GET /api/v1/models/alibaba/qwen-4-35b-a3b/chat inputSchema and https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields)
+# Cache: implicit prefix caching (metered via usage.prompt_tokens_details.cached_tokens; no caller cache_control breakpoints or TTL parameter; billed per https://spicyapi.ai/pricing and https://docs.spicyapi.ai/docs/migrate-from-openai#cost-and-usage)
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

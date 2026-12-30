@@ -12,6 +12,9 @@
 # - Live catalog & per-model inputSchema: https://docs.spicyapi.ai/docs/models#fields-clients-should-consume
 # - OpenAPI specification: https://docs.spicyapi.ai/openapi.yaml
 # - Pricing & model directory: https://spicyapi.ai/pricing and https://spicyapi.ai/models
+# Hand-authored: GET /v1/models and GET /api/v1/models require Bearer auth (account-scoped pricing),
+# while the anonymous GET /console/v1/catalog/models list omits inputSchema, reasoning_effort enums,
+# and long-context pricing tiers.
 name = "SpicyAPI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

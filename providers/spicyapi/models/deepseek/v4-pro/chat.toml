@@ -1,11 +1,13 @@
 # Model ID: deepseek/v4-pro/chat (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models; https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids)
 # Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
 # Reasoning: reasoning_effort = none|low|high (default high; off is effort=none, so no separate toggle; SpicyAPI's /v1/chat/completions does not accept DeepSeek's thinking.type field — undeclared fields return 400 unsupported_parameter — and returns reasoning text in reasoning_content; per GET /api/v1/models/deepseek/v4-pro/chat inputSchema and https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields)
+# Cache: implicit prefix caching (metered via usage.prompt_tokens_details.cached_tokens; no caller cache_control breakpoints or TTL parameter; billed per https://spicyapi.ai/pricing and https://docs.spicyapi.ai/docs/migrate-from-openai#cost-and-usage)
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

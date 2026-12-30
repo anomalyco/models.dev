@@ -1,11 +1,13 @@
 # Model ID: anthropic/claude-sonnet-5.5/chat (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models; https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids)
 # Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
 # Reasoning: reasoning_effort = none|low|medium|high|xhigh|max (default medium; off is effort=none, so no separate toggle; reasoning text returned in reasoning_content; per GET /api/v1/models/anthropic/claude-sonnet-5.5/chat inputSchema and https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields)
+# Cache: explicit 5m ephemeral prompt caching via cache_control = { type = "ephemeral" } on tools, system, and messages (1h TTL is not supported; billed per https://spicyapi.ai/pricing and https://docs.spicyapi.ai/docs/migrate-from-openai#cost-and-usage)
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m"], targets = ["tools", "system", "messages"] } }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
