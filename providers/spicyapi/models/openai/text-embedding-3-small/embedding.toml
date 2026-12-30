@@ -1,0 +1,10 @@
+# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+v2_only = true
+base_model = "openai/text-embedding-3-small"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.02

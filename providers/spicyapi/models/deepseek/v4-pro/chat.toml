@@ -1,0 +1,12 @@
+# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.584
+cache = { read = 0.0528 }
+
+[cost.text.output]
+price = 4.752

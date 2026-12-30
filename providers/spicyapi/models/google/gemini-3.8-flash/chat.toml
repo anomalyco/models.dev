@@ -1,0 +1,12 @@
+# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.6375
+cache = { read = 0.06375 }
+
+[cost.text.output]
+price = 3.1875

@@ -1,0 +1,21 @@
+# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.7
+cache = { read = 0.085, write = 2.125 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.4
+cache = { read = 0.17, write = 4.25 }
+
+[cost.text.output]
+price = 8.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 12.75

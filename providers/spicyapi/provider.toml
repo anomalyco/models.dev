@@ -1,0 +1,9 @@
+name = "SpicyAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Audited 2026-12-30 against https://docs.spicyapi.ai/docs/migrate-from-openai and https://spicyapi.ai/models.
+# Exposes OpenAI-compatible Chat Completions (/v1/chat/completions), Responses (/v1/responses),
+# Anthropic Messages (/v1/messages), and Embeddings (/v1/embeddings) under a single pay-as-you-go USD balance.
+env = ["SPICY_API_KEY"]
+doc = "https://spicyapi.ai/models"
+api = "https://api.spicyapi.ai/v1"

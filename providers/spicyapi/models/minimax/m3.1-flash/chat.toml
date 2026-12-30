@@ -1,0 +1,12 @@
+# Source: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.76
