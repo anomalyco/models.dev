@@ -8,10 +8,12 @@
 #   by this gateway.", narrowing out the lab's image/bmp, image/heic, image/heif, and video/* inputs.
 #   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
 #   response_format supported; prompt caching is automatic.
+# Abliterated derivative weights are hosted-only (not published for download), so open_weights = false.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"
 description = "Abliterated Kimi K3.1 Pro with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
+open_weights = false
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]

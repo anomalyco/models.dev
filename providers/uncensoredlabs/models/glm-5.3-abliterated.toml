@@ -5,10 +5,12 @@
 # - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
 #   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
 #   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+# Abliterated derivative weights are hosted-only (not published for download), so open_weights = false.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Abliterated"
 description = "Abliterated GLM-5.3 flagship reasoning and coding model with 1M context and tool calling, served by UncensoredLabs"
+open_weights = false
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

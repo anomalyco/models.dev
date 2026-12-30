@@ -11,10 +11,12 @@
 #   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
 #   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
 # Off is reasoning_effort = "none"; graded levels, no separate toggle.
+# Abliterated derivative weights are hosted-only (not published for download), so open_weights = false.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B Abliterated"
 description = "Abliterated Qwen4 35B A3B MoE model with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
+open_weights = false
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]

@@ -6,10 +6,12 @@
 # - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
 #   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
 #   response_format supported; prompt caching is automatic.
+# Abliterated derivative weights are hosted-only (not published for download), so open_weights = false.
 schema = 2
 base_model = "mistral/mistral-5-nano"
 name = "Mistral 5 Nano Abliterated"
 description = "Abliterated Mistral 5 Nano multimodal MoE reasoning model with 1M context and tool calling, served by UncensoredLabs"
+open_weights = false
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

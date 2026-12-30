@@ -9,10 +9,12 @@
 #   the lab's documented JPEG/PNG formats (models/zhipuai/glm-5.3-flash.toml).
 #   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
 #   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+# Abliterated derivative weights are hosted-only (not published for download), so open_weights = false.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3 Flash Abliterated"
 description = "Abliterated GLM-5.3 Flash multimodal reasoning and coding model with 1M context, vision input, and tool calling, served by UncensoredLabs"
+open_weights = false
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
