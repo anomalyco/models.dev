@@ -1,4 +1,4 @@
-# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, pricing_version 2026-12-11.1+a637, accessed 2026-12-12).
+# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, accessed 2026-12-31; synced with https://latentide.com/llms.txt).
 # Claude is served on Anthropic Messages only (POST /v1/messages); Chat Completions and Responses return 403 client_not_supported for Claude models.
 # Reasoning (catalog per_protocol.messages.reasoning_controls, verification accepted_and_invalid_rejected): effort: output_config.effort = low|medium|high|xhigh|max; thinking.type = adaptive|enabled|disabled.
 # Toggle: thinking.type = enabled|adaptive (on) / disabled (off).
@@ -14,15 +14,14 @@ cache = { explicit = { ttl = ["5m"] } }
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
 
 [api.messages]
 base_url = "https://api.latentide.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.059
-cache = { read = 0.0059, write = { "5m" = 0.07375 } }
+price = 0.088
+cache = { read = 0.0088, write = { "5m" = 0.11 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
@@ -30,7 +29,7 @@ price = 0.117
 cache = { read = 0.0117, write = { "5m" = 0.14625 } }
 
 [cost.text.output]
-price = 0.295
+price = 0.44
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
