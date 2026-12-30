@@ -1,0 +1,46 @@
+# Sources (accessed 2026-12-30):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 262144,
+#   max_output_tokens 65536, pricing $0.04/1M input, $0.004/1M cached input, $0.16/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "medium", "high", "max"].
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   ChatRequest.messages[].content accepts only text, image_url, and refusal parts (no video or PDF),
+#   and image_url.url documents "HTTPS image URL or base64 PNG/JPEG/WebP/GIF data URL; never fetched
+#   by this gateway.", narrowing out the lab's video input and specializing the lab's generic image
+#   modality (models/meta/muse-glimmer-1.5.toml) to the gateway's documented PNG/JPEG/WebP/GIF formats.
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; top_k is not in ChatRequest; prompt caching is automatic;
+#   limited-time free tier available on this model.
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5 Abliterated"
+description = "Abliterated Muse Glimmer 1.5 30B dense multimodal reasoning model with 262K context, vision input, and tool calling, served by UncensoredLabs"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.16
