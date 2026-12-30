@@ -1,7 +1,7 @@
 # Sources (accessed 2026-12-28): https://aerless.ai/models/glm-5.4/ (price, cached input, context, max output, reasoning levels) and
 # https://aerless.ai/models/ (list). Reasoning: reasoning_effort = off|low|high|max on Chat Completions
 # (https://aerless.ai/docs/chat-completions/); "none" is the models.dev spelling of off.
-# Input is text only: image input on the chat API is an operator switch that is off by default.
+# Input is text only: image parts are rejected with 400 (live 2026-12-30).
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
