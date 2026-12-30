@@ -483,6 +483,7 @@ export type ModelFamily =
   | "phonellm-mini"
   | "pixtral"
   | "pixtral-large"
+  | "pixverse"
   | "plamo-embedding"
   | "pony"
   | "pplx-decider"
