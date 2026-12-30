@@ -1,10 +1,11 @@
-# Pricing: https://lazu.ai/api/pricing (`channel_group = "direct"`, USD per MTok, accessed 2026-11-18).
+# Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
 # Context pricing: above 272,000 input tokens, input, cache read and cache write x2 ($4 / $0.20 / $5), output x1.5 ($15).
 # APIs: OpenAI Responses at https://api.lazu.ai/v1/responses and Chat Completions at https://api.lazu.ai/v1/chat/completions (https://api.lazu.ai/v1/models).
 # Effort: reasoning.effort (Responses) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max,
 # as on providers/openai and relay peers (teamorouter, 302ai).
 # Cache: OpenAI automatic prompt caching (implicit); cache_write_5m_per_mtok is $2.50 ($5.00 above 272K) in https://lazu.ai/api/pricing.
 # tools.freeform (live 2026-11-18): /v1/responses accepted text, lark and regex custom tools and enforced the grammars (regex ZZ[0-9]{3} and start: /ZZ[0-9]{3}/ returned ZZ000; text returned OK). On /v1/chat/completions, custom tools with omitted reasoning_effort return 400 (the gateway's GPT-6 Chat tool helper injects reasoning_effort = "none", which gpt-6.1-sol rejects; explicit reasoning_effort = "low" succeeded with ZZ001), so freeform is set on [api.responses] only.
+# Chat Completions narrows effort: OpenAI rejects reasoning_effort = "max" there (providers/openai/models/gpt-6.1-sol.toml, live 2026-12-21); Lazu forwards reasoning_effort verbatim.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
@@ -18,6 +19,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 
 [cost.text.input]
 price = 2

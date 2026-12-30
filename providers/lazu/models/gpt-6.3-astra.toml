@@ -3,6 +3,7 @@
 # APIs: OpenAI Responses at https://api.lazu.ai/v1/responses and Chat Completions at https://api.lazu.ai/v1/chat/completions (https://api.lazu.ai/v1/models).
 # Effort: reasoning.effort (Responses) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max.
 # Cache: OpenAI automatic prompt caching (implicit); cache_read_per_mtok is $0.40 ($0.80 above 272K) in https://lazu.ai/api/pricing.
+# Chat Completions narrows effort: OpenAI rejects reasoning_effort = "max" there (providers/openai/models/gpt-6.3-astra.toml, live 2026-12-21); Lazu forwards reasoning_effort verbatim.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
@@ -15,6 +16,7 @@ cache = { implicit = true }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 
 [cost.text.input]
 price = 8
