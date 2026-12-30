@@ -1,6 +1,8 @@
-# Sources (accessed 2026-12-16):
+# Sources (accessed 2026-12-16; input formats checked 2026-12-19):
 # - Model ID, endpoints and sizes: https://dev.meta.ai/docs/muse-image (POST /v1/images/generations and
 #   /v1/images/edits, up to 10 input images, 1 to 10 outputs, any ratio 1:4 to 4:1 up to about 4.6 MP)
+# - Input formats: JPEG, PNG, GIF, WebP and ICO on /v1/images/edits (https://dev.meta.ai/docs/api-reference/images/schemas);
+#   ICO is left out because it has no registered MIME type.
 # - Output: output_format webp (default), png or jpeg: https://dev.meta.ai/docs/api-reference/images/schemas
 # - Release: https://dev.meta.ai/docs/media-generation (Muse Image 2 alongside Muse Video 2)
 schema = 2
@@ -13,7 +15,7 @@ open_weights = false
 release_date = "2026-12-16"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
 output = ["image/webp", "image/png", "image/jpeg"]
 
 [capabilities]

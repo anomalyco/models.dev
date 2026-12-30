@@ -8,8 +8,8 @@ base_model = "openai/gpt-oss-120b"
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.1 }
+price = 0.07
+cache = { read = 0.0575 }
 
 [cost.text.output]
-price = 0.6
+price = 0.3

@@ -1,13 +1,18 @@
 # Source: https://routellm.abacus.ai/v1/models
-# RouteLLM API does not report thinking: true for this ID.
-# RouteLLM input_modalities: ['text', 'image']
-# RouteLLM output_modalities: ['text']
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM max_completion_tokens 131072 is above the lab's 32768 cap; the lab limit is inherited.
+# RouteLLM input_modalities: ["text","image"]
+# RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 262144
 # RouteLLM max_completion_tokens: 131072
-# RouteLLM max_completion_tokens 131,072 is at or above the lab's 32,768 output cap; treated as the
-# API parameter ceiling, so the stale host override is cleared and the lab value is inherited.
 # RouteLLM input_token_rate: 0.00000014
 # RouteLLM output_token_rate: 0.0000004
+# RouteLLM cached_input_token_rate: None
+# RouteLLM thinking: None
+# RouteLLM tools: True
 schema = 2
 base_model = "google/gemma-4-31b-it"
 

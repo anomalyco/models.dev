@@ -1,0 +1,61 @@
+# Sources (accessed 2026-12-20):
+# - Model id, name, 1,048,576 context, 65,536 max output, text and image input and USD prices
+#   per 1M tokens: https://api.unrestricted.sh/v1/models (prices are kept current by the sync
+#   in packages/core/src/sync/providers/unrestricted.ts)
+# - Prices, context, "Input types: Text and images", reasoning in reasoning_content, tool
+#   calls: https://unrestricted.sh/models/qwen4-35b-a3b-uncensored and
+#   https://unrestricted.sh/pricing
+# - Output limit (65,536) and reasoning levels: https://unrestricted.sh/reference
+# - Cache: cached-input prices apply when a tool resends the start of a conversation
+#   (https://unrestricted.sh/pricing); no cache markers are documented, so caching is implicit.
+# An abliterated build of Qwen4 35B-A3B (models/alibaba/qwen4-35b-a3b.toml), so base_model with
+# the host's name, as on providers/kenari/models/qwen4-35b-a3b-uncensored.toml and
+# providers/oathbreaker/models/oathbreaker-qwen4-35b-a3b.toml. Live on this API since
+# 2026-12-05 (the provider's own date); release_date stays the lab's.
+# This id replaced qwen3.8-27b-uncensored (retired 2026-12-06, now an alias of this model).
+# Effort: reasoning_effort = none|low|medium|high (none = thinking off, so no separate toggle).
+# These are the levels /reference documents (minimal is an alias of low; xhigh and max of
+# high). /reference also states reasoning-token caps per level (1,024 / 4,096 / 16,384); the
+# caps are not relied on here: a live low request used 29,979 reasoning tokens (2026-12-20).
+# Input: the host documents "images" without formats, so only the four formats proven live
+# are listed (the lab file also lists BMP, TIFF, HEIC and video, which were not tested here).
+# Live-tested on Unrestricted's /v1/chat/completions (2026-12-20):
+# - image input: solid-colour 64x64 PNG, JPEG, WebP and GIF data URLs in image_url; the model
+#   named the colour of each (red, blue, green, yellow), 4/4.
+# - structured_output: a strict json_schema response_format (3 required fields,
+#   additionalProperties false) on a prompt asking for a poem returned schema-valid JSON in
+#   8/10 runs. Both failures were cut off at max_tokens; the one inspected had opened the
+#   object and then emitted whitespace (finish_reason length). No run returned a poem, so the
+#   schema is enforced.
+# - temperature: at temperature 0 three runs shared their first 10 to 24 words; at 1.8 three
+#   runs differed from the first or second word.
+# - tools: a function call was returned and its tool result was used in the next turn.
+# - effort: none returned 0 reasoning tokens; low, medium and high (and the aliases minimal,
+#   xhigh and max) were accepted and returned reasoning_content.
+# - cache: a repeated 8,373-token prompt reported 6,528 cached tokens (0 on the first send).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Abliterated Qwen4 35B-A3B for coding and chat"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.16

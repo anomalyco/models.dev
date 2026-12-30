@@ -1,7 +1,10 @@
 import { z } from "zod";
 
+import { batchV2Set } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { exactInputTypes } from "../mime.js";
+import { weightsIndex, weightsMatch } from "../weights.js";
+import { factorBaseModel, rawLabModel, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 // EmpirioLabs exposes a public, unauthenticated OpenAI-compatible model
 // catalog, so no API key is needed or used for this sync.
@@ -11,8 +14,15 @@ const API_ENDPOINT = "https://api.empiriolabs.ai/v1/models";
 // Family prefixes, version-dot slugs, unique filenames, and dated/version
 // suffixes are resolved automatically by resolveEmpiriolabsBaseModel.
 const CANONICAL_BASE_MODELS: Record<string, string> = {
+  // Same base as providers/zhipuai/models/glm-4.6v-flashx.toml.
+  "glm-4-6v-flashx": "zhipuai/glm-4.6v-flash",
   "mistral-medium-3": "mistral/mistral-medium-2505",
+  "mistral-small-3-1": "mistral/mistral-small-3.1-24b-instruct",
   "mistral-small-4": "mistral/mistral-small-2603",
+  "nova-lite-1-0": "amazon/nova-lite-v1",
+  "nova-micro-1-0": "amazon/nova-micro-v1",
+  "nova-pro-1-0": "amazon/nova-pro-v1",
+  "nova-lite-2": "amazon/nova-2-lite-v1",
 };
 
 const EmpiriolabsParameter = z
@@ -27,6 +37,7 @@ const EmpiriolabsParameter = z
 
 const EmpiriolabsPricingTier = z
   .object({
+    request: z.string().optional(),
     prompt: z.string().optional(),
     completion: z.string().optional(),
     input_cache_read: z.string().optional(),
@@ -44,6 +55,7 @@ const EmpiriolabsPricing = z.union([
 const EmpiriolabsModel = z
   .object({
     id: z.string(),
+    hugging_face_id: z.string().nullish(),
     display_name: z.string().optional(),
     name: z.string().optional(),
     description: z.string().optional(),
@@ -54,6 +66,9 @@ const EmpiriolabsModel = z
     model_released_at: z.string().nullable().optional(),
     deprecated: z.boolean().nullable().optional(),
     pricing: EmpiriolabsPricing.optional(),
+    pricing_rows: z.array(z.object({ label: z.string().optional() }).passthrough()).nullish(),
+    batch_supported: z.string().nullish(),
+    batch_discount_pct: z.number().nullish(),
     capabilities: z.record(z.unknown()).optional(),
     features: z.array(z.string()).optional(),
     structured_output: z.string().nullable().optional(),
@@ -71,17 +86,43 @@ const EmpiriolabsResponse = z
 
 export type EmpiriolabsModel = z.infer<typeof EmpiriolabsModel>;
 
+// CostV2 has no per-request unit. Keep these out of both the catalog
+// and missing-model reports, without hiding genuinely free token models.
+function requestOnly(model: EmpiriolabsModel) {
+  if (!model.pricing) return false;
+  const tiers = Array.isArray(model.pricing) ? model.pricing : [model.pricing];
+  return tiers.length > 0 && tiers.every((tier) =>
+    tier.prompt === "0" && tier.completion === "0" && Number(tier.request) > 0
+  );
+}
+
+function syncID(model: EmpiriolabsModel) {
+  return requestOnly(model) ? undefined : model.id;
+}
+
+// input_cache_read alone can just repeat the input price. A dedicated
+// pricing row also covers free cache reads without a feature tag.
+function supportsCache(model: EmpiriolabsModel) {
+  return model.features?.includes("cache") || model.features?.includes("prompt_cache")
+    || model.pricing_rows?.some(({ label }) => /^(implicit cache read|cached input)$/i.test(label ?? "")) === true;
+}
+
 export const empiriolabs = {
   id: "empiriolabs",
   name: "EmpirioLabs AI",
   modelsDir: "providers/empiriolabs/models",
-  sourceID(model) {
-    return model.id;
+  sourceID: syncID,
+  missingModelID: syncID,
+  sourceNotices(models) {
+    return models.filter(requestOnly).map(({ id }) =>
+      "`" + id + "` uses per-request billing, which CostV2 cannot represent. "
+        + "The sync excludes this ID and removes any previous listing to avoid stale token prices."
+    );
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} EmpirioLabs AI models returned by the API were not created because they could not be mapped exactly to models.dev canonical metadata. `
+      `${ids.length} EmpirioLabs AI models returned by the API were not created because they lacked a lab match or a context limit. `
         + "Existing models and canonical matches are still updated from API-authoritative fields.",
       `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
@@ -101,8 +142,9 @@ export const empiriolabs = {
     );
   },
   translateModel(model, context) {
+    if (requestOnly(model)) return undefined;
     const existing = context.existing(model.id);
-    const baseModel = existing?.base_model ?? resolveEmpiriolabsBaseModel(model.id);
+    const baseModel = existing?.base_model ?? resolveEmpiriolabsBaseModel(model.id, model.hugging_face_id);
     if (existing === undefined && baseModel === undefined) return undefined;
     const built = buildEmpiriolabsModel(model, existing, baseModel);
     // A model with no resolvable context window cannot produce a valid TOML
@@ -111,14 +153,42 @@ export const empiriolabs = {
     // The catalog flags prompt caching per model but not the mechanism
     // (implicit or explicit, TTLs), so a file's cache kinds are kept and
     // otherwise assumed implicit.
-    const features = new Set(model.features ?? []);
-    const v2Set = features.has("cache") || features.has("prompt_cache")
-      ? { "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" ? current : { implicit: true }) }
-      : undefined;
+    const v2Set: Record<string, unknown> = {};
+    const unsupported: string[] = [];
+    // A new kind (e.g. PDF) must not collapse the lab formats for the other inputs.
+    if (model.input_modalities && baseModel) v2Set["modalities.input"] = exactInputTypes(baseModel);
+    if (supportsCache(model)) {
+      v2Set["capabilities.cache"] = (current: unknown) =>
+        current !== null && typeof current === "object" ? current : { implicit: true };
+    } else if (model.features !== undefined) {
+      unsupported.push("capabilities.cache");
+    }
+
+    if (model.supported_parameters !== undefined && baseModel !== undefined) {
+      const lab = rawLabModel(baseModel)?.capabilities as Record<string, unknown> | undefined;
+      for (const key of ["top_p", "top_k"]) {
+        const supported = model.supported_parameters.some((parameter) => parameter.name === key);
+        v2Set[`capabilities.${key}`] = lab?.[key] === supported ? undefined : supported;
+      }
+    }
+
+    if (model.batch_supported === null) {
+      Object.assign(v2Set, batchV2Set(undefined));
+      unsupported.push("capabilities.batch");
+    } else if (model.batch_supported === "batch") {
+      const pct = model.batch_discount_pct;
+      if (pct != null && pct >= 0 && pct <= 100) {
+        Object.assign(v2Set, batchV2Set(pct === 0 ? undefined : { text: (100 - pct) / 100 }));
+      }
+      v2Set["capabilities.batch"] = true;
+    }
+
     return {
       id: model.id,
+      unsupported,
       model: built,
-      v2Set,
+      header: reasoningHeader(built.reasoning_options),
+      v2Set: Object.keys(v2Set).length > 0 ? v2Set : undefined,
     };
   },
 } satisfies SyncProvider<EmpiriolabsModel>;
@@ -161,11 +231,11 @@ function nonZeroPrice(value: string | undefined) {
 
 type TierCost = { input: number; output: number; cache_read?: number };
 
-function tierCost(tier: z.infer<typeof EmpiriolabsPricingTier> | undefined): TierCost | undefined {
+function tierCost(tier: z.infer<typeof EmpiriolabsPricingTier> | undefined, cache: boolean): TierCost | undefined {
   const input = price(tier?.prompt);
   const output = price(tier?.completion);
   if (input === undefined || output === undefined) return undefined;
-  const cacheRead = nonZeroPrice(tier?.input_cache_read);
+  const cacheRead = cache ? nonZeroPrice(tier?.input_cache_read) : undefined;
   return { input, output, cache_read: cacheRead };
 }
 
@@ -173,7 +243,7 @@ function modalities(values: string[] | undefined, fallback: Modality[]): Modalit
   const allowed = new Set<Modality>(["text", "audio", "image", "video", "pdf"]);
   const result = (values ?? [])
     .map((value) => value.toLowerCase())
-    .map((value) => (value === "file" ? "pdf" : value))
+    .map((value) => (value === "file" || value === "document" ? "pdf" : value))
     .filter((value): value is Modality => allowed.has(value as Modality));
   return [...new Set(result.length > 0 ? result : fallback)];
 }
@@ -206,6 +276,15 @@ function reasoningOptions(model: EmpiriolabsModel): SyncedModel["reasoning_optio
   return options;
 }
 
+function reasoningHeader(options: SyncedModel["reasoning_options"]) {
+  if (!options?.length) return undefined;
+  return options.map((option) => {
+    if (option.type === "toggle") return "# Toggle: enable_thinking = true|false\n";
+    if (option.type === "effort") return `# Effort: reasoning_effort = ${option.values.join("|")}\n`;
+    return "# Budget: thinking_budget (integer reasoning tokens)\n";
+  }).join("");
+}
+
 function parameterOutputLimit(model: EmpiriolabsModel) {
   const parameter = (model.supported_parameters ?? []).find(
     (item) => item.name === "max_tokens" || item.name === "max_completion_tokens",
@@ -223,6 +302,9 @@ function applyVersionDots(id: string) {
     .replace(/^(minimax-m\d+)-(\d+)/, "$1.$2")
     .replace(/^(mimo-v\d+)-(\d+)/, "$1.$2")
     .replace(/^(deepseek-v\d+)-(\d+)/, "$1.$2")
+    .replace(/^(stepaudio-\d+)-(\d+)/, "$1.$2")
+    .replace(/^(qwen-audio-\d+)-(\d+)/, "$1.$2")
+    .replace(/^(ernie(?:-light-dt)?-\d+)-(\d+)/, "$1.$2")
     .replace(/^(step-\d+)-(\d+)/, "$1.$2");
 }
 
@@ -260,14 +342,21 @@ function prefixesFor(id: string) {
   if (id.startsWith("seed-")) return ["bytedance-seed"];
   if (id.startsWith("fugu-")) return ["sakana"];
   if (id.startsWith("gemma-")) return ["google"];
-  if (id.startsWith("step") && !id.startsWith("stepaudio")) return ["stepfun"];
+  if (id.startsWith("step")) return ["stepfun"];
   if (id.startsWith("mistral-")) return ["mistralai"];
   return [];
 }
 
-export function resolveEmpiriolabsBaseModel(id: string) {
+export function resolveEmpiriolabsBaseModel(id: string, weights?: string | null) {
   const explicit = CANONICAL_BASE_MODELS[id];
   if (explicit !== undefined) return explicit;
+
+  // Prefer the lab's exact weights link over guessing which size or
+  // version suffix is safe to strip (e.g. Muse Glimmer 1.5 30B).
+  if (weights) {
+    const match = weightsMatch(weights, weightsIndex());
+    if (match !== undefined) return match;
+  }
 
   for (const variant of idVariants(id)) {
     for (const prefix of prefixesFor(variant)) {
@@ -287,7 +376,7 @@ export function resolveEmpiriolabsBaseModel(id: string) {
 export function buildEmpiriolabsModel(
   model: EmpiriolabsModel,
   existing: ExistingModel | undefined,
-  baseModel = existing?.base_model ?? resolveEmpiriolabsBaseModel(model.id),
+  baseModel = existing?.base_model ?? resolveEmpiriolabsBaseModel(model.id, model.hugging_face_id),
 ): SyncedModel | undefined {
   const features = new Set(model.features ?? []);
   const capabilities = (model.capabilities ?? {}) as Record<string, unknown>;
@@ -299,20 +388,21 @@ export function buildEmpiriolabsModel(
   const toolCall =
     features.has("function_calling") || features.has("tools") || existing?.tool_call === true;
   const structuredOutput = features.has("structured_output") || existing?.structured_output === true;
-  const temperature =
-    (model.supported_parameters ?? []).some((parameter) => parameter.name === "temperature")
-    || existing?.temperature === true;
+  const temperature = model.supported_parameters === undefined
+    ? existing?.temperature
+    : model.supported_parameters.some((parameter) => parameter.name === "temperature");
 
   const pricingTiers = model.pricing === undefined
     ? []
     : Array.isArray(model.pricing)
     ? [...model.pricing].sort((a, b) => (a.min_context ?? 0) - (b.min_context ?? 0))
     : [model.pricing];
-  const baseCost = tierCost(pricingTiers[0]);
+  const cache = supportsCache(model);
+  const baseCost = tierCost(pricingTiers[0], cache);
   const contextTiers = pricingTiers
     .slice(1)
     .map((tier) => {
-      const tierPricing = tierCost(tier);
+      const tierPricing = tierCost(tier, cache);
       return tierPricing === undefined || tier.min_context === undefined || tier.min_context === null
         ? undefined
         : { tier: { type: "context" as const, size: tier.min_context }, ...tierPricing };
@@ -359,7 +449,7 @@ export function buildEmpiriolabsModel(
     attachment,
     reasoning,
     reasoning_options: reasoning ? reasoningOptions(model) : undefined,
-    temperature: temperature || undefined,
+    temperature,
     tool_call: toolCall,
     // `structured_output` is "json_schema", "json_object" or "none"
     // (https://docs.empiriolabs.ai/compatibility.md#structured-outputs).
@@ -370,7 +460,9 @@ export function buildEmpiriolabsModel(
         || undefined,
     knowledge: standalone ? existing?.knowledge : undefined,
     open_weights: standalone ? existing?.open_weights : undefined,
-    status: model.deprecated === true ? "deprecated" : existing?.status,
+    status: model.deprecated === true
+      ? "deprecated"
+      : existing === undefined && model.id.endsWith("-preview") ? "beta" : existing?.status,
     interleaved: existing?.interleaved,
     cost,
     limit,

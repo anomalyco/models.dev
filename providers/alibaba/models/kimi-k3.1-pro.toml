@@ -3,7 +3,7 @@
 # Toggle: enable_thinking true|false (default true; Alibaba recommends keeping it on). Effort: reasoning_effort = low|medium|high|max (default max) for kimi-k3.1-pro deployed on Model Studio (Chat API reference https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-11-24).
 # APIs: Chat Completions, Responses, Anthropic Messages and DashScope (https://www.alibabacloud.com/help/en/model-studio/kimi-api).
 # Input: text and image, no video (https://www.alibabacloud.com/help/en/model-studio/kimi-k3-1-pro). Limits: 1,048,576 context, input and output, matching the lab file.
-# Cache: implicit only. top_k: the Kimi series does not support it.
+# Cache: implicit and explicit (https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md, https://docs.qwencloud.com/developer-guides/run-and-scale/context-cache.md, https://docs.qwencloud.com/models/kimi-k3-1-pro.md, accessed 2026-12-23): TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum; 5m write 100%, 1h write 200%, explicit read 10% of input ($1.837 / $3.675 / $0.184 per 1M in the catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models, matching the Global-scope base currently recorded here; Singapore International lists $2 / $4 / $0.2). top_k: the Kimi series does not support it.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml), as on kimi-k3.
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5161/4096 -> 5184/4096, 5184/4096, followed 2/2; Anthropic Messages 5134/4096 -> 5168/4096, 5168/4096, followed 2/2. Chat Completions (same run) 5134/4096 -> 5168/4096, 5168/4096, followed 2/2. tools.updates = ["add"] stays on [api.chat-completions] only and follows kimi-k3 on this host (same API, Kimi's tool-carrying system message live-checked there 2026-10-27). effort_updates stays unset: no in-history effort message exists on any of these APIs.
@@ -19,7 +19,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["low", "medium", "high", "max"] }
 structured_output = true
 stream_usage = true
-cache = { implicit = { min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
 system_updates = true
 
 [api.chat-completions]
@@ -36,7 +36,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibab
 
 [cost.text.input]
 price = 1.837
-cache = { read = 0.184 }
+cache = { read = 0.184, explicit = { read = 0.184, write = { "5m" = 1.837, "1h" = 3.675 } } }
 
 [cost.text.output]
 price = 9.611

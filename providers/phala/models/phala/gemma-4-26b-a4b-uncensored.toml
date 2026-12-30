@@ -1,0 +1,26 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/gemma-4-26b-a4b-uncensored
+# Model: "Heretic" uncensored variant of google/gemma-4-26B-A4B-it (Heretic v1.2.0, Arbitrary-Rank Ablation), served as
+#   FP8-Static weights (catalog description and model page).
+# Toggle: reasoning.enabled = true|false (catalog reasoning.mandatory false, default_enabled false; same gateway control as
+#   providers/phala/models/google/gemma-4-31b-it.toml)
+# Modalities: catalog input_modalities text,image (the lab's image list).
+# Limits: catalog context_length 262144; max_output_length 262144 echoes context, so the lab's output stays.
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B Uncensored (Heretic)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.7

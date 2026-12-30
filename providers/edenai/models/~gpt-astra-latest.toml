@@ -5,6 +5,10 @@ schema = 2
 base_model = "openai/gpt-6.3-astra"
 name = "GPT Astra Latest (GPT-6.3 Astra)"
 
+[modalities]
+input = ["application/pdf", "image", "text", "audio", "video"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true

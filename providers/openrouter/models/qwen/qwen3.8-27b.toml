@@ -1,5 +1,3 @@
-# Toggle: reasoning.enabled = true|false
-# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: hoisted on Phala (live)
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
@@ -11,7 +9,6 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
-batch = true
 
 [limit]
 context = 1_024_000
@@ -25,12 +22,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.035
-cache = { read = 0.0175 }
+price = 0.06
+cache = { read = 0.059 }
 
 [cost.text.output]
-price = 1.5
-
-[[cost.multipliers]]
-when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.355556, cache = { read = 0.4 } }, output = 0.6666667 } }
+price = 1.96

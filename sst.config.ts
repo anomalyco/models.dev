@@ -16,7 +16,6 @@ export default $config({
     });
     if (ret.status !== 0) throw new Error("Build failed");
 
-    const posthog = new sst.Secret("PosthogToken");
     const endpoint = new sst.Secret("LakeEndpoint");
     const token = new sst.Secret("LakeToken");
     const worker = new sst.cloudflare.Worker("Server", {
@@ -26,7 +25,7 @@ export default $config({
         if (!/^https:\/\/[a-f0-9]{32}\.ingest\.cloudflare\.com\/?$/.test(values[0]))
           throw new Error("LakeEndpoint must be a Cloudflare stream endpoint");
         if (!values[1].trim()) throw new Error("LakeToken must not be empty");
-        return [posthog, endpoint, token];
+        return [endpoint, token];
       }),
       handler: "./packages/function/src/worker.ts",
       assets: {

@@ -2,11 +2,13 @@
 # Sampling: open weights; the model card recommends temperature and top_p (temperature=0.6/1.0, top_p=0.95).
 # Family: StepFun's Step series ("step" in packages/core/src/family.ts; providers already publish it for this model);
 #   https://huggingface.co/stepfun-ai/Step-3.5-Flash
+# License: Apache-2.0 (https://huggingface.co/stepfun-ai/Step-3.5-Flash, accessed 2026-12-21).
 schema = 2
 name = "Step 3.5 Flash"
 description = "StepFun flash lane for quick reasoning and coding assistance"
 family = "step-flash"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2025-01"
 release_date = "2026-01-29"
 last_updated = "2026-02-13"

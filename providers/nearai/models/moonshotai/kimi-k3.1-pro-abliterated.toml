@@ -1,0 +1,42 @@
+# Host-specific refusal-removed derivative of Kimi K3.1 Pro, served in NEAR AI's TEE.
+# https://near.ai/models/moonshotai/kimi-k3.1-pro-abliterated
+# Pricing ($2 in / $10 out / $0.20 cache read per 1M), text-only input, 327,680-token context and release date
+# (created 2026-12-16, owned_by nearai): https://cloud-api.near.ai/v1/models (accessed 2026-12-19).
+# The catalog sets no max output, so the output cap is the context window (the lab's 1,048,576 exceeds it).
+# Weights for this derivative are not published (weights, benchmarks and license are never inherited through base_model).
+# Layout, cache and flags follow this host's previous abliterated routes
+# (providers/nearai/models/deepseek-ai/DeepSeek-V4.1-Flash-1214-abliterated.toml, Qwen/Qwen3.8-27B-abliterated.toml).
+# Effort: reasoning_effort = low|high|max (default max); always thinks, no off toggle. This is the self-hosted
+# serving control on the Kimi K3.1 Pro model card (https://huggingface.co/moonshotai/Kimi-K3.1-Pro) and the
+# control on this host's earlier kimi-k3.1-pro route (removed in #16877). Not live-probed (no NEARAI_API_KEY).
+# TEE reasoning output in reasoning_content: https://docs.near.ai/cloud/reasoning-models
+# Cache: https://docs.near.ai/cloud/guides/prompt-caching
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "NEAR AI's refusal-removed Kimi K3.1 Pro for red teaming and security research, with text-only reasoning and tool use inside a private TEE"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+output = 327_680
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

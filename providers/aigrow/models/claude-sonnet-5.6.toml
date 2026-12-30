@@ -1,0 +1,24 @@
+# Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
+# Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
+# Cache: every write goes to the 5m cache, from the price list's cache_write_ttl; breakpoints, targets and minimum as on this host's other Claude files.
+# Effort: output_config.effort (Messages) and reasoning_effort = low|medium|high|xhigh|max.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://aigrow.gg/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1
+cache = { read = 0.075, write = { "5m" = 1.25 } }
+
+[cost.text.output]
+price = 5

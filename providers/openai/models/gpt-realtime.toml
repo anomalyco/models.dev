@@ -1,7 +1,9 @@
+# Deprecated: OpenAI shuts this model down on 2027-01-20 (https://developers.openai.com/api/docs/deprecations, accessed 2026-12-17).
 # Sources:
 # https://developers.openai.com/api/docs/models/gpt-realtime
 # https://developers.openai.com/api/docs/pricing
 # https://developers.openai.com/api/docs/deprecations
+# Cache: implicit prompt caching supported with cached input rates on text, audio and image tokens (https://developers.openai.com/api/docs/pricing#audio-tokens, https://developers.openai.com/api/docs/models/gpt-realtime).
 schema = 2
 v2_only = true
 base_model = "openai/gpt-realtime"
@@ -9,6 +11,7 @@ status = "deprecated"
 
 [capabilities]
 structured_output = false
+cache = { implicit = true }
 
 [api.realtime]
 sdk = { opencodeai = "none" }

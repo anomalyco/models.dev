@@ -1,6 +1,7 @@
 # Model card: https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md (128k context; no output cap)
 # Output: Meta publishes no separate output cap, so output = context, as in models/meta/llama-3.2-3b-instruct.toml.
 #   Hosts with lower caps set their own (e.g. Bedrock 4K, Groq 32,768).
+# License (Llama 3.3 Community License): https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct
 schema = 2
 name = "Llama-3.3-70B-Instruct"
 description = "Popular open Llama workhorse for multilingual chat, coding, and self-hosting"
@@ -8,6 +9,7 @@ family = "llama"
 open_weights = true
 knowledge = "2023-12"
 release_date = "2024-12-06"
+license = "Llama 3.3 Community License"
 
 [modalities]
 input = ["text"]

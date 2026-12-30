@@ -8,11 +8,13 @@
 # Input formats: images JPG/JPEG, PNG, static GIF and WebP; video containers MP4, QuickTime and Matroska
 #   (https://platform.stepfun.com/docs/zh/guides/developer/image-chat.md,
 #   https://platform.stepfun.com/docs/zh/guides/developer/video-chat.md).
+# License: StepFun Model License 1.0 (https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/LICENSE.txt, accessed 2026-12-21).
 schema = 2
 name = "Step 5 Preview"
 family = "step"
 description = "StepFun's next-generation flagship base model for coding and professional knowledge work, with native text, image, and video input and a 1M-token context window"
 open_weights = true
+license = "StepFun Model License 1.0"
 release_date = "2026-09-16"
 last_updated = "2026-09-20"
 

@@ -202,6 +202,21 @@ test("formatTomlValue writes an empty inline table as {}", () => {
   expect(formatTomlValue({ budget: {} })).toBe("{ budget = {} }");
 });
 
+test("disabled is only an API effort and never a default or a v1 option", () => {
+  const reasoning = { supported: true, effort: ["low", "disabled"] };
+  const doc = {
+    schema: 2,
+    id: "gpt-6.3-astra",
+    base_model: "openai/gpt-6.3-astra",
+    capabilities: { reasoning: { supported: true, effort: ["low"] } },
+    api: { responses: { capabilities: { reasoning } } },
+  };
+  expect(modelV2ToV1(doc).reasoning_options).toEqual([{ type: "effort", values: ["low"] }]);
+  expect(() => modelV2ToV1({ ...doc, capabilities: { reasoning } })).toThrow();
+  const invalid = { ...reasoning, default: { type: "effort", value: "disabled" } };
+  expect(() => modelV2ToV1({ ...doc, api: { responses: { capabilities: { reasoning: invalid } } } })).toThrow();
+});
+
 test('v2 effort "default" stays the literal "default" in v1', () => {
   const v1 = {
     base_model: "alibaba/qwen3.8-27b",

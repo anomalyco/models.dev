@@ -1,13 +1,24 @@
-# Status: beta. The model page says "This model is in early research preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic-flash/, accessed 2026-12-15).
+# https://developers.cloudflare.com/workers-ai/models/clairic-flash/ (accessed 2026-12-19)
+# System One-style extraction model: /ai/run takes model + state + typed fields
+# (https://developers.cloudflare.com/workers-ai/models/clairic-flash/schema-input.json), not chat completions, and
+# returns strongly typed answers with confidence scores and probabilities (model page).
+# Images: embedded PNG, JPEG or WebP; PDFs: optional `documents[]` of embedded PDFs, up to 32 images and PDF pages combined,
+# 4 MiB each (schema-input.json, accessed 2026-12-19).
+# API: POST /accounts/{ACCOUNT_ID}/ai/run/@cf/cloudflare/clairic-flash (https://developers.cloudflare.com/workers-ai/models/clairic-flash/).
+# type = "extraction" is a v2-only model type that v1 does not publish (same as @cf/cloudflare/clairic, #11326), so the
+# model sets v2_only = true.
+# Status: beta. The model page says "This model is in early research preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic-flash/, accessed 2026-12-19).
 schema = 2
+v2_only = true
+type = "extraction"
 name = "Clairic Flash"
-description = "Efficient model for low-latency assistance, extraction, and routine automation"
+description = "System One-style multimodal extraction model for typed fields over text, images, and PDF documents"
 open_weights = true
 release_date = "2026-10-29"
 status = "beta"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]
@@ -19,6 +30,10 @@ temperature = true
 [limit]
 context = 65_536
 output = 65_536
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run"
+sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.text.input]
 price = 0.1

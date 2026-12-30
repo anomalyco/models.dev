@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-10):
+# - Model card and Apache-2.0 license: https://huggingface.co/lightonai/LightOnOCR-3-4B
+# - config.json: text_config.max_position_embeddings 262,144 (https://huggingface.co/lightonai/LightOnOCR-3-4B/blob/main/config.json)
+# - Output limit and generic image input follow the same family's lab file, lightonocr-3-0.8b.toml.
+# - The card shows temperature/top_p as runtime sampling settings for the open weights.
+schema = 2
+v2_only = true
+name = "LightOnOCR 3 4B"
+description = "OCR model that reads PDFs and images into Markdown with headings, paragraphs and tables"
+family = "lightonocr"
+open_weights = true
+release_date = "2026-10-06"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 16_384
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/lightonai/LightOnOCR-3-4B"

@@ -1,9 +1,14 @@
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Reasoning effort: CoreWeave documents reasoning_effort for supported reasoning models and lists this model; DeepSeek documents low|high|max.
+# https://docs.coreweave.com/products/inference/serverless/api-reference/chat-completions
+# https://docs.coreweave.com/products/inference/serverless/response-settings/reasoning
+# https://api-docs.deepseek.com/guides/thinking_mode/
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 description = "DeepSeek V4.1 Flash 1214 is a multimodal coding and reasoning model with a 1M-token context window and parallel tool calling."
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]

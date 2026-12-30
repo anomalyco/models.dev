@@ -8,6 +8,10 @@ name = "Morph: Morph V3 Large"
 [capabilities]
 structured_output = true
 
+[limit]
+context = 81_920
+output = 16_384
+
 [cost.text.input]
 price = 0.9
 

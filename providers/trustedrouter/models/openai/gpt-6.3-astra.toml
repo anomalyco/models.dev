@@ -1,0 +1,28 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Effort: reasoning.effort = low|medium|high|xhigh|max
+# Reasoning controls are TrustedRouter's published `reasoning` object (OpenRouter's request shape), matching OpenAI
+# (providers/openai/models/gpt-6.3-astra.toml), OpenRouter, and TrustedRouter sibling openai/gpt-6.2-astra.
+# tools.freeform left out (Evidence #3): all 21 probed GPT-5+ models on TrustedRouter Chat Completions (FREEFORM_REJECTED
+# in packages/core/src/sync/providers/trustedrouter.ts, including openai/gpt-6-astra and openai/gpt-6.2-astra) returned 501
+# not_supported_in_alpha on tools[0].type for text, regex and lark custom tools.
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 8.44
+cache = { read = 0.422 }
+
+[cost.text.output]
+price = 42.2

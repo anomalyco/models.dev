@@ -1,10 +1,12 @@
 # Benchmark settings and caveats: https://huggingface.co/zai-org/GLM-5.3#footnotes
+# License (GLM-5.3 License): https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE
 schema = 2
 name = "GLM-5.3"
 description = "Flagship GLM model for long-horizon coding, agents, and complex project delivery"
 family = "glm"
 open_weights = true
 release_date = "2026-08-14"
+license = "GLM-5.3 License"
 
 [modalities]
 input = ["text"]

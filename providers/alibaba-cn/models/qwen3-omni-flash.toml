@@ -2,7 +2,7 @@
 # structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (Beijing model lists, 1,024-token minimum, explicit: cache_control ephemeral, 5-minute TTL, up to 4 markers; tool definitions count as part of the system message, so changing tools changes the prefix).
 # Reasoning: enable_thinking only; thinking_budget is not listed for Qwen3-Omni-Flash in the Chat API reference.
 # Prices: China (Beijing) USD list https://www.alibabacloud.com/help/en/model-studio/model-pricing (accessed 2026-10-19).
-# China (Beijing) list: text input $0.258, audio input $2.265, image/video input $0.473; text output $0.989 (text-only input) / $1.821 (multimodal input), text+audio output $8.974 (audio billed). Previously Qwen-Omni-Turbo prices.
+# China (Beijing) list: text input $0.258, audio input $2.265, image/video input $0.473 (¥3.3/1M per https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md and $0.473 per https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md, re-checked 2026-12-22); text output $0.989 (text-only input) / $1.821 (multimodal input), text+audio output $8.974 (audio billed). Previously Qwen-Omni-Turbo prices.
 # MIME types: image/video per https://www.alibabacloud.com/help/en/model-studio/vision, audio input AMR/WAV/3GP/3GPP/AAC/MP3 per https://www.alibabacloud.com/help/en/model-studio/qwen-omni; output audio "Only wav is supported" per https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
@@ -48,6 +48,9 @@ price = 0.989
 
 [cost.audio.input]
 price = 2.265
+
+[cost.image.input]
+price = 0.473
 
 [cost.audio.output]
 price = 8.974

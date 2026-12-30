@@ -9,7 +9,7 @@ base_model = "meta/muse-spark-1.2"
 name = "Muse Spark 1.2 Contributor"
 
 [modalities]
-input = ["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf", "text", "video/mp4"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]

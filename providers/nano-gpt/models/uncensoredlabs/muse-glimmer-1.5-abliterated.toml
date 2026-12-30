@@ -1,0 +1,27 @@
+schema = 2
+name = "Muse Glimmer 1.5 Abliterated"
+description = "A variant of Meta Muse Glimmer 1.5 tuned to reduce refusals. It reads text and images, calls tools, and supports low, medium, high, or max reasoning effort."
+family = "muse-glimmer"
+open_weights = false
+release_date = "2026-12-26"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 262_144
+input = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.16

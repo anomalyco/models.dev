@@ -1,7 +1,8 @@
 # Released 2026-09-01: https://research.meta.ai/blog/introducing-muse-voice-transcribe
 # https://dev.meta.ai/docs/speech-to-text
-# Input formats: the common list in OpenRouter's speech-to-text docs (the lab lists none here):
-#   https://openrouter.ai/docs/guides/overview/multimodal/stt
+# Input formats: POST /v1/asr/transcribe takes WAV or OGG_OPUS (https://dev.meta.ai/docs/api-reference/voice/transcribe,
+#   https://dev.meta.ai/docs/api-reference/voice/schemas); wss://api.meta.ai/v1/asr/realtime takes PCM_24KHZ, PCM_16KHZ
+#   or OGG_OPUS (https://dev.meta.ai/docs/api-reference/voice/schemas).
 schema = 2
 v2_only = true
 type = "transcription"
@@ -12,7 +13,7 @@ open_weights = false
 release_date = "2026-09-01"
 
 [modalities]
-input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/webm", "audio/aac"]
+input = ["audio/wav", "audio/ogg", "audio/pcm"]
 output = ["text"]
 
 [capabilities]

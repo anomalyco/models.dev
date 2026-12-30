@@ -1,4 +1,5 @@
-# Status: deprecated, shutdown 2027-05-07 (replacement gemini-3.5-flash-lite): https://ai.google.dev/gemini-api/docs/deprecations
+# Shutdown 2027-05-07 (replacement gemini-3.5-flash-lite): https://ai.google.dev/gemini-api/docs/deprecations#gemini-3-models (accessed 2026-12-18);
+#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), so status is flipped to deprecated by hand on that date (a maintainer follow-up is scheduled for it).
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite
 # - https://ai.google.dev/gemini-api/docs/pricing
@@ -18,6 +19,7 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite (Batch API: Supported), accessed 2026-12-01: input, output, cache reads and cache storage (text and audio) are halved; Grounding with Google Search keeps its price.
+# Thinking default: minimal per https://ai.google.dev/gemini-api/docs/thinking#thinking-levels (accessed 2026-12-19).
 schema = 2
 name = "Gemini 3.1 Flash Lite"
 description = "Low-latency Gemini model for high-volume multimodal and agent workloads"
@@ -25,7 +27,6 @@ family = "gemini-flash-lite"
 open_weights = false
 knowledge = "2025-01"
 release_date = "2026-05-07"
-status = "deprecated"
 recommended_api = "interactions"
 
 [modalities]
@@ -34,7 +35,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 temperature = true
 top_p = true

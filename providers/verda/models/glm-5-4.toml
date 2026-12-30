@@ -7,8 +7,8 @@
 # Modalities: Verda API docs list text/image input and text output.
 # Image MIME types follow the canonical lab entry; video/PDF are excluded here.
 # Pricing and caching: https://verda.com/models/glm-5-4
-# Standard USD per million tokens: input 1.40, cached input 0.26, output 4.40.
-# Temporary promotional pricing is excluded because no expiry date is published.
+# USD per million tokens: input 1.40, cached input 0.26, output 4.40, no offer
+# (pricing.input, cache_read, output): https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-18).
 # Prompt caching is supported; no explicit cache-control mechanism is documented.
 
 schema = 2

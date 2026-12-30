@@ -1,4 +1,5 @@
 # Cache: implicit on Gemini 2.5+; cache_control uses only the last breakpoint, 5m TTL (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini). Backfilled from ~google/gemini-flash-latest and ~google/gemini-pro-latest on this host; the Gemini 4 models these aliases serve (google/gemini-4-carbon, -hydrogen, -neon) carry the same cache table here.
+# Mid-conversation: system_updates unset. Gemini has one systemInstruction, so a later system message is hoisted into it (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini), as on google/gemini-4-argon.toml on this host (live 2026-10-19: cache prefix lost).
 schema = 2
 name = "Gemini Neon Latest"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"
@@ -31,7 +32,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 3
-cache = { read = 0.15, write = 0.083333 }
+cache = { read = 0.15 }
 
 [cost.text.output]
 price = 15

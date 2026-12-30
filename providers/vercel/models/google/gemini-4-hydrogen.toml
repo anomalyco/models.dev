@@ -1,4 +1,5 @@
 # Capabilities the catalog doesn't state (capabilities.structured_output) come from google/gemini-4-carbon, this host's previous model in the family.
+# Mid-conversation: system_updates left out. Vercel routes this model to google and vertex (https://ai-gateway.vercel.sh/v1/models/google/gemini-4-hydrogen/endpoints, 2026-12-18) over generateContent, where Content.role is "user" or "model" and system text goes only in systemInstruction (https://ai.google.dev/api/caching#Content); this host's gemini-4-argon hoisted a mid-conversation system message there (live 2026-10-19, cache miss). Google's system_input step exists only on its Interactions API (providers/google/models/gemini-4-carbon.toml), which Vercel doesn't serve.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"

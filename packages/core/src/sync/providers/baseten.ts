@@ -87,7 +87,12 @@ export const baseten = {
   translateModel(model, context) {
     if (model.id.startsWith(DECISION_PREFIX)) {
       const v2 = buildBasetenDecisionModel(model, context.v2?.(model.id));
-      return v2 === undefined ? undefined : { id: model.id, v2, header: DECISION_HEADER };
+      if (v2 === undefined) return undefined;
+      const documented = DOCUMENTED_LIMITS[model.id];
+      const notices = documented !== undefined && documented.context !== model.context_length
+        ? [`\`${model.id}\` keeps its documented context limit ${documented.context}; the catalog lists context_length ${model.context_length}.`]
+        : undefined;
+      return { id: model.id, v2, header: DECISION_HEADER, notices };
     }
     const existing = context.existing(model.id);
     const authored = context.authored(model.id);
@@ -118,7 +123,7 @@ export const baseten = {
       ...(pinned !== undefined && listed !== undefined && pinned !== listed
         ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
         : []),
-      ...(documented !== undefined && (documented.context !== model.context_length || (pinned === undefined && documented.output !== listed))
+      ...(documented !== undefined && (documented.context !== model.context_length || (pinned === undefined && documented.output !== undefined && documented.output !== listed))
         ? [`\`${model.id}\` keeps its documented limits (${documented.context} context, ${documented.output} output); the catalog lists context_length ${model.context_length} and max_completion_tokens ${listed}.`]
         : []),
     ];
@@ -211,8 +216,9 @@ export function buildBasetenDecisionModel(
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
   if (current?.status !== undefined) doc.status = current.status;
-  if (model.context_length !== (lab.limit as { context?: number } | undefined)?.context) {
-    doc.limit = { context: model.context_length };
+  const context = DOCUMENTED_LIMITS[model.id]?.context ?? model.context_length;
+  if (context !== (lab.limit as { context?: number } | undefined)?.context) {
+    doc.limit = { context };
   }
   const api = lab.type === "decision" ? { systemone: { sdk: SYSTEMONE_SDK } } : current?.api;
   if (api !== undefined) doc.api = api;
@@ -396,12 +402,14 @@ export function buildBasetenModel(
   return values as SyncedFullModel;
 }
 
-// Limits from the Model APIs supported-models table ("Use the limits in this table when configuring requests";
-// https://docs.baseten.co/inference/model-apis/overview) where GET /v1/models reports a different context window,
-// so the file can inherit the documented values instead of the catalog's.
-const DOCUMENTED_LIMITS: Record<string, { context: number; output: number }> = {
+// Limits from the Model APIs and Decision models supported-models tables ("Use the limits in this table when configuring
+// requests"; https://docs.baseten.co/inference/model-apis/overview, https://docs.baseten.co/inference/model-apis/decision-models)
+// where GET /v1/models reports a different context window, so the file can inherit the documented values instead of the catalog's.
+const DOCUMENTED_LIMITS: Record<string, { context: number; output?: number }> = {
   // Table: 131k / 131k; /v1/models: context_length and max_completion_tokens 128,072.
   "openai/gpt-oss-120b": { context: 131_072, output: 131_072 },
+  // Decision-models table: 131,072 tokens; /v1/models reports 16,384, though POST /v1/systemone accepted 22,105 tokens (live 2026-12-19).
+  "decision-models/baseten-groundhog-latest": { context: 131_072 },
 };
 
 // Slugs whose lab ID can't be derived from the slug, each mapped to one exact lab file.

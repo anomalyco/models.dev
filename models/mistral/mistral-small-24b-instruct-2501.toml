@@ -1,10 +1,12 @@
 # Lab metadata carried over from providers/openrouter/models/mistralai/mistral-small-24b-instruct-2501.toml (curated catalogue data already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
+# License: Apache-2.0 (https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501, accessed 2026-12-21).
 schema = 2
 name = "Mistral Small 3"
 description = "Efficient Mistral model for fast chat, extraction, and production assistants"
 family = "mistral-small"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2023-10-31"
 release_date = "2025-01-30"
 

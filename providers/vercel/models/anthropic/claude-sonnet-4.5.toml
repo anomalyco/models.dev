@@ -1,5 +1,5 @@
-# Web search: $10 per 1,000 searches; each search counts once, however many results it returns: https://platform.claude.com/docs/en/about-claude/pricing#web-search-tool
 # Per-API tools.search: [api.messages] runs Anthropic's tool search tool (tool_search_tool_regex_20251119 with defer_loading tools found and called the deferred tool, live 2026-10-26 on Haiku 4.5, Sonnet 4.6 and Opus 5.5, with providerOptions.gateway.only set to anthropic, bedrock and vertex). /v1/chat/completions rejects the tool type (400 "Invalid discriminator value. Expected 'function' | 'custom' | ..."); /v1/responses ignored both tool_search and tool_search_tool_regex_20251119 and called the deferred tool with no search step (Sonnet 4.6). tool_choice none and a named tool worked on all three APIs (live, Haiku 4.5).
+# Mid-conversation: system_updates left out. Vercel routes this model only to bedrock (https://ai-gateway.vercel.sh/v1/models/anthropic/claude-sonnet-4.5/endpoints, 2026-12-18), where system text goes only in the top-level system field (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), and this host's claude-sonnet-4.6 and claude-haiku-4.5 hoist a plain mid-conversation system message into the leading system prompt (live 2026-10-19).
 schema = 2
 base_model = "anthropic/claude-sonnet-4-5-20250929"
 
@@ -38,6 +38,3 @@ price = 15
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_001 } }
 price = 22.5
-
-[cost.web_search]
-price = 10

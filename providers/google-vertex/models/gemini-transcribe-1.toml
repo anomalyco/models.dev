@@ -9,9 +9,7 @@
 # gemini-3.5-transcribe.
 # Synchronous transcription uses generateContent with an audio transcription config, as for Vertex's gemini-3.5-transcribe;
 # @opencode/ai/providers/google-vertex/transcriptions sends it to Vertex's publisher endpoint.
-# Interactions: the model page's feature table lists the Interactions API for gemini-transcribe-1 (synchronous and background=True
-# long-form jobs, with transcription_config). It isn't listed as an [api.*] table: no @opencode/ai transcription entry point speaks
-# Interactions (the google-vertex/interactions entry point is a chat API), and the google provider's file lists only transcriptions too.
+# Interactions API: supported for synchronous and background=True long-form transcription (up to 8 hours, with transcription_config) per https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1 and https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions (accessed 2026-12-21); opencodeai = "none" because no @opencode/ai transcription entry point speaks Interactions.
 schema = 2
 v2_only = true
 base_model = "google/gemini-transcribe-1"
@@ -22,6 +20,10 @@ cache = false
 
 [api.transcriptions]
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/transcriptions" }
+
+[api.interactions]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
+sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 1.25

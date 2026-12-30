@@ -21,10 +21,14 @@
 # Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
 #   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
 #   Z.ai's late-system-message results (providers/zai) were measured on Z.ai's own API, not Ark's.
+# Sampling: Ark Chat API (https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md) and Responses API
+#   (https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md, accessed 2026-12-21) do not
+#   expose top_k, so top_k is overridden to false here.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "high", "max"] }
 cache = { implicit = true }
 

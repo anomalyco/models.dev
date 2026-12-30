@@ -1,3 +1,5 @@
+# Mid-conversation: system_updates left out. Live 2026-12-18 on POST /v1/chat/completions, a system message after the assistant turn returns 200
+#   but is dropped: prompt_tokens stay at the control's 6608 and the instruction is never followed (0 of 3).
 schema = 2
 name = "Beam"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"

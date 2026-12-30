@@ -12,6 +12,12 @@
 #   links to the 原厂 docs: https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
 #   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
 #   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -30,3 +36,6 @@ cache = { read = 0.2, write = { "5m" = 2, "1h" = 4 } }
 
 [cost.text.output]
 price = 10
+
+[cost.web_search]
+price = 1.68

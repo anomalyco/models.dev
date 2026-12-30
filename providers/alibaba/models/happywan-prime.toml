@@ -1,10 +1,11 @@
-# Sources (accessed 2026-12-08):
+# Sources (accessed 2026-12-08; 4K/4K HDR verified 2026-12-19):
 # - Model page and price (Singapore, International, USD): https://docs.qwencloud.com/models/happywan-prime.md
 #   fast version of HappyWan
 #   per second, input and output priced by the output video's resolution:
-#   input video 1080P $0.168, 720P $0.084, 480P $0.0408; output video 1080P $0.28, 720P $0.14, 480P $0.068
-#   (https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md#happywan-video-pricing; the Model Studio
-#   catalog API, GET https://dashscope-intl.aliyuncs.com/api/v1/models, lists the same 480P/720P/1080P_input/_output prices).
+#   input video 4K HDR $0.31, 4K $0.31, 1080P $0.168, 720P $0.084, 480P $0.0408;
+#   output video 4K HDR $0.59, 4K $0.51, 1080P $0.28, 720P $0.14, 480P $0.068
+#   (https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md; the Model Studio
+#   catalog API, GET https://dashscope-intl.aliyuncs.com/api/v1/models, lists the same 480P/720P/1080P/4K_SDR/4K_HDR prices).
 #   No free quota. base price is 1080P, matching the provider's wan3.0-video files.
 # - Released 2026-12-07 (International): https://www.alibabacloud.com/help/en/model-studio/newly-released-models
 # - API: POST https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis with `X-DashScope-Async: enable`,
@@ -24,6 +25,14 @@ unit = "second"
 price = 0.28
 
 [[cost.video.output.overrides]]
+when = { resolution = { equals = "4K HDR" } }
+price = 0.59
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.51
+
+[[cost.video.output.overrides]]
 when = { resolution = { equals = "720P" } }
 price = 0.14
 
@@ -34,6 +43,14 @@ price = 0.068
 [cost.video.input]
 unit = "second"
 price = 0.168
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "4K HDR" } }
+price = 0.31
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.31
 
 [[cost.video.input.overrides]]
 when = { resolution = { equals = "720P" } }

@@ -1,3 +1,4 @@
+# License (MIT): https://huggingface.co/zai-org/GLM-4.5-Air
 schema = 2
 name = "GLM-4.5-Air"
 description = "Lighter GLM-4.5 variant for fast coding assistance and cheaper agents"
@@ -5,6 +6,7 @@ family = "glm-air"
 open_weights = true
 knowledge = "2025-04"
 release_date = "2025-07-28"
+license = "MIT"
 
 [modalities]
 input = ["text"]

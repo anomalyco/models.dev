@@ -7,8 +7,8 @@
 # Pro requests with thinking disabled are rejected
 # (https://www.kimi.com/code/docs/en/kimi-code/models.html, accessed
 # 2026-11-10). Not re-measured on this endpoint. No thinking.type toggle is
-# declared because the upstream rejects off requests (the kimi-k3 file here has
-# no toggle either: Kimi-K3 can't turn thinking off on this plan).
+# declared because the upstream rejects off requests (Kimi-K3, its predecessor on
+# this plan, couldn't turn thinking off either).
 # Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
 #   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
 #   Moonshot's in-place system message and tool-carrying system message

@@ -23,7 +23,13 @@
 # Pricing: USD per 1M tokens, peak 0.30 in / 1.20 out / 0.006 cache read, off-peak 0.15 / 0.60 / 0.003 (50% off).
 #   Peak is 01:00-04:00 and 06:00-10:00 UTC Monday through Friday, excluding Chinese public holidays.
 #   Base prices are off-peak; the multiplier (copied from providers/deepseek/models/deepseek-flash.toml) doubles them at peak.
-# Web search: no price published for third-party models, so none is set.
+# Structured output: not documented; response_format is absent from the OpenAI-compatible schema
+#   (https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json); a live json_schema request on
+#   api.minimax.io (2026-12-19) was accepted but ignored (returned markdown-fenced JSON outside the schema enum).
+# Web search: server tool web_search (Beta, Messages and Responses APIs), $0.01 per request = $10 per 1,000
+#   (https://platform.minimax.io/docs/guides/server-tools, https://platform.minimax.io/docs/pricing/overview#tools/tools).
+#   Live verified on api.minimax.io/anthropic/v1/messages (2026-12-19): executed server_tool_use/web_search_tool_result.
+#   The peak multiplier names text only so it does not double web_search.
 # system_updates on every API. Live on api.minimax.io 2026-12-15 (~4.6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2. The Create Message schema's mid_conv_system block (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is accepted but dropped (input tokens unchanged, not followed) and role "user_system" returns 400, so the role "system" message is the working form. DeepSeek's own API documents in-history system messages for this model (providers/deepseek/models/deepseek-flash.toml). effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
@@ -31,6 +37,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = false
 top_k = false
 cache = { implicit = true }
 system_updates = true
@@ -56,6 +63,9 @@ cache = { read = 0.003 }
 [cost.text.output]
 price = 0.6
 
+[cost.web_search]
+price = 10
+
 [[cost.multipliers]]
 when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
-factor = 2
+factor = { text = 2 }

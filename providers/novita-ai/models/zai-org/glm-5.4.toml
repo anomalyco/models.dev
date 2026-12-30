@@ -6,9 +6,11 @@
 #   none, minimal, medium and xhigh return 400 "This model always thinks and does not support disabling thinking;
 #   please use reasoning_effort: low, high, or max."
 # Modalities: Novita lists ["text","image","video"]; exact types are the lab's (zhipuai/glm-5.4), without PDF.
-# Mid-conversation, live Chat Completions probes 2026-12-16 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
-#   message after the assistant turn saying "reply only BANANA"): 17984/18003 -> 17984/18016, 18688/18703 -> 18688/18716,
-#   17984/18003 -> 17984/18016; obeyed on 3 of 3. system_updates sits on [api.chat-completions], where it was tested.
+# Mid-conversation, live probes across all listed APIs:
+#   Chat Completions (2026-12-16): control -> late system message 17984/18003 -> 17984/18016, 18688/18703 -> 18688/18716,
+#   17984/18003 -> 17984/18016; obeyed 3/3.
+#   Anthropic Messages (2026-12-21): control 19,072/19,135 -> late role="system" 19,072/19,140 and 19,072/19,139 cached, obeyed 2/2.
+#   Responses (2026-12-21, fresh conversation): warm 0/18,234 -> control 18,176/18,235 -> late role="system" 18,176/18,241 and 18,176/18,239 cached, obeyed 2/2.
 # max_completion_tokens caps output on this route (live 2026-12-16, 30 tokens, finish_reason length), so no max_tokens_field.
 schema = 2
 base_model = "zhipuai/glm-5.4"
@@ -21,13 +23,13 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 
 [limit]
 context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

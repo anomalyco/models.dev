@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { patchModelV2 } from "../src/model-file-v2.js";
 import { preserveStructuredOutput, syncProvider, type ExistingModel } from "../src/sync/index.js";
-import { aimlapi, labEffortValues, labLadder, peakMultiplier, resolveLadder } from "../src/sync/providers/aimlapi.js";
+import { aimlapi, labEffortValues, labLadder, peakMultiplier, regularUnits, resolveLadder } from "../src/sync/providers/aimlapi.js";
 import { providerDirForMetadataLab } from "../src/sync/providers/openrouter.js";
 import { modelV2ToV1 } from "../src/translate.js";
 
@@ -62,7 +62,7 @@ test("intersects the host enum with the lab ladder and drops the rest", () => {
 test("`none` survives only where measured as a real off switch", () => {
   // Same lab, same host enum; only the measurement differs.
   expect(resolveLadder("deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro", HOST)).toContain("none");
-  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", HOST)).toContain("none");
+  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", HOST)).toContain("none");
 });
 
 test("`none` is kept where the lab itself lists it", () => {
@@ -122,10 +122,75 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   // `deepseek-chat` answers `"model": "deepseek-flash"` exactly as
   // `deepseek-v4-flash` does, so the probes run against the latter (`none`
   // switches reasoning off; `medium` is inert) apply to the alias too.
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(
-    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", host),
+  // Its base is now V4.1 Flash 1214, which has only a peer ladder; `none` survives
+  // through the alias's measurement, not the peer's word.
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(
+    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", host),
   );
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(["none", "low", "high"]);
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(["none", "low", "high"]);
+});
+
+test("the Flash route's cards on a different base reproduce, host input modalities included", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-deepseek-flash-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  const cards = path.join(import.meta.dirname, "..", "..", "..", "providers", "aimlapi", "models", "deepseek");
+  // deepseek-chat answers as deepseek-v4-flash; both are based on V4.1 Flash 1214.
+  const names: Record<string, string> = {
+    "deepseek-chat": "DeepSeek Chat (V4.1 Flash)",
+    "deepseek-v4-flash": "DeepSeek V4 Flash",
+  };
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const originals: Record<string, string> = {};
+    for (const id of Object.keys(names)) {
+      originals[id] = await readFile(path.join(cards, `${id}.toml`), "utf8");
+      // Start without the modalities block: the sync has to write it.
+      await writeFile(
+        path.join(modelsDir, "deepseek", `${id}.toml`),
+        originals[id]!.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""),
+      );
+    }
+    const regular = { provided: 0.15, cached: 0.003, generated: 0.6 };
+    const peak = { provided: 0.3, cached: 0.006, generated: 1.2 };
+    const schedule = {
+      timezone: "UTC",
+      defaultUnits: units(regular),
+      rules: [
+        { id: "chinese-public-holiday", priority: 100, when: { calendar: { id: "deepseek-cn-public-holidays" } }, units: units(regular) },
+        {
+          id: "weekday-peak",
+          priority: 50,
+          when: { weekdays: ["MON", "TUE", "WED", "THU", "FRI"], windows: [{ start: "01:00", end: "04:00" }, { start: "06:00", end: "10:00" }] },
+          units: units(peak),
+        },
+      ],
+    };
+    const rows = Object.entries(names).map(([id, name]) => {
+      const row = catalogRow(`deepseek/${id}`, name, regular, ["none", "low", "high"]);
+      return {
+        ...row,
+        info: { name, contextLength: id === "deepseek-chat" ? 1_048_576 : 1_000_000, outputMax: 384_000 },
+        modalities: { input: ["text"], output: ["text"] },
+        pricing: { units: units(regular), schedule },
+      };
+    });
+    const run = () => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        return { data: rows };
+      },
+    }, {});
+
+    await run();
+    for (const id of Object.keys(names)) {
+      expect(await readFile(path.join(modelsDir, "deepseek", `${id}.toml`), "utf8")).toBe(originals[id]!);
+    }
+    expect((await run()).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 // Sync owns updates and removals for models already on disk, but never
@@ -545,6 +610,207 @@ test("an unexpected pricing schedule fails the sync run instead of skipping the 
     const message = `deepseek/deepseek-v4-pro: ${error}`;
     expect(() => aimlapi.parseModels({ data: [row] })).toThrow(message);
     await expect(syncProvider({ ...aimlapi, async fetchModels() { return { data: [row] }; } }, { dryRun: true })).rejects.toThrow(message);
+  }
+});
+
+// The catalog's shape for aimlapi/qwen4-35b-a3b-uncensored on 2026-12-18: one
+// `free` rule that zeroes every price until `effectiveUntil`, no weekdays.
+function freeSchedule(effectiveUntil: string) {
+  const regular = { provided: 0.026, cached: 0.026, generated: 0.195 };
+  return {
+    timezone: "UTC",
+    defaultUnits: units(regular),
+    rules: [{ id: "free", priority: 1, when: { effectiveUntil }, units: units({ provided: 0, cached: 0, generated: 0 }) }],
+  };
+}
+
+test("a free promotion with an end time becomes a dated multiplier until it ends", () => {
+  const before = new Date("2026-12-18T00:36:00Z");
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00Z"), before)).toEqual({
+    when: { any: [{ date: { lt: "2026-12-19" } }, { date: { equals: "2026-12-19" }, utc_hours: { lt: "08:00" } }] },
+    factor: 0,
+  });
+  expect(peakMultiplier(freeSchedule("2026-12-19T00:00:00Z"), before)).toEqual({ when: { date: { lt: "2026-12-19" } }, factor: 0 });
+  // Once it ends, the regular prices apply.
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00Z"), new Date("2026-12-19T08:00:00Z"))).toBeUndefined();
+
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:30Z"), before)).toThrow("schedule rule free ends at 2026-12-19T08:00:30Z, not a whole UTC minute");
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:00+08:00"), before)).toThrow("not a whole UTC minute");
+  const withPeak = freeSchedule("2026-12-19T08:00:00Z");
+  (withPeak.rules[0]!.when as Record<string, unknown>).weekdays = ["MON"];
+  expect(() => peakMultiplier(withPeak, before)).toThrow("schedule rule free combines effectiveUntil with other rules or conditions");
+});
+
+test("the catalog row that broke the 2026-12-18 run parses", () => {
+  const row = {
+    ...catalogRow("aimlapi/qwen4-35b-a3b-uncensored", "Qwen4 35B A3B Uncensored", { provided: 0.026, cached: 0.026, generated: 0.195 }, []),
+    pricing: { units: units({ provided: 0, cached: 0, generated: 0 }), schedule: freeSchedule("2099-12-19T08:00:00Z") },
+  };
+  expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["aimlapi/qwen4-35b-a3b-uncensored"]);
+});
+
+test("a promotion writes the regular price and a dated multiplier, removed when the catalog drops it", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-promo-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const file = path.join(modelsDir, "deepseek", "deepseek-v4-pro.toml");
+    await writeFile(file, [
+      "schema = 2",
+      'base_model = "deepseek/deepseek-v4-pro"',
+      "",
+      "[capabilities]",
+      'reasoning = { supported = true, effort = ["none", "low", "high"] }',
+      "",
+      "[api.chat-completions]",
+      'compatibility = { reasoning_field = "reasoning_content" }',
+      "",
+      "[cost.text.input]",
+      "price = 0.66",
+      "cache = { read = 0.022 }",
+      "",
+      "[cost.text.output]",
+      "price = 1.98",
+      "",
+    ].join("\n"));
+    const free = { provided: 0, cached: 0, generated: 0 };
+    const promo = { ...deepseekSchedule(free), rules: [{ id: "free", priority: 1, when: { effectiveUntil: "2099-01-02T08:00:00Z" }, units: units(free) }] };
+    const run = (promoted = true) => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        const row = catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", promoted ? free : regular(), ["none", "low", "high"]);
+        return { data: [promoted ? { ...row, pricing: { units: units(free), schedule: promo } } : row] };
+      },
+    }, {});
+
+    await run();
+    const text = await readFile(file, "utf8");
+    const doc = Bun.TOML.parse(text) as Record<string, any>;
+    expect(doc.cost.text.input).toEqual({ price: 0.66, cache: { read: 0.022 } });
+    expect(doc.cost.text.output).toEqual({ price: 1.98 });
+    expect(doc.cost.multipliers).toEqual([
+      { when: { any: [{ date: { lt: "2099-01-02" } }, { date: { equals: "2099-01-02" }, utc_hours: { lt: "08:00" } }] }, factor: 0 },
+    ]);
+    expect(text).toContain("# Prices: the catalog's regular rate. Its pricing schedule makes the model free until 2099-01-02 08:00 UTC (the multiplier).");
+    expect((await run()).files).toEqual([]);
+
+    await run(false);
+    const after = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(after) as Record<string, any>).cost.multipliers).toBeUndefined();
+    expect(after).not.toContain("# Prices:");
+    expect((await run(false)).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// The catalog's shape for google/gemini-helium on 2026-12-19: one rule that
+// charges 1.25x for uncached input (text, image, audio, video) from 2027-01-12,
+// Google's Gemini 4 cache write change, and keeps cached input and output.
+function geminiUnits(input: number) {
+  const unit = (content: string, origin: string, price: number, phase = "inference") => ({ name: "token", content, origin, phase, price, per: 1_000_000 });
+  return [
+    unit("text", "provided", input),
+    unit("text", "cached", 0.075),
+    unit("video", "provided", input),
+    unit("image", "provided", input),
+    unit("audio", "provided", input),
+    unit("text", "generated", 7.5),
+    unit("text", "generated", 7.5, "reasoning"),
+  ];
+}
+
+function geminiSchedule(effectiveFrom: string) {
+  return {
+    timezone: "UTC",
+    defaultUnits: geminiUnits(1.5),
+    rules: [{ id: "google-gemini-4-cache-write", priority: 1, when: { effectiveFrom }, units: geminiUnits(1.875) }],
+  };
+}
+
+const geminiFactor = { text: { input: { price: 1.25 } }, video: { input: { price: 1.25 } }, image: { input: { price: 1.25 } }, audio: { input: { price: 1.25 } } };
+
+test("a price change from a date becomes a dated multiplier with a factor per price", () => {
+  const before = new Date("2026-12-19T00:00:00Z");
+  expect(peakMultiplier(geminiSchedule("2027-01-12T00:00:00Z"), before)).toEqual({ when: { date: { gte: "2027-01-12" } }, factor: geminiFactor });
+  expect(peakMultiplier(geminiSchedule("2027-01-12T08:30:00Z"), before)).toEqual({
+    when: { any: [{ date: { gt: "2027-01-12" } }, { date: { equals: "2027-01-12" }, utc_hours: { gte: "08:30" } }] },
+    factor: geminiFactor,
+  });
+  expect(regularUnits(geminiSchedule("2027-01-12T00:00:00Z"), before)).toEqual(geminiUnits(1.5));
+  // Once it takes effect, the rule's prices are the regular ones.
+  const after = new Date("2027-01-12T00:00:00Z");
+  expect(peakMultiplier(geminiSchedule("2027-01-12T00:00:00Z"), after)).toBeUndefined();
+  expect(regularUnits(geminiSchedule("2027-01-12T00:00:00Z"), after)).toEqual(geminiUnits(1.875));
+
+  expect(() => peakMultiplier(geminiSchedule("2027-01-12T00:00:30Z"), before)).toThrow("schedule rule google-gemini-4-cache-write starts at 2027-01-12T00:00:30Z, not a whole UTC minute");
+  const withWindow = geminiSchedule("2027-01-12T00:00:00Z");
+  (withWindow.rules[0]!.when as Record<string, unknown>).weekdays = ["MON"];
+  expect(() => peakMultiplier(withWindow, before)).toThrow("schedule rule google-gemini-4-cache-write combines effectiveFrom with other rules or conditions");
+  // Reasoning tokens are billed at the output price, so they can't change apart from it.
+  const split = geminiSchedule("2027-01-12T00:00:00Z");
+  split.rules[0]!.units.at(-1)!.price = 9;
+  expect(() => peakMultiplier(split, before)).toThrow("schedule rule google-gemini-4-cache-write scales text.output.price by more than one factor");
+});
+
+test("the catalog row that broke the 2026-12-19 run parses", () => {
+  const row = {
+    ...catalogRow("google/gemini-helium", "Gemini Helium", {}, ["low", "medium", "high"]),
+    pricing: { units: geminiUnits(1.5), schedule: geminiSchedule("2099-01-12T00:00:00Z") },
+  };
+  expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["google/gemini-helium"]);
+});
+
+test("a dated price change writes today's price and a per-price multiplier, flattened once it takes effect", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-price-change-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "google"), { recursive: true });
+    const file = path.join(modelsDir, "google", "gemini-helium.toml");
+    await writeFile(file, [
+      "schema = 2",
+      'base_model = "google/gemini-helium"',
+      "",
+      "[capabilities]",
+      'reasoning = { supported = true, effort = ["low", "medium", "high"] }',
+      "",
+      "[cost.text.input]",
+      "price = 1.5",
+      "cache = { read = 0.075 }",
+      "",
+      "[cost.text.output]",
+      "price = 7.5",
+      "",
+    ].join("\n"));
+    const run = (effectiveFrom: string) => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        const row = catalogRow("google/gemini-helium", "Gemini Helium", {}, ["low", "medium", "high"]);
+        return { data: [{ ...row, pricing: { units: geminiUnits(1.5), schedule: geminiSchedule(effectiveFrom) } }] };
+      },
+    }, {});
+
+    await run("2099-01-12T00:00:00Z");
+    const text = await readFile(file, "utf8");
+    const doc = Bun.TOML.parse(text) as Record<string, any>;
+    expect(doc.cost.text.input).toEqual({ price: 1.5, cache: { read: 0.075 } });
+    expect(doc.cost.text.output).toEqual({ price: 7.5 });
+    expect(doc.cost.multipliers).toEqual([{ when: { date: { gte: "2099-01-12" } }, factor: geminiFactor }]);
+    expect(text).toContain("# Prices: the catalog's regular rate. From 2099-01-12 00:00 UTC its pricing schedule charges text input 1.25x, video input 1.25x, image input 1.25x, audio input 1.25x (the multiplier).");
+    expect((await run("2099-01-12T00:00:00Z")).files).toEqual([]);
+
+    await run("2020-01-12T00:00:00Z");
+    const after = await readFile(file, "utf8");
+    const flattened = Bun.TOML.parse(after) as Record<string, any>;
+    expect(flattened.cost.text.input).toEqual({ price: 1.875, cache: { read: 0.075 } });
+    expect(flattened.cost.multipliers).toBeUndefined();
+    expect(after).not.toContain("# Prices:");
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

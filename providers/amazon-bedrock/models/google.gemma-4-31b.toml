@@ -11,6 +11,7 @@
 # Mantle Chat Completions (live 2026-12-16, us-east-1): a ~5.5K-token prefix [system, user, assistant] warmed 3x, then a late role "system" message ("reply only with <fruit>", a different fruit each call) plus a user turn.
 #   system_updates now holds on both listed APIs, so it moved to the top level.
 #   google.gemma-4-31b: obeyed 3/3, system tokens counted (6,557 vs 6,536); the Gemma 4 template renders a later system message as its own <|turn>system turn in place (https://huggingface.co/google/gemma-4-31b-it/blob/main/chat_template.jinja, lines 230-234).
+# v2 cache: implicit per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html (Implicit Prompt Caching — Yes on bedrock-mantle; no discounted cache-read SKU in AmazonBedrock).
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
@@ -22,6 +23,7 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
+cache = { implicit = true }
 service_tier = ["flex", "priority"]
 system_updates = true
 

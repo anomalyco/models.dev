@@ -1,9 +1,11 @@
 # Image input types: JPEG, PNG and WebP ("Supported image file types: JPEG, PNG, WebP, and ICO", https://docs.x.ai/developers/models and https://docs.x.ai/developers/model-capabilities/images/understanding, accessed 2026-12-05). ICO is left out: it has no registered MIME type.
+# Knowledge cutoff: "Grok 4.5 has a pretraining cutoff of January 2026." (Grok 4.5 Model Card, Section 1.2: https://media.x.ai/v1/website/4p5-5184fdf9.pdf)
 schema = 2
 name = "Grok 4.5"
 description = "xAI's Grok model for chat, coding, agentic tools, and lower hallucination risk"
 family = "grok"
 open_weights = false
+knowledge = "2026-01"
 release_date = "2026-07-08"
 
 [modalities]

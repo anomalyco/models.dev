@@ -1,14 +1,21 @@
 # Lab identity: https://huggingface.co/moonshotai/Kimi-K2.5
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Modalities: the router lists ["text","image"] input (https://router.huggingface.co/v1/models, accessed 2026-12-20), and both live providers (amazon-bedrock, azure) serve text and image only, so video is left out; image types are the lab's.
+# Structured output: live provider azure advertises supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 name = "Kimi-K2.5"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+structured_output = true
 temperature = true
 cache = { implicit = true }
 

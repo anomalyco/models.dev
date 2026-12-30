@@ -1,3 +1,5 @@
+# Mid-conversation: system_updates on [api.chat-completions] (@ai-sdk/gateway): Vercel routes this model only to meta (2026-12-18, https://ai-gateway.vercel.sh/v1/models/meta/muse-ember/endpoints). Meta's Chat Completions takes developer/system messages "by role, not position, so they do not need to appear first" (https://dev.meta.ai/docs/protocols/chat-completions, "Instruction messages"), and Meta's own entry keeps a late system message in place there (providers/meta/models/muse-ember-1.0.toml, live 2026-12-15: cached prefix kept, obeyed). Same layout as this host's muse-spark-1.3.
+# Per API: system_updates on [api.chat-completions] only. /v1/responses and /v1/messages are left out (live 2026-10-23: /v1/responses lost the cache after a mid-conversation system message on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro; Meta's Messages documents only a top-level system).
 schema = 2
 base_model = "meta/muse-ember-1.0"
 
@@ -11,6 +13,7 @@ reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "x
 cache = { implicit = true }
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 base_url = "https://ai-gateway.vercel.sh/v1"

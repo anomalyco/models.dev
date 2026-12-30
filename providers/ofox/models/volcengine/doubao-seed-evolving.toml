@@ -2,6 +2,7 @@
 # Toggle: thinking.type = enabled|disabled (Volcengine Ark chat path)
 # Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
 # system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Cache: implicit prefix caching (Ofox catalog lists prompt_caching = true and cache read/write rates; upstream Volcengine Ark uses implicit prefix caching on Chat Completions).
 # Input: no audio. The catalog entry says capabilities.audio_input = false (vision and video_input true), so the
 # audio types the lab file gained with Ark's 2026/12/16 update are left out here (accessed 2026-12-15).
 schema = 2
@@ -31,6 +32,7 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.884

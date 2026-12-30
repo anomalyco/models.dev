@@ -17,10 +17,14 @@
 #   DeepSeek's own API is no guide here: it hoists a late system message on deepseek-v4-pro (GET /models
 #   system_prompt_update = "leading-only", providers/deepseek/models/deepseek-v4-pro.toml) even though the V4 encoder
 #   renders one in place, so neither the lab's API nor the template settles what Ark does.
+# Sampling: Ark Chat API (https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md) and Responses API
+#   (https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md, accessed 2026-12-21) do not
+#   expose top_k, so top_k is overridden to false here.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true

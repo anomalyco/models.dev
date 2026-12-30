@@ -3,6 +3,8 @@
 #   has no earlier model in the minimax-m-flash line; flags follow its other serverless models (structured output, implicit cache).
 # system_updates = true (live 2026-12-07, cache probe per provider.toml): after a warmed ~9k-token prefix, a late system message
 #   ("answer only in French") was followed and kept the cache like the control turn (9216 of 9634 prompt tokens cached).
+# Reasoning field: message.reasoning_content (https://docs.together.ai/docs/inference/chat/reasoning.md#separate-reasoning-field, accessed 2026-12-20).
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($0.1875/$0.01875/$0.75 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -16,9 +18,16 @@ prompt_cache_key = true
 [limit]
 context = 1_048_576
 
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
 [cost.text.input]
 price = 0.15
 cache = { read = 0.015 }
 
 [cost.text.output]
 price = 0.6
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }

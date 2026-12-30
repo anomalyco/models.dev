@@ -13,11 +13,11 @@ structured_output = true
 temperature = false
 
 [limit]
-context = 131_000
-output = 131_000
+context = 128_000
+output = 128_000
 
 [cost.text.input]
-price = 0.1
+price = 0.096
 
 [cost.text.output]
-price = 0.312
+price = 0.3

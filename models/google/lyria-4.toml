@@ -7,7 +7,9 @@
 # - https://ai.google.dev/gemini-api/docs/changelog and https://ai.google.dev/gemini-api/docs/deprecations (GA 2026-12-15)
 # - https://generativelanguage.googleapis.com/v1beta/models/lyria-4: thinking true, temperature/topP/topK, limits
 # Reasoning: the Models API reports thinking = true and the model returns thought signatures, but takes no thinking config
-# (always on, no caller control).
+# (always on, no caller control). The model page lists Thinking as not-supported
+# (https://ai.google.dev/gemini-api/docs/models/lyria-4, checked 2026-12-17); the Google sync sets reasoning from the API's
+# thinking field, so this file follows the API.
 schema = 2
 v2_only = true
 type = "audio"

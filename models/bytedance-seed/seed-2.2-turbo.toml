@@ -5,7 +5,8 @@
 #   上下文窗口 1024K, 最大输入 1024K, 最大输出 256K, 最大思维链 256K.
 # - Release note (202612, 新发布): https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
 # - Model card: https://ark.volcengine.com/models/doubao-seed-2-2-turbo.md ("在文本、图像、视频的基础上补入音频输入").
-# release_date: the 261215 date stamp in the model ID, published in Ark's 202612 release note.
+# release_date: announced at Volcengine's FORCE conference on 2026-12-16 (https://www.yicai.com/news/103493065.html)
+#   and listed as 新发布 in Ark's 202612 release note; the 261215 stamp in the model ID is a day earlier.
 # Image formats: Volcengine Ark image understanding, 图片格式说明 table, Content Type column as written
 #   (JPEG, PNG, GIF, WEBP, BMP, TIFF, ICO, DIB, ICNS, SGI, JPEG2000, HEIC/HEIF; DIB is image/bmp, HEIF is image/heic):
 #   https://www.volcengine.com/docs/82379/1362931
@@ -14,13 +15,17 @@
 # Audio formats: Volcengine Ark audio understanding, 音频格式说明, 纯音频格式
 #   (mp3 audio/mpeg, wav audio/wav, aac audio/aac, m4a audio/x-m4a):
 #   https://www.volcengine.com/docs/82379/1362907
-# Sampling: the Ark Chat API takes temperature and top_p and has no top_k: https://www.volcengine.com/docs/82379/1494384
+# Sampling: Ark fixes temperature to 1.0 and top_p to 0.95 for doubao-seed-2-2-turbo-261215 across Chat, Responses,
+#   and Messages APIs (caller values are ignored), and has no top_k (accessed 2026-12-19):
+#   https://ark.volcengine.com/region:cn-beijing/docs/coze-seed-2-2-turbo.md
+#   https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md
+#   https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md
 schema = 2
 name = "Seed 2.2 Turbo"
 description = "Next-generation ByteDance Seed model with text, image, video, and audio understanding for agent, office, and knowledge work"
 family = "seed-turbo"
 open_weights = false
-release_date = "2026-12-15"
+release_date = "2026-12-16"
 
 [modalities]
 input = [
@@ -49,8 +54,8 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
-temperature = true
-top_p = true
+temperature = false
+top_p = false
 top_k = false
 
 [limit]

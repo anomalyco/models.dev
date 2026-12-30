@@ -9,6 +9,9 @@
 #   Wafer self-hosts the model. Its docs say none turns reasoning off and single out GLM-5.3 and
 #   GLM-5.3-Flash as models where none doesn't fully stop reasoning.
 # Reasoning text is returned in reasoning_content.
+# List prices re-read 2026-12-19 from GET https://pass.wafer.ai/v1/models (the microcents fields where set).
+# Live 2026-12-20 catalog also lists minimal and xlow alongside none|low|high|max (default none); xlow is outside
+# the schema enum and DeepSeek V4 weights map minimal -> low, so effort stays [none, low, high, max].
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
@@ -28,8 +31,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.13
-cache = { read = 0.008 }
+price = 0.066
+cache = { read = 0.0065 }
 
 [cost.text.output]
 price = 0.5

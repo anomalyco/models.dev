@@ -3,11 +3,13 @@
 #   (README line 34), its pipeline_tag is image-text-to-text, and its benchmarks cover image and video understanding only (no audio encoder or audio benchmark).
 #   Model Studio documents image and video input for the "qwen3.5 series"/"qwen3.6 series" (https://www.alibabacloud.com/help/en/model-studio/vision, Image limits and Video limits) and no audio input.
 # Sampling: temperature, top_p and top_k are request parameters on Model Studio: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+# License: Apache-2.0 (https://huggingface.co/Qwen/Qwen3.6-27B, accessed 2026-12-20).
 schema = 2
 name = "Qwen3.6 27B"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
 family = "qwen"
 open_weights = true
+license = "Apache-2.0"
 release_date = "2026-04-22"
 
 [modalities]

@@ -47,8 +47,8 @@ export const PARTNER_MODELS: Record<string, { product: string; labels: string[];
   "fw-glm-5.3": { product: FIREWORKS, labels: ["FW GLM 5.3"] },
   "fw-glm-5.3-flash": { product: FIREWORKS, labels: ["FW GLM 5.3 Flash"] },
   "fw-kimi-k3": { product: FIREWORKS, labels: ["FW Kimi K3"] },
-  // Its meters drop the FW prefix: `Kimi K3.1 Pro Inp - Global`.
-  "fw-kimi-k3.1-pro": { product: FIREWORKS, labels: ["Kimi K3.1 Pro"] },
+  // Its global meters drop the FW prefix (`Kimi K3.1 Pro Inp - Global`), while its USA DZ meters keep it (`FW Kimi K3.1 Pro Inp - USA DZ`).
+  "fw-kimi-k3.1-pro": { product: FIREWORKS, labels: ["Kimi K3.1 Pro", "FW Kimi K3.1 Pro"] },
   "fw-nemotron-3-ultra-nvfp4": { product: FIREWORKS, labels: ["FW NVIDIA Nemotron 3U"], dataZone: true },
   "fw-nemotron-lightning-3.5-30b-a3b": { product: FIREWORKS, labels: ["FW NVIDIA Nemotron 3.5 LN"], dataZone: true },
 };
@@ -61,6 +61,15 @@ const IGNORED_LABELS: Record<string, Record<string, string>> = {
     "grok-4": "registration required", "code fast 1": "registration required",
   },
   "Azure Kimi": { "k2 thinking": "retired", "model 6": "meter names no model", "model 7": "meter names no model" },
+  // MAI Cyber deploys only after an approved request, for Codename MDASH; MAI-Code-2-Flash shows only for approved subscriptions.
+  // Priced Fireworks meters not listed in the Foundry Pay-per-token catalog yet: https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/fireworks-model-catalog#pay-per-token
+  [FIREWORKS]: Object.fromEntries(
+    ["fwglm54", "fwhy4flash", "fwqwen4max", "fwinkling2small", "fwnemotron35supervl"].map((label) => [label, "not in pay-per-token catalog"]),
+  ),
+  "MAI Models": {
+    "cyber 1.1": "approval required", "cyber-2-flash": "approval required", "mai-cyber-1-flash": "approval required",
+    "mai-code-2-flash": "approved subscriptions only",
+  },
 };
 const IGNORED_PREFIXES: Record<string, RegExp> = { "MAI Models": /^(image|img) / };
 const REGION = "eastus2";
@@ -69,6 +78,7 @@ const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/azure
 const PriceItem = z.object({
   productName: z.string(),
   skuName: z.string(),
+  meterName: z.string().optional(),
   unitPrice: z.number(),
   unitOfMeasure: z.string(),
   type: z.string(),
@@ -100,14 +110,23 @@ export interface AzureModel {
 // `6.1-sol LongCo Cd Inp Std Gl`, `61 terra ShortCo Opt std Gl`, `5.6 luna ShortCo Cd Wr PP DZ`; GPT-6.2 shortens the band to
 // ShCo/LoCo (`6.2-sol LoCo Cd Inp Std Gl`).
 const METER = /^(.+?) (ShortCo|LongCo|ShCo|LoCo) (Cd Inp|Cd Wr|Inp|Opt) (Std|Flex|PP) (Gl|DZ)$/i;
+const TOKEN_UNIT = /\s+(?:(?:1M|1K)\s+)?Tokens$/i;
+
+// Microsoft sometimes reuses an old or generic skuName as a placeholder while putting the real model and tier in meterName
+// (e.g. GPT-6.3 Astra uses `61 terra ... Flex` skuNames and Fireworks uses `Fireworks Model bc` skuNames with real meterNames).
+// Prefer a real meterName when present, and fall back to skuName only when meterName is absent or blank.
+const meterLabel = (item: z.infer<typeof PriceItem>) => {
+  const rawMeter = item.meterName?.trim().replace(TOKEN_UNIT, "").trim();
+  return rawMeter && rawMeter !== "-" ? rawMeter : item.skuName.trim();
+};
 const KINDS: Record<string, AzurePrice["kind"]> = { "cd inp": "cache_read", "cd wr": "cache_write", inp: "input", opt: "output" };
 const TIERS: Record<string, AzurePrice["tier"]> = { std: "standard", flex: "flex", pp: "priority" };
 
 /** The model key both meters and files reduce to: `6.1-sol`, `61 terra` and `gpt-6.1-sol` become `61sol`, `61terra`, `61sol`. */
 export const modelKey = (value: string) => value.toLowerCase().replace(/^gpt-/, "").replace(/[^a-z0-9]/g, "");
 
-export function parseMeter(skuName: string): ({ key: string } & Omit<AzurePrice, "usd">) | undefined {
-  const match = METER.exec(skuName.trim());
+export function parseMeter(name: string): ({ key: string } & Omit<AzurePrice, "usd">) | undefined {
+  const match = METER.exec(name.trim().replace(TOKEN_UNIT, ""));
   if (match === null) return undefined;
   return {
     key: modelKey(match[1]!),
@@ -126,8 +145,8 @@ const PARTNER_KINDS: Record<string, AzurePrice["kind"]> = {
   inp: "input", input: "input", in: "input", outp: "output", output: "output", opt: "output",
 };
 
-export function parsePartnerMeter(skuName: string): ({ label: string } & Omit<AzurePrice, "usd">) | undefined {
-  const match = PARTNER_METER.exec(skuName.trim());
+export function parsePartnerMeter(name: string): ({ label: string } & Omit<AzurePrice, "usd">) | undefined {
+  const match = PARTNER_METER.exec(name.trim().replace(TOKEN_UNIT, "").trim());
   if (match === null) return undefined;
   return {
     label: match[1]!.toLowerCase(),
@@ -142,12 +161,12 @@ export function parsePartnerMeter(skuName: string): ({ label: string } & Omit<Az
 // is global: `FW DS-V4.1-Flash Gl Cd Inp`, `FW GLM 5.3 DZ Opt`, `FW GLM 5.3 Inp`, `FW Kimi K3 Cd Inp DZ`, `FW NVIDIA Nemotron 3.5 LN In DZ`,
 // `Kimi K3.1 Pro Opt- Global`, `FW DS V4.1 Flash Inp - US DZ`.
 const FIREWORKS_METER = /^(.+?)(?: (gl|dz))? (cd inp|cd in|inp|in|opt)(?: (dz))?$/i;
-const FIREWORKS_SUFFIX = / ?- ?(global|us dz)$/i;
+const FIREWORKS_SUFFIX = / ?- ?(global|usa? dz)$/i;
 const FIREWORKS_KINDS: Record<string, AzurePrice["kind"]> = { "cd inp": "cache_read", "cd in": "cache_read", inp: "input", in: "input", opt: "output" };
 const fireworksLabel = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-export function parseFireworksMeter(skuName: string): ({ label: string } & Omit<AzurePrice, "usd">) | undefined {
-  const trimmed = skuName.trim();
+export function parseFireworksMeter(name: string): ({ label: string } & Omit<AzurePrice, "usd">) | undefined {
+  const trimmed = name.trim().replace(TOKEN_UNIT, "").trim();
   const suffix = FIREWORKS_SUFFIX.exec(trimmed);
   const match = FIREWORKS_METER.exec(suffix === null ? trimmed : trimmed.slice(0, suffix.index));
   if (match === null) return undefined;
@@ -171,7 +190,7 @@ export function priceRows(items: z.infer<typeof PriceItem>[]) {
   for (const item of items) {
     const usd = item.type === "Consumption" ? perMillion(item) : undefined;
     if (usd === undefined) continue;
-    const meter = parseMeter(item.skuName);
+    const meter = parseMeter(meterLabel(item));
     if (meter === undefined) continue;
     const { key, ...row } = meter;
     byKey.set(key, [...(byKey.get(key) ?? []), { ...row, usd }]);
@@ -189,7 +208,7 @@ export function partnerRows(items: z.infer<typeof PriceItem>[]) {
     for (const item of items) {
       if (item.productName !== product || item.type !== "Consumption") continue;
       const usd = perMillion(item);
-      const meter = usd === undefined ? undefined : fireworks ? parseFireworksMeter(item.skuName) : parsePartnerMeter(item.skuName);
+      const meter = usd === undefined ? undefined : fireworks ? parseFireworksMeter(meterLabel(item)) : parsePartnerMeter(meterLabel(item));
       if (meter === undefined || !wanted.has(meter.label)) continue;
       const { label: _label, ...row } = meter;
       rows.push({ ...row, usd: usd! });
@@ -207,13 +226,14 @@ export function unmatchedPartnerLabels(items: z.infer<typeof PriceItem>[], files
   const unmatched = new Map<string, { product: string; label: string; meters: string[] }>();
   for (const item of items) {
     if (GPT_PRODUCTS.has(item.productName) || item.type !== "Consumption" || perMillion(item) === undefined) continue;
-    const meter = item.productName === FIREWORKS ? parseFireworksMeter(item.skuName) : parsePartnerMeter(item.skuName);
+    const name = meterLabel(item);
+    const meter = item.productName === FIREWORKS ? parseFireworksMeter(name) : parsePartnerMeter(name);
     if (meter === undefined || !meter.global) continue;
     const key = `${item.productName}|${meter.label}`;
     if (wanted.has(key) || IGNORED_LABELS[item.productName]?.[meter.label] !== undefined) continue;
     if (IGNORED_PREFIXES[item.productName]?.test(meter.label)) continue;
     const entry = unmatched.get(key) ?? { product: item.productName, label: meter.label, meters: [] };
-    entry.meters.push(item.skuName.trim());
+    entry.meters.push(name);
     unmatched.set(key, entry);
   }
   return [...unmatched.values()].sort((a, b) => a.product.localeCompare(b.product) || a.label.localeCompare(b.label));

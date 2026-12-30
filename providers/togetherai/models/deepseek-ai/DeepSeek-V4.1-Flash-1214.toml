@@ -6,6 +6,7 @@
 #   obeyed; a forced tool call was honored.
 # Chat Completions only: Together's Responses and Messages pages ("Supported models", https://docs.together.ai/docs/inference/responses-api,
 #   https://docs.together.ai/docs/inference/messages-api) list DeepSeek-V4.1-Flash-1017 but not this ID yet.
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($0.30/$0.006/$1.20 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -28,3 +29,7 @@ cache = { read = 0.0048 }
 
 [cost.text.output]
 price = 0.96
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }

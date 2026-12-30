@@ -1,0 +1,25 @@
+# API: the router maps this model to DeepInfra (feature-extraction, status live), served on DeepInfra's OpenAI embeddings route:
+#   https://huggingface.co/api/models/google/embeddinggemma-2?expand[]=inferenceProviderMapping (accessed 2026-12-22)
+# Price: DeepInfra's rate, which the router passes through ($0.02/MTok, 2e-6 cents/token at
+#   https://api.deepinfra.com/models/google/embeddinggemma-2, accessed 2026-12-22).
+# Context inherits the lab's 8,192 (matches DeepInfra's max_tokens 8192).
+# Input: DeepInfra tags the model multimodal/input-audio/input-video but documents media content parts on this
+#   route only for the Nemotron 3.5 Embed models (providers/deepinfra/models/google/embeddinggemma-2.toml), so only text is listed here.
+# The router catalog (https://router.huggingface.co/v1/models) doesn't list embedding models.
+schema = 2
+v2_only = true
+base_model = "google/embeddinggemma-2"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[api.embeddings]
+base_url = "https://router.huggingface.co/deepinfra/v1/openai"
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0

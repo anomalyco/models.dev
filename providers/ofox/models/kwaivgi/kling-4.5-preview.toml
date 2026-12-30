@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-21):
+# - Ofox model page: https://ofox.ai/models/kwaivgi/kling-4.5-preview
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (id kwaivgi/kling-4.5-preview,
+#   mode video_generation, is_override false, endpoint /v1/videos, modes t2v/i2v, default_resolution 1080p,
+#   resolutions 480p/1080p, 3-45 s; per-second output video pricing: 480p $0.066/s, 1080p $0.246/s).
+# Beta: Kling 4.5 Preview is an early preview ahead of the full Kling 4.5 release, so status = "beta".
+# API: no AI SDK or @opencode/ai package targets Ofox's /v1/videos task API, so both are "none" (as on bytedance/seedance-2.5-flash).
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v4.5-preview"
+status = "beta"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.246
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.066

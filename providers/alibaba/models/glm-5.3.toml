@@ -5,6 +5,8 @@
 # Live on dashscope-intl.aliyuncs.com 2026-10-19: enable_thinking=false rejected; reasoning_effort outside low|high|max rejected; late system message accepted, obeyed and kept the implicit cache; reasoning_effort changes missed it; adding tools missed it.
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5283/5120 -> 5306/5120, 5306/5120, followed 1/2; Anthropic Messages 5257/5120 -> 5281/5120, 5281/5120, followed 2/2. Chat Completions was checked in place earlier (see above). effort_updates stays unset: no in-history effort message exists on any of these APIs.
+# Web search: $10 per 1,000 calls in Singapore International (Responses and Anthropic web_search tool): https://docs.qwencloud.com/developer-guides/tool-calling/web-search.md (live on dashscope-intl.aliyuncs.com 2026-12-20: Responses with web_search returned HTTP 200).
+# Structured output: supported per https://docs.qwencloud.com/models/glm-5-3.md, catalog API feature structured-outputs, and live Chat Completions json_schema probe on dashscope-intl.aliyuncs.com 2026-12-20 (HTTP 200, valid strict JSON).
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-5.3"
@@ -12,6 +14,7 @@ base_model = "zhipuai/glm-5.3"
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
 system_updates = true
@@ -32,3 +35,6 @@ cache = { read = 0.28 }
 
 [cost.text.output]
 price = 4.4
+
+[cost.web_search]
+price = 10

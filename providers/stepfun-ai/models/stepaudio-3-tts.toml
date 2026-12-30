@@ -7,6 +7,7 @@
 #   An English letter counts as 1 character, a Japanese character as 2.5, a Chinese character as 3, anything else as 1.
 #   Voice cloning and voice design (USD 1.50 per voice) have no v2 field.
 # release_date: StepAudio 3 series launched on 2026-09-15 (https://finance.sina.com.cn/stock/t/2026-09-15/doc-inirxats8546044.shtml).
+# last_updated: voice and expressiveness update announced 2026-12-18 (UTC+8) under the same model ID: https://platform.stepfun.ai/docs/en/announcements/stepaudio-3-release.md (accessed 2026-12-21).
 schema = 2
 v2_only = true
 type = "speech"
@@ -15,6 +16,7 @@ description = "Low-latency streaming speech generation with human-like delivery,
 family = "step-tts"
 open_weights = false
 release_date = "2026-09-15"
+last_updated = "2026-12-18"
 
 [modalities]
 input = ["text"]

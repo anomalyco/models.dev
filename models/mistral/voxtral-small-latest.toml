@@ -9,11 +9,13 @@
 #   list none). Mistral's chat API rejects other files with "Failed to load audio file. Verify that the given file is
 #   valid mp3 or wav." (live 2026-10-19 on voxtral-small-2507: WAV and MP3 transcribed, OGG and WEBM rejected, FLAC
 #   also decoded but is not in that list).
+# License: Apache-2.0 (https://huggingface.co/mistralai/Voxtral-Small-24B-2507, accessed 2026-12-21).
 schema = 2
 name = "Voxtral Small (latest)"
 description = "Instruct model with native audio input for speech understanding and tool use"
 family = "voxtral-small"
 open_weights = true
+license = "Apache-2.0"
 release_date = "2025-07-15"
 
 [modalities]

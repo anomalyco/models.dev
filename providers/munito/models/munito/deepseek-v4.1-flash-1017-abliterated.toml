@@ -1,0 +1,56 @@
+# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.
+# Sources (accessed 2026-12-22):
+# - Model page, limits (1,048,576 context / 943,718 max output), APIs (Chat Completions, Responses, Messages),
+#   and weights (jcartu/DeepSeek-V4.1-Flash-1017-abliterated-lossless-CSF, based on
+#   local-inference-lab/DeepSeek-V4.1-Flash-1017-lossless-CSF):
+#   https://docs.munito.ai/models/munito-deepseek-v4-1-flash-1017-abliterated
+# - Pricing and service tiers (standard $0.30/$0.02/$1.00, flex $0.15/$0.01/$0.50, priority $0.53/$0.035/$1.80):
+#   https://docs.munito.ai/pricing#munito-deepseek-v4-1-flash-1017-abliterated, https://docs.munito.ai/service-tiers
+# - Input formats (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF): https://docs.munito.ai/features/vision
+# - Reasoning (effort: none|low|high|max; off is reasoning_effort = none or chat_template_kwargs.enable_thinking = false;
+#   graded levels with none, no toggle): https://docs.munito.ai/features/reasoning
+# - Prompt caching (automatic prefix cache, no write fee): https://docs.munito.ai/features/prompt-caching
+# - Lifecycle (left preview 2026-11-17; open to all orgs with credits, no access request, since 2026-12-21):
+#   https://docs.munito.ai/changelog
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Abliterated"
+description = "Abliterated variant of DeepSeek V4.1 Flash 1017 with refusal behavior removed for security and research work"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.766667, cache = { read = 1.75 } }, output = 1.8 } }

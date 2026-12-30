@@ -1,3 +1,4 @@
+# License (MIT): https://huggingface.co/deepseek-ai/DeepSeek-R1
 schema = 2
 name = "DeepSeek-R1"
 description = "Classic open reasoning model for transparent math, coding, and deliberate problem solving"
@@ -6,6 +7,7 @@ open_weights = true
 knowledge = "2024-07"
 release_date = "2025-01-20"
 last_updated = "2025-05-29"
+license = "MIT"
 
 [modalities]
 input = ["text"]

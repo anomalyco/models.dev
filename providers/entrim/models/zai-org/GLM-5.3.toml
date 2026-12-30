@@ -1,6 +1,7 @@
-# Sources (accessed 2026-11-08):
+# Sources (accessed 2026-11-08; status checked 2026-12-18):
 # - Pricing, limits, precision: https://entrim.ai/ai-models/glm/glm-5-3-api and https://entrim.ai/pricing/
-# - Status: beta (model page and library badge "Beta"; /v1/models returns "status":"beta","beta":true)
+# - Status: GA. /v1/models returned "status":"beta","beta":true on 2026-11-08 but returns
+#   "status":"stable" on 2026-12-18, and the model page no longer carries the Beta badge.
 # - Turbo is Entrim's NVFP4 serving mode: only the linear-operator weights and activations inside
 #   the MoE transformer blocks are stored in NVFP4, the rest stays in higher precision (model page).
 # - Effort: reasoning_effort = low|high|max, defaulting to max (model page). Live 2026-11-08:
@@ -11,7 +12,6 @@
 #   KV-cache hits.
 schema = 2
 base_model = "zhipuai/glm-5.3"
-status = "beta"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }

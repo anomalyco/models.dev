@@ -16,6 +16,7 @@ import {
   FireworksResponse,
   fireworksAi,
   mergeFireworksModels,
+  withHandAddedKinds,
   type FireworksCatalogModel,
   type FireworksModel,
 } from "../src/sync/providers/fireworks-ai.js";
@@ -189,7 +190,7 @@ test("does not report retired pricing rows or their aliases as missing models", 
     await syncProvider(provider, { openIssues: true });
     expect(issues).toHaveBeenCalledTimes(1);
     // Documented routes without a file are reported too; this test is about the retired rows.
-    expect(issues.mock.calls[0]?.[1]?.filter((id) => !id.endsWith("-us") && !id.endsWith("-flex")))
+    expect(issues.mock.calls[0]?.[1]?.filter((id) => /\/(retired|new)(-latest)?$/.test(id)))
       .toEqual(["accounts/fireworks/models/new"]);
   } finally {
     issues.mockRestore();
@@ -450,9 +451,22 @@ test("clears a stale base service tier when the model returns to standard", () =
   expect(model.provider).toBeUndefined();
 });
 
-test("removes a stale priority mode when Fireworks no longer lists it", () => {
+test("keeps an authored priority mode when Fireworks lists no Priority row", () => {
+  const priority = {
+    cost: { input: 2, output: 4 },
+    provider: { body: { service_tier: "priority" } },
+  };
   const model = buildFireworksModel(
     catalogModel({ flagModes: [] }),
+    { ...existingModel(), experimental: { modes: { priority } } },
+  );
+
+  expect(model.experimental).toEqual({ modes: { priority } });
+});
+
+test("a listed Priority row replaces an authored priority mode", () => {
+  const model = buildFireworksModel(
+    catalogModel(),
     {
       ...existingModel(),
       experimental: {
@@ -466,7 +480,92 @@ test("removes a stale priority mode when Fireworks no longer lists it", () => {
     },
   );
 
+  expect(model.experimental).toEqual({
+    modes: {
+      priority: {
+        cost: { input: 1.75, output: 5.5, cache_read: 0.175 },
+        provider: { body: { service_tier: "priority" } },
+      },
+    },
+  });
+});
+
+test("adds no priority mode when neither Fireworks nor the file has one", () => {
+  const model = buildFireworksModel(catalogModel({ flagModes: [] }), existingModel());
+
   expect(model.experimental).toBeUndefined();
+});
+
+test("keeps an authored Priority multiplier in the file until Fireworks lists a Priority row", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "fireworks-priority-"));
+  const modelsDir = path.join(dir, "providers/fireworks-ai/models");
+  const labPath = path.join(dir, "models/zhipuai/glm-5.3.toml");
+  const filePath = path.join(modelsDir, "accounts/fireworks/models/example.toml");
+  await mkdir(path.dirname(labPath), { recursive: true });
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await Bun.write(labPath, Bun.file(path.join(import.meta.dir, "../../../models/zhipuai/glm-5.3.toml")));
+  await Bun.write(filePath, `schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.5
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }
+`);
+  let rows = [fireworksModel({ input_modalities: ["text"] })];
+  const provider = {
+    ...fireworksAi,
+    modelsDir,
+    async fetchModels() {
+      return { serverless: { object: "list" as const, data: rows }, inventory: [inventoryModel()] };
+    },
+  };
+
+  try {
+    // No Priority row: the new base price is written and the authored multiplier stays.
+    await syncProvider(provider);
+    let text = await Bun.file(filePath).text();
+    expect(text).toContain("price = 1.4");
+    expect(text).toContain("factor = 1.5");
+    expect(text).toContain('[experimental.modes.priority]\nbody = { service_tier = "priority" }');
+    await syncProvider(provider);
+    expect(await Bun.file(filePath).text()).toBe(text);
+
+    // A Priority row (1.25x) replaces the authored multiplier.
+    rows = [
+      ...rows,
+      fireworksModel({
+        input_modalities: ["text"],
+        serverless_mode: "priority",
+        service_tier: "priority",
+        pricing: [
+          { sku: "LLM input tokens (cached)", amount: "0.175", unit: "1M tokens" },
+          { sku: "LLM input tokens (uncached)", amount: "1.75", unit: "1M tokens" },
+          { sku: "LLM output tokens", amount: "5.5", unit: "1M tokens" },
+        ],
+      }),
+    ];
+    await syncProvider(provider);
+    text = await Bun.file(filePath).text();
+    expect(text).toContain("factor = 1.25");
+    expect(text).not.toContain("factor = 1.5");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("uses serverless modalities as authoritative", () => {
@@ -855,4 +954,86 @@ test("keeps a base_url on existing Responses and Messages tables", () => {
   });
   expect(apis.responses).toMatchObject({ base_url: us, sdk: { aisdk: "@ai-sdk/openai" } });
   expect(apis.messages).toMatchObject({ base_url: us, sdk: { aisdk: "@ai-sdk/anthropic" } });
+});
+
+test("preserves hand-added input modality kinds when Fireworks under-lists them", async () => {
+  expect(
+    withHandAddedKinds(["text"], {
+      modalities: { input: ["text", "image/jpeg", "image/png", "video/mp4"] },
+    }),
+  ).toEqual(["text", "image", "video"]);
+  expect(
+    withHandAddedKinds(["text", "image"], {
+      modalities: { input: ["text", "image/jpeg", "video/mp4"] },
+    }),
+  ).toEqual(["text", "image", "video"]);
+  expect(withHandAddedKinds(["text", "image"], undefined)).toEqual(["text", "image"]);
+
+  const dir = await mkdtemp(path.join(tmpdir(), "fireworks-modalities-"));
+  const modelsDir = path.join(dir, "providers/fireworks-ai/models");
+  const labPath = path.join(dir, "models/minimax/MiniMax-M3.toml");
+  const filePath = path.join(modelsDir, "accounts/fireworks/models/example.toml");
+  await mkdir(path.dirname(labPath), { recursive: true });
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await Bun.write(labPath, Bun.file(path.join(import.meta.dir, "../../../models/minimax/MiniMax-M3.toml")));
+  await Bun.write(filePath, `schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 512_000
+output = 512_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2
+`);
+  const provider = {
+    ...fireworksAi,
+    modelsDir,
+    async fetchModels() {
+      return {
+        serverless: {
+          object: "list" as const,
+          data: [fireworksModel({ input_modalities: ["text"], context_length: 512_000 })],
+        },
+        inventory: [inventoryModel()],
+      };
+    },
+  };
+
+  try {
+    await syncProvider(provider);
+    const text = await Bun.file(filePath).text();
+    // Base price updated from API, while hand-added image + video MIME subset stays intact.
+    expect(text).toContain("price = 1.4");
+    expect(text).toContain('input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]');
+
+    // Second run is a no-op.
+    const second = await syncProvider(provider);
+    expect(second.updated).toBe(0);
+    expect(await Bun.file(filePath).text()).toBe(text);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

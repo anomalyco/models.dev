@@ -1,8 +1,10 @@
+# License: Mistral Research License (https://huggingface.co/mistralai/Mistral-Large-Instruct-2411 and https://mistral.ai/licenses/MRL-0.1.md, accessed 2026-12-21).
 schema = 2
 name = "Mistral Large 2.1"
 description = "Flagship Mistral model for advanced reasoning, coding, and multilingual work"
 family = "mistral-large"
 open_weights = true
+license = "Mistral Research License"
 knowledge = "2024-11"
 release_date = "2024-11-18"
 
