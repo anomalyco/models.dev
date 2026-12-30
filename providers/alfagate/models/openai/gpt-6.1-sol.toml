@@ -1,0 +1,31 @@
+# Prices: https://alfagate.cc/models, the "from" price (read 2026-12-30). USD per 1M tokens.
+# Effort: reasoning_effort, forwarded unchanged; the levels are the lab entry's, not probed here.
+# Cache: automatic prefix caching by the model's own API; cached tokens are billed at the cache read price.
+# Input: the host documents text and images only.
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.015876
+cache = { read = 0.000794, write = 0.019845 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.031752
+cache = { read = 0.001588 }
+
+[cost.text.output]
+price = 0.07938
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.11907
