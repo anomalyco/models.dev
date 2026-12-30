@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-29):
+# - Models: https://inference.broadnet.ai/models ("Hunyuan HY4.1-Flash from Tencent (broadnet/hy4.1-flash): text and images,
+#   1M context, thinking you can switch on or off")
+# - Plans: https://inference.broadnet.ai/plans (one of the plan models; no per-token charges on a plan)
+# Effort: top-level reasoning_effort = none|low|medium|high, the list the docs give for plan keys
+#   (https://inference.broadnet.ai/docs#reasoning-effort). The model answers directly on `none`; a value outside the list gets
+#   400 unsupported_reasoning_effort.
+# Plan subscribers are not metered per token, so cost is 0.
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+stream_usage = true
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
