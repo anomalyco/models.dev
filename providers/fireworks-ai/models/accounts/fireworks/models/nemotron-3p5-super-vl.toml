@@ -1,0 +1,95 @@
+# Fireworks NVIDIA Nemotron 3.5 Super VL (accounts/fireworks/models/nemotron-3p5-super-vl), accessed 2026-12-30:
+# - Pricing and catalog: GET https://api.fireworks.ai/v1/serverless/models,
+#   https://docs.fireworks.ai/serverless/pricing, and https://app.fireworks.ai/models/fireworks/nemotron-3p5-super-vl
+#   (not yet mentioned in https://docs.fireworks.ai/updates/changelog): Standard $0.20 input / $0.04 cached input /
+#   $0.50 output per 1M tokens; Priority (service_tier = "priority") $0.30 / $0.06 / $0.75 (1.5x Standard; live probe
+#   returned HTTP 200 echoing service_tier = "priority"). No Spot, Flex, Fast, Ultra-fast, or US-only routes are listed
+#   in /v1/serverless/models, /inference/v1/models, https://docs.fireworks.ai/serverless/serverless-modes,
+#   https://docs.fireworks.ai/guides/spot-serverless, or https://docs.fireworks.ai/serverless/us-only-serverless.
+# - Model record: GET https://api.fireworks.ai/v1/accounts/fireworks/models/nemotron-3p5-super-vl (displayName
+#   "NVIDIA Nemotron 3.5 Super VL", state READY, public true, kind HF_BASE_MODEL, supportsServerless true,
+#   supportsImageInput true, supportsTools true, contextLength 1048576, deprecationDate null,
+#   modelType "nemotron_h_omni", moe true, parameterCount 121511070720,
+#   huggingFaceUrl https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4,
+#   createTime 2026-12-24T07:24:36Z, updateTime 2026-12-30T16:48:38Z). Also listed in
+#   GET https://api.fireworks.ai/inference/v1/models (supports_image_input true, supports_tools true,
+#   context_length 1048576). Model page shows "Serverless" and "Ready" (no preview/beta badge).
+# - Serving limits: GET /v1/serverless/models, GET /v1/accounts/fireworks/models/nemotron-3p5-super-vl, and
+#   GET /inference/v1/models all report context_length 1_048_576. A live over-limit Chat Completions probe
+#   (2026-12-30, 1_200_016 prompt tokens) returned HTTP 400 "The prompt is too long: 1200016, model maximum context
+#   length: 1048573" — the enforced cap, recorded here (matching kimi-k3p2-flash, glm-5p4, and qwen4-max).
+#   Output is set to 1_048_573 because Fireworks documents no lower output cap (a live probe with max_tokens = 2_000_000
+#   returned HTTP 200; the lab file records 8_192).
+# - Toggle: reasoning_effort = "none" or thinking.type = "disabled" turns reasoning off; omitted or
+#   thinking.type = "enabled" leaves it on (default). Wire reference:
+#   https://docs.fireworks.ai/api-reference/post-chatcompletions. Live Chat Completions probes with raw_output = true
+#   (2026-12-30): "none" and thinking.type = "disabled" close the thinking block immediately (tokens [12, 13]) and
+#   returned 0 reasoning tokens on "What is 17*23?" (content "391"); omitted, minimal, low, medium, high, xhigh, max,
+#   and thinking.type = "enabled" all rendered identical prompt_token_ids (opening token [12, 1010]) with no graded
+#   effort distinction, so only toggle is listed (matching nemotron-lightning-3p5-30b-a3b on this host).
+# - Budget: thinking = { type = "enabled", budget_tokens = N } with N >= 1024. Live Chat Completions probes
+#   (2026-12-30): budget_tokens = 1023 returned HTTP 400 ("thinking.budget_tokens must be >= 1024"); on the same
+#   factoring prompt with max_tokens = 1500, budget_tokens = 1024 stopped reasoning at 1,037 reasoning tokens and
+#   emitted 887 chars of content, budget_tokens = 1200 stopped at 1,200 reasoning tokens and emitted 526 chars of
+#   content, and no budget spent all 1,500 tokens on reasoning with empty content.
+# - Modalities: GET /v1/serverless/models lists input_modalities ["text", "image"], and
+#   https://docs.fireworks.ai/guides/video-audio-inputs does not list this model yet, but the model record description
+#   states "Inputs: text, images, documents, and video" and live Chat Completions probes (2026-12-30) decoded both a
+#   base64 PNG (HTTP 200, "Red") and a 64x64 1s solid-blue base64 MP4 via video_url (HTTP 200, "Blue", 309 prompt
+#   tokens). [modalities] is written explicitly (matching glm-5p3-flash and minimax-m3) so the sync's
+#   withHandAddedKinds keeps video/mp4 instead of overwriting it with the API's ["text", "image"].
+# - Tools & structured output: live Chat Completions probes (2026-12-30) returned a required tool call (get_weather)
+#   and schema-shaped JSON for strict response_format json_schema
+#   (https://docs.fireworks.ai/structured-responses/structured-response-formatting).
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user`
+#   or `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# - Reasoning field & APIs: returns reasoning in message.reasoning_content and accepts max_completion_tokens (confirmed
+#   live 2026-12-30). Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) both
+#   returned HTTP 200 in live probes (2026-12-30).
+#   https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# - Mid-conversation: system_updates = true on [api.chat-completions] only. A live raw_output probe (2026-12-30)
+#   rendered a second system message after the assistant turn in place (SYS1, U1, A1, SYS2, U2). Responses and Messages
+#   were not tested for mid-conversation system messages.
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 }, default = { type = "toggle", value = true } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+output = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.5
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }
