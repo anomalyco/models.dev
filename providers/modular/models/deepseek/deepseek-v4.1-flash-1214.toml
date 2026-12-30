@@ -1,3 +1,6 @@
+# Cache: implicit (Modular publishes a cached_input rate with no cache_control marker on this API,
+#   matching zai-org/glm-5.3.toml, qwen/qwen3.8-27b.toml, meta-models/Muse-Glimmer-30B.toml, and
+#   nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B.toml; deepseek-v4.1-flash-1017.toml predates this).
 # context: 1_048_576, inherited from Modular's 1017 checkpoint on the same host
 # (providers/modular/models/deepseek/deepseek-v4.1-flash-1017.toml).
 # Prices: https://console.modular.com/api/v1/docs/models (pricing published again;
