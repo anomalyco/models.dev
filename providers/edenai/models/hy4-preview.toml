@@ -1,9 +1,13 @@
 schema = 2
 base_model = "tencent/hy4-preview"
+base_model_omit = ["limit.input"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
+
+[limit]
+context = 1_000_000
 
 [cost.text.input]
 price = 0.834
