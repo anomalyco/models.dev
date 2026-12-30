@@ -185,8 +185,8 @@ function reasoningControls(model: HipsModel): { supported: boolean; effort?: str
   if (model.reasoning_effort === "levels") return { supported: true, effort: model.reasoning_levels ?? [] };
   if (model.reasoning_effort === "on_off") return { supported: true, toggle: true };
   if (model.reasoning_effort === "own") return { supported: true };
-  // The catalog names no thinking control. For a model in a pool that means it does not think.
-  return quotedPool(model) === "certified" ? { supported: false } : undefined;
+  // No named control says nothing of whether the model thinks: the lab's answer stands.
+  return undefined;
 }
 
 function labDocument(baseModel: string, root: string) {
@@ -206,6 +206,12 @@ export async function fetchHipsModels(fetcher: typeof fetch = fetch) {
 function accepted(labTypes: string[] | undefined, types: string[]) {
   const shared = types.filter((type) => labTypes?.includes(type));
   return shared.length ? shared : types;
+}
+
+// Whether a file would only restate the lab's modalities: the same types, in any order.
+function sameModalities(ours: { input: string[]; output: string[] }, lab: Record<string, string[]> | undefined) {
+  return (["input", "output"] as const)
+    .every((side) => Bun.deepEquals([...ours[side]].sort(), [...(lab?.[side] ?? [])].sort()));
 }
 
 function document(model: HipsModel, baseModel: string, header: string[], fields: Record<string, unknown>) {
@@ -269,7 +275,7 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
     v2_only: lab.v2_only || undefined,
     capabilities: Object.keys(capabilities).length ? capabilities : undefined,
     limit: Object.keys(limit).length ? limit : undefined,
-    modalities: Bun.deepEquals(modalities, lab.modalities, true) ? undefined : modalities,
+    modalities: sameModalities(modalities, lab.modalities) ? undefined : modalities,
     api: certified && reasoning?.supported
       ? { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } }
       : undefined,
@@ -357,7 +363,7 @@ function translateMedia(model: HipsModel, baseModel: string, lab: Record<string,
     v2_only: true,
     capabilities,
     limit: Object.keys(limit).length ? limit : undefined,
-    modalities: Bun.deepEquals(modalities, lab.modalities, true) ? undefined : modalities,
+    modalities: sameModalities(modalities, lab.modalities) ? undefined : modalities,
     api,
     cost,
   });
@@ -371,8 +377,17 @@ export const hips = {
   authoritativeHeaders: true,
   fetchModels: fetchHipsModels,
   parseModels: parseHipsModels,
+  // Asked of each model translateModel skips. A listed one (no lab file, pool or price row) is
+  // reported, and the file it already has is kept; only an unlisted model's file is removed.
+  sourceID(model: HipsModel) {
+    return listed(model) ? model.id : undefined;
+  },
   missingModelID(model: HipsModel) {
-    return listed(model) && !baseModels[model.id] ? model.id : undefined;
+    return listed(model) ? model.id : undefined;
+  },
+  skippedNotice(ids: string[]) {
+    const unpriced = ids.filter((id) => baseModels[id]);
+    return unpriced.length ? [`HIPS lists these without a pool or price, so they were not synced: ${unpriced.join(", ")}`] : [];
   },
   translateModel(model: HipsModel, context): SyncedV2Model | undefined {
     const baseModel = baseModels[model.id];

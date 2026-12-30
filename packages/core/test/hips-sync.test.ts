@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
+import { copyFile, mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { syncProviderMatrix } from "../src/sync/index.js";
+import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
 import { hips, parseHipsModels } from "../src/sync/providers/hips.js";
 
 function catalog(models: Array<Record<string, unknown>>) {
@@ -120,4 +123,45 @@ test("HIPS sync skips preview models and rejects a truncated catalog", () => {
   expect(hips.translateModel(parsed!, context)).toBeUndefined();
   expect(hips.missingModelID(parsed!)).toBeUndefined();
   expect(() => parseHipsModels({ data: { models: [model], prices: catalog([]).data.prices } })).toThrow("undersized");
+});
+
+test("HIPS sync leaves out modalities the lab names in another order", () => {
+  const devstral = { ...model, id: "devstral-small-2-24b-instruct-2512", reasoning_effort: null };
+  const raw = catalog([devstral]);
+  for (const kind of ["language_input", "language_output"]) {
+    raw.data.prices.push({ model: devstral.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 98_000 });
+  }
+  expect(hips.translateModel(parseHipsModels(raw)[0]!, context)!.v2.modalities).toBeUndefined();
+});
+
+test("HIPS sync keeps the lab's reasoning where the catalog names no control", () => {
+  const silent = { ...model, id: "gemma-4-e4b-it-8b", reasoning_effort: null };
+  const raw = catalog([silent]);
+  for (const kind of ["language_input", "language_output"]) {
+    raw.data.prices.push({ model: silent.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 32_340 });
+  }
+  const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+});
+
+test("HIPS sync keeps and reports the file of a listed model that lost a price row", async () => {
+  const repository = path.join(import.meta.dirname, "..", "..", "..");
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-hips-"));
+  const lab = path.join("models", "alibaba", "qwen3.6-35b-a3b.toml");
+  const entry = path.join("providers", "hips", "models", "qwen3.6-35b-a3b.toml");
+  for (const file of [lab, entry]) {
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await copyFile(path.join(repository, file), path.join(root, file));
+  }
+  const raw = catalog([model]);
+  raw.data.prices = raw.data.prices.filter((price) => price.kind !== "language_output");
+
+  const result = await syncProvider(
+    { ...hips, modelsDir: path.join(root, path.dirname(entry)), fetchModels: async () => raw },
+    { openIssues: false, dir: root },
+  );
+
+  expect(await readFile(path.join(root, entry), "utf8")).toBe(await readFile(path.join(repository, entry), "utf8"));
+  expect(result.deleted).toBe(0);
+  expect(JSON.stringify(result)).toContain("without a pool or price, so they were not synced: qwen3.6-35b-a3b");
 });
