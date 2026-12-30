@@ -1,0 +1,83 @@
+# Fireworks Ultramarine 1.5 Flash (accounts/fireworks/models/ultramarine-1p5-flash), accessed 2026-12-30:
+# - Paper Instruments' RL-trained LoRA on Inkling 2 Small (peftDetails.baseModel =
+#   "accounts/fireworks/models/inkling-2-small", r = 64). Absent from GET /v1/serverless/models and
+#   GET /inference/v1/models; GET https://api.fireworks.ai/v1/accounts/fireworks/models/ultramarine-1p5-flash reports
+#   displayName "Ultramarine 1.5 Flash", state READY, public true, kind HF_PEFT_ADDON, supportsServerless false,
+#   supportsServerlessLora true, deployedModelRefs [{ default: true, public: true, state: "DEPLOYED",
+#   name: "accounts/fireworks/deployedModels/ultramarine-1p5-flash-mn80uen0" }], contextLength 1048576,
+#   supportsImageInput true, supportsTools false (same metadata flag as ultramarine-1-flash; tool calls work live),
+#   deprecationDate null, huggingFaceUrl https://huggingface.co/paperinstruments/Ultramarine-1.5-Flash-LoRA,
+#   createTime 2026-12-28T22:21:32Z, updateTime 2026-12-28T22:33:22Z. Kept as authored via DOCUMENTED_MODELS in
+#   packages/core/src/sync/providers/fireworks-ai.ts (same as ultramarine-1-flash).
+# - Pricing: https://docs.fireworks.ai/serverless/pricing ("Ultramarine 1.5 Flash" row) and
+#   https://app.fireworks.ai/models/fireworks/ultramarine-1p5-flash ("Serverless" / "Ready", no preview badge):
+#   Standard $0.30 input / $0.03 cached input / $1.00 output per 1M tokens; Priority (service_tier = "priority")
+#   $0.375 / $0.0375 / $1.25 (1.25x Standard; live probe returned HTTP 200 echoing service_tier = "priority").
+#   No Spot or US-only variant (ultramarine-1p5-flash-us returned HTTP 404).
+# - Serving limits: live Chat Completions probes (2026-12-30) confirmed the 1_048_576 context window (1_200_016 prompt
+#   tokens returned HTTP 400 "This model's maximum context length is 1048576 tokens", inherited from the lab file) and
+#   a 1_048_576 max_tokens cap (max_tokens = 1_048_576 returned HTTP 200; max_tokens = 2_000_000 returned HTTP 400
+#   "Validation: Max tokens must not exceed 1048576, got 2000000").
+# - Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max (default high on Fireworks), matching
+#   accounts/fireworks/models/inkling-2-small. Wire reference:
+#   https://docs.fireworks.ai/api-reference/post-chatcompletions. Live Chat Completions probes with raw_output = true
+#   (2026-12-30) rendered a "Thinking effort level" system line: none and thinking.type = "disabled" -> 0,
+#   minimal -> 0.1, low -> 0.2, medium and thinking.type = "enabled" -> 0.7, high and omitted -> 0.9,
+#   xhigh and max -> 0.99; unknown values returned HTTP 400. On "What is 17*23?", none and thinking.type = "disabled"
+#   returned 0 reasoning tokens (default returned 48); on a required tool-call probe with none, a short
+#   reasoning_content still appeared. Off is effort "none", so no separate toggle. No budget:
+#   thinking.budget_tokens = 1023 returned HTTP 400 ("must be >= 1024") and 1024 returned HTTP 400
+#   ("Inkling2 reasoning_effort must be a named level or a number in [0, 0.99]"). Note that Paper Instruments' own
+#   API (https://docs.paperinstruments.com/docs/ultramarine/models) documents minimal|low|medium|high|max defaulting
+#   to medium; Fireworks serves the Inkling 2 Small template above.
+# - Tools, images & structured output: live Chat Completions probes (2026-12-30) returned a required tool call
+#   (get_weather), identified a 64x64 solid-green base64 PNG ("Green"), and enforced strict response_format
+#   json_schema (both {color, count} and a single-value enum "quince_99";
+#   https://docs.fireworks.ai/structured-responses/structured-response-formatting).
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user`
+#   or `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# - Reasoning field & APIs: returns reasoning in message.reasoning_content and accepts max_completion_tokens (confirmed
+#   live 2026-12-30). Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) both
+#   returned HTTP 200 in live probes (2026-12-30).
+#   https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# - Mid-conversation: system_updates = true on [api.chat-completions] only (matching inkling-2-small). A live
+#   raw_output probe (2026-12-30) rendered a second system message after the assistant turn in place
+#   (SYS1, U1, A1, SYS2, U2). Responses and Messages were not tested for mid-conversation system messages.
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "paperinstruments/ultramarine-1.5-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }
