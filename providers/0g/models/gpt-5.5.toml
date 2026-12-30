@@ -4,11 +4,17 @@
 # (none = 0); minimal and max are rejected upstream (400). chat_template_kwargs and thinking are rejected (400).
 # Custom tools probed 2026-11-22 on Chat Completions (text, regex `ZZ[0-9]{3}`, lark): the router rejects every
 # non-function tool before routing (400 invalid_tools, "type must be function"), so no freeform is listed.
+# Limits: the catalog's context_length is 1,000,000 at most (anonymous1 and anonymous5; anonymous3 reports 200,000;
+# /v1/providers, 2026-12-30), below the lab's 1,050,000, so context follows the catalog. Input and output stay the
+# lab's (922,000 / 128,000; output matches the catalog). The boundary itself was not probed.
 schema = 2
 base_model = "openai/gpt-5.5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+
+[limit]
+context = 1_000_000
 
 [cost.text.input]
 price = 5
