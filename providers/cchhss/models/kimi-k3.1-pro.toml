@@ -1,0 +1,19 @@
+# Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Chinese Models group 0.7x).
+# Effort: reasoning_effort = low|high|max on /v1/chat/completions.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.3
+cache = { read = 0.13, write = { "5m" = 1.3, "1h" = 2.6 } }
+
+[cost.text.output]
+price = 6.8

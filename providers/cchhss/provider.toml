@@ -1,0 +1,6 @@
+name = "CCHHSS AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CCHHSS_API_KEY"]
+api = "https://cchhss.com/v1"
+doc = "https://cchhss.com/docs/"

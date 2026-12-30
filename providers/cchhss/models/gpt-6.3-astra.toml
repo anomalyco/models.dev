@@ -1,0 +1,32 @@
+# Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens).
+# Default auto-routing uses the Codex-Sale group (0.35x of official OpenAI rates); Codex-Stable (0.55x) is also available.
+# Relays OpenAI Responses (/v1/responses) and Chat Completions (/v1/chat/completions) APIs.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[cost.text.input]
+price = 2.8
+cache = { read = 0.14, write = { "30m" = 3.5, "12h" = 7 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.6
+cache = { read = 0.28, write = { "30m" = 7, "12h" = 14 } }
+
+[cost.text.output]
+price = 14
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 21
