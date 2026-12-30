@@ -1,5 +1,6 @@
 # Sources (accessed 2026-12-30):
-# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models and /v1/pricing
+# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models (ids, max_context), https://api.plixt.ai/v1/pricing (prices), https://docs.plixt.ai/models/catalog/ (max_output)
+# - The 1,000,000 output cap is the catalog's max_output; a max_tokens=200000 request is accepted (live probe 2026-12-30)
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.

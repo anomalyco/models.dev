@@ -1,8 +1,9 @@
 # Sources (accessed 2026-12-30):
-# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models and /v1/pricing
+# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models (ids, max_context), https://api.plixt.ai/v1/pricing (prices), https://docs.plixt.ai/models/catalog/ (max_output)
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# - structured_output: response_format is forwarded, not enforced by Plixt; structured_output stays unset
 # Always reasons at a fixed effort level; no caller control
 schema = 2
 base_model = "amazon/ergo-1.0"
@@ -11,7 +12,6 @@ base_model = "amazon/ergo-1.0"
 reasoning = { supported = true }
 cache = { implicit = true }
 stream_usage = true
-# response_format is forwarded, not enforced by Plixt; structured_output stays unset
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
