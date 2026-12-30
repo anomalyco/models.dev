@@ -1,10 +1,15 @@
-# Sources (accessed 2026-12-25):
-# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and features)
-# https://iteracompute.com/api/public/model-catalog ($1.60 input, $0.16 cache read, $1.60 cache write, $8 output per 1M tokens)
-# https://iteracompute.com/models/kimi-k3-1-pro/ (host capabilities, limitations and pricing)
-# Affirmative no caller reasoning control: the host model page explicitly states
-# "This route returns reasoning content and reasoning-token usage by default. Effort selection is not exposed;
-# an explicit reasoning_effort=low request is rejected."
+# Sources (re-verified 2026-12-30 after 2026-12-28 host page refresh):
+# - https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits, features, and configured parameters:
+#   model_disclosure.parameter_state="configured", parameter_revision="1e481701fe324a5a4da4261e0d67b94138fde98cf01a971d1340decae1a253b6",
+#   features.reasoning=true, parameters exposes only max_tokens and cache_* flags with no reasoning or reasoning_effort control)
+# - https://iteracompute.com/api/public/model-catalog ($1.60 input, $0.16 cache read, $1.60 cache write, $8 output per 1M tokens)
+# - https://iteracompute.com/models/kimi-k3-1-pro/ (host capabilities, limitations and pricing)
+# Affirmative no caller reasoning control:
+# 1) Verbatim quote from the live host page Usage limits section (accessed 2026-12-30, updated 2026-12-28 to remove an
+#    inaccurate fallback-route label):
+#    "This route returns reasoning content and reasoning-token usage by default. Effort selection is not exposed;
+#    an explicit reasoning_effort=low request is rejected."
+# 2) Corroborated by live /v1/models parameter_state="configured" record above (features.reasoning=true, no reasoning/effort parameter).
 # Limits: host model page and /v1/models configure context=917,504 and max_output=131,072.
 # Caching: host page states custom cache lifetimes and explicit cache breakpoints are disabled; default implicit caching
 # applies with $0.16/MTok cache read and $1.60/MTok default 5-minute cache write.
