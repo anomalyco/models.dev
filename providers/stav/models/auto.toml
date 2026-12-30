@@ -1,6 +1,8 @@
 # Stav's Smart Router: model "auto" picks a model per request from the workspace's default Router, inside the workspace
 # policy. https://stav.ai/docs/concepts/smart-router (2026-12-01)
+# Images: a request with an image is routed to a model that reads images (tested 2026-12-30 with OpenCode on auto:eea).
 # release_date: Stav's public beta, 2026-10-15. Limits are conservative: the chosen model can have a smaller window.
+#   Output 32,000 is what OpenCode asks for by default; a value above 64,000 rules out endpoints with that cap.
 # No price: it is the price of the model the router picks.
 schema = 2
 name = "Smart Router (auto)"
@@ -10,7 +12,7 @@ open_weights = false
 release_date = "2026-10-15"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
@@ -20,4 +22,4 @@ temperature = true
 
 [limit]
 context = 128_000
-output = 8_192
+output = 32_000
