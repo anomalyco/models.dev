@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-30):
+# - Pricing (CNY per MTok): https://support.huaweicloud.com/price-maas/price-maas-0002.html (updated 2026-12-28)
+# - Model list and parameter table: https://support.huaweicloud.com/model-call-maas/model-call-021.html
+# - Live probe 2026-12-30: GET /v2/models -> context_length 1_000_000, max_output_tokens 131_072 (status enable).
+#   thinking.type=disabled -> 400 (ModelArts.81001 "该模型始终思考，不支持关闭思考；请使用 low、high 或 max"),
+#   so no toggle; reasoning_effort=low accepted and reduces reasoning.
+# - Inputs per model-call-021: text, image_url (JPG/JPEG/PNG only), and file (PDF), so [modalities] narrows the lab's
+#   video formats to these. top_k is "不支持" on GLM-5.4, so top_k = false. tool_choice: only "auto" is supported.
+# CNY->USD rate: 6.682196, 2026-12-30, source: https://open.er-api.com/v6/latest/USD
+# List price (CNY per MTok): cache-hit/input/output = 2/8/28, flat, no peak/valley tiers.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+top_k = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.197211
+cache = { read = 0.299303 }
+
+[cost.text.output]
+price = 4.190239
