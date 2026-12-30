@@ -67,6 +67,18 @@ const baseModels: Record<string, string> = {
   "seedream-4.5": "bytedance-seed/seedream-4.5",
   "seedream-5.0-pro": "bytedance-seed/seedream-5.0-pro",
   "seedream-5.5": "bytedance-seed/seedream-5.5",
+  "bria-3.2": "bria/bria-3.2",
+  "bria-erase": "bria/erase",
+  "clarity-flux": "clarityai/flux-upscaler",
+  "fibo-2.0": "bria/fibo-2.0",
+  "fibo-edit": "bria/fibo-edit",
+  "fibo-edit-1.5": "bria/fibo-edit-1.5",
+  "flux-1.1-pro": "black-forest-labs/flux-1.1-pro",
+  "ming-image-0.2-design": "inclusionai/ming-image-0.2-design",
+  "p-image": "pruna/p-image",
+  "p-image-2": "pruna/p-image-2",
+  "qwen3-tts": "alibaba/qwen3-tts",
+  "wan2.7-image-edit": "alibaba/wan2.7-image",
 };
 
 // IDs that are a variant or an alias of the lab file's model, under their own names.
@@ -347,9 +359,11 @@ function translateMedia(model: HipsModel, baseModel: string, lab: Record<string,
     if (!output) return undefined;
     api = { images: { sdk: { opencodeai: `${COMPATIBLE}/images` } } };
     cost = { image: { input: imagePrice(model, unit("input_image")), output } };
+    // A model that only edits by mask (an eraser) takes no prompt, and its lab file says so.
+    const prompt: string[] = lab.modalities?.input?.includes("text") === false ? [] : ["text"];
     modalities = {
       input: model.modalities?.input.includes("image")
-        ? ["text", ...accepted(lab.modalities?.input, INPUT_IMAGE_TYPES)]
+        ? [...prompt, ...accepted(lab.modalities?.input, INPUT_IMAGE_TYPES)]
         : ["text"],
       output: OUTPUT_IMAGE_TYPES,
     };

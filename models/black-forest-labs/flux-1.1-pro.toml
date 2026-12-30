@@ -1,0 +1,26 @@
+# Released 2024-10-02 ("Today, we release FLUX1.1 [pro]"): https://bfl.ai/announcements/24-10-02-flux
+# Optional image prompt and JPEG, PNG or WEBP results (/v1/flux-pro-1.1): https://api.bfl.ai/openapi.json
+# API-only: no weights published.
+schema = 2
+v2_only = true
+type = "image"
+name = "FLUX1.1 [pro]"
+family = "flux-pro"
+description = "Black Forest Labs' text-to-image model with an optional image prompt"
+open_weights = false
+release_date = "2024-10-02"
+
+[modalities]
+input = ["text", "image"]
+output = ["image/jpeg", "image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

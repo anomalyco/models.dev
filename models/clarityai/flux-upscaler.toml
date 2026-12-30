@@ -1,0 +1,26 @@
+# Released 2025-03-05 ("03/05/2025: Flux upscaling only via my app and api"; the list's dates are month/day/year):
+#   https://github.com/philz1337x/clarity-upscaler
+# The same page says Flux upscaling is not open-source.
+schema = 2
+v2_only = true
+type = "image"
+name = "Clarity Flux Upscaler"
+family = "clarity-upscaler"
+description = "High-resolution image upscaling with Flux that keeps faces, text and art true to the input"
+open_weights = false
+release_date = "2025-03-05"
+
+[modalities]
+input = ["text", "image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

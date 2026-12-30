@@ -1,0 +1,32 @@
+# Released October 2026. Bria prints no release day; the model card ranks Fibo 2.0 as of October 20, 2026:
+#   https://huggingface.co/briaai/Fibo-2.0-dev
+# Input images in JPEG, JPG, PNG or WEBP and PNG or JPEG results: https://docs.bria.ai/image-editing/editing/edit-image
+# Weights (gated) for non-commercial use (CC BY-NC 4.0): https://huggingface.co/briaai/Fibo-2.0-dev
+schema = 2
+v2_only = true
+type = "image"
+name = "FIBO 2.0"
+family = "fibo"
+description = "Image generation and editing model with control over light, composition and camera, trained on licensed data"
+open_weights = true
+release_date = "2026-10"
+license = "CC-BY-NC-4.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/png", "image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/briaai/Fibo-2.0-dev"

@@ -101,6 +101,14 @@ test("HIPS sync writes speech, transcription, embedding and image prices in thei
   });
 });
 
+test("HIPS sync lists no text input for an image model that takes no prompt", () => {
+  const prices = [row("image", 1, 56_000)];
+  const extra = { modalities: { input: ["text", "image"], output: ["image"] } };
+  expect(media("bria-erase", "image", "image_edit", prices, extra).v2.modalities).toMatchObject({
+    input: ["image/png", "image/jpeg", "image/webp"],
+  });
+});
+
 test("HIPS sync names a variant and reports a model with no lab file", () => {
   const uncensored = {
     ...model,

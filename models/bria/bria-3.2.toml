@@ -1,0 +1,28 @@
+# Released June 2025: Bria's announcement of June 26, 2025 of its third-generation, 4B parameter open-source
+#   text-to-image model (it does not print the version number):
+#   https://www.prnewswire.com/il/news-releases/bria-launches-open-source-text-to-image-ai-model-that-matches-industry-leading-performance-at-one-third-the-size-302492468.html
+# The 4B parameter model named Bria 3.2: https://github.com/Bria-AI/BRIA-3.2
+# Its Hugging Face weights repository is no longer public (2026-12-30), so open_weights is false.
+schema = 2
+v2_only = true
+type = "image"
+name = "Bria 3.2"
+family = "bria"
+description = "Bria's 4B parameter text-to-image model, trained on licensed data"
+open_weights = false
+release_date = "2025-06"
+
+[modalities]
+input = ["text"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

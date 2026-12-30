@@ -1,0 +1,31 @@
+# Released 2026-11-27 (changelog v2.0.8, "Launched the image generation model Ming-Image-0.2-Design, available through
+#   OpenAI-compatible images/generations and images/edits APIs"): https://developer.ant-ling.com/en/docs/getting-started/changelog/
+# Weights and license (MIT): https://huggingface.co/inclusionAI/Ming-Image-0.2-Design
+schema = 2
+v2_only = true
+type = "image"
+name = "Ming-Image 0.2 Design"
+family = "ming-image"
+description = "Image generation and editing model for design work such as product images, posters and interface drafts, with text in the picture"
+open_weights = true
+release_date = "2026-11-27"
+license = "MIT"
+
+[modalities]
+input = ["text", "image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"
