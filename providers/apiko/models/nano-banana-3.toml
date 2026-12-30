@@ -1,0 +1,33 @@
+# Prices: https://apiko.app/api/public/models?billing=all (USD per image, read 2026-12-29 UTC), model page https://apiko.app/models/nano-banana-3
+# Request schema: https://apiko.app/docs/api-manual/image-series/nano-banana-3/images (POST https://api.apiko.app/v1/images/generations and /v1/images/edits).
+# Resolution parameter: `resolution` accepts lowercase enum values `"1k"`, `"2k"`, `"4k"`, `"8k"` (default `"1k"`), matching the cost overrides below ($0.0169 / $0.0199 / $0.0225 / $0.0338 per image; optional layered PNG output tiers $0.0225 1k-4k and $0.0375 8k also appear in the catalog).
+# Reasoning control: `thinking_level` accepts `"minimal"`, `"medium"`, `"high"` (model default when omitted).
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0169
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2k" } }
+price = 0.0199
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.0225
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "8k" } }
+price = 0.0338
