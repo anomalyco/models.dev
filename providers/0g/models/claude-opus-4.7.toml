@@ -1,0 +1,38 @@
+# Toggle: reasoning_effort = "none" on Chat Completions, thinking.type = "disabled" on /v1/messages.
+# Price: GET https://router-api.0g.ai/v1/models pricing_usd (accessed 2026-11-24).
+# Reasoning probed 2026-11-24 through 0G's staging router on both rows mainnet then served the model from (anonymous1,
+# anonymous2), and again on mainnet on 2026-12-20 and 2026-12-28 with every row pinned (X-0G-Provider-Identity; anonymous1,
+# anonymous2, anonymous5 and anonymous7 on 2026-12-28), three runs each.
+# Chat Completions: reasoning_effort "none" is accepted on every row and gives 5 completion tokens, against 27-49 at low
+# on the rows that take levels, so the toggle is listed. No level is listed: @anonymous1 refuses low, high and max with
+# 400 (low and max, 3 runs each on 2026-12-20 and 2026-12-28; high on 2026-11-24), so a request carrying one fails
+# whenever it is routed there.
+# /v1/messages: thinking.type "disabled" gives 5 output tokens on every row. With thinking.type "adaptive", output
+# tokens on 2026-12-28 go low 25-31, medium 37-45, high 71-86, xhigh 127-213, max 149-477 (output_config.effort). No
+# thinking text is returned at any level.
+# Levels follow Anthropic's own entry: every row accepted each one, and each level's mean output tokens are above the
+# level below it on every row (single runs of neighbouring levels can overlap).
+# Cache: explicit, cache_control on /v1/messages with 5m and 1h TTLs: a second identical request read the whole prefix
+# from cache on every row serving /v1/messages (anonymous1, anonymous2, anonymous5, anonymous7; rows pinned, mainnet,
+# 2026-12-28). Chat Completions does not cache: cached_tokens stayed 0 with cache_control on every row of
+# claude-opus-4.6 and claude-sonnet-5.5, and without it on their anonymous1. The schema has no per-API cache, so it is
+# set model-wide.
+schema = 2
+base_model = "anthropic/claude-opus-4-7"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] } }
+
+[cost.text.input]
+price = 5
+cache = { write = { "5m" = 6.25, "1h" = 10 } }
+
+[cost.text.output]
+price = 25

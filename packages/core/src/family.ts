@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 export const ModelFamilyValues = [
+  // 0G
+  "0gm",
+
   // Affine (Bittensor Subnet 120)
   "affine",
 

@@ -1,0 +1,20 @@
+# Price: GET https://router-api.0g.ai/v1/models pricing_usd (accessed 2026-11-24).
+# Reasoning probed 2026-11-24 through 0G's staging router (0g-router param-probe --reasoning, 3 runs per request)
+# on the rows mainnet serves the model from (anonymous1, tencent).
+# reasoning_effort="none" (and thinking.type=disabled) gives 0 reasoning tokens on both rows, so effort lists none, although
+# Moonshot's own entry says K3.x always thinks. low 37-76, high 114-207, max 209-257 reasoning tokens on @tencent. Levels follow Moonshot's entry.
+# Moonshot's K2.8 Preview substitution note (Kimi Code, in its K3 lab entry) is not made for K3.1; 0G's rows host the
+# open weights. Rechecked 2026-12-28 on mainnet, reasoning_effort = "none": 0 reasoning tokens and no reasoning text in
+# 6 of 6 runs pinned to anonymous1 and 8 of 9 on tencent (one tencent run returned 17 reasoning tokens); "low" gave 28-46
+# on tencent. The response's model field read kimi-k3.1-pro every time (it may only echo the request). "none" stays in effort.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
+
+[cost.text.input]
+price = 1.9999
+
+[cost.text.output]
+price = 9.9995

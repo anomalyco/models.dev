@@ -1,0 +1,8 @@
+schema = 2
+base_model = "alibaba/qwen3.5-omni-plus"
+
+[cost.text.input]
+price = 1.020833
+
+[cost.text.output]
+price = 5.833333
