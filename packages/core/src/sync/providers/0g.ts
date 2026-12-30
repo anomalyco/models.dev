@@ -99,7 +99,7 @@ function isChat(model: ZeroGModel) {
 
 export const zerog = {
   id: "0g",
-  name: "0G Private Computer",
+  name: "0G Private API",
   modelsDir: "providers/0g/models",
   // Only a priced chat row is reported when skipped, so the notice below lists
   // exactly the rows that lack a lab entry; a new row without a price is skipped

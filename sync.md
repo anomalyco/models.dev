@@ -548,7 +548,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
 
-## 0G Private Computer Notes
+## 0G Private API Notes
 
 - 0G Private Computer is implemented in `packages/core/src/sync/providers/0g.ts`.
 - Source endpoint: the public `https://router-api.0g.ai/v1/models` (no API key).
