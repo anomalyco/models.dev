@@ -3,21 +3,21 @@
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# Effort: reasoning_effort = low|high|max (default max); always thinks, no off toggle
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-name = "Kimi K3.1 Pro"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
 cache = { implicit = true }
 stream_usage = true
 
 [limit]
-context = 1_048_576
 output = 262_144
 
 [api.chat-completions]
@@ -25,6 +25,7 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.35

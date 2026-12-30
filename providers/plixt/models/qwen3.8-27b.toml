@@ -3,28 +3,26 @@
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# Effort: reasoning_effort = low|medium|xhigh (default xhigh); enable_thinking=false did not disable reasoning through Plixt (live 2026-12-30), so no toggle
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
-name = "Qwen3.8 27B"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"], default = { type = "effort", value = "xhigh" } }
+structured_output = true
 cache = { implicit = true }
 stream_usage = true
-
-[limit]
-context = 262_144
-output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.048

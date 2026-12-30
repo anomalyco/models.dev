@@ -4,17 +4,16 @@
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
 # Promotional rate; the list rate is $0.14 in / $0.06 cached / $0.60 out per 1M.
+# Toggle: thinking.type = enabled|disabled (verified live 2026-12-30: 0 reasoning tokens when disabled)
+# Effort: reasoning_effort = low|high|max (default high; medium maps to high)
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash Abliterated"
 description = "Abliterated variant of DeepSeek V4.1 Flash 1017 hosted by Plixt."
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
-
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
 cache = { implicit = true }
 stream_usage = true
 
@@ -27,6 +26,7 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.12

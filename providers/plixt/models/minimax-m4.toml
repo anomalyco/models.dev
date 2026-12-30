@@ -3,6 +3,7 @@
 # - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
 # - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
 # - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (default max); thinking cannot be disabled
 schema = 2
 base_model = "minimax/MiniMax-M4"
 name = "MiniMax M4"
@@ -12,19 +13,18 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
 cache = { implicit = true }
 stream_usage = true
-
-[limit]
-context = 1_000_000
-output = 262_144
+# MiniMax M4 ignores json_schema response_format (first-party entry documents structured_output = false), so it stays unset
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
+# The messages surface translates a fixed field set (no reasoning_effort/thinking), so it carries no reasoning control.
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.9
