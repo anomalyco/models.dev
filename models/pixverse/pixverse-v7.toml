@@ -1,0 +1,42 @@
+# Sources:
+# - Launch (2026-12-15): https://pixverse.ai/en/blog/pixverse-unveils-v7
+# - Product overview: https://app.pixverse.ai/model/pixverse-v7 (480p-2K, 3-60s)
+# - Model Capability Map (text, image and video inputs; optional audio references, not audio
+#   alone; 1-60s, 480p/720p/1080p/2k, T2V, I2V, reference-to-video with up to 30 image, 5 video
+#   and 5 audio references):
+#   https://docs.platform.pixverse.ai/model-capability-map-2394982m0.md
+# - Text-to-Video (model `v7`, duration 3-60s, quality 480p/720p/1080p/`2k`, optional
+#   generate_audio_switch; the video generation API has no temperature, top_p or top_k):
+#   https://docs.platform.pixverse.ai/text-to-video-13016634e0.md
+# - Reference-to-Video (Fusion) (audio-only acceptable only with images/videos; reference
+#   videos/audio 3-30s each, separate 30s totals):
+#   https://docs.platform.pixverse.ai/reference-to-video-fusion-43051214e0.md
+# - Upload media formats: MP4, MOV, WebM video; MP3, WAV, M4A, AAC audio
+#   (https://docs.platform.pixverse.ai/upload-media-video-and-audio-43051206e0.md).
+# - Output format: MP4 (https://docs.platform.pixverse.ai/query-task-status-43051212e0.md).
+#   Optional native audio (generate_audio_switch) is a track inside the MP4, so no separate
+#   audio MIME type is listed.
+# - Sampling and limits: token limits do not apply (0 follows other video models).
+schema = 2
+v2_only = true
+type = "video"
+name = "PixVerse V7"
+description = "Multimodal video generation model for text-to-video, image-to-video, and reference-to-video up to 60 seconds at 2K, with image, video, and audio references and optional native audio."
+family = "pixverse"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "video/webm", "audio/mpeg", "audio/wav", "audio/mp4", "audio/aac"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
