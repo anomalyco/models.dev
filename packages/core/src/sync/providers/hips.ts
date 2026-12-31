@@ -119,6 +119,11 @@ const noControlNotes: Record<string, string[]> = {
     "# Its chat template takes reasoning_strength, which HIPS does not set (default: high); side channel: reasoning_content.",
   ],
 };
+// Said where no note above applies. The image and transcription routes refuse a field they do not
+// know, reasoning_effort among them.
+const CATALOG_NOTE = "# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort for this model.";
+const IMAGE_NOTE = "# Reasoning: no caller control. HIPS's image routes refuse reasoning_effort (400 unknown_parameter): https://hips.com/docs/reference/images";
+const TRANSCRIPTION_NOTE = "# Reasoning: none here. HIPS's transcription route refuses reasoning_effort (400 unknown_parameter) and answers with the transcript alone: https://hips.com/docs/reference/audio";
 
 // Image types HIPS's chat completions accept, the image routes read, and the image routes write.
 const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -144,7 +149,7 @@ const MEDIA_WRITES = [
   "cost.text.input.price", "cost.text.input.unit", "cost.audio.input", "cost.image.input", "cost.image.output",
 ];
 // The header lines the sync writes; any other line in a file's header is a person's note.
-const SYNC_NOTE = /^# (Sync|Effort|Toggle):|^# Reasoning: no caller control\.|^# Its chat template takes reasoning_strength/;
+const SYNC_NOTE = /^# (Sync|Effort|Toggle):|^# Reasoning: (no caller control|none here)\.|^# Its chat template takes reasoning_strength/;
 
 const MEDIA_TASKS = ["embedding", "speech", "transcription", "image_generation", "image_edit"];
 const COMPATIBLE = "@opencode/ai/providers/openai-compatible";
@@ -371,7 +376,9 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
     `# Sync: ${HIPS_ENDPOINT}; prices are USD per million tokens${certified ? " (Certified pool)" : ""}.`,
     reasoning?.effort && `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}${sideChannel}.`,
     reasoning?.toggle && `# Toggle: reasoning_effort = "none" turns thinking off${sideChannel}.`,
-    ...(reasoning?.effort || reasoning?.toggle ? [] : noControlNotes[model.id] ?? []),
+    ...(reasoning?.effort || reasoning?.toggle
+      ? []
+      : noControlNotes[model.id] ?? [!model.reasoning_effort && reasoning?.supported && CATALOG_NOTE]),
   ].filter((line): line is string => Boolean(line));
 
   return document(model, baseModel, header, {
@@ -461,10 +468,17 @@ function translateMedia(model: HipsModel, baseModel: string, lab: Record<string,
     priced = "image";
   }
 
-  // The v1 output needs a reasoning model to state its controls; HIPS offers none on these routes.
-  const capabilities = lab.capabilities?.reasoning?.supported ? { reasoning: { supported: true } } : undefined;
+  // HIPS offers no reasoning control on these routes. The v1 output needs a reasoning model to state
+  // its controls, so the lab's answer stands and the header says why none is listed. A transcription is
+  // answered with the transcript alone, so nothing reasons there.
+  const reasons = lab.capabilities?.reasoning?.supported === true;
+  const transcribes = tasks.includes("transcription");
+  const capabilities = reasons ? { reasoning: { supported: !transcribes } } : undefined;
+  const note = !reasons ? undefined : transcribes ? TRANSCRIPTION_NOTE : "images" in api ? IMAGE_NOTE : undefined;
+  const header = [`# Sync: ${HIPS_ENDPOINT}; prices are USD per ${priced}.`, note]
+    .filter((line): line is string => Boolean(line));
 
-  return document(model, baseModel, [`# Sync: ${HIPS_ENDPOINT}; prices are USD per ${priced}.`], {
+  return document(model, baseModel, header, {
     v2_only: true,
     capabilities,
     limit: Object.keys(limit).length ? limit : undefined,

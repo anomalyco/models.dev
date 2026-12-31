@@ -1,4 +1,5 @@
 # Sync: https://hips.com/api/models; prices are USD per image.
+# Reasoning: no caller control. HIPS's image routes refuse reasoning_effort (400 unknown_parameter): https://hips.com/docs/reference/images
 schema = 2
 v2_only = true
 base_model = "google/gemini-3-pro-image"

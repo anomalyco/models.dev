@@ -161,6 +161,18 @@ test("HIPS sync keeps the lab's reasoning where the catalog names no control", (
   const raw = catalog([{ ...model, reasoning_effort: null }]);
   const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
   expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+  expect(result.header).toContain("# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort");
+});
+
+test("HIPS sync says why an image model has no control and lists no reasoning on a transcription", () => {
+  const image = media("nano-banana-2", "image", "image_generation", [row("image", 1, 46_900)],
+    { modalities: { input: ["text", "image"], output: ["image"] } });
+  expect((image.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+  expect(image.header).toContain("# Reasoning: no caller control. HIPS's image routes refuse reasoning_effort");
+
+  const transcription = media("nvidia-nemotron-3.5-transcribe-30b-a4b", "audio", "transcription", [row("audio_second", 60, 630)]);
+  expect((transcription.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: false });
+  expect(transcription.header).toContain("# Reasoning: none here.");
 });
 
 test("HIPS sync writes the toggle HIPS honors for Gemma 4 E4B", () => {
