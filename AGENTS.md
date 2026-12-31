@@ -30,6 +30,7 @@ Run both after every catalog change. `bun validate` must pass before a PR is mer
 
 - **Labs** create models (Anthropic, OpenAI, Google, DeepSeek, Alibaba, …).
 - **Providers** host or relay them (the lab’s own API, OpenRouter, Bedrock, a random OpenAI-compatible gateway, …).
+- `deprecation_date` is a host's service end date: put it in the provider file, including when the host is the lab's own API. Use a lab-level date only when it applies to every host. Leave the date unset if only the announcement or sales cutoff is known.
 
 Filename (minus `.toml`) is the model `id`. **Never** put an `id` field in the TOML. Schema is strict (`packages/core/src/schema-v2.ts`); unknown keys fail validation.
 
