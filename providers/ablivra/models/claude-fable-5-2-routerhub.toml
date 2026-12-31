@@ -1,0 +1,23 @@
+# https://ablivra.com/docs/models and https://ablivra.com/docs/streaming
+# https://ablivra.com/api/dashboard/prices (USD per million, tools, inputs, limits and efforts).
+# https://ablivra.com/docs/prompt-caching
+# No selectable reasoning levels in the Ablivra catalog or model table.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 2.869956
+cache = { read = 0.071749 }
+
+[cost.text.output]
+price = 14.349776

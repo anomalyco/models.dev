@@ -21,6 +21,7 @@ import { keepInheritedNote, withPredecessorCapabilities } from "./inherit.js";
 import { openMissingModelIssues } from "./missing-issues.js";
 import { MissingReasoningOptionsError } from "./missing-reasoning-options.js";
 import { abacus } from "./providers/abacus.js";
+import { ablivra } from "./providers/ablivra.js";
 import { aiand } from "./providers/aiand.js";
 import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
@@ -244,6 +245,7 @@ export interface SyncResult {
 
 export const providers: {
   abacus: SyncProvider<any>;
+  ablivra: SyncProvider<any>;
   aiand: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
@@ -325,6 +327,7 @@ export const providers: {
   xai: SyncProvider<any>;
 } = {
   abacus,
+  ablivra,
   aiand,
   alibaba,
   aimlapi,
@@ -409,6 +412,7 @@ export const providers: {
 export const groups = {
   aggregators: [
     "abacus",
+    "ablivra",
     "aimlapi",
     "commandcode",
     "concentrate",

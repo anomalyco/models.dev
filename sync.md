@@ -10,6 +10,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
+- `bun models:sync ablivra` updates token prices for existing tool-capable Ablivra models from https://ablivra.com/api/dashboard/prices. Subscription-only IDs are preserved.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.

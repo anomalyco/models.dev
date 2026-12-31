@@ -1,0 +1,19 @@
+# https://ablivra.com/docs/models and https://ablivra.com/docs/streaming
+# https://ablivra.com/docs/deepseek-unlimited (active subscription required; no metered rate).
+# https://ablivra.com/docs/reasoning (reasoning_effort on Chat Completions).
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Unlimited (subscription required)"
+description = "Requires an active DeepSeek Unlimited subscription. Chat and API requests share the same concurrency slots."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+stream_usage = true
+
+[limit]
+context = 524_288
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
