@@ -7,7 +7,8 @@
 # the effort values are those in the model card cited in
 # models/krafton/raon-1-mini.toml (family = "raon", inherited from the
 # base model). GET /v1/models publishes context_length = 262144 and
-# max_output_tokens = 32768 for this model on this host.
+# max_output_tokens = 32768 for this model on this host; context is
+# inherited from the base model (identical value, no override below).
 schema = 2
 base_model = "krafton/raon-1-mini"
 
@@ -16,7 +17,6 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 
 [limit]
-context = 262_144
 output = 32_768
 
 [cost.text.input]
