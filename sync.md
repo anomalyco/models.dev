@@ -17,6 +17,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync sparrowcodes` syncs SparrowCodes prices and removes retired models.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
@@ -215,6 +216,14 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 - Update-only for text token prices: input, output, cache read and cache write, plus context tiers. Prices are the billed `rates`, so open-ended deals (no `expires`, such as MiniMax-M3's 50% off) stay in the price. A deal with an `expires` date is a temporary promo: on IDs that don't end in `:free` the sync writes the standard `listRates` and reports the deal and its expiry so a human can add the dated `cost.multipliers` entry (a dated deal without `listRates` fails the sync); `:free` IDs keep their billed $0. Tier labels (`≤ 256K`, `> 256K`) are decimal (256K is `gt = 256_000`, as in the lab files); a tier with the same rates as the band below it, or one starting at or past the model's context window, is left out. Limits, capabilities and reasoning controls stay hand-authored.
 - Time-of-day models list off-peak rates; the peak factor stays in the file's `cost.multipliers`. The report flags a model whose peak/off-peak ratio no longer matches its multiplier, or that has time-of-day prices but no multiplier. Future `scheduledChange` prices are reported, never applied early.
 - Only IDs the API serves are synced: priced IDs the API doesn't list are ignored, and served IDs without a price are named in the report. New remote IDs are listed in the report instead of opening missing-model issues, since their reasoning controls need research. Nothing is deleted when a model drops out of the API; the report names it for review.
+
+## SparrowCodes Notes
+
+- Implemented in `packages/core/src/sync/providers/sparrowcodes.ts`. Source endpoint: the public `https://api.sparrowcodes.com/v1/models`, no authentication required. Fewer than 50 models or duplicate IDs fail the sync before any file is touched.
+- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output price of the long-prompt band the API lists (`from_prompt_tokens` is inclusive, so the tier size is one below).
+- The API has no cache write prices, no long-prompt cache prices and only the first long-prompt band. Those stay hand-authored; the report flags a file whose base price or band boundary changed so they can be checked.
+- Limits, modalities and reasoning controls stay hand-authored: `context_length` and `max_output_tokens` can exceed the lab's documented limits, and the API has no reasoning controls.
+- A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.
 
 ## Concentrate Notes
 

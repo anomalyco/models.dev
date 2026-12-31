@@ -2,8 +2,8 @@
 # max_output_tokens and input_modalities. Served on Chat Completions only.
 # Modalities: input_modalities lists text and image for this model on this host.
 # Gateway validation: reasoning_effort must be minimal, low, medium or high (anything else, e.g. max or none, is a 400).
-# reasoning_effort is forwarded, but this model has no graded effort levels upstream and the gateway has no
-# off value, so no caller control is listed.
+# reasoning_effort is forwarded unchanged; low/medium/high are the values both this gateway and the model accept
+# (lab levels: none, low, medium, high; minimal is the lab's thinking-off alias, so it is not listed).
 # Cache: no discount on this host. Cached prompt tokens are billed at the input price.
 schema = 2
 base_model = "bytedance-seed/seed-2.1-turbo"
@@ -13,7 +13,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [limit]
 output = 235_929
