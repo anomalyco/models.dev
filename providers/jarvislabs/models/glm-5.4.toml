@@ -1,0 +1,49 @@
+# Sources (accessed 2026-12-31):
+# - https://models.jarvislabs.net/v1/public/models (glm-5.4: "GLM-5.4", developer Z.ai,
+#   family GLM, precision fp8, context_length 1_048_576, input text+image+video, output text,
+#   tool_calling true, structured_output not reported (null);
+#   pricing USD per MTok: input 1.2, cached input 0.22, output 4;
+#   thinking: supported, supports_toggle false, supported_efforts low|high|max,
+#   template_parameters effort = "reasoning_effort")
+# - https://docs.jarvislabs.ai/token-factory/ (Chat Completions only; the effort setting goes in
+#   `chat_template_kwargs.reasoning_effort`; reasoning is returned in `message.reasoning_content`;
+#   prompt caching is automatic and implicit with a cheaper cached input price and no
+#   cache-write fee; no documented host output cap, so output is inherited from the lab)
+# - https://docs.jarvislabs.ai/token-factory/coding-agents (Jarvislabs' own OpenCode setup cites
+#   reasoning content in `reasoning_content`)
+# Context: the host serves 1_048_576, above the lab's 1_000_000, so the host overrides it.
+# Effort: sent as `chat_template_kwargs.reasoning_effort` = low|high|max; the OpenAI top-level
+# `reasoning_effort` is an alias into the same kwarg (out-of-range values are rejected on
+# both paths, probed 2026-12-31). Thinking is always on (supports_toggle false), so
+# there is no toggle and off is not an effort level.
+# Modalities: the host catalog lists text, image and video input, without the lab's
+# `application/pdf`, so the lab's PDF input is dropped here; the image and video MIME types
+# follow the lab.
+# Structured output: the host catalog reports null (not stated), but a live probe on 2026-12-31
+# (POST /v1/chat/completions with a strict `json_schema` response_format, JARVISLABS_API_KEY)
+# returned HTTP 200 with schema-conforming JSON, so structured_output = true. The same probe
+# returned the thinking in both `reasoning` and `reasoning_content`.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 4

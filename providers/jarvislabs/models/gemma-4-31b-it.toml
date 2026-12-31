@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-31):
+# - https://models.jarvislabs.net/v1/public/models (gemma-4-31b-it: "Gemma 4 31B IT",
+#   developer Google, context_length 262_144, input text+image+video, output text,
+#   tool_calling true, structured_output true;
+#   pricing USD per MTok: input 0.14, cached input 0.05, output 0.4;
+#   thinking: supported, supports_toggle true, supported_efforts none listed,
+#   template_parameters toggle = "enable_thinking", default_enabled true)
+# - https://docs.jarvislabs.ai/token-factory/ (Chat Completions only; thinking settings go in
+#   `chat_template_kwargs`, so the toggle is `chat_template_kwargs.enable_thinking`; reasoning is
+#   returned in `message.reasoning_content`; prompt caching is automatic and implicit with a
+#   cheaper cached input price and no cache-write fee; no documented host output cap, so output
+#   is inherited from the lab)
+# - https://docs.jarvislabs.ai/token-factory/coding-agents (Jarvislabs' own OpenCode setup cites
+#   reasoning content in `reasoning_content`)
+# Context (262_144) matches the lab, so it is not overridden.
+# Modalities: the host catalog lists generic video input, and neither the lab file nor the host
+# documents which video formats this host accepts for gemma, so video is declared with the
+# generic `video` value the repo uses where formats are undocumented
+# (providers/openrouter/models/z-ai/glm-5.4.toml); the image MIME types follow the lab.
+# Thinking: on/off only — the host lists no effort levels, so `toggle = true` and no effort array.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.4

@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-31):
+# - https://models.jarvislabs.net/v1/public/models (qwen-4-35b-a3b: "Qwen 4 35B A3B",
+#   developer Alibaba, family Qwen, precision fp8, context_length 1_048_576,
+#   input text+image+video, output text, tool_calling true, structured_output true;
+#   pricing USD per MTok: input 0.06, cached input 0.006, output 0.45;
+#   thinking: supported, supports_toggle true, supported_efforts low|high|xhigh,
+#   template_parameters effort = "reasoning_effort", toggle = "enable_thinking",
+#   default_enabled true, default_effort high)
+# - https://docs.jarvislabs.ai/token-factory/ (Chat Completions only; thinking settings go in
+#   `chat_template_kwargs`, so the toggle is `chat_template_kwargs.enable_thinking`; reasoning is
+#   returned in `message.reasoning_content`; prompt caching is automatic and implicit with a
+#   cheaper cached input price and no cache-write fee; no documented host output cap, so output
+#   is inherited from the lab)
+# - https://docs.jarvislabs.ai/token-factory/coding-agents (Jarvislabs' own OpenCode setup cites
+#   reasoning content in `reasoning_content`)
+# Context matches the lab (1_048_576); modalities match the lab (text, image, video), so neither
+# is overridden.
+# Effort: sent as `chat_template_kwargs.reasoning_effort` = low|high|xhigh; the OpenAI top-level
+# `reasoning_effort` is an alias into the same kwarg (out-of-range values are rejected on
+# both paths, probed 2026-12-31). Thinking off is a separate toggle
+# (`chat_template_kwargs.enable_thinking = false`), so `toggle = true` and off is not an effort level.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.45
