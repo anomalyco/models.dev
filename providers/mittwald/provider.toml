@@ -1,0 +1,6 @@
+name = "mittwald AI Hosting"
+env = ["MITTWALD_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://llm.aihosting.mittwald.de/v1"
+doc = "https://developer.mittwald.de/docs/v2/platform/aihosting/"
