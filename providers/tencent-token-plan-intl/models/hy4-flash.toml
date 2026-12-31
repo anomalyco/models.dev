@@ -2,9 +2,9 @@
 #   to Hy4.1 flash in place; the API model ID stays hy4-flash and inference billing is unchanged.
 #   https://www.tencentcloud.com/announce/detail/101657 (intl model list updated 2026-12-24:
 #   https://www.tencentcloud.com/document/product/1300/78934). The intl Token Plan overview
-#   (https://www.tencentcloud.com/document/product/1300/81315) and credit rules
-#   (https://www.tencentcloud.com/document/product/1300/81316) were still last updated 2026-12-16 and
-#   still display the old "Hy4 flash" label for hy4-flash.
+#   (https://www.tencentcloud.com/document/product/1300/81315?lang=en) and credit rules
+#   (https://www.tencentcloud.com/document/product/1300/81316?lang=en), both updated 2026-12-31,
+#   now list Hy4.1 flash under hy4-flash.
 # Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-24:
 #   Cache-missed input / output / cached input: 10.938 / 43.906 / 0.469 credits per million tokens.
 #   https://www.tencentcloud.com/document/product/1300/81316 (updated 2026-12-16); promotions excluded.
