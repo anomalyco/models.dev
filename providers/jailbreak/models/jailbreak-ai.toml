@@ -1,0 +1,27 @@
+# Sources: https://jail-break.chat/api-docs and https://jail-break.chat/blog/jailbreak-v2-8
+# Host-unique model. Limits are a conservative cap.
+schema = 2
+name = "JailBreak V2.8 (Uncensored)"
+description = "JailBreak AI's own uncensored assistant with tool calling"
+release_date = "2026-10-10"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+
+[limit]
+context = 128_000
+output = 16_000
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 2

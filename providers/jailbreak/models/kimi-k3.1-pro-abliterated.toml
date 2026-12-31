@@ -1,0 +1,28 @@
+# Sources: https://jail-break.chat/api-docs and GET https://jail-break.chat/v1/models (prices in USD per 1M tokens).
+# Abliterated derivative served by this host; its weights are not published here.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+base_model_omit = ["benchmarks", "weights", "license"]
+name = "Kimi K3.1 Pro Uncensored"
+description = "Abliterated (uncensored) Kimi K3.1 Pro served by JailBreak AI"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 3.5
+cache = { read = 0.6 }
+
+[cost.text.output]
+price = 5
