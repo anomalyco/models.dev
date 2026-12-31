@@ -1,17 +1,13 @@
-# Pricing: China list only, no USD row yet on the intl price list
-#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-28, checked 2026-12-29);
-#   replace with the USD row once published.
-#   CNY 0.3 per million input tokens; images are counted and billed in input_tokens, with no output charge.
-#   https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-29)
-#   FX: USD 1 = CNY 6.691605, 2026-12-29, https://open.er-api.com/v6/latest/USD
-# Availability: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29):
+# Pricing (USD per million tokens, intl list price, checked 2026-12-31):
+#   https://www.tencentcloud.com/document/product/1300/78937?lang=en (updated 2026-12-31, Decision Model):
+#   USD 0.04219 per million input tokens; images are counted and billed in input_tokens, with no output charge.
+#   China list: CNY 0.3 per million input tokens, https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-31).
+# Availability: https://www.tencentcloud.com/document/product/1300/78934?lang=en (updated 2026-12-31) and
+#   https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29):
 #   Hy Decision Flash (hy-decision-v0.1-flash), 256k context.
-# API: https://cloud.tencent.com/document/product/1823/143067 (updated 2026-12-29):
+# API: https://cloud.tencent.com/document/product/1823/143067 (updated 2026-12-30):
 #   POST https://tokenhub.tencentmaas.com/v1/systemone (inherits base_url from provider.toml),
 #   System One body {model, state, questions, assets}, Authorization: Bearer <API key>.
-#   Note: the guide's summary table has a typo ("hy-flash-v0.1-flash"), while the model parameter
-#   specification explicitly fixes the case-sensitive value to "hy-decision-v0.1-flash", matching
-#   all request/response examples and the model list (1823/130051).
 #   Images are passed in the top-level `assets` map and referenced by key from state/instructions/criteria,
 #   which is the default media_input ("assets"), so compatibility.media_input is omitted. The guide does
 #   not mention the TypeSafe-Danger-Zone-Images header; not probed live (no TokenHub key).
@@ -23,7 +19,7 @@ base_model = "tencent/hy-decision-v0.1-flash"
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
 
 [cost.text.input]
-price = 0.044832
+price = 0.04219
 
 [cost.text.output]
 price = 0

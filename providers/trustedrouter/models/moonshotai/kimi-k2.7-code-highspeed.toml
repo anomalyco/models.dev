@@ -9,13 +9,16 @@ name = "Kimi K2.7 Code HighSpeed"
 description = "Kimi coding model for software agents, refactors, and repository reasoning"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
 structured_output = false
 cache = { implicit = true }
+
+[limit]
+context = 1_024_000
 
 [cost.text.input]
 price = 2.0045

@@ -19,48 +19,48 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.image.output]
 unit = "image"
-price = 0.01125
+price = 0.015
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "1.5K" } }
-price = 0.018
+price = 0.024
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "2K" } }
-price = 0.03
+price = 0.04
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "2.5K" } }
-price = 0.0495
+price = 0.066
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "3.5K" } }
-price = 0.06675
+price = 0.089
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
-price = 0.0825
+price = 0.11
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "1K" } }
-price = 0.0225
+price = 0.03
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "1.5K" } }
-price = 0.0315
+price = 0.042
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
-price = 0.045
+price = 0.06
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2.5K" } }
-price = 0.0975
+price = 0.13
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "3.5K" } }
-price = 0.15225
+price = 0.203
 
 [[cost.image.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
-price = 0.21
+price = 0.28
