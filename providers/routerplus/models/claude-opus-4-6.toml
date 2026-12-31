@@ -3,6 +3,7 @@
 # Effort: reasoning_effort = none|low|medium|high|max. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
 # Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
 # structured_output is left out: response_format is a 400 on routes to Anthropic (https://app.routerplus.com/docs/compat).
+# Cache: implicit only. The one route (Inference.net, OpenAI dialect) lists a cache read price and no write price in models.json; the 5m cache_control behavior is documented for routes to Anthropic (https://app.routerplus.com/docs/compat).
 schema = 2
 base_model = "anthropic/claude-opus-4-6"
 

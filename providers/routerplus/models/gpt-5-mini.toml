@@ -2,6 +2,7 @@
 # Inputs: https://app.routerplus.com/models/gpt-5-mini (accessed 2026-12-31), as media types of the lab's list.
 # Effort: reasoning_effort = minimal|low|medium|high. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
 # Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# freeform is left out: custom tools are documented for the GPT-6 and GPT-5.6 models only (https://app.routerplus.com/docs/api-chat-completions, accessed 2026-12-31).
 schema = 2
 base_model = "openai/gpt-5-mini"
 

@@ -1,17 +1,17 @@
 # Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
-# Inputs: https://app.routerplus.com/models/morph/kimi-k3-fast (accessed 2026-12-31), as media types of the lab's list.
-# Effort: reasoning_effort = low|high|max. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
-# Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# Inputs: https://app.routerplus.com/models/morph/kimi-k3-fast (accessed 2026-12-31), as media types of the lab's list without HEIC/HEIF, as in providers/morph/models/morph-kimik3-fast.toml.
+# Effort: reasoning_effort = none|low|high. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
+# Levels are those of the upstream SKU, morph-kimik3-fast (upstream_id in models.json): Morph's own API returns 400 for max and xhigh, and none gives 0 reasoning tokens (live 2026-10-25, see providers/morph/models/morph-kimik3-fast.toml).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 name = "Kimi K3 Fast (Morph)"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 cache = { implicit = true }
 
 [limit]

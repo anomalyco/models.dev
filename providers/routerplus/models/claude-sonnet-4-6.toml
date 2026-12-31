@@ -3,6 +3,7 @@
 # Effort: reasoning_effort = none|low|medium|high|max. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
 # Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
 # structured_output is left out: response_format is a 400 on routes to Anthropic (https://app.routerplus.com/docs/compat).
+# cache is left out: the DeepInfra route, whose price this file uses, lists no cache prices in models.json, unlike the newer Claude models on Anthropic's API. Only the Inference.net route lists a cache read price.
 schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
