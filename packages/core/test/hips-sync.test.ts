@@ -191,6 +191,14 @@ test("HIPS sync says why an image model has no control and lists no reasoning on
   expect(transcription.header).toContain("# Reasoning: none here.");
 });
 
+test("HIPS sync says why a transcription takes no text where its lab lists it", () => {
+  const prices = [row("audio_second", 60, 630)];
+  const voxtral = media("voxtral-mini-3b-2507", "audio", "transcription", prices);
+  expect((voxtral.v2.modalities as Record<string, unknown>).input).not.toContain("text");
+  expect(voxtral.header).toContain("# Input: audio alone. HIPS's transcription route refuses a prompt (400 unsupported_parameter)");
+  expect(media("whisper-large-v3", "audio", "transcription", prices).header).not.toContain("# Input:");
+});
+
 test("HIPS sync writes the toggle HIPS honors for Gemma 4 E4B", () => {
   const silent = { ...model, id: "gemma-4-e4b-it-8b", reasoning_effort: null };
   const raw = catalog([silent]);

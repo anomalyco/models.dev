@@ -1,4 +1,5 @@
 # Sync: https://hips.com/api/models; prices are USD per minute of audio.
+# Input: audio alone. HIPS's transcription route refuses a prompt (400 unsupported_parameter): https://hips.com/docs/reference/audio
 schema = 2
 v2_only = true
 base_model = "mistral/voxtral-mini-3b-2507"

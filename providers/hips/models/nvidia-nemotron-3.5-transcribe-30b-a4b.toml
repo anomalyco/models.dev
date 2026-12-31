@@ -1,5 +1,6 @@
 # Sync: https://hips.com/api/models; prices are USD per minute of audio.
 # Reasoning: none here. HIPS's transcription route refuses reasoning_effort (400 unknown_parameter) and answers with the transcript alone: https://hips.com/docs/reference/audio
+# Input: audio alone. HIPS's transcription route refuses a prompt (400 unsupported_parameter): https://hips.com/docs/reference/audio
 schema = 2
 v2_only = true
 base_model = "nvidia/nemotron-3.5-transcribe-30b-a4b"

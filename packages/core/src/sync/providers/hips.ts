@@ -124,6 +124,8 @@ const noControlNotes: Record<string, string[]> = {
 const CATALOG_NOTE = "# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort for this model.";
 const IMAGE_NOTE = "# Reasoning: no caller control. HIPS's image routes refuse reasoning_effort (400 unknown_parameter): https://hips.com/docs/reference/images";
 const TRANSCRIPTION_NOTE = "# Reasoning: none here. HIPS's transcription route refuses reasoning_effort (400 unknown_parameter) and answers with the transcript alone: https://hips.com/docs/reference/audio";
+// Said where the lab lists text input, which on a transcription is the prompt.
+const PROMPT_NOTE = "# Input: audio alone. HIPS's transcription route refuses a prompt (400 unsupported_parameter): https://hips.com/docs/reference/audio";
 
 // Image types HIPS's chat completions accept, the image routes read, and the image routes write.
 const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -149,7 +151,7 @@ const MEDIA_WRITES = [
   "cost.text.input.price", "cost.text.input.unit", "cost.audio.input", "cost.image.input", "cost.image.output",
 ];
 // The header lines the sync writes; any other line in a file's header is a person's note.
-const SYNC_NOTE = /^# (Sync|Effort|Toggle):|^# Reasoning: (no caller control|none here)\.|^# Its chat template takes reasoning_strength/;
+const SYNC_NOTE = /^# (Sync|Effort|Toggle):|^# Input: audio alone\.|^# Reasoning: (no caller control|none here)\.|^# Its chat template takes reasoning_strength/;
 
 const MEDIA_TASKS = ["embedding", "speech", "transcription", "image_generation", "image_edit"];
 const COMPATIBLE = "@opencode/ai/providers/openai-compatible";
@@ -484,7 +486,8 @@ function translateMedia(model: HipsModel, baseModel: string, lab: Record<string,
   const transcribes = tasks.includes("transcription");
   const capabilities = reasons ? { reasoning: { supported: !transcribes } } : undefined;
   const note = !reasons ? undefined : transcribes ? TRANSCRIPTION_NOTE : "images" in api ? IMAGE_NOTE : undefined;
-  const header = [`# Sync: ${HIPS_ENDPOINT}; prices are USD per ${priced}.`, note]
+  const promptNote = transcribes && lab.modalities?.input?.includes("text") ? PROMPT_NOTE : undefined;
+  const header = [`# Sync: ${HIPS_ENDPOINT}; prices are USD per ${priced}.`, note, promptNote]
     .filter((line): line is string => Boolean(line));
 
   return document(model, baseModel, header, {
