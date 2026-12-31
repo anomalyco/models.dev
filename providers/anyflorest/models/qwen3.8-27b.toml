@@ -5,12 +5,13 @@
 # Reasoning: no `reasoning.enabled` toggle is exposed on this host; the
 # gateway only forwards the documented `reasoning_effort` parameter
 # (live-verified on this host 2026-12-30, see nemotron-3.5-content-safety).
-# Off is reasoning_effort="none"; graded levels are as listed.
+# No off switch is documented for this model, so only the graded levels
+# below are claimed.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
 [limit]
