@@ -108,7 +108,7 @@ test("runner keeps MIME types, header, Kimi cap and absent routes, and converges
     const parsed = Bun.TOML.parse(gpt) as any;
     expect(parsed.base_model).toBe("openai/gpt-5.6-sol");
     expect(parsed.limit.output).toBeUndefined();
-    expect(parsed.modalities).toEqual({ input: ["text"], output: ["text"] });
+    expect(parsed.modalities).toEqual({ input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] });
     expect(parsed.cost.text.input.price).toBe(1.7);
     expect(parsed.capabilities.reasoning.effort).toEqual(["none", "low", "medium", "high", "xhigh", "max"]);
     expect(await readFile(path.join(modelsDir, "kimi-k3.1-pro.toml"), "utf8")).toBe(kimiBefore);

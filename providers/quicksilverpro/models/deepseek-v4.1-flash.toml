@@ -5,7 +5,7 @@
 # Relay controls: https://quicksilverpro.io/docs/quickstart/
 # Toggle: reasoning.enabled = true|false
 # Effort: reasoning_effort = low|high|max
-# Modalities: the host catalog lists text input only for this route.
+# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); listed in https://quicksilverpro.io/pricing.json (version 106).
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -16,7 +16,7 @@ structured_output = true
 cache = { implicit = true }
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [limit]

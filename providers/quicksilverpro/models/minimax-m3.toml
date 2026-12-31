@@ -5,7 +5,8 @@
 # Relay controls: https://quicksilverpro.io/docs/quickstart/
 # Toggle: reasoning.enabled = true|false
 # Strict-schema enforcement: https://quicksilverpro.io/docs/json-schema/#model-support
-# https://quicksilverpro.io/models/minimax-m3/ explicitly documents strict mode and text-only input.
+# https://quicksilverpro.io/models/minimax-m3/ explicitly documents strict mode.
+# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); listed in https://quicksilverpro.io/pricing.json (version 106).
 # Reasoning replay: the host returns reasoning_content; retain the lab field.
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
@@ -17,7 +18,7 @@ structured_output = true
 cache = { implicit = true }
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [api.chat-completions]
