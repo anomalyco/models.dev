@@ -6,5 +6,5 @@ name = "gaents"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.gaents.com/v1"
-env = ["GAENTS_API_KEY"]
+env = ["GAENTS_KEY", "GAENTS_API_KEY"]
 doc = "https://gaents.com/docs/"
