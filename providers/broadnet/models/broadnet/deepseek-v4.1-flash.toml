@@ -1,6 +1,6 @@
-# Sources (accessed 2026-12-29):
-# - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.075, cached input 0.0015,
-#   output 0.3; context_length 1048576; modalities text, image)
+# Sources (accessed 2026-12-31):
+# - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.06, cached input 0.0012,
+#   output 0.24; context_length 1048576; modalities text, image)
 # - Docs: https://inference.broadnet.ai/docs ("Reasoning and cached tokens": the model reasons before it answers and
 #   reasoning counts toward max_tokens; cached prompt tokens are billed at the cached input price with nothing to set
 #   up; stream_options.include_usage returns usage in the last chunk)
@@ -20,8 +20,8 @@ cache = { implicit = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.075
-cache = { read = 0.0015 }
+price = 0.06
+cache = { read = 0.0012 }
 
 [cost.text.output]
-price = 0.3
+price = 0.24
