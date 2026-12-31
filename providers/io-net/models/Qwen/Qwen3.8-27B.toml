@@ -1,0 +1,27 @@
+# Toggle: reasoning.enabled = true|false (reasoning.effort = "none" also switches thinking off)
+# Effort: reasoning.effort = low|medium|xhigh
+# Live check 2026-10-13, reasoning_tokens per level (three samples each): low 501-510, medium 603-733; high returned the medium trace, and xhigh/max gave the same result as sending no effort. Off gives 0.
+# xhigh is the lab's default level (providers/alibaba/models/qwen3.8-27b.toml), so matching the no-effort result is what it should do; it follows the lab's list, and no reasoning_tokens range was recorded for it. high and max only repeat other levels.
+# The lab's thinking_budget is not listed: io.net documents no reasoning-budget field, and both Qwen3.6 deployments here ignore every form tried (Qwen3.6-27B.toml). It was not tried on this deployment.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["low", "medium", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 65_536
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.195 }
+
+[cost.text.output]
+price = 1.98
