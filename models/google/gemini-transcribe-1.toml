@@ -3,6 +3,7 @@
 # - https://ai.google.dev/gemini-api/docs/models/gemini-transcribe-1
 # - https://ai.google.dev/gemini-api/docs/transcribe (audio formats: WAV, MP3, AIFF, AAC, OGG, FLAC, MPEG, M4A, L16, Opus, A-law, mu-law, WebM)
 # - https://generativelanguage.googleapis.com/v1beta/models (limits, topP/topK)
+# - https://deepmind.google/models/model-cards/gemini-transcribe-1/ (knowledge cutoff January 2025; accessed 2026-12-23)
 schema = 2
 v2_only = true
 type = "transcription"
@@ -10,6 +11,7 @@ name = "Gemini Transcribe 1"
 description = "Speech-to-text model for recordings up to 8 hours with word-level timestamps, speaker diarization, custom vocabulary, and Smart transcription"
 family = "gemini-transcribe"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-12-10"
 
 [modalities]

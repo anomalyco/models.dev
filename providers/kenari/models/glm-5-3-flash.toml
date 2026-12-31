@@ -7,10 +7,6 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
-[modalities]
-input = ["image", "text", "video"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true

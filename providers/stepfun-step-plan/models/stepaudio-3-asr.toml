@@ -1,0 +1,38 @@
+# Copied from providers/stepfun/models/stepaudio-3-asr.toml (sources there), without [cost].
+# Sources (accessed 2026-12-28):
+# - Step Plan added StepAudio 3 on 2026-12-28 (UTC+8):
+#   https://platform.stepfun.com/docs/zh/announcements/step-plan-stepaudio-3.md
+#   https://platform.stepfun.com/docs/zh/step-plan/integrations/audio-api.md
+#   https://platform.stepfun.com/docs/zh/step-plan/overview.md
+# - Endpoint: on Step Plan CN, stepaudio-3-asr is documented only for async file transcription via
+#   POST /step_plan/v1/audio/asr/file/submit and POST /step_plan/v1/audio/asr/file/query, not /audio/asr/sse
+#   (unlike pay-as-you-go providers/stepfun). It is not the OpenAI transcriptions format, so no SDK is named.
+#   Accepted formats (wav, mp3, raw/pcm, ogg, m4a): https://platform.stepfun.com/docs/zh/api-reference/audio/asr.md
+# - CN only: not listed on Global Step Plan (https://platform.stepfun.ai/docs/en/step-plan/overview.md).
+# - Step Plan is a credit subscription with no separate per-token price, so no [cost]:
+#   https://platform.stepfun.com/docs/zh/step-plan/pricing.md
+schema = 2
+v2_only = true
+type = "transcription"
+name = "StepAudio 3 ASR"
+description = "High-accuracy, low-latency speech recognition model for incremental streaming and offline audio transcription"
+family = "step-asr"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/pcm", "audio/mp4"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+
+[limit]
+context = 0
+output = 0
+
+[api.transcriptions]
+path = "/audio/asr/file/submit"
+sdk = { aisdk = "none", opencodeai = "none" }

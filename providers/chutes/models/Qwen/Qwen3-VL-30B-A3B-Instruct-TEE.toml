@@ -1,0 +1,32 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id Qwen/Qwen3-VL-30B-A3B-Instruct-TEE
+#   (chute https://api.chutes.ai/chutes/1d870217-49c4-5575-b5c6-90835eb3bcac, source
+#   https://api.chutes.ai/chutes/code/1d870217-49c4-5575-b5c6-90835eb3bcac, execution_backend hosted, TEE, vLLM,
+#   NVFP4, root ig1/Qwen3-VL-30B-A3B-Instruct-NVFP4 @ 3c6162d5513d26f008628eebe9b4355559b4a305):
+#   USD per 1M tokens input 0.17 / cached input 0.085 / output 0.65, context_length 262144 (inherited),
+#   max_output_length 16384 (--override-generation-config {"max_new_tokens":16384}), input_modalities text, image
+#   (--limit-mm-per-prompt {"image":8,"video":0}), features json_mode, structured_outputs, tools (non-reasoning).
+# Input MIME types: the lab's image list; Chutes' catalog reports text and image input without formats and no video
+#   (https://chutes.ai/docs/inference/vision/), matching this host's Qwen3.5-27B-TEE, Qwen3.6-27B-TEE, and Qwen3.8-27B-TEE.
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+schema = 2
+base_model = "alibaba/qwen3-vl-30b-a3b-instruct"
+name = "Qwen3 VL 30B A3B Instruct TEE"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.17
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 0.65

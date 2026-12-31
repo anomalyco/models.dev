@@ -1,6 +1,6 @@
 # Sources (accessed 2026-11-12):
 # - API: POST https://api.minimax.cn/v2/video_generation (https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
-# - Pricing (CNY): https://platform.minimaxi.com/docs/pricing/overview#models/video
+# - Pricing (CNY): https://platform.minimax.cn/docs/pricing/overview#models/video
 #   output per second: 768P ¥0.4, 480P ¥0.26; input video per second: 768P ¥0.4, 480P ¥0.26; input image ¥0.2 each after the first 5 per task
 # CNY→USD rate: 6.685797, 2026-11-12, source: https://open.er-api.com/v6/latest/USD
 # Not modeled: the free quota of 5 input images per task; audio input is free.

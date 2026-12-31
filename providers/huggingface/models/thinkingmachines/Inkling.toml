@@ -7,6 +7,8 @@
 # Reasoning field: reasoning_content, the field Inkling's chat template reads back (https://huggingface.co/thinkingmachines/Inkling). The router's upstreams for this model (Together, Modal, Deep Infra) read it back on earlier assistant turns (Together live 2026-11-23: only reasoning_content is read, not reasoning).
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 # Structured output: no live provider supports it (modal, together: supports_structured_output false, https://router.huggingface.co/v1/models, accessed 2026-12-10).
+# Output 262,144: sole live provider modal reports max_completion_tokens 262144
+#   (https://router.huggingface.co/v1/models, accessed 2026-12-30).
 schema = 2
 base_model = "thinkingmachines/inkling"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
@@ -19,6 +21,9 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 cache = { implicit = true }
+
+[limit]
+output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

@@ -11,6 +11,10 @@
 #   gateway family tests (see Qwen/Qwen3.8-27B)
 # The OpenAI Responses API is also served on this gateway
 # (POST /v1/responses, checked live on this model 2026-12-17).
+# Context: this gateway serves 1,000,000, not the lab's 1,048,576.
+# ModelScope input-length probes confirm the input caps: 991,808 with enable_thinking
+# false (recorded in limit.input) and 983,616 with it true — the same two caps Bailian
+# lists for this model (https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b, accessed 2026-12-25).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -19,6 +23,10 @@ tools = { supported = true, choice = ["auto", "none", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"], budget = { max = 262_144 } }
 structured_output = true
 stream_usage = true
+
+[limit]
+context = 1_000_000
+input = 991_808
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

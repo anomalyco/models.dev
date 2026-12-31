@@ -1,0 +1,25 @@
+schema = 2
+name = "GLM-5.4 (Economy)"
+description = "GLM vision model for visual reasoning, documents, and multimodal agents"
+open_weights = false
+release_date = "1970-01-01"
+last_updated = "2026-12-23"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 3.6

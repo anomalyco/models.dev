@@ -8,8 +8,8 @@ description = "Fast DeepSeek model for efficient chat, coding help, and agent lo
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
-temperature = false
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+temperature = false
 
 [limit]
 context = 1_048_576

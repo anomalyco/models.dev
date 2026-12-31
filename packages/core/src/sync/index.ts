@@ -47,6 +47,7 @@ import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
+import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
@@ -94,6 +95,7 @@ import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
+import { waferAi } from "./providers/wafer.ai.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
 
@@ -267,6 +269,7 @@ export const providers: {
   engy: SyncProvider<any>;
   entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
+  fortytwo: SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
   google: SyncProvider<any>;
@@ -317,6 +320,7 @@ export const providers: {
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
+  "wafer.ai": SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
@@ -346,6 +350,7 @@ export const providers: {
   engy,
   entrim,
   "fireworks-ai": fireworksAi,
+  fortytwo,
   friendli,
   "github-copilot": githubCopilot,
   google,
@@ -396,6 +401,7 @@ export const providers: {
   vercel,
   venice,
   volcengine,
+  "wafer.ai": waferAi,
   wandb,
   xai,
 };
@@ -432,7 +438,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aesoteric", "aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aesoteric", "aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -791,16 +797,18 @@ export async function syncProvider<SourceModel>(
     ...listNotices,
   ];
 
-  const issueModels = [...new Set([
-    ...missingRemote.values(),
-    ...(provider.skipCreates === true ? skippedRemote : []),
-    ...missingReasoning.keys(),
-  ])];
-  if (
-    provider.trackMissingModels !== false
-    && issueModels.length > 0
-    && options.openIssues === true
-  ) {
+  const issueModels = [...new Set(
+    provider.trackMissingModels === false
+      // Existing local files are already public, so reasoning-control drift on
+      // them still opens an issue when remote-only model tracking is disabled.
+      ? [...missingReasoning.keys()].filter((id) => existing.has(`${id}.toml`))
+      : [
+          ...missingRemote.values(),
+          ...(provider.skipCreates === true ? skippedRemote : []),
+          ...missingReasoning.keys(),
+        ],
+  )];
+  if (issueModels.length > 0 && options.openIssues === true) {
     try {
       notices.push(
         ...await openMissingModelIssues(

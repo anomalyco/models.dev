@@ -144,10 +144,11 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/glm-5p3-flash-us",
   // Spot: https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/routers/minimax-m3p1-flash-spot",
-  // Ultramarine 1 Flash, a fine-tune List Models flags supportsServerless=false, under
-  // its global ID and the older -us ID: https://docs.fireworks.ai/serverless/pricing
+  // Ultramarine 1 Flash and 1.5 Flash, PEFT fine-tunes List Models flags supportsServerless=false:
+  // https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/models/ultramarine-1-flash",
   "accounts/fireworks/models/ultramarine-1-flash-us",
+  "accounts/fireworks/models/ultramarine-1p5-flash",
 ];
 
 export const fireworksAi = {

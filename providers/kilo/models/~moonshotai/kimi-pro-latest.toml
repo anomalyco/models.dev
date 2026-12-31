@@ -17,7 +17,7 @@ temperature = true
 
 [limit]
 context = 1_048_576
-output = 943_718
+output = 1_048_575
 
 [cost.text.input]
 price = 2

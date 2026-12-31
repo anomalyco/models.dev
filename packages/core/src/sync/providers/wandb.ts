@@ -85,6 +85,7 @@ const CANONICAL_PREFIXES: Record<string, string> = {
   nvidia: "nvidia",
   openai: "openai",
   Qwen: "alibaba",
+  thinkingmachines: "thinkingmachines",
   "zai-org": "zhipuai",
 };
 

@@ -9,6 +9,10 @@ base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 name = "Nemotron 3 Nano Omni 30B A3B Reasoning (Free)"
 family = "nemotron-nano-free"
 
+[modalities]
+input = ["audio", "image", "application/pdf", "text", "video"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 
