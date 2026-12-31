@@ -4,6 +4,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "mistral/devstral-small-2507"
+name = "Devstral Small 2507"
 
 [capabilities]
 structured_output = false

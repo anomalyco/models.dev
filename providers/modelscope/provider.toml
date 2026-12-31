@@ -8,7 +8,7 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # `reasoning_effort` (low|medium|xhigh on the Qwen3.8 models; low|high|xhigh
 # on the Qwen4 models per the lab's model card; low|high|max on the DeepSeek
 # V4 checkpoints it routes, per DeepSeek's native levels), and
-# `thinking_budget` (the Qwen3.5, Qwen3.8 and Qwen4 models); thinking models
+# `thinking_budget` (the Qwen3.8 and Qwen4 models); thinking models
 # stream `reasoning_content`, which must be replayed on multi-turn requests.
 # DeepSeek's native `thinking.type` does not route through this gateway.
 # https://modelscope.cn/docs/model-service/API-Inference/intro

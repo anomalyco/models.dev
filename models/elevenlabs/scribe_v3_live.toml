@@ -1,0 +1,27 @@
+# Model ID: https://elevenlabs.io/docs/overview/models#scribe-v3-live (accessed 2026-12-29)
+# Launched 2026-11-09 as scribe_v3_live: https://elevenlabs.io/docs/changelog/2026/11/9
+# Input formats: AudioFormatEnum (pcm_8000/16000/22050/24000/44100/48000, ulaw_8000) in
+#   https://elevenlabs.io/docs/api-reference/speech-to-text/v-1-speech-to-text-realtime
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Scribe v3 Live"
+description = "Real-time streaming speech-to-text model with turn prediction, multilingual mode, word timestamps, and keyterm prompting"
+family = "scribe"
+open_weights = false
+release_date = "2026-11-09"
+
+[modalities]
+input = ["audio/pcm", "audio/pcmu"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

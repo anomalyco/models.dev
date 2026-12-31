@@ -3,8 +3,10 @@
 # Endpoint (Chat Completions): https://opencode.ai/inference/openai/v1
 # Effort: reasoning_effort = low|high|max
 # Cache: implicit (cached tokens reported without cache markers).
+# status: Zen answers glm-5.3-fast with 410 ModelDeprecated ("Model glm-5.3-fast has been deprecated.") on Chat Completions (/openai/v1/chat/completions), checked 2026-12-30; short-term fast B300 capacity pulled with no fast backup.
 schema = 2
 base_model = "zhipuai/glm-5.3"
+status = "deprecated"
 name = "GLM-5.3 Fast"
 release_date = "2026-12-19"
 

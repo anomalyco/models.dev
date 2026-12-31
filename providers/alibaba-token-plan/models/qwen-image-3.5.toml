@@ -1,0 +1,18 @@
+# Token Plan (Individual and Team Edition) added qwen-image-3.5 on 2026-12-30 (accessed 2026-12-30):
+#   https://docs.qwencloud.com/token-plan/token-plan-product-updates.md
+#   https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview.md
+#   https://docs.qwencloud.com/token-plan/best-practices/image-generation.md
+# API on Token Plan: POST https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation
+# Cost is prepaid Credits subscription, so the applicable media-unit cost is 0; pay-as-you-go per-image prices
+#   are separate from credit debit. Matches providers/alibaba-token-plan/models/qwen-image-3.0-pro.toml.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-image-3.5"
+
+[api.images]
+base_url = "https://token-plan.maas.qwencloudapi.com/api/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/alibaba/images" }
+
+[cost.image.output]
+price = 0
+unit = "image"

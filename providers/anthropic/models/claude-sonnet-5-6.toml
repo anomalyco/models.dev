@@ -14,6 +14,7 @@
 # Multipliers (token-only object factors so cost.web_search is unscaled):
 #   - US data residency (inference_geo = "us"): 1.1x across input, output, and cache tokens: https://platform.claude.com/docs/en/manage-claude/data-residency#pricing and https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing (live 2026-12-21: 200).
 #   - Batch: Message Batches gives 50% off input, output, and cache tokens (https://platform.claude.com/docs/en/about-claude/pricing#batch-processing, https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing; GET /v1/models/claude-sonnet-5-6 reports capabilities.batch.supported = true). Web search fee is unscaled.
+# Per-API reasoning: on [api.chat-completions], the OpenAI SDK compatibility layer ignores reasoning_effort, rejects thinking.type = "adaptive" (400), and converts "enabled" to adaptive with budget_tokens ignored on models that reject "enabled" natively (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk, accessed 2026-12-28). Live 2026-12-28 on POST /v1/chat/completions: claude-haiku-5-5 ignored reasoning_effort = "bogus" and output_config.effort = "bogus" (both 200) and rejected thinking.type = "adaptive" (400); claude-sonnet-5-6 rejected thinking.type = "disabled" (400).
 schema = 2
 base_model = "anthropic/claude-sonnet-5-6"
 
@@ -29,6 +30,7 @@ capabilities = { system_updates = true, effort_updates = true, tools = { updates
 [api.chat-completions]
 base_url = "https://api.anthropic.com/v1"
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 2

@@ -28,6 +28,13 @@
 #   (https://dev.meta.ai/docs/prompt-caching, https://dev.meta.ai/docs/protocols/responses,
 #   https://dev.meta.ai/docs/protocols/chat-completions). Live-verified 2026-12-25 on muse-ember-1.1 only
 #   ("24h" returned 200 and "99h" returned 400 on both /v1/responses and /v1/chat/completions).
+# Messages reasoning effort: output_config.effort is enum ('low', 'medium', 'high', 'xhigh', 'max') with no "minimal"
+#   (https://dev.meta.ai/docs/api-reference/messages/schemas#anthropic-output-config,
+#   https://dev.meta.ai/docs/api-reference/messages/create-message#anthropic-output-config; thinking.budget_tokens is
+#   accepted for compatibility only and thinking.type = "disabled" returns 400 per
+#   https://dev.meta.ai/docs/protocols/messages#reasoning). Live-verified 2026-12-26 on POST /v1/messages:
+#   "minimal" returns 400 on all 6 chat models, "max" returns 200 on muse-ember-1.1 (low/medium/high/xhigh 200 on
+#   muse-ember-1.1; Responses and Chat Completions still accept "minimal" and "max").
 schema = 2
 base_model = "meta/muse-ember-1.1"
 
@@ -49,7 +56,7 @@ capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/meta/messages" }
-capabilities = { tools = { choice = ["auto", "none"], search = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }, tools = { choice = ["auto", "none"], search = true } }
 
 [cost.text.input]
 price = 0.07

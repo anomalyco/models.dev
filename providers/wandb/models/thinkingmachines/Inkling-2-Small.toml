@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-29):
+# - https://trace.wandb.ai/inference/modelsdev/models (id thinkingmachines/Inkling-2-Small: $0.30 input, $0.029 cache read, $1.00 output per 1M tokens; context/output 1,048,576; structured_output, tool_call, reasoning, text+image input)
+# - https://trace.wandb.ai/inference/catalog/models (cw_thinkingmachines_Inkling-2-Small: general-availability, nvfp4, reasoningSupport = "always-on", reasoningEfforts = ["minimal", "low", "medium", "high", "xhigh", "max"])
+# - https://docs.coreweave.com/products/inference/serverless/models (generally available, Text/Vision, 1049k context)
+# - https://docs.coreweave.com/products/inference/serverless/response-settings/reasoning (Always on; no on/off toggle)
+# - https://docs.coreweave.com/products/inference/serverless/api-reference/chat-completions (reasoning_effort parameter)
+# - https://docs.coreweave.com/products/inference/serverless/response-settings/prefix-caching (automatic prefix caching on supported hosted models)
+# - https://docs.coreweave.com/products/inference/serverless/multimodal (lists thinkingmachines/Inkling-2-Small as accepting PNG, JPG, and WebP images)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max; always on, no toggle.
+# Output: CoreWeave's catalog lists limit.output = context (1,048,576) for this model, as it does for its other models.
+# Modalities: inherited from the lab (text, image); CoreWeave's multimodal docs list PNG, JPG, and WebP, but wandb sync drops a [modalities] override whose kinds match the lab's.
+# Mid-conversation: CoreWeave serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+description = "Inkling 2 Small is a multimodal MoE model from Thinking Machines for agentic coding, vision, and knowledge work."
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.029 }
+
+[cost.text.output]
+price = 1

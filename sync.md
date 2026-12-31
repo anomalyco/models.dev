@@ -37,6 +37,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
+- `bun models:sync coralbricks` syncs only CoralBricks.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
@@ -103,6 +104,8 @@ NVIDIA tracks remote-only IDs from its public `/v1/models` endpoint as missing-m
 OpenAI also sets `trackMissingModels: false`: `/v1/models` is scoped to the automation account and mixes public models with legacy, internal experiment, dated snapshot, and non-catalog IDs without lifecycle metadata. Existing OpenAI TOMLs are still preserved by the availability sync.
 
 Google sets `trackMissingModels: false`: `/v1beta/models` does not expose lifecycle metadata and can retain shut-down models, superseded snapshots, moving aliases, and EAP IDs. Existing Google TOMLs are still updated from API-authoritative fields.
+
+The other authenticated first-party lab syncs — Anthropic, xAI, Mistral, DeepSeek, and Moonshot AI (along with Alibaba) — also set `trackMissingModels: false` because their model-list endpoints are authenticated with account- or workspace-scoped API keys and can return non-public or early-access IDs. `trackMissingModels: false` suppresses issues for remote-only IDs; `MissingReasoningOptionsError` on a model that already has a local TOML still opens an issue because its ID is already public. First-party lab syncs (`google`, `openai`, `anthropic`, `xai`, `mistral`, `deepseek`, `moonshotai`, and `meta`) also report skipped remote models by count only in `skippedNotice` so raw IDs are not printed into public CI logs or sync PR bodies (`alibaba` returns no skipped notice). Meta keeps missing-model issue tracking enabled because it fetches only public docs without credentials.
 
 ## Provider Modules
 
@@ -436,7 +439,7 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - The YML contains only token rates, so the sync only updates `[cost]`: `input`, `cached_input` (as `cache_read`), `cache_write`, `output`, and long-context rows as `cost.tiers`.
 - Display names are converted to file IDs, with minimal special case logic to match existing model entries.
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
-- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
+- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` holds pricing rows that aren't models of their own (such as the Opus 4.8 fast-mode row) and stale pricing rows for models confirmed retired in the GitHub changelog and removed manually when `model-deprecation-history.yml` omits them (currently `grok-4.5`, retired 2026-10-19; drop the entry once `github/docs` records the retirement or removes the stale row).
 
 ## Novita AI Notes
 
@@ -463,7 +466,7 @@ Mistral is implemented in `packages/core/src/sync/providers/mistral.ts`.
 - Ordinary auto-merge rules apply: context, tool-calling, and modality updates can auto-merge, while any change to reasoning metadata still requires manual review because Mistral is not a reviewed reasoning provider.
 - Embedding, OCR, moderation, transcription, and TTS rows carry no chat metadata; their existing TOMLs are kept unchanged except for API tables.
 - API tables follow the capabilities: `completion_fim` adds `[api.fim]` (`/v1/fim/completions`), `moderation` adds `[api.moderations]` and `ocr` adds `[api.ocr]`, each with `aisdk = "none"` and `opencodeai = "none"`. They come after the file's first table, which v1 reads and the sync leaves alone; a file with none starts with Chat Completions, or with the model's only API.
-- New chat models are not created automatically (`skipCreates`). Each opens one deduped missing-model issue under its canonical ID (the row whose `id` equals its `name`), not once per alias.
+- New chat models are not created automatically (`skipCreates`) and do not open missing-model issues (`trackMissingModels: false`) because `/v1/models` is workspace-scoped; skipped canonical IDs (rows whose `id` equals `name`) are reported by count only. Reasoning-control drift on existing local files still opens a missing-model issue.
 - Local models absent from the response are retained (`deleteMissing: false`) because the listing is scoped to the key's workspace and drops retired models.
 
 ## xAI Notes
@@ -474,7 +477,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Required auth: `XAI_API_KEY`.
 - The richer typed endpoints provide model IDs, creation timestamps, modalities, pricing for language models, and prompt/input limits where available.
 - Existing xAI models are updated from API-authoritative fields while local metadata is preserved for fields the API does not expose, especially output token limits and some feature/capability flags.
-- New xAI API models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue. Alias IDs of models already cataloged under their canonical ID are skipped silently and never reported as missing.
+- New xAI API models are not created automatically (`skipCreates`) and do not open missing-model issues (`trackMissingModels: false`) because the authenticated endpoints are scoped to the API key's team/account; skipped canonical IDs are reported by count only. Alias IDs are skipped silently and never counted as missing.
 
 ## Tinfoil Notes
 
@@ -521,6 +524,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - For an unprobed OpenAI GPT-5+ model, manually author its reasoning controls, verify custom tool formats and cite the evidence in the header. Sync preserves those controls and evidence. Other GPT-5+ entries require a probe in `FREEFORM_REJECTED`, whose custom-tool probes were rejected on Chat Completions; those files leave `freeform` out and cite the probe. The set holds the 21 models probed, `openai/gpt-5-pro` among them; the pro models priced above $20 per million input tokens (`gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.5-pro`) were not probed and are not in it.
 - `trustedrouter/*` routing aliases are hand-authored. While listed they are kept as written, header included (`keepHeader`); new routes are not created.
 - Headers are authoritative (`authoritativeHeaders`) and state each file's reasoning wire fields.
+
+## CoralBricks Notes
+
+- CoralBricks is implemented in `packages/core/src/sync/providers/coralbricks.ts`.
+- Source endpoint: the public `https://inference.coralbricks.ai/v1/models` (no API key; the same list a key sees). IDs carry a `coralbricks/` prefix that the sync strips. Prices are USD per 1M tokens as decimal strings.
+- Existing models are updated from the list's input, output and cached-input prices, `context_length` and `max_output_tokens`. The list's `pricing.cache_write` is a surcharge on top of the input price (`"0.00"` when writes bill at the input rate), while models.dev's `cache.write` is the full price of a written token, so the sync writes input + surcharge. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
+- Reasoning controls, `base_model`, modalities, `capabilities.cache` (`implicit`: automatic prefix caching), `[api.*]` tables and comments stay hand-authored.
+- Only `type = "chat"` rows sync. The list is the full public catalog, so a model absent from it, listed with `lifecycle.status = "retired"`, or listed with any other `type` is removed silently (`deleteMissing: true`), with no notice or missing-model issue. An empty list, duplicate IDs or an unprefixed ID fail the run before any write, and so does any disagreement with the website catalog (`https://www.coralbricks.ai/api/public/models`, served by a different system) about which chat models exist: a truncated response from either one cannot delete files.
+- New IDs are not created (`skipCreates`); each opens a missing-model issue for its reasoning controls and base model.
 
 ## Morph Notes
 
@@ -603,7 +615,7 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 - Sources: `https://dev.meta.ai/docs/models.md` and `https://dev.meta.ai/docs/pricing-rate-limits.md`.
 - Meta's `/v1/models` endpoint is team-scoped and exposes IDs and registry timestamps, not pricing or limits. Use the public documentation instead of treating account-visible IDs as public catalog additions.
 - Sync only the token-priced text models in the public model table. Update standard/contributor input, output, and cached-input USD/MTok prices and context windows. Keep output limits, modalities (including audio support caveats), reasoning controls, dates, inheritance, and other authored fields unchanged.
-- New documented models open deduped missing-model issues for manual authoring (`skipCreates`); local models absent from the docs are retained (`deleteMissing: false`). Image generation, transcription, and self-hosted models are outside this sync's scope.
+- New documented models open deduped missing-model issues for manual authoring (`skipCreates`), while `skippedNotice` reports the count only; local models absent from the docs are retained (`deleteMissing: false`). Image generation, transcription, and self-hosted models are outside this sync's scope.
 - Missing tables, unknown pricing tiers, invalid prices/limits, and duplicate model rows fail before writing. Documentation format changes require updating the parser, not guessing defaults.
 
 ## OVHcloud Notes
@@ -672,7 +684,7 @@ Requesty is implemented in `packages/core/src/sync/providers/requesty.ts`.
   - `base_model`, but only when `resolveRequestyBaseModel` has no match for the ID. This keeps a route linked to its lab by hand (e.g. `seed-1.8` → `bytedance-seed/seed-1-8`). A hand-linked file also keeps a curated `name` (e.g. `inkling-256k` → "Inkling 256K"); it is dropped when it equals the lab's.
   - A curated `status`. The catalog's `retires` date is not synced, so `status = "deprecated"` is set by hand once a route retires.
 - A catalog `max_output_tokens` of 0 means unknown. A linked file then inherits the lab's `limit.output` instead of the context-window fallback, unless the lab's output exceeds the context the route serves (then the context is the cap).
-- Managed IDs are bare (`claude-opus-4-7`) or region-pinned (`gpt-5.4@eu`) rather than OpenRouter-shaped, so they resolve through `resolveModelMetadataBaseModel` after the `@<region>` qualifier is stripped. Resolved and hand-linked models emit `base_model` plus provider-specific overrides only; unmatched IDs are written as standalone files.
+- Managed IDs are bare (`claude-opus-4-7`), `vertex/`-prefixed (`vertex/claude-opus-5-6`), or region-pinned (`gpt-5.4@eu`, `vertex/claude-haiku-5-5@eu`) rather than OpenRouter-shaped, so they resolve through `resolveModelMetadataBaseModel` after stripping `@<region>` and any leading `vertex/`. Those qualifiers are added to the display name (`(Vertex)`, `(EU)`, `(Vertex, EU)`) so pinned routes stay distinct from bare ones. Resolved and hand-linked models emit `base_model` plus provider-specific overrides only; unmatched IDs are written as standalone files.
 - Anthropic files `.0` releases with an explicit `-0` (`claude-sonnet-4-0.toml`) while later point releases drop it, so bare `claude-<tier>-<major>` IDs retry against the `-0` filename.
 - Region variants are written as separate models: `gpt-5.4` and `gpt-5.4@eu` are distinct files that share a `base_model` and differ only in served pricing and limits.
 - Prices are per-token USD and are converted to per-1M-token numbers. `pricing[]` bands become `cost.tiers`, with the first band as the flat `cost`. Price fields are nullable upstream, so a route quoting no prices gets no `[cost]` section rather than a fabricated zero.

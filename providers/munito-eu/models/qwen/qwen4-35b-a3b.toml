@@ -3,9 +3,10 @@
 # The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and
 # Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the
 # 943,718-token maximum output, and the preview status the feed does not carry.
+# Removed 2026-12-22 (https://docs.munito.ai/deprecations); use deepseek-ai/deepseek-v4.1-flash-1214 instead.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
-status = "beta"
+status = "deprecated"
 description = "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host"
 
 [modalities]

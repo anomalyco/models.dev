@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-29):
+# - Model, availability, pricing, limits, input formats and capabilities:
+#   https://api.vultrinference.com/docs/models/qwen4-35b-a3b
+#   https://api.vultrinference.com/v1/models
+# - Reasoning: https://api.vultrinference.com/docs/concepts/reasoning
+#   Effort: reasoning_effort or reasoning.effort; "none" turns thinking off.
+#   Vultr maps effort onto each model's native levels. Listed levels are Qwen4's
+#   native low|high|xhigh (https://huggingface.co/Qwen/Qwen4-35B-A3B), as on this
+#   host's previous Qwen models.
+#   Budget: reasoning.max_tokens (the catalog entry has supports_max_tokens = true).
+# - Responses return reasoning in message.reasoning, like this host's other models.
+# - Caching: prompt caching is automatic (https://api.vultrinference.com/docs/get-started/sdks).
+# - Vultr also accepts plain-text document files, which are covered by text input.
+# - Output: keeps the lab limit of 262,144 tokens; Vultr accepts max_tokens up to 1,048,576.
+# - Release date: 2026-12-04 (https://www.alibabacloud.com/help/en/model-studio/newly-released-models).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.36

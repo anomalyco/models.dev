@@ -634,8 +634,11 @@ test("a free promotion with an end time becomes a dated multiplier until it ends
   // Once it ends, the regular prices apply.
   expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00Z"), new Date("2026-12-19T08:00:00Z"))).toBeUndefined();
 
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00+08:00"), before)).toEqual({ when: { date: { lt: "2026-12-19" } }, factor: 0 });
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00+08:00"), new Date("2026-12-19T00:00:00Z"))).toBeUndefined();
   expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:30Z"), before)).toThrow("schedule rule free ends at 2026-12-19T08:00:30Z, not a whole UTC minute");
-  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:00+08:00"), before)).toThrow("not a whole UTC minute");
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:00"), before)).toThrow("not a whole UTC minute");
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:00+24:00"), before)).toThrow("not a whole UTC minute");
   const withPeak = freeSchedule("2026-12-19T08:00:00Z");
   (withPeak.rules[0]!.when as Record<string, unknown>).weekdays = ["MON"];
   expect(() => peakMultiplier(withPeak, before)).toThrow("schedule rule free combines effectiveUntil with other rules or conditions");
@@ -761,6 +764,72 @@ test("the catalog row that broke the 2026-12-19 run parses", () => {
     pricing: { units: geminiUnits(1.5), schedule: geminiSchedule("2099-01-12T00:00:00Z") },
   };
   expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["google/gemini-helium"]);
+});
+
+test("schedule timestamps with numeric UTC offsets convert to UTC and roll over dates", () => {
+  const before = new Date("2026-12-30T18:00:00Z");
+  // Positive offset (the 2026-12-30/31 aimlapi/glm-5.4-uncensored yeta-list-price timestamp).
+  expect(peakMultiplier(geminiSchedule("2026-12-31T05:00:00+01:00"), before)).toEqual({
+    when: { any: [{ date: { gt: "2026-12-31" } }, { date: { equals: "2026-12-31" }, utc_hours: { gte: "04:00" } }] },
+    factor: geminiFactor,
+  });
+  expect(peakMultiplier(geminiSchedule("2026-12-31T05:00:00.000+01:00"), before)).toEqual({
+    when: { any: [{ date: { gt: "2026-12-31" } }, { date: { equals: "2026-12-31" }, utc_hours: { gte: "04:00" } }] },
+    factor: geminiFactor,
+  });
+  expect(regularUnits(geminiSchedule("2026-12-31T05:00:00+01:00"), new Date("2026-12-31T03:59:59Z"))).toEqual(geminiUnits(1.5));
+  expect(peakMultiplier(geminiSchedule("2026-12-31T05:00:00+01:00"), new Date("2026-12-31T04:00:00Z"))).toBeUndefined();
+  expect(regularUnits(geminiSchedule("2026-12-31T05:00:00+01:00"), new Date("2026-12-31T04:00:00Z"))).toEqual(geminiUnits(1.875));
+
+  // Negative offset rolling forward across midnight, month, and year.
+  expect(peakMultiplier(geminiSchedule("2026-12-31T23:30:00-02:00"), before)).toEqual({
+    when: { any: [{ date: { gt: "2027-01-01" } }, { date: { equals: "2027-01-01" }, utc_hours: { gte: "01:30" } }] },
+    factor: geminiFactor,
+  });
+  // Positive offset rolling backward across midnight, month, and year.
+  expect(peakMultiplier(geminiSchedule("2027-01-01T00:30:00+02:00"), before)).toEqual({
+    when: { any: [{ date: { gt: "2026-12-31" } }, { date: { equals: "2026-12-31" }, utc_hours: { gte: "22:30" } }] },
+    factor: geminiFactor,
+  });
+  // Offset landing cleanly on 00:00 UTC collapses to a date-only condition.
+  expect(peakMultiplier(geminiSchedule("2026-12-31T22:00:00-02:00"), before)).toEqual({
+    when: { date: { gte: "2027-01-01" } },
+    factor: geminiFactor,
+  });
+
+  // Missing offset, non-zero seconds/milliseconds, invalid offsets, and invalid calendar dates stay rejected.
+  for (const bad of [
+    "2026-12-31T05:00:00",
+    "2026-12-31T05:00:01+01:00",
+    "2026-12-31T05:00:00.001+01:00",
+    "2026-12-31T05:00:00+24:00",
+    "2026-12-31T05:00:00-01:60",
+    "2026-12-31T05:00:00+0100",
+    "2026-02-29T05:00:00+01:00",
+    "2026-12-31T24:00:00Z",
+  ]) {
+    expect(() => peakMultiplier(geminiSchedule(bad), before)).toThrow("not a whole UTC minute");
+  }
+});
+
+test("the catalog row that broke the 2026-12-30 run parses", () => {
+  const discounted = { provided: 0.525, cached: 0.16625, generated: 1.75 };
+  const list = { provided: 0.75, cached: 0.2375, generated: 2.5 };
+  const schedule = {
+    timezone: "UTC",
+    defaultUnits: units(discounted),
+    rules: [{ id: "yeta-list-price", priority: 1, when: { effectiveFrom: "2026-12-31T05:00:00+01:00" }, units: units(list) }],
+  };
+  const row = {
+    ...catalogRow("aimlapi/glm-5.4-uncensored", "GLM 5.4 Uncensored", discounted, []),
+    pricing: { units: units(discounted), schedule },
+  };
+  expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["aimlapi/glm-5.4-uncensored"]);
+  expect(peakMultiplier(schedule, new Date("2026-12-31T03:00:00Z"))).toEqual({
+    when: { any: [{ date: { gt: "2026-12-31" } }, { date: { equals: "2026-12-31" }, utc_hours: { gte: "04:00" } }] },
+    factor: { text: { input: { price: 1.428571, cache: { read: 1.428571 } }, output: { price: 1.428571 } } },
+  });
+  expect(regularUnits(schedule, new Date("2026-12-31T04:00:00Z"))).toEqual(units(list));
 });
 
 test("a dated price change writes today's price and a per-price multiplier, flattened once it takes effect", async () => {

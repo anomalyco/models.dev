@@ -8,10 +8,6 @@ base_model = "google/gemini-3-pro-image-preview"
 type = "chat"
 name = "Gemini 3 Pro Image"
 
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = false }
 structured_output = false

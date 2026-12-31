@@ -61,6 +61,10 @@ export interface GitHubCopilotPromo {
 const IGNORED_ROWS = new Set([
   // Retired 2026-11-30; it was never a separate catalog file
   "claude-opus-4.8-fast-mode-preview",
+  // Retired 2026-10-19 with no annual-plan exception (live 400 model_deprecated on 2026-12-29),
+  // but github/docs still carries a stale row and omits it from model-deprecation-history.yml:
+  // https://blog.github.com/changelog/2026-10-19-github-copilot-models-deprecated-on-october-19-2026/
+  "grok-4.5",
 ]);
 
 // Retired, but GitHub keeps them for individual subscribers on annual plans (footnotes on the retirement table).
