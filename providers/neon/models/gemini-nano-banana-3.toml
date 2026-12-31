@@ -1,0 +1,42 @@
+# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint accepts minimal, medium and high
+# (https://neon.com/docs/ai-gateway/gemini). Chat completions rejects temperature and reasoning_effort.
+# Cost: neon.com/models.json (accessed 2026-12-24) lists input $1.50, output $7.50, cache_read $0.15 and image output $30
+# per 1M tokens. Generates images as JPEG; function calling and JSON mode are not supported
+# (https://neon.com/docs/ai-gateway/gemini).
+# Modalities: Neon lists text and image inputs only, so video is dropped from the lab; output is text and JPEG.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-24),
+# and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
+# /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
+# Image API: Neon exposes Gemini image models only through /gemini/v1beta :generateContent / :streamGenerateContent and
+# chat completions; AI SDK generateImage() isn't supported (https://neon.com/docs/ai-gateway/recipes/image-generation,
+# https://neon.com/docs/ai-gateway/gemini, checked 2026-12-25), so no [api.images] route is listed.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true } }
+
+[api.generate-content]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+price = 30
