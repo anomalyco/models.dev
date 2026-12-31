@@ -3,9 +3,12 @@
 # x 1.30. Converting back to USD, the exchange rate cancels, so the USD
 # prices below are underlying USD cost x 1.30 per million tokens.
 # Reasoning: no `reasoning.enabled` toggle is exposed on this host; the
-# gateway only forwards the documented `reasoning_effort` parameter, and
-# no per-model effort values are published for this safety model, so no
-# toggle/effort control is declared.
+# gateway only forwards the documented `reasoning_effort` parameter.
+# Live-verified against the AnyFlorest API on 2026-12-30: with no
+# reasoning_effort or reasoning_effort="none" the reply carried no
+# reasoning; "minimal"/"low"/"medium"/"high"/"xhigh"/"max" each returned
+# a populated `reasoning` field; `reasoning: {enabled: true|false}` had
+# no effect either way. So effort (with "none" as off) is the control.
 # Output: this model's cap is 8,192, inherited from the base model (no
 # override below); GET /v1/models publishes max_output_tokens = 8192 for
 # it, unlike the 32,768 host-wide cap on the other chat models.
@@ -13,7 +16,7 @@ schema = 2
 base_model = "nvidia/nemotron-3.5-content-safety"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [limit]
