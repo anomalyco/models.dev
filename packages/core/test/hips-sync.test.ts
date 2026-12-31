@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { copyFile, mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -205,4 +205,61 @@ test("HIPS sync keeps and reports the file of a listed model that lost a price r
   expect(await readFile(path.join(root, entry), "utf8")).toBe(await readFile(path.join(repository, entry), "utf8"));
   expect(result.deleted).toBe(0);
   expect(JSON.stringify(result)).toContain("without a pool or price, so they were not synced: qwen3.6-35b-a3b");
+});
+
+test("HIPS sync keeps what a person added to a file and drops what the catalog stopped stating", async () => {
+  const repository = path.join(import.meta.dirname, "..", "..", "..");
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-hips-"));
+  const lab = path.join("models", "alibaba", "qwen3.6-35b-a3b.toml");
+  const entry = path.join("providers", "hips", "models", "qwen3.6-35b-a3b.toml");
+  for (const file of [lab, entry]) {
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await copyFile(path.join(repository, file), path.join(root, file));
+  }
+  // A hand-set status, flags, batch rate and note, beside a cache write price and a note the sync wrote before.
+  await writeFile(path.join(root, entry), `# Sync: https://hips.com/api/models; old line.
+# Reasoning: no caller control. An old line.
+# system_updates = true: a person's source.
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+status = "deprecated"
+
+[capabilities]
+tools = { supported = true, updates = ["add"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { explicit = { ttl = ["5m"] } }
+system_updates = true
+batch = true
+
+[cost.text.input]
+price = 9
+cache = { read = 9, write = 9 }
+
+[cost.text.output]
+price = 9
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = 0.5
+`);
+
+  await syncProvider(
+    { ...hips, modelsDir: path.join(root, path.dirname(entry)), fetchModels: async () => catalog([model]) },
+    { openIssues: false, dir: root },
+  );
+
+  const written = await readFile(path.join(root, entry), "utf8");
+  const file = Bun.TOML.parse(written) as Record<string, any>;
+  expect(file.status).toBe("deprecated");
+  expect(file.capabilities.system_updates).toBe(true);
+  expect(file.capabilities.tools).toEqual({ supported: true, updates: ["add"] });
+  expect(file.capabilities.batch).toBe(true);
+  expect(file.cost.multipliers).toEqual([{ when: { batch: { equals: true } }, factor: 0.5 }]);
+  expect(file.capabilities.cache).toEqual({ implicit: true });
+  expect(file.capabilities.structured_output).toBeUndefined();
+  expect(file.cost.text.input).toEqual({ price: 0.049, cache: { read: 0.0049 } });
+  expect(written).toContain("# system_updates = true: a person's source.");
+  expect(written).not.toContain("old line");
+  expect(written).not.toContain("no caller control");
 });

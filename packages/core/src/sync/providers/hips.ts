@@ -107,7 +107,9 @@ const honoredControls: Record<string, { supported: true; toggle: true }> = {
   "gemma-4-e4b-it-8b": { supported: true, toggle: true },
 };
 
-// Explicit caching as HIPS takes it: cache_control marks, at most four, kept about five minutes.
+// Explicit caching as https://hips.com/docs/prompt-caching and https://hips.com/docs/reference/messages
+// state it: cache_control marks on tools, system blocks, messages and content, at most four, kept
+// about five minutes.
 const MARKED_CACHE = { ttl: ["5m"], max_breakpoints: 4, targets: ["tools", "system", "messages"] };
 
 // Why a model that reasons offers no control here, written above its file.
@@ -125,6 +127,24 @@ const OUTPUT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 // Audio types the transcription route reads and the speech route writes.
 const INPUT_AUDIO_TYPES = ["audio/flac", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/wav", "audio/webm"];
 const OUTPUT_AUDIO_TYPES = ["audio/mpeg", "audio/wav", "audio/flac"];
+
+// What the sync writes from the catalog. Everything else in a file already here was added by a person
+// and is kept; a value the catalog stops stating goes, since the sync put it there.
+const LANGUAGE_WRITES = [
+  "base_model", "v2_only", "modalities",
+  "capabilities.reasoning", "capabilities.structured_output", "capabilities.cache",
+  "limit.context", "limit.output",
+  "api.chat-completions.compatibility.reasoning_field",
+  "cost.text.input.price", "cost.text.input.cache.read", "cost.text.input.cache.write",
+  "cost.text.output.price", "cost.image.output",
+];
+const MEDIA_WRITES = [
+  "base_model", "v2_only", "modalities", "capabilities.reasoning",
+  "api.speech.sdk", "api.transcriptions.sdk", "api.embeddings.sdk", "api.images.sdk",
+  "cost.text.input.price", "cost.text.input.unit", "cost.audio.input", "cost.image.input", "cost.image.output",
+];
+// The header lines the sync writes; any other line in a file's header is a person's note.
+const SYNC_NOTE = /^# (Sync|Effort|Toggle):|^# Reasoning: no caller control\.|^# Its chat template takes reasoning_strength/;
 
 const MEDIA_TASKS = ["embedding", "speech", "transcription", "image_generation", "image_edit"];
 const COMPATIBLE = "@opencode/ai/providers/openai-compatible";
@@ -249,6 +269,54 @@ function document(model: HipsModel, baseModel: string, header: string[], fields:
   return { id: model.id, v2: JSON.parse(JSON.stringify(v2)), header: `${header.join("\n")}\n` };
 }
 
+function isTable(value: unknown): value is Record<string, any> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Removes the value at `path`, and any table that leaves empty.
+function drop(table: Record<string, any>, [key, ...rest]: string[]) {
+  if (rest.length === 0) delete table[key!];
+  else if (isTable(table[key!])) {
+    drop(table[key!], rest);
+    if (Object.keys(table[key!]).length === 0) delete table[key!];
+  }
+}
+
+// Adds to `table` what only the file already here states.
+function fill(table: Record<string, any>, kept: Record<string, any>) {
+  for (const [key, value] of Object.entries(kept)) {
+    if (table[key] === undefined) table[key] = value;
+    else if (isTable(table[key]) && isTable(value)) fill(table[key], value);
+  }
+}
+
+function keepAuthored(
+  model: HipsModel,
+  lab: Record<string, any>,
+  built: ReturnType<typeof document>,
+  previous: Record<string, unknown> | undefined,
+  header = "",
+) {
+  if (previous === undefined) return built;
+  const language = model.type === "language";
+  // For an image model the lab's answer on tool calls stands, so the sync writes none.
+  const writesTools = language && lab.type !== "image";
+  const writes = language
+    ? [...LANGUAGE_WRITES, ...(writesTools ? ["capabilities.tools.supported"] : [])]
+    : [...MEDIA_WRITES, ...(model.type === "embedding" ? ["limit.context"] : [])];
+  const kept = structuredClone(previous) as Record<string, any>;
+  for (const path of writes) drop(kept, path.split("."));
+  const v2: Record<string, any> = built.v2;
+  fill(v2, kept);
+  // What a person adds under tools needs its `supported`, and a model without tool calls takes none of it.
+  if (writesTools && v2.capabilities?.tools) {
+    const supported = model.tool_calls?.state === "validated";
+    v2.capabilities.tools = supported ? { supported, ...v2.capabilities.tools } : { supported };
+  }
+  const notes = header.split("\n").filter((line) => line.startsWith("#") && !SYNC_NOTE.test(line));
+  return { ...built, v2, header: built.header + notes.map((line) => `${line}\n`).join("") };
+}
+
 function translateLanguage(model: HipsModel, baseModel: string, lab: Record<string, any>) {
   const certified = quotedPool(model) === "certified";
   const pool = model.pools?.find((entry) => (entry.pool ?? null) === quotedPool(model));
@@ -256,7 +324,7 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
   if (!pool || input === undefined || output === undefined) return undefined;
 
   // The v1 output needs a reasoning model to state its controls here, none included.
-  const reasoning = reasoningControls(model)
+  const reasoning: ReturnType<typeof reasoningControls> = reasoningControls(model)
     ?? honoredControls[model.id]
     ?? (lab.capabilities?.reasoning?.supported ? { supported: true } : undefined);
   const contextTokens = model.limits?.context_tokens;
@@ -430,6 +498,7 @@ export const hips = {
     const baseModel = baseModels[model.id];
     if (!listed(model) || !baseModel) return undefined;
     const lab = labDocument(baseModel, context.catalogRoot ?? catalogRoot);
-    return model.type === "language" ? translateLanguage(model, baseModel, lab) : translateMedia(model, baseModel, lab);
+    const built = model.type === "language" ? translateLanguage(model, baseModel, lab) : translateMedia(model, baseModel, lab);
+    return built && keepAuthored(model, lab, built, context.v2?.(model.id), context.header?.(model.id));
   },
 } satisfies SyncProvider<HipsModel>;

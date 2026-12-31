@@ -1,7 +1,7 @@
 # Released 2026-12-16 (Pruna's announcement, "Introducing P-Image-2 ... image generation and editing"):
 #   https://www.linkedin.com/posts/pruna-ai_introducing-%F0%9D%97%A3-%F0%9D%97%9C%F0%9D%97%BA%F0%9D%97%AE%F0%9D%97%B4%F0%9D%97%B2-%F0%9D%9F%AE-you-no-longer-activity-7539011360593178626-DfG9
-# Text-to-image and editing with 1-10 images; JPEG by default, PNG for a transparent background, SVG with
-#   output_format "svg": https://docs.api.pruna.ai/guides/models/p-image-2
+# Text-to-image and editing with 1-10 images; output_format "jpg" (default), "png", "webp" or "svg":
+#   https://docs.api.pruna.ai/guides/models/p-image-2
 # API-only: no weights published.
 schema = 2
 v2_only = true
@@ -14,7 +14,7 @@ release_date = "2026-12-16"
 
 [modalities]
 input = ["text", "image"]
-output = ["image/jpeg", "image/png", "image/svg+xml"]
+output = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"]
 
 [capabilities]
 tools = { supported = false }

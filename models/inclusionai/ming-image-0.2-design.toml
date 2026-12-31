@@ -1,5 +1,8 @@
 # Released 2026-11-27 (changelog v2.0.8, "Launched the image generation model Ming-Image-0.2-Design, available through
 #   OpenAI-compatible images/generations and images/edits APIs"): https://developer.ant-ling.com/en/docs/getting-started/changelog/
+# Results in PNG (default) or JPEG, WEBP too from edits:
+#   https://developer.ant-ling.com/en/docs/api-reference/image/generations/
+#   https://developer.ant-ling.com/en/docs/api-reference/image/edits/
 # Weights and license (MIT): https://huggingface.co/inclusionAI/Ming-Image-0.2-Design
 schema = 2
 v2_only = true
@@ -13,7 +16,7 @@ license = "MIT"
 
 [modalities]
 input = ["text", "image"]
-output = ["image"]
+output = ["image/png", "image/jpeg", "image/webp"]
 
 [capabilities]
 tools = { supported = false }
