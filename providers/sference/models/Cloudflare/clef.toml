@@ -1,0 +1,17 @@
+# Decision model: POST https://api.sference.com/v1/systemone with a state and typed questions (choice, noul or score);
+# it returns probabilities and generates no text.
+# Source: https://api.sference.com/v1/models (public catalog, prices USD per MTok, accessed 2026-12-27).
+schema = 2
+v2_only = true
+base_model = "cloudflare/clef"
+name = "Clef 27B"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0
