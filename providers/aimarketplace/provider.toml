@@ -1,0 +1,7 @@
+# Docs: https://app.aimarketplace.cloud/marketplace/en/docs.html
+name = "AI Marketplace"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AIMARKETPLACE_API_KEY"]
+api = "https://app.aimarketplace.cloud/v1"
+doc = "https://app.aimarketplace.cloud/marketplace/en/models.html"
