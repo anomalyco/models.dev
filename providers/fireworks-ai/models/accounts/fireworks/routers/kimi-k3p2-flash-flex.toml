@@ -1,0 +1,49 @@
+# Flex serving mode for Kimi K3.2 Flash: same model at 50% off Standard rates for cost-sensitive workloads that can wait,
+#   selected by model ID (https://docs.fireworks.ai/serverless/serverless-modes#flex lists
+#   accounts/fireworks/routers/kimi-k3p2-flash-flex). The API echoes the underlying
+#   accounts/fireworks/models/kimi-k3p2-flash.
+# Pricing: https://docs.fireworks.ai/serverless/pricing (accessed 2026-12-31) has the "Kimi K3.2 Flash Flex" row at
+#   $0.15 / $0.003 / $0.60 per 1M input / cached input / output (50% of the Standard $0.30 / $0.006 / $1.20); no Priority
+#   mode. The Flex mode page describes Flex as 50% off Standard and lists this model ID
+#   (https://docs.fireworks.ai/serverless/serverless-modes.md#flex).
+# Reasoning, modalities, limits, structured output, cache, system_updates and APIs follow the global sibling
+#   models/kimi-k3p2-flash (which cites the live 2026-12-30 Fireworks probes), except that Flex has no priority mode.
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
+#   (https://docs.fireworks.ai/guides/prompt-caching).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+name = "Kimi K3.2 Flash Flex"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+output = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
