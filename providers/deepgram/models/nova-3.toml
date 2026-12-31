@@ -1,0 +1,17 @@
+# Model id: @ai-sdk/deepgram takes the transcription model id (`nova-3`) for the pre-recorded
+# POST /v1/listen route (https://ai-sdk.dev/providers/ai-sdk-providers/deepgram, "Transcription Models").
+# Pricing (pay as you go, accessed 2026-12-06): pre-recorded Nova-3 is $0.0043/min monolingual and
+# $0.0052/min multilingual; streaming is $0.0048/min and $0.0058/min. v2 has no cost condition for the
+# transport or the multilingual mode, so the pre-recorded monolingual rate is published.
+# https://deepgram.com/pricing
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-3"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+path = "/v1/listen"
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0043

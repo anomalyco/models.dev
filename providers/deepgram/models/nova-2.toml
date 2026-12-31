@@ -1,0 +1,16 @@
+# Model id: @ai-sdk/deepgram passes the transcription model id (`nova-2`) to POST /v1/listen
+# (https://ai-sdk.dev/providers/ai-sdk-providers/deepgram, "Transcription Models").
+# Pricing (pay as you go, accessed 2026-12-06): Nova-2 is still served at its existing rate, published
+# as $0.35 per hour for streaming ($0.0058333/min); Deepgram does not list a separate pre-recorded
+# Nova-2 rate today. https://deepgram.com/pricing, "Are Nova-2, Enhanced and Base still available?"
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-2"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+path = "/v1/listen"
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0058333
