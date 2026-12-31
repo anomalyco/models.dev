@@ -1,7 +1,16 @@
-# https://www.maxrouter.ai/models/qwen-qwen3-coder-next
-# No flat cost quoted: https://www.maxrouter.ai/api/v1/models lists a conditional discount.
+# https://www.maxrouter.ai/api/v1/models/qwen-qwen3-coder-next
+# Standard USD/MTok = catalog rates × 1.05 (https://www.maxrouter.ai/guides/coding-agents).
+# The 50% list rate is conditional. Automatic fallback can bill at standard rates.
+# No request field selects the discount, so the estimate uses standard pricing.
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
 
 [capabilities]
 structured_output = true
+
+[cost.text.input]
+price = 0.126
+cache = { read = 0.0735 }
+
+[cost.text.output]
+price = 0.84

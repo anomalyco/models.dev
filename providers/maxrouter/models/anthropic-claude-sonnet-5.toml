@@ -1,0 +1,18 @@
+# https://www.maxrouter.ai/api/v1/models/anthropic-claude-sonnet-5
+# Standard USD/MTok = catalog rates × 1.05 (https://www.maxrouter.ai/guides/coding-agents).
+# The 50% list rate is conditional. Automatic fallback can bill at standard rates.
+# No request field selects the discount, so the estimate uses standard pricing.
+# reasoning_effort levels follow Chat Completions peers for this model.
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2.1
+cache = { read = 0.21, write = { "5m" = 2.625, "1h" = 4.2 } }
+
+[cost.text.output]
+price = 10.5
