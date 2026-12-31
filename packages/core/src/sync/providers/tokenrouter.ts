@@ -29,6 +29,10 @@ const Tiers = z
   })
   .passthrough();
 
+// Some entries only list cache writes by TTL (`cache_write_by_ttl`, for example moonshotai/kimi-k3.2-flash) and have no
+// context tiers. The model's flat ratios still give its prices.
+const NoTiers = z.object({ input: z.undefined(), output: z.undefined(), cache_write_by_ttl: z.record(z.unknown()) });
+
 const Model = z
   .object({
     model_name: z.string().min(1),
@@ -56,7 +60,8 @@ export function parseTokenRouterModels(raw: unknown): TokenRouterModel[] {
   const response = TokenRouterResponse.parse(raw);
   return response.data.map((model) => {
     const tiers = response.tiered_pricing[model.model_name];
-    return tiers === undefined ? model : { ...model, tiers: Tiers.parse(tiers) };
+    if (tiers === undefined || NoTiers.safeParse(tiers).success) return model;
+    return { ...model, tiers: Tiers.parse(tiers) };
   });
 }
 

@@ -148,6 +148,15 @@ test("skips models without a file so the runner can open an issue", () => {
   expect(tokenrouter.translateModel(source({ model_ratio: 0 }), context)).toBeUndefined();
 });
 
+test("prices a model from its flat ratios when its tier entry only lists cache writes by TTL", () => {
+  const ttl = { cache_write_by_ttl: { "5m": [{ minTokens: 0, pricePerUnit: 2 }], "1h": [{ minTokens: 0, pricePerUnit: 4 }] } };
+  const [model] = parseTokenRouterModels(response({ tiered_pricing: { "lab/model-0": ttl } }));
+  expect(tokenRouterCost(model!)).toEqual({ input: 2, output: 10, cache_read: 0.1, cache_write: 2.5, tiers: undefined });
+
+  // An entry with only one of input and output is still malformed.
+  expect(() => parseTokenRouterModels(response({ tiered_pricing: { "lab/model-0": { ...ttl, input: tiers.input } } }))).toThrow();
+});
+
 test("fails on a short, unsuccessful, re-based or malformed response", () => {
   expect(parseTokenRouterModels(response())).toHaveLength(60);
   expect(() => parseTokenRouterModels(response({ data: [source()] }))).toThrow();
