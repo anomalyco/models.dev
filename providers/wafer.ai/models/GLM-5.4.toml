@@ -1,0 +1,46 @@
+# Sources (accessed 2026-12-24):
+# - Model list, limits, list prices, vision flag and reasoning efforts: GET https://pass.wafer.ai/v1/models
+#   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
+# - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
+# - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# - Sampling fields: https://docs.wafer.ai/serverless/chat-completions#request-fields ("Every model honors
+#   temperature, top_p, presence_penalty, and frequency_penalty"; top_k reaches every model), so temperature and
+#   top_p stay inherited as true. Probe 2026-12-24, one prompt, five requests each: temperature 0 gave 2 distinct
+#   answers, temperature 1.5 gave 5, top_p 0.01 gave 2, no sampling fields gave 5.
+# Text only on Wafer: the list sets wafer.capabilities.vision = false, so the lab model's image, video and file
+#   inputs are narrowed away. modalities.output is kept alongside the narrowed input list because ModalitiesV2
+#   requires both.
+# Effort: reasoning_effort = low|high|max (default max); also reasoning.effort.
+#   No off: the list's description says the model always thinks and thinking cannot be switched off.
+# Reasoning text is returned in reasoning_content (checked with a request 2026-12-24).
+# Prices: input_cents_per_million = 120 -> $1.20, cache_read_cents_per_million = 22 -> $0.22,
+#   output_cents_per_million = 400 -> $4.00.
+# Limits re-read 2026-12-25 from GET https://pass.wafer.ai/v1/models: max_model_len / context_length = 1,048,576 and
+#   max_output_tokens = 262,144 (the list gave 262,144 for both on 2026-12-24). Checked 2026-12-25 with one request:
+#   a prompt of 554,638 tokens was accepted.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+description = "GLM flagship model for coding, agents, and complex project delivery"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 4

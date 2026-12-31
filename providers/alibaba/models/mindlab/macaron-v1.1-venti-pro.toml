@@ -7,8 +7,7 @@
 # Model Studio console; before that the API returns "The product is not activated".
 # Alibaba variant of Macaron-V1.1 (1M context and image understanding, released 2026-11-20), so base_model is the V1.1 lab file.
 # Catalog: $2 input, $10 output, $0.1 implicit cache read per 1M; explicit cache read and 5-minute creation $0.1 each,
-# listed as thinking_input_token_cache_read / thinking_input_token_cache_creation_5m. The alibaba sync doesn't read the
-# thinking_input_token_cache_* rows, so it won't update the explicit price here.
+# listed as thinking_input_token_cache_read / thinking_input_token_cache_creation_5m (read by the alibaba sync as fallback explicit cache rows).
 # Context 1,048,576, max output 131,072; request modalities text and image (no image formats are documented).
 # The n parameter and parallel_tool_calls=false have no effect on this model (Macaron doc).
 # Effort: reasoning_effort = low|medium|high|xhigh|max (Alibaba's Macaron doc). Not probed live (not activated on our key),

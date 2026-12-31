@@ -3,7 +3,7 @@ base_model = "google/gemini-nano-banana-3"
 
 [modalities]
 input = ["text", "image", "audio"]
-output = ["text"]
+output = ["text", "image"]
 
 [capabilities]
 reasoning = { supported = false }

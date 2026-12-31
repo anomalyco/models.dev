@@ -8,9 +8,13 @@
 # Zone: EU, pay-per-token. The bare id "qwen/qwen3.6-35b-a3b" on the same endpoint is a committed-throughput
 #   offer (availability "committed", 403 without an active weekly commitment) and is deliberately not listed.
 # The model thinks by default on this route: leave room in max_tokens (>= 1024) for tool calls or JSON output.
+# Deprecated (accessed 2026-12-27): GET https://router.sokkan.ch/v1/models no longer lists this id. It lists only the
+#   bare "qwen/qwen3.6-35b-a3b" with availability "committed" and "available": false, so the pay-per-token offer has
+#   been withdrawn. The docs say model ids are listed at GET /v1/models and an unknown id answers 404 model_not_found.
 schema = 2
 base_model = "alibaba/qwen3.6-35b-a3b"
 name = "Qwen3.6 35B-A3B (EU)"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

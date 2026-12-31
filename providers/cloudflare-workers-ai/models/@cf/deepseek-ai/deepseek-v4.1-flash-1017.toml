@@ -8,6 +8,7 @@
 # Reasoning: none|low|high|max (default: high) per Workers AI Search and model page (https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

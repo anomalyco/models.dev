@@ -1,0 +1,41 @@
+# Pricing: China list only, no USD row yet on the intl price list
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-28, checked 2026-12-29);
+#   replace with the USD row once published.
+#   Guangzhou CNY per million tokens: input 2, output 8, cache hit 0.04, cache write 5m 2, 1h 4
+#   (Singapore CNY row: input 2.11575, output 8.463, cache hit 0.04231, cache write 5m 2.11575, 1h 4.2315).
+#   https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-29)
+#   FX: USD 1 = CNY 6.691605, 2026-12-29, https://open.er-api.com/v6/latest/USD
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29):
+#   Kimi K3.2 Flash (kimi-k3.2-flash), 1M context, 1M max input, 1M max output; thinking, structured output,
+#   function calling, cache, image and video understanding. Limits, sampling (fixed temperature=1.0, top_p=0.95),
+#   and image/video MIME formats match the lab file.
+# API & cache: https://cloud.tencent.com/document/product/1823/132232 (updated 2026-12-29) and
+#   https://cloud.tencent.com/document/product/1823/131410. Implicit cache with 5m (default) and 1h TTLs;
+#   uses max_completion_tokens (default 131,072, max 1,048,576).
+# Effort: always-on thinking (仅思考（不可关闭）); top-level reasoning_effort = low|medium|high|xhigh|max,
+#   default max (https://cloud.tencent.com/document/product/1823/132232, updated 2026-12-29).
+#   Reasoning is returned at choices[].message.reasoning_content and replayed in multi-turn messages.
+# Web search: not listed in TokenHub's Web Search support matrix
+#   (https://cloud.tencent.com/document/product/1823/132358, updated 2026-12-18), so cost.web_search is omitted.
+# Mid-conversation: system_updates and tools.updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079). The Kimi guide follows Moonshot's API (ms:// files,
+#   https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
+#   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.298882
+cache = { read = 0.005978, write = { "5m" = 0.298882, "1h" = 0.597764 } }
+
+[cost.text.output]
+price = 1.195528

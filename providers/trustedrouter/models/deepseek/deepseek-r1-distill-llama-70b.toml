@@ -5,6 +5,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "deepseek/deepseek-r1-distill-llama-70b"
+name = "DeepSeek R1 Distill Llama 70B"
 
 [capabilities]
 reasoning = { supported = true }

@@ -1,7 +1,7 @@
 # Models, inputs and lifecycle (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
 # Unity Gateway only: supported-models names this model only by its model service name, system.ai.gpt-6-3-astra, and says it is available only through Unity Gateway, so the model ID is that name. Requests go to the provider's /ai-gateway/mlflow/v1 base (https://docs.databricks.com/aws/en/ai-gateway/query-model-services).
-# Reasoning (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
-# Effort (values listed for this model): Responses `reasoning.effort` accepts low|medium|high|xhigh|max; Chat Completions `reasoning_effort` accepts low|medium|high|xhigh. Databricks sets no default, `none` and `minimal` are rejected, and reasoning can't be disabled. Schema v2 records effort at the model level, so the Responses set is authored (Databricks recommends Responses for tool calling).
+# Reasoning (accessed 2026-12-28): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
+# Effort (values listed for this model): Responses `reasoning.effort` accepts low|medium|high|xhigh|max; Chat Completions `reasoning_effort` accepts low|medium|high|xhigh, so [api.chat-completions] narrows `reasoning.effort` to omit `max`. Databricks sets no default, `none` and `minimal` are rejected, and reasoning can't be disabled (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models, accessed 2026-12-28).
 # Pricing (accessed 2026-12-20): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI, SpaceXAI and TypeSafe on AWS Premium/Enterprise, every region).
 # Standard DBU per 1M input/output/cache-read/cache-write tokens (the GPT-6.2 Astra, 6.3 Astra row): 114.286/571.429/5.714/142.857 short and 228.571/857.143/11.429/285.714 long.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
@@ -34,6 +34,7 @@ service_tier = ["priority"]
 image = { max_per_request = 500 }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 compatibility = { max_tokens_field = "max_tokens" }
 
 [api.responses]

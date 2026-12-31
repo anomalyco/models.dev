@@ -8,6 +8,10 @@ schema = 2
 base_model = "mistral/mistral-5-nano"
 status = "beta"
 
+[modalities]
+input = ["image", "application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true

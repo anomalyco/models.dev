@@ -1,0 +1,26 @@
+schema = 2
+name = "Nipux Blitz-1"
+description = "Blitz-1 is a diffusion language model from Nipux that drafts and revises blocks of text in parallel. It accepts text and images, calls tools, and returns structured JSON. Reasoning is off by default. Choose high reasoning effort for parallel tool calls."
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.106
+cache = { read = 0.106 }
+
+[cost.text.output]
+price = 0.53

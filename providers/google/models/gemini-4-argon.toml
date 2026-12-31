@@ -31,6 +31,11 @@
 #   Sources: https://ai.google.dev/gemini-api/docs/changelog (December 11, 2026),
 #   https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes (accessed 2026-12-11)
 # Tool retrieval (tools.search): supported on the Interactions API (v1beta, not generateContent) per https://ai.google.dev/gemini-api/docs/models/gemini-4-argon ("Tool retrieval: Supported (Preview)") and routing to gemini-4-carbon (accessed 2026-12-23).
+# limit.output: inherits 65,536 from base_model (kept via DOCUMENTED_LIMIT_OVERRIDES in google sync). /v1beta/models
+#   reports outputTokenLimit 32,768 (the non-streaming single-hop cap on gemini-4-carbon, which existing-project requests
+#   route to since 2026-12-15), while https://ai.google.dev/gemini-api/docs/models/gemini-4-argon and
+#   https://ai.google.dev/gemini-api/docs/long-decode document 65,536 as the default output limit (up to 1,048,576 with
+#   long decode). Both generateContent and interactions accepted 65,536 with HTTP 200 live 2026-12-25.
 schema = 2
 base_model = "google/gemini-4-argon"
 status = "deprecated"
@@ -44,9 +49,6 @@ temperature = true
 cache = { implicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
 batch = true
-
-[limit]
-output = 32_768
 
 [api.generate-content]
 

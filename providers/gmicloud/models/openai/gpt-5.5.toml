@@ -1,3 +1,8 @@
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact 39c41644-705e-4f94-894f-475b0e3877a9 (openai/gpt-5.5) lists two tiers:
+# $5 input, $0.50 cached input and $30 output, and from 272,000 prompt tokens
+# $10, $1 and $45, the same bands as providers/openai/models/gpt-5.5.toml.
 # GMI's Responses endpoint sends reasoning effort as reasoning = { effort = "low" }.
 schema = 2
 base_model = "openai/gpt-5.5"
@@ -10,5 +15,14 @@ structured_output = true
 price = 5
 cache = { read = 0.5 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 10
+cache = { read = 1 }
+
 [cost.text.output]
 price = 30
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 45
