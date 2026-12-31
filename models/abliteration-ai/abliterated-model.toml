@@ -13,6 +13,8 @@
 #   https://docs.abliteration.ai/capabilities/thinking
 # - Image MIME types ("Accepted MIME types"): https://docs.abliteration.ai/capabilities/images
 # effort: API: {"reasoning_effort": "<value>"} on /v1/chat/completions
+# open_weights: no public weights found. Status based on the lab's
+# API-only description at https://abliteration.ai (checked 2026-12-31).
 schema = 2
 name = "Abliterated Model"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
