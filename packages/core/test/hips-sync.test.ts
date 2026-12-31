@@ -152,6 +152,17 @@ test("HIPS sync keeps the lab's reasoning where the catalog names no control", (
   expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
 });
 
+test("HIPS sync says why Muse Glimmer has no reasoning control", () => {
+  const muse = { ...model, id: "muse-glimmer-30b", reasoning_effort: null };
+  const raw = catalog([muse]);
+  for (const kind of ["language_input", "language_output"]) {
+    raw.data.prices.push({ model: muse.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 294_000 });
+  }
+  const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+  expect(result.header).toContain("# Reasoning: no caller control.");
+});
+
 test("HIPS sync keeps and reports the file of a listed model that lost a price row", async () => {
   const repository = path.join(import.meta.dirname, "..", "..", "..");
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-hips-"));

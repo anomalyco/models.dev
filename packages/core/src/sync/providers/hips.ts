@@ -101,6 +101,14 @@ const ownNames: Record<string, { name: string; description: string }> = {
   },
 };
 
+// Why a model that reasons offers no control here, written above its file.
+const noControlNotes: Record<string, string[]> = {
+  "muse-glimmer-30b": [
+    "# Reasoning: no caller control. HIPS accepts reasoning_effort and does not pass it on for this model.",
+    "# Its chat template takes reasoning_strength, which HIPS does not set (default: high); side channel: reasoning_content.",
+  ],
+};
+
 // Image types HIPS's chat completions accept, the image routes read, and the image routes write.
 const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 const INPUT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -281,6 +289,7 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
     `# Sync: ${HIPS_ENDPOINT}; prices are USD per million tokens${certified ? " (Certified pool)" : ""}.`,
     reasoning?.effort && `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}${sideChannel}.`,
     reasoning?.toggle && `# Toggle: reasoning_effort = "none" turns thinking off${sideChannel}.`,
+    ...(reasoning?.effort || reasoning?.toggle ? [] : noControlNotes[model.id] ?? []),
   ].filter((line): line is string => Boolean(line));
 
   return document(model, baseModel, header, {

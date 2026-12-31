@@ -1,4 +1,6 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Reasoning: no caller control. HIPS accepts reasoning_effort and does not pass it on for this model.
+# Its chat template takes reasoning_strength, which HIPS does not set (default: high); side channel: reasoning_content.
 schema = 2
 base_model = "meta/muse-glimmer-30b"
 
