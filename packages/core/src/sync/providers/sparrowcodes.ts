@@ -73,8 +73,11 @@ export function buildSparrowCodesModel(
     ...authored.cost,
     input: pricing.input,
     output: pricing.output,
-    cache_read: pricing.cache_read ?? undefined,
+    cache_read: pricing.cache_read ?? authored.cost.cache_read,
   };
+  if (pricing.cache_read == null && authored.cost.cache_read !== undefined) {
+    notices.push(`SparrowCodes ${model.id}: the API lists no cache read price; the file's was kept, so check it.`);
+  }
   const long = pricing.long_context;
   // The API's boundary is the first long prompt; a context tier applies above its size.
   const size = long == null ? undefined : long.from_prompt_tokens - 1;

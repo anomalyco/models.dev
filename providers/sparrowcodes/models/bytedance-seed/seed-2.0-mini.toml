@@ -3,7 +3,9 @@
 # Modalities: input_modalities lists text and image for this model on this host.
 # Gateway validation: reasoning_effort must be minimal, low, medium or high (anything else, e.g. max or none, is a 400).
 # reasoning_effort is forwarded unchanged; low/medium/high are the values both this gateway and the model accept
-# (lab levels: none, low, medium, high; minimal is the lab's thinking-off alias, so it is not listed).
+# (lab levels: none, low, medium, high).
+# No off value is listed: this gateway rejects none with a 400, so clients can't send it. It does forward minimal, which
+# the lab's own API treats as thinking off, but that isn't confirmed on this route, so minimal isn't listed either.
 # Cache: no discount on this host. Cached prompt tokens are billed at the input price.
 # Long prompts: the whole request is billed at the higher rate from 128,000 prompt tokens (inclusive), so gt is one below.
 schema = 2

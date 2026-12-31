@@ -220,7 +220,7 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 ## SparrowCodes Notes
 
 - Implemented in `packages/core/src/sync/providers/sparrowcodes.ts`. Source endpoint: the public `https://api.sparrowcodes.com/v1/models`, no authentication required. Fewer than 50 models or duplicate IDs fail the sync before any file is touched.
-- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output price of the long-prompt band the API lists (`from_prompt_tokens` is inclusive, so the tier size is one below).
+- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output price of the long-prompt band the API lists (`from_prompt_tokens` is inclusive, so the tier size is one below). If the API omits a cache read price, the file's is kept and reported.
 - The API has no cache write prices, no long-prompt cache prices and only the first long-prompt band. Those stay hand-authored; the report flags a file whose base price or band boundary changed so they can be checked.
 - Limits, modalities and reasoning controls stay hand-authored: `context_length` and `max_output_tokens` can exceed the lab's documented limits, and the API has no reasoning controls.
 - A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.

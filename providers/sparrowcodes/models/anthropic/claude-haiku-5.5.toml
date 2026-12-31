@@ -6,7 +6,8 @@
 # Cache: the gateway adds Anthropic cache_control markers itself on multi-turn and tool requests (caller-placed
 # markers are left alone), so caching is implicit. Cache writes are always 5-minute and billed at the write price below;
 # cache reads are reported in usage.prompt_tokens_details.cached_tokens.
-# Long prompts: the whole request is billed at the higher rate from 100,001 prompt tokens (inclusive), so gt is one below.
+# Long prompts: from 100,001 prompt tokens (inclusive, so gt is one below) the whole request is billed at the higher
+# input, cache read, cache write and output rates; see both overrides tables below.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 

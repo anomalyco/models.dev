@@ -39,6 +39,14 @@ test("updates base prices and keeps hand-authored fields", () => {
   expect(notices[0]).toContain("base price changed");
 });
 
+test("keeps the authored cache read price when the API lists none", () => {
+  const authored = { base_model: "lab/model", cost: { input: 2, output: 8, cache_read: 2 } } as ExistingModel;
+  const { model, notices } = buildSparrowCodesModel(source({ cache_read: null }), authored);
+  expect(model.cost).toEqual({ input: 2, output: 8, cache_read: 2 } as never);
+  expect(notices).toHaveLength(1);
+  expect(notices[0]).toContain("no cache read price");
+});
+
 test("updates the matching long-prompt band and keeps its cache price and later bands", () => {
   const band = (size: number, input: number, output: number, cache_read: number) => ({
     tier: { type: "context", size },
