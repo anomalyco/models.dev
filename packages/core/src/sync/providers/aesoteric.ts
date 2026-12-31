@@ -11,12 +11,18 @@ const TOKENS_PER_PRICING_UNIT = 1_000_000;
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 type EffortLevel = (typeof EFFORT_ORDER)[number];
 
-const NonBlankString = z.string().trim().min(1);
+const TokenPrice = z.string().trim().min(1).refine(
+  (value) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0;
+  },
+  "Expected a finite nonnegative token price",
+);
 
 const AesotericPricing = z.object({
-  prompt: NonBlankString,
-  completion: NonBlankString,
-  input_cache_read: NonBlankString.optional(),
+  prompt: TokenPrice,
+  completion: TokenPrice,
+  input_cache_read: TokenPrice.optional(),
 }).passthrough();
 
 const AesotericArchitecture = z.object({
@@ -44,7 +50,12 @@ export const AesotericModel = z.object({
 
 export const AesotericResponse = z.object({
   object: z.literal("list"),
-  data: z.array(AesotericModel).min(1, "Aesoteric returned an empty catalog; refusing to touch local models"),
+  data: z.array(AesotericModel)
+    .min(1, "Aesoteric returned an empty catalog; refusing to touch local models")
+    .refine(
+      (models) => new Set(models.map((model) => model.id.toLowerCase())).size === models.length,
+      "Aesoteric returned duplicate model IDs",
+    ),
 }).passthrough();
 
 export type AesotericModel = z.infer<typeof AesotericModel>;
@@ -93,7 +104,7 @@ export const aesoteric = {
     if (existing === undefined) return undefined;
     const authored = context.authored(model.id);
     const v2 = context.v2?.(model.id);
-    const synced = buildAesotericModel(model, existing, authored, v2);
+    const synced = buildAesotericModel(model, existing, authored, v2, context.catalogRoot);
     const v2Set = aesotericV2Set(model, existing, v2, context.catalogRoot);
     return {
       id: model.id,
@@ -186,8 +197,13 @@ function aesotericV2Set(
       && (efforts as readonly string[]).includes(defaultEffort)
     ) {
       v2Set["capabilities.reasoning.default"] = { type: "effort", value: defaultEffort };
-    } else {
-      v2Set["capabilities.reasoning.default"] = () => undefined;
+    } else if (efforts.length > 0 || defaultEffort === null) {
+      v2Set["capabilities.reasoning.default"] = (current: unknown) =>
+        current !== null
+          && typeof current === "object"
+          && (current as { type?: unknown }).type === "effort"
+          ? undefined
+          : current;
     }
   }
 
@@ -214,6 +230,7 @@ export function buildAesotericModel(
   existing: ExistingModel,
   authored?: ExistingModel,
   v2?: Record<string, unknown>,
+  catalogRoot?: string,
 ): SyncedModel {
   const input = perMillion(model.pricing.prompt);
   const output = perMillion(model.pricing.completion);
@@ -270,7 +287,8 @@ export function buildAesotericModel(
 
   if (baseModel === undefined) return values;
 
-  const factored = factorBaseModel(baseModel, values, limit, baseModelOmit);
+  const modelsDir = catalogRoot === undefined ? undefined : path.join(catalogRoot, "models");
+  const factored = factorBaseModel(baseModel, values, limit, baseModelOmit, modelsDir);
   // Keep authored v1 modalities alongside v2Set.modalities so a base_model file
   // with custom MIME formats (e.g. image/avif) stays consistent with v1 round-trip.
   if (factored.modalities === undefined && authored?.modalities !== undefined && v2?.modalities !== undefined) {

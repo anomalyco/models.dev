@@ -100,24 +100,35 @@ test("converts per-token USD strings to USD per million tokens and updates limit
   });
 });
 
-test("rejects blank or whitespace-only pricing strings instead of coercing them to $0", () => {
-  const blankPrompt = aesotericModel({
-    pricing: { prompt: "   ", completion: "0.00000131" },
-  });
-  const blankCompletion = aesotericModel({
-    pricing: { prompt: "0.00000032", completion: "\t\n" },
-  });
-  const blankCacheRead = aesotericModel({
-    pricing: { prompt: "0.00000032", completion: "0.00000131", input_cache_read: "  " },
-  });
+test("rejects blank, non-numeric, negative, or non-finite pricing strings at parse time", () => {
+  for (const invalid of ["", "   ", "\t\n", "not-a-number", "-0.001", "NaN", "Infinity", "-Infinity"]) {
+    const badPrompt = aesotericModel({
+      pricing: { prompt: invalid, completion: "0.00000131" },
+    });
+    const badCompletion = aesotericModel({
+      pricing: { prompt: "0.00000032", completion: invalid },
+    });
+    const badCacheRead = aesotericModel({
+      pricing: { prompt: "0.00000032", completion: "0.00000131", input_cache_read: invalid },
+    });
 
-  expect(() => AesotericResponse.parse({ object: "list", data: [blankPrompt] })).toThrow();
-  expect(() => AesotericResponse.parse({ object: "list", data: [blankCompletion] })).toThrow();
-  expect(() => AesotericResponse.parse({ object: "list", data: [blankCacheRead] })).toThrow();
+    expect(() => AesotericResponse.parse({ object: "list", data: [badPrompt] })).toThrow();
+    expect(() => AesotericResponse.parse({ object: "list", data: [badCompletion] })).toThrow();
+    expect(() => AesotericResponse.parse({ object: "list", data: [badCacheRead] })).toThrow();
+    expect(() => aesoteric.parseModels({ object: "list", data: [badPrompt] })).toThrow();
 
-  expect(() => buildAesotericModel(blankPrompt, authored())).toThrow(/invalid prompt\/completion pricing/);
-  expect(() => buildAesotericModel(blankCompletion, authored())).toThrow(/invalid prompt\/completion pricing/);
-  expect(() => buildAesotericModel(blankCacheRead, authored())).toThrow(/invalid input_cache_read pricing/);
+    expect(() => buildAesotericModel(badPrompt, authored())).toThrow(/invalid prompt\/completion pricing/);
+    expect(() => buildAesotericModel(badCompletion, authored())).toThrow(/invalid prompt\/completion pricing/);
+    expect(() => buildAesotericModel(badCacheRead, authored())).toThrow(/invalid input_cache_read pricing/);
+  }
+});
+
+test("rejects duplicate or case-colliding model IDs at parse time", () => {
+  const first = aesotericModel({ id: "DeepSeek-V4.1-Flash-1214-aeso" });
+  const duplicate = aesotericModel({ id: "deepseek-v4.1-flash-1214-aeso" });
+
+  expect(() => AesotericResponse.parse({ object: "list", data: [first, duplicate] }))
+    .toThrow(/duplicate model IDs/i);
 });
 
 test("clears stale cache_read when pricing.input_cache_read is dropped from the catalog", () => {
@@ -209,6 +220,23 @@ test("clears stale default_effort, top_p, and stream_usage when dropped from the
       value: "none",
     }),
   ).toBeUndefined();
+  expect(
+    (translated?.v2Set?.["capabilities.reasoning.default"] as (v: unknown) => unknown)({
+      type: "budget",
+      value: 4096,
+    }),
+  ).toEqual({ type: "budget", value: 4096 });
+});
+
+test("preserves authored reasoning.default when catalog omits both supported_efforts and default_effort", () => {
+  const translated = aesoteric.translateModel(
+    aesotericModel({
+      reasoning: { mandatory: false },
+    }),
+    context({ "DeepSeek-V4.1-Flash-1214-aeso": authored() }),
+  );
+
+  expect(translated?.v2Set).not.toHaveProperty("capabilities.reasoning.default");
 });
 
 test("syncs tool_call, structured_output, and temperature from supported_parameters", () => {
@@ -427,6 +455,76 @@ test("preserves custom image MIME types and lab-inherited top_p on base_model fi
     const restored = await syncProvider(provider, { dir: root });
     expect(restored).toMatchObject({ created: 0, updated: 1, deleted: 0, unchanged: 0, notices: [] });
     expect(await readFile(modelPath, "utf8")).not.toContain("top_p =");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("syncs the real DeepSeek-V4.1-Flash-1214-aeso.toml fixture idempotently and preserves authored overrides", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "aesoteric-real-fixture-"));
+  try {
+    const providerDir = path.join(root, "providers", "aesoteric");
+    const modelsDir = path.join(providerDir, "models");
+    const labDir = path.join(root, "models", "deepseek");
+    await mkdir(modelsDir, { recursive: true });
+    await mkdir(labDir, { recursive: true });
+
+    await writeFile(
+      path.join(labDir, "deepseek-v4.1-flash-1214.toml"),
+      await readFile(path.join(process.cwd(), "models", "deepseek", "deepseek-v4.1-flash-1214.toml"), "utf8"),
+    );
+    await writeFile(
+      path.join(providerDir, "provider.toml"),
+      await readFile(path.join(process.cwd(), "providers", "aesoteric", "provider.toml"), "utf8"),
+    );
+
+    const modelPath = path.join(modelsDir, "DeepSeek-V4.1-Flash-1214-aeso.toml");
+    await writeFile(
+      modelPath,
+      await readFile(
+        path.join(process.cwd(), "providers", "aesoteric", "models", "DeepSeek-V4.1-Flash-1214-aeso.toml"),
+        "utf8",
+      ),
+    );
+
+    let currentCatalog = [aesotericModel()];
+    const provider = {
+      ...aesoteric,
+      modelsDir,
+      async fetchModels() {
+        return { object: "list", data: currentCatalog };
+      },
+    };
+
+    const initial = await syncProvider(provider, { dir: root });
+    expect(initial).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1, notices: [] });
+
+    currentCatalog = [
+      aesotericModel({
+        pricing: { prompt: "0.00000040", input_cache_read: "0.000000010", completion: "0.00000150" },
+        reasoning: { supported_efforts: ["none", "low", "high"], default_effort: "low", mandatory: false },
+      }),
+    ];
+    const updated = await syncProvider(provider, { dir: root });
+    expect(updated).toMatchObject({ created: 0, updated: 1, deleted: 0, unchanged: 0, notices: [] });
+
+    const written = await readFile(modelPath, "utf8");
+    expect(written).toContain(`base_model = "deepseek/deepseek-v4.1-flash-1214"`);
+    expect(written).toContain(`name = "DeepSeek V4.1 Flash 1214 Abliterated"`);
+    expect(written).toContain(`release_date = "2026-12-15"`);
+    expect(written).toContain(`top_k = false`);
+    expect(written).toContain(`store = false`);
+    expect(written).toContain(`service_tier = ["priority"]`);
+    expect(written).toContain(`[api.chat-completions]`);
+    expect(written).toContain(`[api.responses]`);
+    expect(written).toContain(`[api.messages]`);
+    expect(written).toContain(`price = 0.4`);
+    expect(written).toContain(`read = 0.01`);
+    expect(written).toContain(`price = 1.5`);
+    expect(written).toContain(`default = { type = "effort", value = "low" }`);
+
+    const idempotent = await syncProvider(provider, { dir: root });
+    expect(idempotent).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1, notices: [] });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
