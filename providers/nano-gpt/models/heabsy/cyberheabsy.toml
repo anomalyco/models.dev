@@ -21,7 +21,7 @@ input = 1_048_576
 output = 65_536
 
 [cost.text.input]
-price = 1.5
+price = 1.50003
 cache = { read = 0.275 }
 
 [cost.text.output]
