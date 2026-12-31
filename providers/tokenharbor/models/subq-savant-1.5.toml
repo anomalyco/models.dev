@@ -1,10 +1,8 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/subq-savant-1.5 (accessed 2026-12-28)
-# Rate note: SubQ's first-party 50% launch promotion (standard $0.10/$0.50)
-# ended 2026-12-27 (providers/subq/models/subq-savant-1.5.toml); Token
-# Harbor's page and authenticated catalog still list $0.05/$0.25 on
-# 2026-12-28 with no end date published, so TH's currently charged rates
-# are entered as-is.
+# Rate note: Token Harbor's page and authenticated catalog listed $0.05/$0.25
+# on 2026-12-28 with no published end date. Use those rates as published.
+# For SubQ's own promotion window, see providers/subq/models/subq-savant-1.5.toml.
 # Effort: the model page publishes no reasoning_effort row (accessed 2026-12-28), and
 # the authenticated /v1/models API reports reasoning.efforts = null (unknown,
 # not unsupported) for this id (checked 2026-12-28). Per the relay policy in
