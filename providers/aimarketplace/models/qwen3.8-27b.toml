@@ -1,0 +1,14 @@
+# Prices: https://app.aimarketplace.cloud/api/pricing (accessed 2026-12-31); model list: https://app.aimarketplace.cloud/marketplace/en/models.html
+# Reasoning controls follow the lab's own API; not probed on this host.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.8

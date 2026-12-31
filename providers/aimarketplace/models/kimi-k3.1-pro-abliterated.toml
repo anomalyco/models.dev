@@ -1,0 +1,20 @@
+# Prices: https://app.aimarketplace.cloud/api/pricing (accessed 2026-12-31); model list: https://app.aimarketplace.cloud/marketplace/en/models.html
+# Reasoning controls follow the lab's own API; not probed on this host.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Abliterated variant with reduced refusals, served by AI Marketplace"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 2.75
+cache = { read = 0.27 }
+
+[cost.text.output]
+price = 5.5
