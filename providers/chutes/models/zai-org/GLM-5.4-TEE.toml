@@ -12,7 +12,7 @@ name = "GLM 5.4 TEE"
 description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
