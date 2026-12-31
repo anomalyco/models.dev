@@ -11,7 +11,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Neuralwatt Flash (flex)"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = {} }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "high", "xhigh", "max"], budget = {} }
 structured_output = true
 
 [limit]

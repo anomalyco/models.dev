@@ -2,8 +2,8 @@
 # metadata.reasoning.supported_efforts = max|high|medium|low|none.
 # medium is a supported level; xhigh maps to max, minimal to low.
 # Source: https://api.neuralwatt.com/v1/models
-# metadata.limits.max_output_tokens = null; no host cap is reported.
-# Inherited lab output (131,072) is a fallback, not a verified host cap.
+# metadata.limits.max_output_tokens = null: no separate cap, so output can use
+# the whole context.
 # Budget: thinking_token_budget (integer reasoning tokens)
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -21,7 +21,7 @@ context = 1_048_560
 output = 1_048_560
 
 [api.chat-completions]
-legacy_interleaved = true
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 2

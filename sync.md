@@ -39,6 +39,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync coralbricks` syncs only CoralBricks.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync neuralwatt` syncs only Neuralwatt.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
@@ -557,6 +558,19 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A new model whose lab entry has `reasoning = true` is not created. The endpoint says nothing about how a route turns reasoning on, off or up, so the run opens a deduped GitHub issue asking for the route's controls to be researched and hand-authored in `capabilities.reasoning`. Once that file exists, the sync keeps it priced like any other. Reasoning is judged from the lab entry, never from `supported_features`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
+
+## Neuralwatt Notes
+
+Neuralwatt is implemented in `packages/core/src/sync/providers/neuralwatt.ts`.
+
+- Source endpoint: the public `https://api.neuralwatt.com/v1/models` ([documentation](https://docs.neuralwatt.com/api/models)). The sync sends no credentials and requires `scope = "public"`, because a keyed response can include models granted to one account.
+- The API is authoritative for prices, context, output limit, input modalities, tool calling, JSON mode, reasoning and its effort levels, and deprecation. Flex prices are already discounted. A null output limit means the whole context.
+- `thinking_token_budget` support varies by serving build and the API doesn't state it. An authored `budget` is kept and never added.
+- Kimi K3.1 Pro returns reasoning in `reasoning_content`; the others checked on 2026-12-30 use `reasoning`. The API doesn't state this, so an authored value is kept and new entries use `REASONING_CONTENT_MODELS`.
+- `base_model` comes from the Hugging Face checkpoint, with quantization suffixes removed. If that checkpoint has no lab file, the model is skipped, its existing file is left alone and a missing-model issue is opened the first time. When the API names no checkpoint, the authored `base_model` is kept, or a new entry tries its model ID.
+- Tracking aliases such as `nw-small` can move to a new lab model. The sync then keeps only the display name from the old file and reports the move, because the header comments and `budget` need a check by hand.
+- `deleteMissing: false`: a retired ID can keep working as an alias of its successor. Missing files are kept and reported.
+- Models with a `capabilities.task` (decision and embedding models) are not synced.
 
 ## Obscurify.ai Notes
 
