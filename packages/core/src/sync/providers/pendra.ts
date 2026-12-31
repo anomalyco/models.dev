@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { z } from "zod";
@@ -76,11 +76,14 @@ export const pendra = {
   sourceID: (model: PendraModel) => model.id,
   translateModel({ id, header, v2 }: PendraModel, context): SyncedV2Model {
     // A lab file renamed since the listing was generated: the runner keeps this model's current file and reports it.
-    if (!existsSync(path.join(context.catalogRoot ?? ".", "models", `${v2.base_model}.toml`))) {
-      throw new Error(`no lab entry ${v2.base_model}`);
-    }
-    const reasoning = v2.capabilities?.reasoning as { toggle?: boolean } | undefined;
+    const labFile = path.join(context.catalogRoot ?? ".", "models", `${v2.base_model}.toml`);
+    if (!existsSync(labFile)) throw new Error(`no lab entry ${v2.base_model}`);
+    // Models don't inherit v2_only, so without its own flag this one would be added to the v1 API.
+    const lab = Bun.TOML.parse(readFileSync(labFile, "utf8")) as { v2_only?: boolean };
+    if (lab.v2_only && !v2.v2_only) throw new Error("lab entry is v2_only, but the listing doesn't say so");
+    const reasoning = v2.capabilities?.reasoning as { toggle?: boolean; effort?: unknown } | undefined;
     if (reasoning?.toggle && !/^# Toggle: [\w.]+ = \S/m.test(header)) throw new Error("reasoning toggle without a # Toggle comment");
+    if (reasoning?.toggle && Array.isArray(reasoning.effort) && reasoning.effort.includes("none")) throw new Error("reasoning toggle next to a none effort");
     // v2_only decides whether the v1 API lists a model, and auto-merge would count a change as an ordinary update.
     const current = context.v2?.(id);
     if (current && Boolean(current.v2_only) !== Boolean(v2.v2_only)) throw new Error("v2_only changed, so edit the file by hand");

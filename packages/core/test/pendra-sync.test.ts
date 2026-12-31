@@ -128,6 +128,30 @@ test("a reasoning toggle without its wire comment is not written", async () => {
   }
 });
 
+test("a reasoning toggle next to a none effort is not written", async () => {
+  const [first, second, third, ...rest] = listing();
+  const withReasoning = (model: typeof first, reasoning: Record<string, unknown>) =>
+    ({ ...model!, v2: { ...model!.v2, capabilities: { reasoning: { supported: true, ...reasoning } } } });
+  const result = await syncModels([
+    withReasoning(first, { toggle: true, effort: ["none", "low", "high"] }),
+    withReasoning(second, { toggle: true, effort: ["low", "high"] }),
+    withReasoning(third, { effort: ["none", "high"] }),
+    ...rest,
+  ]);
+  expect(result).toMatchObject({ created: 29 });
+  expect(result.notices).toEqual([expect.stringContaining("qwen3.6:1b): reasoning toggle next to a none effort")]);
+  expect(await read("qwen3.6:2b")).toContain('effort = ["low", "high"]');
+  expect(await read("qwen3.6:3b")).toContain('effort = ["none", "high"]');
+});
+
+test("a model on a v2_only lab entry is written only when it is v2_only too", async () => {
+  await Bun.write(path.join(root, LAB_FILE), `v2_only = true\n${await Bun.file(path.join(root, LAB_FILE)).text()}`);
+  const [first, ...rest] = listing().map((model) => ({ ...model, v2: { ...model.v2, v2_only: true } }));
+  const result = await syncModels([{ ...first!, v2: { ...first!.v2, v2_only: undefined } }, ...rest]);
+  expect(result).toMatchObject({ created: 29 });
+  expect(result.notices).toEqual([expect.stringContaining("qwen3.6:1b): lab entry is v2_only")]);
+});
+
 test("a model that moves in or out of the v1 API is left for a maintainer", async () => {
   const [first, second, ...rest] = listing();
   const v2Only = (model: typeof first) => ({ ...model!, v2: { ...model!.v2, v2_only: true } });
