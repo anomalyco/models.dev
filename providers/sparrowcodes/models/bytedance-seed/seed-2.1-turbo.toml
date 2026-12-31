@@ -1,0 +1,28 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Modalities: input_modalities lists text and image for this model on this host.
+# Gateway validation: reasoning_effort must be minimal, low, medium or high (anything else, e.g. max or none, is a 400).
+# reasoning_effort is forwarded, but this model has no graded effort levels upstream and the gateway has no
+# off value, so no caller control is listed.
+# Cache: no discount on this host. Cached prompt tokens are billed at the input price.
+schema = 2
+base_model = "bytedance-seed/seed-2.1-turbo"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 235_929
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.525
+cache = { read = 0.525 }
+
+[cost.text.output]
+price = 2.625
