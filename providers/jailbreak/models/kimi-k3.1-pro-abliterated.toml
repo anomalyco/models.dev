@@ -1,8 +1,13 @@
-# Sources: https://jail-break.chat/api-docs and GET https://jail-break.chat/v1/models (prices in USD per 1M tokens).
-# Abliterated derivative served by this host; its weights are not published here.
+# Sources (accessed 2026-12-31): this header is written by the host, JailBreak AI.
+# Prices (USD per 1M tokens) and model ID: https://jail-break.chat/api-docs and GET https://jail-break.chat/v1/models.
+# Cached input is reported in usage and billed at the lower rate; caching is automatic.
+# Request fields: the gateway forwards a fixed allow-list to the upstream. It includes
+# temperature, top_p, tools and response_format, and has no top_k, reasoning_effort
+# or thinking field, so there is no caller reasoning control.
+# Limits: the model catalog of the upstream serving this ID lists 1,000,000 context and
+# 128,000 max output. Abliterated derivative; no weights are published by this host.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-base_model_omit = ["benchmarks", "weights", "license"]
 name = "Kimi K3.1 Pro Uncensored"
 description = "Abliterated (uncensored) Kimi K3.1 Pro served by JailBreak AI"
 open_weights = false
@@ -12,9 +17,9 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_000_000
