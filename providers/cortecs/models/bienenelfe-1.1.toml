@@ -19,6 +19,15 @@
 # Cache: implicit. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed
 #   2026-12-31) lists Aki: "Automatic caching for supported models. TTL: ~5 minutes." The catalog also
 #   lists cache_read_cost = 0.075 EUR.
+# Sampling: temperature is inherited as true from the lab file (generation_config.json and model card
+#   recommend temperature=1.0, top_p=0.99, top_k=128). Cortecs documents temperature (number | null,
+#   default 0.7) and top_p on POST /v1/chat/completions (https://docs.cortecs.ai/api/chat-completions,
+#   accessed 2026-12-31); sole upstream AKI.IO likewise documents temperature (float 0.0-2.0, default 1.0)
+#   on its OpenAI-compatible chat completions API (https://aki.io/docs/openai-api/openai-chat-completions/,
+#   accessed 2026-12-31) and providers/aki-io/models/kolibri-1-tl5.toml inherits temperature = true.
+#   providers/cortecs/models/kolibri-1.toml's temperature = false is a stale sync
+#   artifact from 8544bfea76 (created without base_model, where cortecs.ts defaults temperature to false)
+#   left behind when 55d23a7a95 added base_model; fixing kolibri-1.toml is left to a separate change.
 # Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions;
 #   reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism.
 #   https://docs.cortecs.ai/api/chat-completions
