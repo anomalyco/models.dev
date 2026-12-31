@@ -1,0 +1,47 @@
+# Free chat model: https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free
+# (accessed 2026-12-31). Model ID deepseek/deepseek-v4.1-flash-1214:free, served
+# through Chat Completions only (POST https://api.sandbase.ai/v1/chat/completions),
+# at $0 per 1M input and output tokens, with a 1M-token context and up to 384K
+# output tokens (the model detail reports context_length 1_048_576 and max_tokens
+# 384_000). Sources: the model page above, its Markdown data at
+# https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free.md, and
+# /v1/models/{id_or_name} metadata embedded on the page (accessed 2026-12-31).
+# Free tier: 20 requests/min and 200/day at the Bronze default, shared across the
+# organization and counted separately from the LLM limit
+# (https://www.sandbase.ai/docs/guides/rate-limiting, accessed 2026-12-31).
+# Toggle: thinking.type = enabled|disabled. SandBase's DeepSeek V4 Flash and V4 Pro
+# entries verified thinking.type = disabled on 2026-11-14
+# (providers/sandbase/models/deepseek/deepseek-v4-flash.toml, deepseek-v4-pro.toml);
+# same host and API, with no contrary evidence for this free ID.
+# Effort: reasoning_effort = low|high|max, matching SandBase's DeepSeek V4 Flash and
+# V4 Pro entries and the DeepSeek V4 lab baseline (no medium; off is the toggle). The
+# paid sibling's README says reasoning is on by default and reasoning_effort is
+# accepted (https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214.md,
+# accessed 2026-12-31).
+# Structured output: the model capability list includes structured_output and the
+# paid sibling's README records a successful response_format json_schema call on
+# SandBase.
+# Cache: implicit. The paid sibling's README reports usage.prompt_tokens_details.cached_tokens
+# and a cached-input read price; the free ID's model_card has null cache multipliers
+# and its page lists only $0 input/output, so no cache price is stated.
+# API: SandBase documents Chat Completions only for this model. Its response schema
+# includes reasoning_content and its request schema lists max_tokens, not
+# max_completion_tokens (https://www.sandbase.ai/openapi.yaml, accessed 2026-12-31).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+family = "deepseek-flash-free"
+name = "DeepSeek V4.1 Flash 1214 (free)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

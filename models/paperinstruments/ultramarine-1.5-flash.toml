@@ -1,0 +1,52 @@
+# Sources (accessed 2026-12-30):
+# - https://www.paperinstruments.com/models ("Ultramarine 1.5 Flash — An open model for professional work")
+# - https://docs.paperinstruments.com/docs/ultramarine/models (model ID, reasoning effort, tool calls, pricing)
+# - https://docs.paperinstruments.com/docs/ultramarine (recommended sampling: temperature, top_p, top_k)
+# - https://huggingface.co/paperinstruments/Ultramarine-1.5-Flash-LoRA (public, ungated Apache-2.0 unmerged LoRA
+#   adapter, rank 64, 8.36B trainable parameters, RL post-trained with Stable REINFORCE on
+#   thinkingmachines/Inkling-2-Small; repo created 2026-12-17, matching the 2026-12-17 release).
+# - Weights: both the LoRA adapter (Apache-2.0, ungated) and its base model thinkingmachines/Inkling-2-Small
+#   (Apache-2.0, https://huggingface.co/thinkingmachines/Inkling-2-Small) are publicly downloadable, so
+#   open_weights = true.
+# - Modalities: the model card describes it as "a multimodal model for knowledge work involving text and images"
+#   without listing MIME types; PNG and JPEG are the image formats documented for the Inkling base family
+#   (https://tinker-docs.thinkingmachines.ai/cookbook/inkling/images/).
+# - Sampling: open weights, and Paper Instruments' quickstart documents temperature, top_p, and top_k (on Chat
+#   Completions and Messages), matching models/thinkingmachines/inkling-2-small.toml.
+# - Limits: 1,048,576 context from the Inkling 2 Small base model (also reported by Fireworks
+#   GET https://api.fireworks.ai/v1/accounts/fireworks/models/ultramarine-1p5-flash). Paper Instruments publishes no
+#   separate output cap, so output follows models/thinkingmachines/inkling-2-small.toml (262,144).
+schema = 2
+name = "Ultramarine 1.5 Flash"
+description = "Paper Instruments' open-weight multimodal model for professional knowledge work, RL-trained on Inkling 2 Small"
+family = "ultramarine"
+open_weights = true
+release_date = "2026-12-17"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face (LoRA)"
+url = "https://huggingface.co/paperinstruments/Ultramarine-1.5-Flash-LoRA"
+
+[[links]]
+url = "https://www.paperinstruments.com/models"
+type = "announcement"
+
+[[links]]
+url = "https://docs.paperinstruments.com/docs/ultramarine/models"
+type = "docs"

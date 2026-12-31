@@ -1,7 +1,7 @@
 # NVIDIA NIM (integrate.api.nvidia.com/v1) serves Thinking Machines' Inkling 2 Mini as thinkingmachines/inkling-2-mini
 # (https://build.nvidia.com/thinkingmachines/inkling-2-mini.md, updated 2026-12-09: context 1,048,576 tokens, function calling,
 #   structured output and reasoning supported; Apache 2.0).
-# API reference: https://build.nvidia.com/thinkingmachines/inkling-2-mini/apireference.md (accessed 2026-12-09): Chat Completions only;
+# API reference: https://build.nvidia.com/qc69jvmznzxy/inkling-2-mini/apireference.md (updated 2026-12-09): Chat Completions only;
 #   tool_choice auto|none|required or a named function; response_format json_object and json_schema; reasoning_effort
 #   none|minimal|low|medium|high|xhigh|max (default high), "a hint", which "does not ... disable the model's internal three-pass
 #   computation". max_tokens has no documented maximum; the server rejects values above 1,048,576 (the context), so no output override.
@@ -25,7 +25,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 system_updates = true

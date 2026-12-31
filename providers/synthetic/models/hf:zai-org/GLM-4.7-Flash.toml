@@ -1,12 +1,17 @@
-# Catalog: GET https://api.synthetic.new/openai/v1/models (accessed 2026-10-21).
-# Effort: reasoning_effort (reasoning_parameters.efforts in the catalog).
-# Lists reasoning efforts none|low|medium|high (none is off, so no separate toggle)
-# and input_cache_reads $0.00000002.
+# Sources (accessed 2026-12-22):
+# - Live model catalog: GET https://api.synthetic.new/openai/v1/models (hf:zai-org/GLM-4.7-Flash)
+#   lists context_length 196,608, max_output_length 65,536, text-only input/output, tools, structured_outputs,
+#   and reasoning_parameters.efforts none|low|medium|high (none disables reasoning, so no separate toggle).
+# - Pricing: https://synthetic.new/pricing/models — $0.10 input / $0.02 cached input / $0.50 output per MTok
+#   (matches per-token prompt $0.0000001, input_cache_reads $0.00000002, completion $0.0000005).
+# - Docs: https://dev.synthetic.new/docs/api/models (Always-On).
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 196_608

@@ -6,6 +6,9 @@ schema = 2
 v2_only = true
 base_model = "mistral/voxtral-mini-transcribe-3-1"
 
+[capabilities]
+batch = true
+
 [api.transcriptions]
 base_url = "https://openrouter.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
@@ -13,3 +16,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [cost.audio.input]
 unit = "second"
 price = 0.0000583333
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { audio = 0.5 }

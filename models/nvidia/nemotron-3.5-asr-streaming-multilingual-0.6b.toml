@@ -1,7 +1,8 @@
 # Released August 2026: https://huggingface.co/blog/nvidia/fine-tuning-nemotron-35-asr
-# https://huggingface.co/nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b
+# https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
 # Input formats: the common list in OpenRouter's speech-to-text docs (the lab lists none here):
 #   https://openrouter.ai/docs/guides/overview/multimodal/stt
+# License (OpenMDW-1.1): https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
 schema = 2
 v2_only = true
 type = "transcription"
@@ -10,6 +11,7 @@ description = "Open streaming speech recognition model for 40 language-locales"
 family = "nemotron-asr"
 open_weights = true
 release_date = "2026-08"
+license = "OpenMDW-1.1"
 
 [modalities]
 input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/webm", "audio/aac"]
@@ -28,4 +30,4 @@ output = 0
 
 [[weights]]
 label = "Hugging Face"
-url = "https://huggingface.co/nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b"
+url = "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"

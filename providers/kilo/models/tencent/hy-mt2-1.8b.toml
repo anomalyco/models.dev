@@ -8,6 +8,10 @@ description = "Hy-MT2-1.8B is a compact 1.8B-parameter translation model from Te
 [capabilities]
 structured_output = false
 
+[limit]
+context = 8_000
+output = 4_000
+
 [cost.text.input]
 price = 0.044
 

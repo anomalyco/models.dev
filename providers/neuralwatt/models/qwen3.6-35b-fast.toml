@@ -1,26 +1,30 @@
-# Context verified with authenticated GET /v1/models on 2026-11-12.
-# metadata.limits.max_context_length = 262128.
-# Source: https://api.neuralwatt.com/v1/models
+# Deprecated 2026-12-18: alias routed to qwen4-35b-fast at its limits and prices, and
+# no longer in GET /v1/models.
+# https://portal.neuralwatt.com/changelog
+# Thinking is off by default. The low and xhigh effort levels and
+# thinking_token_budget were accepted in live checks on 2026-12-29.
 schema = 2
-base_model = "alibaba/qwen3.6-35b-a3b"
-name = "Qwen3.6 35B Fast"
-description = "Efficient model for low-latency assistance, extraction, and routine automation"
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen3.6 35B Fast (Qwen4 35B alias)"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 structured_output = true
 
 [limit]
-context = 262_128
-output = 131_056
+context = 1_048_560
+
+[api.chat-completions]
+legacy_interleaved = true
 
 [cost.text.input]
-price = 0.29
-cache = { read = 0.029 }
+price = 0.06
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 1.15
+price = 0.36

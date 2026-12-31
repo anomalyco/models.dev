@@ -1,0 +1,18 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max (live 2026-12-22); none returns 400 because adaptive thinking is required.
+# Cache: implicit prefix cache observed (cached_tokens 128 on a repeated prompt, live 2026-12-22).
+# Cost: 302.AI price list https://dash-api.302.ai/products/price?page_size=2000 (2026-12-22): input $0.8, output $3.1 per MTok.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.8
+
+[cost.text.output]
+price = 3.1

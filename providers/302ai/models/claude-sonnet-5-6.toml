@@ -1,0 +1,22 @@
+# Live 2026-12-23 on 302.AI: Messages (/v1/messages) and Chat Completions both return 200. Effort low|medium|high|xhigh|max works on both (Chat Completions reasoning tokens on a fixed prompt: 35/41/105/250/453); reasoning_effort=none returns 400 ("use low, medium, high, xhigh or max") and output_config.effort=none still produced thinking on Messages, so no "none". thinking.type=disabled returns 400 (adaptive thinking required); temperature 0.5 and forced tool_choice return 400 on both APIs, matching inherited capabilities.
+# Cache: explicit cache_control verified on both APIs with fresh prefixes for 5m and 1h TTLs (cache_creation then cache_read; ephemeral_1h_input_tokens on Messages, cache_creation_tokens/cached_tokens on Chat Completions).
+# Structured outputs: output_format json_schema on Messages returns schema-conforming JSON ({"zebra_count":7}), but Chat Completions ignores response_format json_schema, so structured_output is left out (not settable per API).
+# Cost: 302.AI product page https://302.ai/product/detail/anthropic-claude-sonnet-5-6 (detail API https://dash-api.302.ai/products/detail/3217, checked 2026-12-23): "保持 $2.00 / $10.00 定价不变" and cache read "读取仅需 $0.10/1M" (95% savings off $2). Neither the page nor the price list API publishes a cache write price for this SKU, so cache write is omitted. The price list API's 0.85 rate ($1.7/$8.5) is a promo rate also listed for claude-sonnet-5-5 and claude-fable-5-2; the detail API itself reports rate 1 ($2/$10).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 10

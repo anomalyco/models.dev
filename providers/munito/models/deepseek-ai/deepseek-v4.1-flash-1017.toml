@@ -5,8 +5,11 @@
 # and the API reads reasoning_content (or reasoning) in the history.
 # Cache: automatic prefix cache, no cache_control markers, no cache-write fee (https://docs.munito.ai/prompt-caching).
 # Off is reasoning_effort = none (or chat_template_kwargs.enable_thinking = false). Graded levels, no toggle.
+# Deprecated 2026-12-22 (https://docs.munito.ai/changelog); from 2027-01-05 the ID aliases
+# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-18.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]

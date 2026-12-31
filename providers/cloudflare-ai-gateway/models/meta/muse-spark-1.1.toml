@@ -19,7 +19,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflar
 
 [cost.text.input]
 price = 1.25
-cache = { read = 0.16 }
+cache = { read = 0.15 }
 
 [cost.text.output]
 price = 4.25

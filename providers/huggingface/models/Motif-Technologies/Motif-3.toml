@@ -1,0 +1,30 @@
+# Router: https://router.huggingface.co/v1/models (accessed 2026-12-22) lists Motif-Technologies/Motif-3 with one live
+#   inference provider, kt: context_length 262,144, input ["text"], output ["text"], supports_tools true,
+#   supports_structured_output true, pricing $0.30 in / $1.20 out / $0.06 cache read per 1M tokens.
+# Toggle: reasoning.enabled = true|false (the router's OpenAI-compatible reasoning object, live-tested on this host's
+#   MiMo-V2.5). The router catalog lists reasoning { mandatory = false } and kt advertises "reasoning" in
+#   supported_parameters, matching OpenRouter's KT-backed entry (providers/openrouter/models/motif-technologies/motif-3.toml).
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens
+#   (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24).
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "motif-technologies/motif-3"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1.2

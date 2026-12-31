@@ -13,7 +13,7 @@ reasoning = { supported = true }
 structured_output = true
 
 [limit]
-context = 262_000
+context = 256_000
 output = 64_000
 
 [cost.text.input]
