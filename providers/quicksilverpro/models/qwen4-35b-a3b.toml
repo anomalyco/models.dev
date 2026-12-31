@@ -5,6 +5,8 @@
 # Effort: reasoning_effort = none|low|high|xhigh (each level returned HTTP 200 on 2026-12-30)
 # Function tool call and strict json_schema output verified over chat on 2026-12-30.
 # Media probe 2026-12-30: PNG read correctly over chat. Video is not listed by the host.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+# No budget: this route ignores thinking_budget (2026-12-30: 64 returned 351 reasoning tokens).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -22,6 +24,12 @@ output = 65536
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.066

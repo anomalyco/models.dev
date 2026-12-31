@@ -6,6 +6,7 @@
 # Effort: reasoning_effort = low|high|max
 # Video probe 2026-11-21 (PST): chat video_url returned HTTP 400 model_not_found; retain image-only media inputs.
 # Probe endpoint: https://api.quicksilverpro.io/v1 (tiny inline media, max_tokens = 32).
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -20,6 +21,12 @@ output = ["text"]
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 2.55

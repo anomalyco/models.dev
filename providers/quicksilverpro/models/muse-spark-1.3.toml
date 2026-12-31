@@ -7,6 +7,7 @@
 # Media probes 2026-11-21 (PST): chat file (PDF) and video_url accepted (HTTP 200, 32-token cap).
 # chat input_audio (WAV) returned HTTP 400 model_not_found; retain audio exclusion.
 # Probe endpoint: https://api.quicksilverpro.io/v1 (tiny inline media, max_tokens = 32).
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "meta/muse-spark-1.3"
 
@@ -20,6 +21,12 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp
 output = ["text"]
 
 [api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.0

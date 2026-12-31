@@ -5,6 +5,7 @@
 # Effort: reasoning_effort = low|medium|high|xhigh (each level returned HTTP 200 on 2026-12-30)
 # Function tool call and strict json_schema output verified over chat on 2026-12-30.
 # Media probe 2026-12-30: PNG and PDF read correctly over chat. Audio and video are not listed by the host.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "google/gemini-4-neon"
 
@@ -19,6 +20,12 @@ output = ["text"]
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 3

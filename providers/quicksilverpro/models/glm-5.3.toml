@@ -6,6 +6,7 @@
 # Effort: reasoning_effort = low|high|max
 # Context inherits the lab's 1000000: the model page documents 1M; the catalog's
 # rounded 1048576 is not evidence of a larger host window.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -15,6 +16,12 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.6

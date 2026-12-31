@@ -8,6 +8,7 @@
 # only function tools are documented; no freeform formats claimed or live-tested.
 # Modalities: the host catalog lists text input only for this route.
 # Output inherits the lab cap (128000): the host advertises 131072, but route acceptance is unverified.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "openai/gpt-5.6-sol"
 
@@ -24,6 +25,12 @@ output = ["text"]
 context = 1048576
 
 [api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.6

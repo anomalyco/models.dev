@@ -5,6 +5,7 @@
 # Effort: reasoning_effort = none|low|high|max (each level returned HTTP 200 on 2026-12-30)
 # Function tool call and strict json_schema output verified over chat on 2026-12-30.
 # Media probe 2026-12-30: PNG read correctly over chat; inherit lab inputs.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -18,6 +19,12 @@ output = 131072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.075

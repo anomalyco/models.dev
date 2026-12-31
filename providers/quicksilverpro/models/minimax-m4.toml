@@ -5,6 +5,7 @@
 # Effort: reasoning_effort = low|medium|high|xhigh|max (each level returned HTTP 200 on 2026-12-30)
 # Function tool call and strict json_schema output verified over chat on 2026-12-30.
 # Media probe 2026-12-30: PNG accepted over chat; colour answers were inconsistent, so this shows acceptance only. Video is not listed by the host.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
@@ -22,6 +23,12 @@ output = 131072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.88
