@@ -60,7 +60,11 @@ export interface CoralBricksCatalogFacts {
   reasoning?: unknown;
 }
 
-export type CoralBricksModel = z.infer<typeof CoralBricksModel> & { catalog?: CoralBricksCatalogFacts };
+export type CoralBricksModel = z.infer<typeof CoralBricksModel> & {
+  catalog?: CoralBricksCatalogFacts;
+  /** Another listed chat model has the same name, so neither name says which one it is. */
+  sharedName?: boolean;
+};
 
 // What a file is created from. A row that lacks any of it, or states it in another
 // shape, goes to the missing-model path; it never fails the run or gets a guess.
@@ -121,9 +125,19 @@ export function crossChecked(raw: unknown): CoralBricksModel[] {
         `only in the website catalog: ${onlyPublished.join(", ") || "none"}); refusing to sync`,
     );
   }
+  const names = new Map<string, number>();
+  for (const model of models) {
+    if (model.type !== "chat" || typeof model.name !== "string") continue;
+    names.set(nameKey(model.name), (names.get(nameKey(model.name)) ?? 0) + 1);
+  }
   return models.map((model) => {
     const row = published.get(localID(model));
-    return row === undefined ? model : { ...model, catalog: { baseModel: row.baseModel, reasoning: row.reasoning } };
+    if (row === undefined) return model;
+    return {
+      ...model,
+      catalog: { baseModel: row.baseModel, reasoning: row.reasoning },
+      sharedName: typeof model.name === "string" && names.get(nameKey(model.name))! > 1,
+    };
   });
 }
 
@@ -198,8 +212,8 @@ export function coralBricksReasoning(raw: unknown) {
 /**
  * The file for a model that has none, from what CoralBricks states about it: a
  * base_model overlay with the list's prices, limits, input kinds and capabilities, and
- * the catalog's reasoning controls. Undefined when a fact is missing or the released
- * model has no lab file yet, which opens a missing-model issue. After that the file is
+ * the catalog's reasoning controls. Undefined when a fact is missing, the released model
+ * has no lab file yet or the name is not its own, which opens a missing-model issue. After that the file is
  * like any other: only prices, limits and deprecation follow the list.
  */
 export function createCoralBricksModel(model: CoralBricksModel) {
@@ -212,6 +226,11 @@ export function createCoralBricksModel(model: CoralBricksModel) {
   const lab = baseModel === undefined ? undefined : rawLabModel(baseModel);
   if (baseModel === undefined || lab === undefined || typeof lab.name !== "string") return undefined;
   if ((lab.type ?? "chat") !== "chat") return undefined;
+
+  // Every file needs a name of its own. The lab's name alone is only for the lab model's own ID: on
+  // a tier it would list two models under one name.
+  const ownName = tierName(name, lab.name);
+  if (model.sharedName === true || (ownName === undefined && id !== baseModel.split("/").at(-1))) return undefined;
 
   const controls = capabilities.reasoning ? coralBricksReasoning(model.catalog?.reasoning) : undefined;
   if (controls === undefined && (capabilities.reasoning || modelMetadata(baseModel).reasoning === true)) {
@@ -227,7 +246,7 @@ export function createCoralBricksModel(model: CoralBricksModel) {
     id,
     model: buildCoralBricksModel(model, {
       base_model: baseModel,
-      name: tierName(name, lab.name),
+      name: ownName,
       description: /\babliterated\b/i.test(name)
         ? `Abliterated variant of ${lab.name} with refusal behavior removed`
         : undefined,
@@ -259,14 +278,18 @@ function mimeKind(mime: string) {
   return mime === "application/pdf" ? "pdf" : mime.split("/")[0]!;
 }
 
+/** A name without case, spaces or hyphens: "Qwen4 35B A3B" and "Qwen4 35B-A3B" are the same name. */
+function nameKey(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9.]/g, "");
+}
+
 /**
  * The host's name in the lab's spelling: "Qwen4 35B A3B Value" is "Qwen4 35B-A3B Value".
  * Undefined, so inherited, when it is the lab's name alone.
  */
 export function tierName(name: string, labName: string) {
-  const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9.]/g, "");
   const words = name.split(" ");
-  const end = words.findIndex((_, index) => key(words.slice(0, index + 1).join("")) === key(labName));
+  const end = words.findIndex((_, index) => nameKey(words.slice(0, index + 1).join("")) === nameKey(labName));
   if (end === -1) return name;
   const tier = words.slice(end + 1).join(" ");
   return tier === "" ? undefined : `${labName} ${tier}`;

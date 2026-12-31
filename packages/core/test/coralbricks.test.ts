@@ -200,6 +200,27 @@ test("a new model either endpoint does not fully describe is reported as missing
   }
 });
 
+test("a new model is not created under a name that is not its own", () => {
+  // The lab's name on a tier would list it as the lab model.
+  expect(create(newModel({ name: "GLM 5.4" }))).toBeUndefined();
+  expect(coralbricks.missingModelID(newModel({ name: "GLM 5.4" }))).toBe("glm-5.4-value");
+  // On the lab model's own ID it is right, and inherited.
+  const plain = create(newModel({ id: "coralbricks/glm-5.4", name: "GLM 5.4" }));
+  expect(plain.model.base_model).toBe("zhipuai/glm-5.4");
+  expect(plain.model.name).toBeUndefined();
+
+  // Two listed models with one name, however it is spelled: neither is created.
+  const list = { data: [
+    newModel({ catalog: undefined, name: "GLM 5.4 Value" }),
+    newModel({ catalog: undefined, id: "coralbricks/glm-5.4-fast", name: "GLM-5.4 Value" }),
+    newModel({ catalog: undefined, id: "coralbricks/glm-5.4", name: "GLM 5.4" }),
+  ] };
+  const facts = { type: "chat", baseModel: "zai-org/GLM-5.4", reasoning: controls };
+  const catalog = { models: ["glm-5.4-value", "glm-5.4-fast", "glm-5.4"].map((slug) => ({ ...facts, slug })) };
+  const models = crossChecked({ list, catalog });
+  expect(models.map((model) => create(model)?.id)).toEqual([undefined, undefined, "glm-5.4"]);
+});
+
 test("an existing file keeps its authored fields whatever the catalog states", () => {
   const model = newModel({ id: "coralbricks/amazon-ergo-1.0-value" });
   const updated = coralbricks.translateModel(model, context({ "amazon-ergo-1.0-value": authored() }) as any) as any;
