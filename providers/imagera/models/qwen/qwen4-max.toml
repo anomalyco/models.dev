@@ -1,0 +1,28 @@
+# Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
+# Effort: reasoning_effort = none|low|high|xhigh
+# Input kinds: the model list gives text, image, video for this model, no PDF
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 2.85
+cache = { read = 0.1425 }
+
+[cost.text.output]
+price = 8.55

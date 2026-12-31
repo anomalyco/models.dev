@@ -1,0 +1,24 @@
+# Prices, context and capabilities: https://api.imagera.ai/llm/v1/models (public, accessed 2026-12-25)
+# Toggle: reasoning.enabled = true|false
+# Budget: reasoning.max_tokens (integer reasoning tokens)
+schema = 2
+base_model = "alibaba/qwen3.8-omni-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.032 }
+
+[cost.text.output]
+price = 0.94
