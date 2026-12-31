@@ -1,5 +1,6 @@
 # Live 2026-12-30 on /v1/chat/completions: reasoning_effort none|low|medium|high|xhigh return 200, minimal and max return 400. Tools work together with
 # reasoning_effort (streamed call and tool result turn), as do json_schema output, image and PDF input.
+# Custom (freeform) tools are rejected, checked live 2026-12-31 with a regex grammar: 400 "Missing required parameter: 'tools[0].name'".
 # Price: GET https://api.inferall.ai/v1/models and https://inferall.ai/pricing (the lab's list price plus 30%), read 2026-12-30.
 schema = 2
 base_model = "openai/gpt-6-luna"
