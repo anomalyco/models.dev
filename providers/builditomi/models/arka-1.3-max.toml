@@ -1,22 +1,25 @@
-# Sources (accessed 2026-12-26):
-# - Request fields, thinking, images, tools, JSON: https://arka.builditomi.com/docs
-# - Context, output, image and body limits, price: https://arka.builditomi.com/limits
+# Sources (accessed 2026-12-31):
+# - Request fields, thinking, images, sound, tools, JSON: https://arka.builditomi.com/docs
+# - Context, output, image, sound and body limits, price: https://arka.builditomi.com/limits
 # Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, each documented with its own budget: none turns
 # thinking off, minimal 256 tokens, low about 1,000, medium about 4,000, high about 16,000, xhigh all of max_tokens but
-# the room for the answer, max four attempts and a check.
+# the room for the answer. From high up, a question with one right result is answered twice and the results are compared;
+# max takes up to five attempts. Every attempt counts in usage.
+# Sound: speech in input_audio parts (wav, mp3, flac; up to 10 recordings per request, 10 minutes and 20 MB each),
+# billed as input tokens at the price of text, 10 tokens a second.
 # No default is set: with neither field sent, the API decides by the request (a short thought with tools or a system
 # message, none for a plain question). Thoughts the caller asks for are billed as output; they are never in the
 # response, so there is no reasoning_field.
 # system_updates left out: system messages anywhere in the conversation are joined and read first.
 # max_tokens and max_completion_tokens are both accepted.
 schema = 2
-name = "Arka 1.2 Max"
+name = "Arka 1.3 Max"
 description = "A high-performance AI model designed for reasoning, software engineering and autonomous execution."
 open_weights = false
-release_date = "2026-12-26"
+release_date = "2026-12-31"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "audio/wav", "audio/mpeg", "audio/mp3", "audio/flac"]
 output = ["text"]
 
 [capabilities]
@@ -39,3 +42,6 @@ price = 0.10
 
 [cost.text.output]
 price = 0.40
+
+[cost.audio.input]
+price = 0.10
