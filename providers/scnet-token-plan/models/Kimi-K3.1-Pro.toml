@@ -1,0 +1,21 @@
+# Listed in the SCNet Token Plan model catalog:
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html
+# Credits are consumed under the subscription plan.
+# No live request was made with a Token Plan key.
+# The SCNet console package overview lists OpenAI, Anthropic, OpenAI Responses and vision.
+# This entry configures text over Chat Completions. Media formats have not been verified.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
