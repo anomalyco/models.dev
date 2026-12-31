@@ -1,0 +1,22 @@
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Meta Muse Glimmer 1.5 TEE"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+input = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.039 }
+
+[cost.text.output]
+price = 1.2

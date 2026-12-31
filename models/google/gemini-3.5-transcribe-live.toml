@@ -3,12 +3,14 @@
 # temperature = true: Google's own entry (providers/google/models/gemini-3.5-transcribe-live.toml)
 # reads topP/topK from https://generativelanguage.googleapis.com/v1beta/models.
 # Audio input is raw PCM, like every Live API model (https://ai.google.dev/gemini-api/docs/live-api/capabilities).
+# Knowledge cutoff: January 2025 per https://deepmind.google/models/model-cards/gemini-3-5-audio/ (accessed 2026-12-23).
 schema = 2
 type = "transcription"
 name = "Gemini 3.5 Transcribe Live"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
 family = "gemini-transcribe"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-08-26"
 
 [modalities]

@@ -12,12 +12,14 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
+- `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
@@ -42,6 +44,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
+- `bun models:sync wafer.ai` syncs Wafer list prices and limits for existing models.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -100,6 +103,8 @@ NVIDIA tracks remote-only IDs from its public `/v1/models` endpoint as missing-m
 OpenAI also sets `trackMissingModels: false`: `/v1/models` is scoped to the automation account and mixes public models with legacy, internal experiment, dated snapshot, and non-catalog IDs without lifecycle metadata. Existing OpenAI TOMLs are still preserved by the availability sync.
 
 Google sets `trackMissingModels: false`: `/v1beta/models` does not expose lifecycle metadata and can retain shut-down models, superseded snapshots, moving aliases, and EAP IDs. Existing Google TOMLs are still updated from API-authoritative fields.
+
+The other authenticated first-party lab syncs — Anthropic, xAI, Mistral, DeepSeek, and Moonshot AI (along with Alibaba) — also set `trackMissingModels: false` because their model-list endpoints are authenticated with account- or workspace-scoped API keys and can return non-public or early-access IDs. `trackMissingModels: false` suppresses issues for remote-only IDs; `MissingReasoningOptionsError` on a model that already has a local TOML still opens an issue because its ID is already public. First-party lab syncs (`google`, `openai`, `anthropic`, `xai`, `mistral`, `deepseek`, `moonshotai`, and `meta`) also report skipped remote models by count only in `skippedNotice` so raw IDs are not printed into public CI logs or sync PR bodies (`alibaba` returns no skipped notice). Meta keeps missing-model issue tracking enabled because it fetches only public docs without credentials.
 
 ## Provider Modules
 
@@ -175,6 +180,12 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## Fortytwo Notes
+
+The [public catalog](https://platform.fortytwo.network/api/v1/public/catalog/models) requires no key. Use `standard_prices` in USD per million tokens because the top-level prices can include temporary promotions. Sync context and output limits, image formats, function calling, structured output and reasoning support. The catalog only indicates whether reasoning is supported. Keep the effort levels, default and alias mapping in the reviewed TOMLs, along with the lab references and family.
+
+New paid IDs go through the missing-model issue workflow so reviewers can verify the lab and reasoning controls. Skip free variants. Report unlisted IDs for review and keep their files because a retired ID can still route to a successor. Per the [model guide](https://docs.fortytwo.network/docs/models), the existing deprecated `qwen/qwen3.8-27b` entry follows `qwen/qwen4-35b-a3b` until 2027-01-23 12:00 UTC. After that, the sync reports the missing ID for review.
 
 ## Volcengine Notes
 
@@ -344,17 +355,17 @@ OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 - A file that gains a `base_model` drops its own `type`, `[modalities]`, `tools` and `reasoning` where the synced values match the lab's (they're copies from the standalone file).
 - `~` routers' free routes (`~recursive/flint-latest:free`) get no new file, with a notice; existing files still update. Other free routes are synced as usual.
 - A new media model with no lab file gets a missing-model issue instead of a standalone file; an existing file keeps updating.
-- Batch API prices: the catalog lists each model the Batch API serves again as `<id>:batch` (https://openrouter.ai/docs/guides/features/batch-api). The variant gets no file of its own; its prices become the base model's `capabilities.batch = true` and one `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, whose factor is each batch price over the base price (`{ text = 0.5 }`, nested where ratios differ, e.g. Gemini cache writes at 1). Text and embedding models are folded in; other media models' variants are reported. See the batch notes below.
+- Batch API prices: the catalog lists each model the Batch API serves again as `<id>:batch` (https://openrouter.ai/docs/guides/features/batch-api). The variant gets no file of its own; its prices become the base model's `capabilities.batch = true` and one `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, whose factor is each batch price over the base price (`{ text = 0.5 }`, nested where ratios differ, e.g. Gemini cache writes at 1). Text, embedding and transcription models are folded in; other media models' variants are reported. See the batch notes below.
 
 ## Batch Variant Notes
 
 OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices as separate model variants. Both syncs fold them in with `packages/core/src/sync/batch.ts`:
 
 - A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
-- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
+- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), OpenRouter transcription per-second audio prices (`audio.input`), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
 - A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
-- The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. A new file doesn't inherit batch data from its predecessor. On Vercel an existing file keeps its batch data when skipped; on OpenRouter an existing file keeps its batch data only when the variant is unavailable or its stored multiplier still reproduces live `:batch` token prices on every field priced on both sides — otherwise `capabilities.batch` and the stale batch multiplier are dropped.
-- The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears (or, on OpenRouter, whose stored multiplier drifts from live `:batch` token prices) loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
+- The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. A new file doesn't inherit batch data from its predecessor. On Vercel an existing file keeps its batch data when skipped; on OpenRouter an existing file keeps its batch data only when the variant is unavailable or its stored multiplier still reproduces live `:batch` prices on every field priced on both sides — otherwise `capabilities.batch` and the stale batch multiplier are dropped.
+- The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears (or, on OpenRouter, whose stored multiplier drifts from live `:batch` prices) loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
 
 ## Kilo Gateway Notes
 
@@ -427,7 +438,7 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - The YML contains only token rates, so the sync only updates `[cost]`: `input`, `cached_input` (as `cache_read`), `cache_write`, `output`, and long-context rows as `cost.tiers`.
 - Display names are converted to file IDs, with minimal special case logic to match existing model entries.
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
-- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
+- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` holds pricing rows that aren't models of their own (such as the Opus 4.8 fast-mode row) and stale pricing rows for models confirmed retired in the GitHub changelog and removed manually when `model-deprecation-history.yml` omits them (currently `grok-4.5`, retired 2026-10-19; drop the entry once `github/docs` records the retirement or removes the stale row).
 
 ## Novita AI Notes
 
@@ -454,7 +465,7 @@ Mistral is implemented in `packages/core/src/sync/providers/mistral.ts`.
 - Ordinary auto-merge rules apply: context, tool-calling, and modality updates can auto-merge, while any change to reasoning metadata still requires manual review because Mistral is not a reviewed reasoning provider.
 - Embedding, OCR, moderation, transcription, and TTS rows carry no chat metadata; their existing TOMLs are kept unchanged except for API tables.
 - API tables follow the capabilities: `completion_fim` adds `[api.fim]` (`/v1/fim/completions`), `moderation` adds `[api.moderations]` and `ocr` adds `[api.ocr]`, each with `aisdk = "none"` and `opencodeai = "none"`. They come after the file's first table, which v1 reads and the sync leaves alone; a file with none starts with Chat Completions, or with the model's only API.
-- New chat models are not created automatically (`skipCreates`). Each opens one deduped missing-model issue under its canonical ID (the row whose `id` equals its `name`), not once per alias.
+- New chat models are not created automatically (`skipCreates`) and do not open missing-model issues (`trackMissingModels: false`) because `/v1/models` is workspace-scoped; skipped canonical IDs (rows whose `id` equals `name`) are reported by count only. Reasoning-control drift on existing local files still opens a missing-model issue.
 - Local models absent from the response are retained (`deleteMissing: false`) because the listing is scoped to the key's workspace and drops retired models.
 
 ## xAI Notes
@@ -465,7 +476,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Required auth: `XAI_API_KEY`.
 - The richer typed endpoints provide model IDs, creation timestamps, modalities, pricing for language models, and prompt/input limits where available.
 - Existing xAI models are updated from API-authoritative fields while local metadata is preserved for fields the API does not expose, especially output token limits and some feature/capability flags.
-- New xAI API models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue. Alias IDs of models already cataloged under their canonical ID are skipped silently and never reported as missing.
+- New xAI API models are not created automatically (`skipCreates`) and do not open missing-model issues (`trackMissingModels: false`) because the authenticated endpoints are scoped to the API key's team/account; skipped canonical IDs are reported by count only. Alias IDs are skipped silently and never counted as missing.
 
 ## Tinfoil Notes
 
@@ -593,7 +604,7 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 - Sources: `https://dev.meta.ai/docs/models.md` and `https://dev.meta.ai/docs/pricing-rate-limits.md`.
 - Meta's `/v1/models` endpoint is team-scoped and exposes IDs and registry timestamps, not pricing or limits. Use the public documentation instead of treating account-visible IDs as public catalog additions.
 - Sync only the token-priced text models in the public model table. Update standard/contributor input, output, and cached-input USD/MTok prices and context windows. Keep output limits, modalities (including audio support caveats), reasoning controls, dates, inheritance, and other authored fields unchanged.
-- New documented models open deduped missing-model issues for manual authoring (`skipCreates`); local models absent from the docs are retained (`deleteMissing: false`). Image generation, transcription, and self-hosted models are outside this sync's scope.
+- New documented models open deduped missing-model issues for manual authoring (`skipCreates`), while `skippedNotice` reports the count only; local models absent from the docs are retained (`deleteMissing: false`). Image generation, transcription, and self-hosted models are outside this sync's scope.
 - Missing tables, unknown pricing tiers, invalid prices/limits, and duplicate model rows fail before writing. Documentation format changes require updating the parser, not guessing defaults.
 
 ## OVHcloud Notes
@@ -759,3 +770,27 @@ Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Nodecode
+
+Nodecode is implemented in `packages/core/src/sync/providers/nodecode.ts`.
+
+- Run it with `bun models:sync nodecode`. Both sources are public; no API key or workflow secret is needed.
+- Sources: `https://api.nodecode.ai/v1/models` (live served models, limits, and active prices) and `https://nodecode.ai/docs/pricing.md` (canonical USD/1M-token pricing table).
+- Nodecode charges one price at all hours, so the sync reads prices from `pricing.md` and verifies that `/v1/models` lists the same prices, failing loudly on any drift.
+- The long-context band comes from `/v1/models` `pricing.long_context`: cached input over `over_tokens` costs `cached_input_times` the cached price, while input and output keep the base price, so the file's context override stays cache-only. A `long_context` field the sync can't price fails the sync.
+- A chat model with no `pricing.md` row, or no pricing on `/v1/models`, keeps its file's prices and is named in the sync's notices.
+- Non-chat models (`nodecode-image-v1`) and classifier models (`nodecode-decide-v1`) are skipped; new chat models are reported rather than auto-created (`skipCreates: true`, `deleteMissing: false`) so reasoning probes, APIs, and `base_model` links stay hand-authored.
+
+## Wafer Notes
+
+Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
+
+- Run it with `bun models:sync wafer.ai` or `bun wafer:sync`.
+- Source endpoint: `https://pass.wafer.ai/v1/models`; no auth required. The request sends no key on purpose: with a key the list returns that account's rates instead of list prices.
+- Every model ID maps directly to its TOML path under `providers/wafer.ai/models`.
+- The list owns `cost` (input, output and cache read) and limits. Prices come from `wafer.pricing`, in US cents per million tokens: a `*_microcents_per_million` field is the exact rate and is used where the list has one; the `*_cents_per_million` field next to it is rounded to whole cents and is read only where the list has no microcents field, which it leaves out for an input or output rate that is a whole number of cents. A currency other than `usd` fails the parse.
+- `limit.context` is `wafer.context_length`. `limit.output` is `wafer.max_output_tokens` when that is a separate cap below the context window. `null`, or a value at or above the window, means output is bounded only by the window: the lab's output limit then applies, and an output limit the file holds from an earlier list is removed (a file with no `base_model` keeps its own). A limit that matches the lab model's is left to the lab file: it stays inherited, and an override the file holds for it is removed. A zero or negative limit, or a row without the field, counts as missing and keeps the current limit.
+- Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
+- Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
+- `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.

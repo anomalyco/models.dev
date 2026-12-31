@@ -1,0 +1,44 @@
+# Released 2026-07-30: Ideogram CEO Mohammad Norouzi's launch post ("Today we're introducing P-Image-Ideogram ...
+#   co-developed with Pruna AI", https://www.linkedin.com/posts/monorouzi_today-were-introducing-p-image-ideogram-activity-7488605683173482496-gkzf)
+#   and Pruna AI's announcement (https://www.linkedin.com/posts/pruna-ai_p-image-ideogram-dominate-the-speed-quality-activity-7488594759909969921-MgWe).
+# Text-to-image only (no image input): natural-language or Ideogram 4.0 structured JSON prompt, five thinking/quality
+#   modes ("very low", "low", "medium", "high", "very high"), 1K or 2K (up to 2560px custom).
+#   Output formats: jpg (default), png, webp.
+#   Pricing on Pruna's API (1K / 2K per image): very low $0.003 / $0.006, low $0.0075 / $0.015, medium $0.01 / $0.02,
+#   high $0.015 / $0.03, very high $0.033 / $0.066.
+#   Sources: https://docs.api.pruna.ai/guides/models/p-image-ideogram
+#            https://docs.pruna.ai/en/stable/docs_pruna_endpoints/performance_models/p-image-ideogram.html
+#            https://www.pruna.ai/p-image-ideogram
+#            https://ideogram.ai/tools/p-image-ideogram/
+# API-only: built by Pruna AI optimizing Ideogram 4.0 open weights; no P-Image-Ideogram weights published, so no license.
+schema = 2
+v2_only = true
+type = "image"
+name = "P-Image-Ideogram"
+description = "Text-to-image model built by Pruna AI with Ideogram for typography, structured JSON layouts, and 1K or 2K generation across five thinking modes"
+family = "p-image-ideogram"
+open_weights = false
+release_date = "2026-07-30"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg", "image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://docs.api.pruna.ai/guides/models/p-image-ideogram"
+type = "docs"
+
+[[links]]
+url = "https://www.pruna.ai/p-image-ideogram"
+type = "other"

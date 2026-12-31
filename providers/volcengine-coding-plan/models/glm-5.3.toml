@@ -21,8 +21,14 @@
 # Sampling: Ark Chat API (https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md) and Responses API
 #   (https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md, accessed 2026-12-21) do not
 #   expose top_k, so top_k is overridden to false here.
+# Deprecated on 2026-12-22 10:00:00 (UTC+8): stopped for new Coding Plan users (模型停止对新用户提供服务) and
+#   tagged 即将下线 in the plan overview, with full service shutdown (模型服务下线) scheduled for
+#   2027-01-05 14:00:00 (UTC+8); suggested migration is glm-5.4. Sources (accessed 2026-12-22):
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-deprecation.md#model-deprecation-dec-22
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models
 schema = 2
 base_model = "zhipuai/glm-5.3"
+status = "deprecated"
 
 [capabilities]
 top_k = false

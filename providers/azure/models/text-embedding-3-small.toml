@@ -1,7 +1,7 @@
 # Azure lists an 8,192-token maximum request for text-embedding-3-small:
 # https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#embeddings
-# Data zone (Azure Retail Prices API, Azure OpenAI Embedding product, accessed 2026-12-15): "text embedding 3 small DZ" 0.000022 per 1K vs "text-embedding-3-small-glbl" 0.00002 (Azure OpenAI product) (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
-#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Embedding'
+# Data zone (Azure Retail Prices API, Azure OpenAI Embedding product, accessed 2026-12-22): "text embedding 3 small DZ" bills 0.000022 per 1K ($0.022/1M, 1.1x vs "text-embedding-3-small-glbl" 0.00002) in US and EU regions, and 0.000024 per 1K ($0.024/1M, 1.2x) across all 9 APAC regions (japaneast, japanwest, koreacentral, australiaeast, eastasia, southeastasia, centralindia, southindia, jioindiawest):
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Embedding'
 schema = 2
 type = "embedding"
 name = "text-embedding-3-small"
@@ -34,3 +34,7 @@ price = 0
 [[cost.multipliers]]
 when = { region = { in = ["us", "eu"] } }
 factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { equals = "apac" } }
+factor = 1.2

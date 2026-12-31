@@ -58,6 +58,39 @@ describe("catalog generation", () => {
     });
   });
 
+  test("leaves a v1_only model out of v2 while keeping it in v1", async () => {
+    await withFixture(async (root) => {
+      await write(root, "providers/p/provider.toml", providerToml("P"));
+      await write(root, "models/lab/kept.toml", modelMetadataToml());
+      await write(root, "models/lab/legacy.toml", modelMetadataToml());
+      await write(root, "providers/p/models/kept.toml", 'schema = 2\nbase_model = "lab/kept"\n\n[capabilities]\nreasoning = { supported = false }\n');
+      await write(root, "providers/p/models/legacy.toml", 'schema = 2\nv1_only = true\nbase_model = "lab/legacy"\n\n[capabilities]\nreasoning = { supported = false }\n');
+
+      const catalog = await generateCatalog(root);
+      expect(Object.keys(catalog.providers.p?.models ?? {}).sort()).toEqual(["kept", "legacy"]);
+      const v2 = await generateV2(path.join(root, "providers"));
+      expect(Object.keys(v2.p?.models ?? {})).toEqual(["kept"]);
+    });
+  });
+
+  test("leaves a v1_only API entry out of v2 while keeping v1 and other v2 APIs", async () => {
+    await withFixture(async (root) => {
+      await write(root, "providers/amazon-bedrock/provider.toml", 'name = "Amazon Bedrock"\nnpm = "@ai-sdk/amazon-bedrock"\nenv = ["AWS_REGION"]\ndoc = "https://example.com"\n');
+      await write(root, "models/lab/model.toml", modelMetadataToml());
+      await write(
+        root,
+        "providers/amazon-bedrock/models/anthropic.test.toml",
+        'schema = 2\nbase_model = "lab/model"\n\n[capabilities]\nreasoning = { supported = false }\n\n[api.converse]\nv1_only = true\n\n[api.messages]\nbase_url = "https://bedrock-mantle.us-east-1.api.aws/anthropic/v1"\nsdk = { aisdk = "@ai-sdk/anthropic" }\n',
+      );
+
+      const catalog = await generateCatalog(root);
+      expect(catalog.providers["amazon-bedrock"]?.models["anthropic.test"]?.provider).toBeUndefined();
+      const v2 = await generateV2(path.join(root, "providers"));
+      expect(Object.keys(v2["amazon-bedrock"]?.models["anthropic.test"]?.api ?? {})).toEqual(["messages"]);
+      expect(v2["amazon-bedrock"]?.models["anthropic.test"]?.recommended_api).toBe("messages");
+    });
+  });
+
   test("splits v2 text and image output prices while v1 keeps the text rate", async () => {
     await withFixture(async (root) => {
       await write(root, "providers/v2/provider.toml", providerToml("V2"));

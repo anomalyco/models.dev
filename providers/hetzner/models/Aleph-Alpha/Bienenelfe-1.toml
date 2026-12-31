@@ -1,0 +1,36 @@
+# Hetzner Inference API (https://inference.hetzner.com/v1, OpenAI Chat Completions).
+# Sources (accessed 2026-12-29):
+#   https://docs.hetzner.com/ai/inference-api/integrations/ (hcloud inference model list):
+#     id "Aleph-Alpha/Bienenelfe-1", context 262144, 78B, NVFP4.
+#   https://docs.hetzner.com/ai/inference-api/models/models-and-licences/ (last change 2026-11-10):
+#     Bienenelfe 1; reasoning_effort none|minimal|low|medium|high|xhigh|max (default high).
+#     Reasoning table row (accessed 2026-12-29): Bienenelfe 1 | none, minimal, low, medium, high, xhigh, max | high.
+#     "Model names in the API" page note: "Both names lead to the same model."
+#   https://huggingface.co/Aleph-Alpha/Bienenelfe-1/raw/main/tokenizer_config.json (accessed 2026-12-29):
+#     chat_template: `_sv_reasoning_effort == 'none'` disables thinking;
+#     `_sv_reasoning_effort in ['minimal', 'low']` uses low; `== 'medium'` uses medium;
+#     `_sv_reasoning_effort in ['high', 'xhigh', 'max'] or _sv_reasoning_effort is none` uses high.
+# Pricing (2026-12-29): official Hetzner list prices per 1M tokens, excl. VAT, from
+#   https://www.hetzner.com/ai/inference-api/ (USD via the page's EUR/USD selector;
+#   EUR list prices input / output / cached input: 0.07 / 0.28 / 0.018).
+# Bienenelfe-1 is the renamed Kolibri-1 (same model/alias). The reasoning levels and default come
+#   from Hetzner's Bienenelfe 1 docs; structured_output, cache and the shared prompt+output window
+#   (262144) are carried over from the same-model Kolibri-1 entry.
+schema = 2
+base_model = "aleph-alpha/bienenelfe-1"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 0.33

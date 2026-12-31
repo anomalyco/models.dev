@@ -25,6 +25,9 @@
 #   "reply only with the single word X" + a user turn; cached/prompt tokens): accepted, kept in place and obeyed 5 of 5 (control 6720/6721 ->
 #   6144/6742, 6720/6742, 6656/6742, 6656/6742, 6656/6743), so system_updates = true on [api.chat-completions]; Responses and Messages are untested.
 #   Inkling's chat template renders each message in place with its role token (https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/chat_template.jinja, lines 41-76).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
@@ -42,6 +45,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

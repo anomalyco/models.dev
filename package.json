@@ -47,6 +47,7 @@
     "tinfoil:sync": "bun ./packages/core/script/sync-models.ts tinfoil",
     "togetherai:sync": "bun ./packages/core/script/sync-models.ts togetherai",
     "vercel:generate": "bun ./packages/core/script/sync-models.ts vercel",
+    "wafer:sync": "bun ./packages/core/script/sync-models.ts wafer.ai",
     "wandb:generate": "bun ./packages/core/script/sync-models.ts wandb",
     "digitalocean:sync": "bun ./packages/core/script/sync-models.ts digitalocean",
     "aiand:sync": "bun ./packages/core/script/sync-models.ts aiand",

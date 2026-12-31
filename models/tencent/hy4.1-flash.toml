@@ -1,0 +1,63 @@
+# Sources (accessed 2026-12-24):
+# - Model card: https://huggingface.co/tencent/Hy4.1-flash (220B total / 12B active MoE, including 64B Engram;
+#   native text + image input, text output; 1M / 1,048,576 context; reasoning_effort high|no_think;
+#   recommended temperature=0.9, top_p=1.0; vLLM --tool-call-parser hy_v4, --reasoning-parser hy_v4).
+# - Config & sampling: https://huggingface.co/tencent/Hy4.1-flash/blob/main/config.json
+#   (text_config.max_position_embeddings = 1048576) and
+#   https://huggingface.co/tencent/Hy4.1-flash/blob/main/generation_config.json (temperature, top_p, top_k).
+# - Release date: 2026-12-24 per https://hy.tencent.ai/model/hy-model ("Updated: 2026-12-24") and Tencent Cloud
+#   TokenHub's upgrade notice (2026-12-24 14:00 Beijing Time): https://www.tencentcloud.com/announce/detail/101657
+#   (CN: https://cloud.tencent.com/announce/detail/2636).
+# - Limits & capabilities: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-24;
+#   Hy4.1 flash: 1M context, 960k max input = 983,040, 64k max output = 65,536; deep reasoning,
+#   structured output, function calling, caching, image understanding).
+# - Image formats: PNG, JPEG, WEBP, non-animated GIF per Tencent Hy API guide
+#   https://www.tencentcloud.com/document/product/1300/80695?lang=en (matching tencent/hy4-flash and tencent/hy4).
+# - License: https://huggingface.co/tencent/Hy4.1-flash (card metadata license: other,
+#   license_name: tencent-hy-license; LICENSE title "Tencent Hy License, Version 1.0",
+#   https://huggingface.co/tencent/Hy4.1-flash/blob/main/LICENSE).
+schema = 2
+name = "Hy4.1 flash"
+description = "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window."
+family = "hy-flash"
+open_weights = true
+release_date = "2026-12-24"
+license = "Tencent Hy License, Version 1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+input = 983_040
+output = 65_536
+
+[[links]]
+label = "GitHub"
+url = "https://github.com/Tencent-Hunyuan/Hy4.1-flash"
+type = "docs"
+
+[[links]]
+label = "Model page"
+url = "https://hy.tencent.ai/model/hy-model"
+type = "announcement"
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/tencent/Hy4.1-flash"
+format = "safetensors"
+quantization = "bf16"
+
+[[weights]]
+label = "Hugging Face (INT4)"
+url = "https://huggingface.co/tencent/Hy4.1-flash-INT4"
+format = "safetensors"
+quantization = "int4"

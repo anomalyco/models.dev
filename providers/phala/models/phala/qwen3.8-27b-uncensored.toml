@@ -1,13 +1,17 @@
 # Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/qwen3.8-27b-uncensored
 # Model: Phala's abliteration adapter on the official Qwen3.8 27B FP8 weights: https://huggingface.co/PhalaCloud/Qwen3.8-27B-Uncensored-LoRA
-# Phala announces deprecation on 2026-12-28 (catalog deprecation_date 2026-12-28T15:00:00Z, model page "This model will be
-#   deprecated on Dec 28, 2026"); still active until then.
+# Deprecated (checked 2026-12-28T15:31Z): Phala's catalog deprecation_date was 2026-12-28T15:00:00Z (model page previously
+#   stated "This model will be deprecated on Dec 28, 2026, 3:00 PM UTC."). Absent from https://inference.phala.com/v1/models;
+#   https://inference.phala.com/v1/models/phala/qwen3.8-27b-uncensored/endpoints and
+#   https://phala.com/models/phala/qwen3.8-27b-uncensored both return HTTP 404. Retained as deprecated (not deleted) because
+#   Phala sync uses deleteMissing: false and no API key was available to probe POST /v1/chat/completions for shutdown.
 # Controls copied from providers/phala/models/qwen/qwen3.8-27b.toml (same engine; catalog reasoning.mandatory false,
 #   default_enabled true, reasoning_effort listed): reasoning.enabled toggle, reasoning_effort low|medium|xhigh, reasoning.max_tokens budget.
 # Limits: catalog context_length 1000000, max_output_length 262144; cache: pricing.input_cache_read.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Uncensored"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
@@ -15,7 +19,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 1_000_000
+context = 1_048_576
 output = 262_144
 
 [api.chat-completions]

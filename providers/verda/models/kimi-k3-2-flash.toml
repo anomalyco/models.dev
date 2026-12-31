@@ -1,0 +1,37 @@
+# Source: Verda public catalog, https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-30).
+# Catalog code kimi-k3-2-flash, status available.
+# Context window and maximum output: context_length and max_output_length 1048576, both inherited from the base model.
+# Modalities: input_modalities text, image; image formats from attachments.image.mime_types. Verda doesn't list video input.
+# Capabilities: supported_features lists tools and reasoning.
+# Reasoning: always on; the catalog's reasoning block lists supported_efforts low, medium, high, xhigh, max and default_effort max.
+# https://docs.verda.com/inference/models/kimi-k3-2-flash/#reasoning
+# Reasoning wire format: https://docs.verda.com/inference/openai-compatibility/#reasoning
+# Verda bills discounted cached input but documents no explicit cache-control mechanism.
+# Standard USD per million tokens: input 0.30, cached input 0.006, output 1.20 (pricing.offer.*.list_price).
+# Promo: -5% on every text price until 2027-01-30T21:59Z, per the offer window Verda's public
+# catalog publishes (pricing.offer.*.valid_until; no start, so it applies from the first price).
+
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.30
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.20
+
+[[cost.multipliers]]
+when = { any = [{ date = { lt = "2027-01-30" } }, { date = { equals = "2027-01-30" }, utc_hours = { lt = "21:59" } }] }
+factor = { text = 0.95 }
