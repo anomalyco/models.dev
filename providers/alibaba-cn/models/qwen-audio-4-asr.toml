@@ -1,0 +1,23 @@
+# Pricing (China North 2 / Beijing, USD, accessed 2026-12-30): $0.000028 per second of input audio
+#   (full duration including silence; output not billed). This is Alibaba's own published USD figure for
+#   the Beijing region (not a conversion made here), matching providers/alibaba-cn/models/qwen-image-3.5.toml.
+#   Published CNY list price is ¥0.0002/second.
+#   https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md#25d297a26d5f0
+#   https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md#c5c66a1bbfvke
+#   https://platform.qianwenai.com/docs/models/qwen-audio-4-asr.md
+# Released 2026-12-30: https://help.aliyun.com/zh/model-studio/newly-released-models
+# Native route is DashScope sync POST /api/v1/services/aigc/multimodal-generation/generation with
+#   input_audio (not OpenAI /audio/transcriptions or chat completions):
+#   https://docs.qwencloud.com/api-reference/speech-recognition/qwen-audio-asr/http-api.md
+# API layout follows providers/alibaba/models/qwen-audio-4-asr.toml. v2_only, as for the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-4-asr"
+
+[api.transcriptions]
+base_url = "https://dashscope.aliyuncs.com/api/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.000028

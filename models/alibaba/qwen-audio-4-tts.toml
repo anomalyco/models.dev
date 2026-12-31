@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-30):
+# - Release: 2026-12-30 per https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+#   (catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models reports published_time
+#   "2026-12-31 00:01:17" UTC+8, i.e. 2026-12-30 UTC).
+# - Model page: https://docs.qwencloud.com/models/qwen-audio-4-tts.md (text in, audio out; voice
+#   instructions, emotion and paralinguistic tags; no documented input/output token or length limit).
+# - Output formats: input.format mp3, pcm, wav or opus per
+#   https://docs.qwencloud.com/api-reference/speech-synthesis/qwen-audio-tts/http-api.md
+# - Note on limits: GET https://dashscope-intl.aliyuncs.com/api/v1/models returns model_info
+#   context_window=1000000, max_input_tokens=991808, max_output_tokens=131072, which is undocumented on
+#   the model page and HTTP API (identical to qwen3.8-omni-flash); kept at 0 to match qwen-audio-3.*-tts-*.
+schema = 2
+v2_only = true
+type = "speech"
+name = "Qwen-Audio-4-TTS"
+description = "Multilingual hosted text-to-speech model with independent timbre and style control, voice cloning, target duration, and FineTag delivery control"
+family = "qwen-tts"
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/pcm", "audio/wav", "audio/opus"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
