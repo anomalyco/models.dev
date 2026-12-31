@@ -1,0 +1,26 @@
+# Live 2026-12-30 on /v1/chat/completions: reasoning_effort low|medium|high|xhigh return 200, none, minimal and max return 400. Tools work together with
+# reasoning_effort (streamed call and tool result turn), as do json_schema output, image and PDF input.
+# Price: GET https://api.inferall.ai/v1/models and https://inferall.ai/pricing (the lab's list price plus 30%), read 2026-12-30.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.6
+cache = { read = 0.13, write = 3.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.2
+cache = { read = 0.26, write = 6.5 }
+
+[cost.text.output]
+price = 13
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 19.5

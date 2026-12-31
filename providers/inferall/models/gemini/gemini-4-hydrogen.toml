@@ -1,0 +1,21 @@
+# Live 2026-12-30 on /v1/chat/completions: reasoning_effort low|medium|high|xhigh, streamed tool calls and the tool result turn, json_schema output,
+# image and PDF input all return 200. Audio and video input were not checked, so they are left out.
+# Price: GET https://api.inferall.ai/v1/models and https://inferall.ai/pricing (the lab's list price plus 30%), read 2026-12-30.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.95
+cache = { read = 0.195 }
+
+[cost.text.output]
+price = 9.75
