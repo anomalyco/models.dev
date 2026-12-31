@@ -58,7 +58,7 @@ capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15
-cache = { read = 0.003 }
+cache = { read = 0 }
 
 [cost.text.output]
 price = 0.6
