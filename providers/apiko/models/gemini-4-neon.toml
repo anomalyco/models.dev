@@ -1,5 +1,5 @@
 # Prices: https://apiko.app/api/public/models?billing=all (USD per 1M tokens, read 2026-12-29 UTC), model page https://apiko.app/models/gemini-4-neon
-# Effort: reasoning_effort = low|medium|high|xhigh, default high (follows providers/google/models/gemini-4-neon.toml).
+# Effort: low|medium|high|xhigh, default high; native generateContent (POST /v1/models/gemini-4-neon:generateContent) passes through all 4 levels via generationConfig.thinkingConfig.thinkingLevel, while Chat Completions uses extra_body.google.thinking_config.thinking_level (per https://apiko.app/docs/api-manual/text-series/gemini).
 # Cache: Gemini 4 supports implicit caching only.
 # Output cap: 32,000 tokens gateway cap.
 schema = 2
@@ -13,6 +13,10 @@ cache = { implicit = true }
 output = 32_000
 
 [api.chat-completions]
+
+[api.generate-content]
+base_url = "https://api.apiko.app/v1"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
 price = 2.23

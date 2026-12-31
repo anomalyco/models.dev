@@ -1,5 +1,5 @@
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max, default high (follows providers/alibaba/models/deepseek-v4.1-flash-1214.toml and APIKO's deepseek-v4-pro entry).
+# Effort: reasoning_effort = low|high|max, default high (follows providers/deepseek/models/deepseek-flash.toml and providers/alibaba/models/deepseek-v4.1-flash-1214.toml).
 # Prices: https://apiko.app/api/public/models?billing=all (USD per 1M tokens, read 2026-12-29 UTC, rounded to 4 decimals), model page https://apiko.app/models/deepseek-v4.1-flash-1214
 # Output cap: 32,000 tokens gateway cap.
 schema = 2
