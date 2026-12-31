@@ -2,7 +2,7 @@
 # Cache write is the total written-token price (input rate, no surcharge).
 # Value is the lowest-price tier. reasoning_effort accepts none|low|high|max;
 # all tiers share model capabilities.
-# Rates, limits and efforts re-checked unchanged 2026-12-03 against both sources.
+# Rates and limits re-checked 2026-12-30 against https://inference.coralbricks.ai/v1/models.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -20,7 +20,7 @@ legacy_interleaved = true
 
 [cost.text.input]
 price = 0.005
-cache = { read = 0.003, write = 0.005 }
+cache = { read = 0.00225, write = 0.005 }
 
 [cost.text.output]
-price = 0.57
+price = 0.22
