@@ -4,10 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
-import { hips, parseHipsModels } from "../src/sync/providers/hips.js";
+import { hips, hipsModelIDs, parseHipsModels } from "../src/sync/providers/hips.js";
 
 function catalog(models: Array<Record<string, unknown>>) {
-  const filler = Array.from({ length: 10 }, (_, index) => ({ id: `filler-${index}`, type: "language", status: "live" }));
+  // The rest of the catalog, as previews, which the sync leaves alone.
+  const filler = hipsModelIDs
+    .filter((id) => !models.some((model) => model.id === id))
+    .map((id) => ({ id, type: "language", status: "preview" }));
   const price = (kind: string, amount_micros: number) => ({ model: "qwen3.6-35b-a3b", kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros });
   return {
     data: {
@@ -145,7 +148,20 @@ test("HIPS sync skips preview models and rejects a truncated catalog", () => {
   const [parsed] = parseHipsModels(catalog([{ ...model, status: "preview" }]));
   expect(hips.translateModel(parsed!, context)).toBeUndefined();
   expect(hips.missingModelID(parsed!)).toBeUndefined();
-  expect(() => parseHipsModels({ data: { models: [model], prices: catalog([]).data.prices } })).toThrow("undersized");
+  const { models, prices } = catalog([]).data;
+  const without = (missing: number) => () => parseHipsModels({ data: { models: models.slice(missing), prices } });
+  const allowed = Math.floor(hipsModelIDs.length / 10);
+  expect(without(allowed)).not.toThrow();
+  expect(without(allowed + 1)).toThrow("undersized");
+});
+
+test("HIPS sync drops an embedding model's context once the catalog stops stating it", () => {
+  const embedding = { id: "qwen3-embedding-8b", type: "specialist", status: "live", endpoints: [{ task: "embedding" }], prices: [row("token", 1_000_000, 14_000)] };
+  const previous = { limit: { context: 1_000 } };
+  const translate = (limits: Record<string, number>) =>
+    hips.translateModel(parseHipsModels(catalog([{ ...embedding, limits }]))[0]!, { ...context, v2: () => previous })!.v2 as Record<string, any>;
+  expect(translate({ context_tokens: 2_000 }).limit.context).toBe(2_000);
+  expect(translate({}).limit?.context).toBeUndefined();
 });
 
 test("HIPS sync leaves out modalities the lab names in another order", () => {

@@ -199,9 +199,16 @@ export type HipsModel = CatalogModel & {
   price: { input?: number; output?: number; cached?: number; cacheWrite?: number; imageOutput?: number };
 };
 
+// The catalog ids that have a lab file here.
+export const hipsModelIDs = Object.keys(baseModels);
+
+function serves(model: CatalogModel, task: string) {
+  return (model.endpoints ?? []).some((endpoint) => endpoint.task === task);
+}
+
 function listed(model: CatalogModel) {
   return model.status === "live"
-    && (model.type === "language" || (model.endpoints ?? []).some((endpoint) => MEDIA_TASKS.includes(endpoint.task)));
+    && (model.type === "language" || MEDIA_TASKS.some((task) => serves(model, task)));
 }
 
 // HIPS quotes the Certified pool's price. A model that is in no pool has one price.
@@ -211,7 +218,9 @@ function quotedPool(model: CatalogModel) {
 
 export function parseHipsModels(raw: unknown): HipsModel[] {
   const { models, prices } = HipsCatalog.parse(raw).data;
-  if (models.filter(listed).length < 10) {
+  // More than one in ten of these ids missing is taken for a cut response, however many models it holds.
+  const present = new Set(models.map((model) => model.id));
+  if (hipsModelIDs.filter((id) => present.has(id)).length < hipsModelIDs.length * 0.9) {
     throw new Error("HIPS returned an undersized catalog; refusing to delete models from a truncated response");
   }
   // Amounts are micro-dollars per million tokens.
@@ -308,7 +317,7 @@ function keepAuthored(
   const writesTools = language && lab.type !== "image";
   const writes = language
     ? [...LANGUAGE_WRITES, ...(writesTools ? ["capabilities.tools.supported"] : [])]
-    : [...MEDIA_WRITES, ...(model.type === "embedding" ? ["limit.context"] : [])];
+    : [...MEDIA_WRITES, ...(serves(model, "embedding") ? ["limit.context"] : [])];
   const kept = structuredClone(previous) as Record<string, any>;
   for (const path of writes) drop(kept, path.split("."));
   const v2: Record<string, any> = built.v2;
