@@ -1,0 +1,32 @@
+# Prices and context window: GET https://api.naga.ac/v1/models, id z-ai/glm-5.3-flash, kept current by `bun models:sync nagaai`.
+# Input types: the catalog's architecture.input_modalities (text, image); hand-authored, not synced.
+# Reasoning controls: from providers/zhipuai; NagaAI sends the nearest level the model has (https://docs.naga.ac/guides/reasoning).
+# Prices are the catalog's `price` (the route NagaAI picks by default); a request served by another route is billed at most the catalog's `max_price`.
+# Cache: billed at cached_input_token when the serving provider caches the prefix by itself (https://docs.naga.ac/guides/prompt-caching).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+
+[api.chat-completions]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.0178
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.0392
