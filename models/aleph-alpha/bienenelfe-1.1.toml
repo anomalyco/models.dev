@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-31):
+#   https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1
+#   https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1/raw/main/config.json
+#   https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1/raw/main/generation_config.json
+#   https://aleph-alpha.com/en/blog/bienenelfe-1-1/
+# The model card states 75B total (75,128,393,984) and 3.44B active (3,439,874,304) parameters,
+# sparse attention, German and English, a context of 1,048,576 tokens (262,144 native, extended with
+# a max_position_embeddings override), a reasoning mode, tool calling, a knowledge cutoff of
+# 18 June 2026, a release date of 23 November 2026, and the Apache-2.0 license. Recommended sampling
+# in generation_config.json and the model card is temperature=1.0, top_p=0.99, top_k=128. It states
+# no output limit, so this file sets none. Family stays "kolibri", matching bienenelfe-1.toml.
+schema = 2
+name = "Bienenelfe 1.1"
+family = "kolibri"
+description = "Aleph Alpha's German and English mixture-of-experts reasoning model (75B total, 3.44B active) with sparse attention for chat, RAG and agents"
+open_weights = true
+knowledge = "2026-06-18"
+release_date = "2026-11-23"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1"
