@@ -1,0 +1,20 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/claude-sonnet-4-6 (accessed 2026-12-31), as media types of the lab's list.
+# Effort: reasoning_effort = none|low|medium|high|max. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
+# Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# structured_output is left out: response_format is a 400 on routes to Anthropic (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 15

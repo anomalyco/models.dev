@@ -1,0 +1,22 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/claude-haiku-4-5 (accessed 2026-12-31), as media types of the lab's list.
+# No reasoning control: reasoning_effort is dropped for this model on Chat Completions (https://app.routerplus.com/docs/compat).
+# structured_output is left out: response_format is a 400 on routes to Anthropic (https://app.routerplus.com/docs/compat).
+# Cache: cache_control on text parts, 5m only (ttl 1h is removed); without marks, RouterPlus turns on automatic caching for requests with tools or an earlier assistant turn (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = { min_tokens = 4_096 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 4_096 } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1, write = { "5m" = 1.25 } }
+
+[cost.text.output]
+price = 5

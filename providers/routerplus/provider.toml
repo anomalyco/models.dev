@@ -1,0 +1,8 @@
+# Catalog (public, no auth): https://app.routerplus.com/api/models.json
+# OpenCode setup (package, base URL, key variable): https://app.routerplus.com/docs/install#opencode
+name = "RouterPlus"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TM_API_KEY"]
+api = "https://api.routerplus.com/v1"
+doc = "https://app.routerplus.com/docs/models"
