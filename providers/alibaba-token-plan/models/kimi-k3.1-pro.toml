@@ -5,7 +5,12 @@
 # Controls follow pay-as-you-go providers/alibaba/models/kimi-k3.1-pro.toml (same model on Model Studio): toggle enable_thinking
 #   true|false (default true); effort reasoning_effort = low|medium|high|max (default max) per the Chat API reference
 #   https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions. Interleaved reasoning on reasoning_content.
-# Input: text and image, no video (https://www.alibabacloud.com/help/en/model-studio/kimi-k3-1-pro). Limits: inherited from the lab.
+# Input: text, image and video (updated 2026-12-30), mirrored from pay-as-you-go kimi-k3.1-pro on Model Studio.
+#   https://platform.qianwenai.com/docs/models/kimi-k3-1-pro.md and
+#   https://platform.qianwenai.com/docs/developer-guides/third-party-models/kimi.md document video input across all six
+#   regions on Chat Completions, Responses and Anthropic Messages (not native DashScope): up to 6 videos, <=100 MB,
+#   2-500 s, formats MP4, AVI, MKV, MOV, FLV and WMV. Live-confirmed on dashscope-intl.aliyuncs.com 2026-12-30 (HTTP 200,
+#   prompt_tokens_details.video_tokens = 10307); Token Plan endpoint not probed (no plan key). Limits: inherited from the lab.
 # tools.updates = ["add"] on [api.chat-completions] is mirrored from kimi-k3.1-pro on Model Studio international
 #   (providers/alibaba, same Model Studio API; add only, Kimi's tool-carrying system message). Not live-probed on Token Plan.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool), as on the
@@ -15,7 +20,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
 output = ["text"]
 
 [capabilities]

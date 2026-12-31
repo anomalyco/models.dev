@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen4-35b-a3b (accessed 2026-12-28)
+# Token Harbor lists text, image and video input, matching the lab file's
+# modality categories, so no modalities override is needed; Maximum output
+# tokens 128,000 overrides the lab's 262,144. The model page publishes no
+# reasoning_effort line (checked 2026-12-28), and the authenticated
+# /v1/models API reports reasoning.efforts = null (unknown, not unsupported)
+# for this id (checked 2026-12-28); per the relay policy in AGENTS.md the
+# controls below follow the first-party Alibaba entry
+# (providers/alibaba/models/qwen4-35b-a3b.toml), as on the other Token Harbor
+# Qwen entries. TH docs state reasoning_effort is forwarded as written and
+# unchecked lists are null/unknown (https://tokenharbor.ai/docs/api/models).
+# Budget: thinking_budget (integer reasoning tokens, 1..262144; not
+# combinable with reasoning_effort), per the first-party Alibaba entry
+# (providers/alibaba/models/qwen4-35b-a3b.toml).
+# Cache: a cache-hit price is published on the model page; no per-host
+# minimum or TTL is published, so none is claimed.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003, write = 0.075 }
+
+[cost.text.output]
+price = 0.36

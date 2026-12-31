@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash Abliterated (Logits)"
+description = "Logits' open-weight abliterated version of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, adjustable reasoning (none to max effort, default high), image input, tool calling, parallel tool calls, and structured output."
+family = "deepseek"
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.019 }
+
+[cost.text.output]
+price = 0.45

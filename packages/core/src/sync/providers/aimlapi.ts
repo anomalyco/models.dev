@@ -1080,7 +1080,8 @@ export function peakMultiplier(
   if (schedule.timezone !== "UTC") throw new Error(`pricing schedule in ${schedule.timezone}, not UTC`);
   const change = schedule.rules.find((rule) => rule.when.effectiveFrom != null);
   if (change !== undefined) {
-    return priceChangeStart(schedule, change) > now.getTime() ? priceChangeMultiplier(schedule, change) : undefined;
+    const start = priceChangeStart(schedule, change);
+    return start.ms > now.getTime() ? priceChangeMultiplier(schedule, change, start) : undefined;
   }
   const priced = schedule.rules.filter((rule) => scheduleFactor(schedule.defaultUnits, rule.units) !== 1);
   const peak = priced[0];
@@ -1113,6 +1114,38 @@ export function peakMultiplier(
   };
 }
 
+// `date` compares YYYY-MM-DD and `utc_hours` HH:MM, so schedule timestamps must
+// carry an explicit timezone (`Z` or `±HH:MM`) and fall on a whole UTC minute.
+function parseUtcMinute(value: string | null | undefined): { ms: number; date: string; time: string } | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::00(?:\.0+)?)?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value ?? "");
+  if (match === null) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return undefined;
+  const local = new Date(0);
+  local.setUTCFullYear(year, month - 1, day);
+  local.setUTCHours(hour, minute, 0, 0);
+  if (local.getUTCFullYear() !== year || local.getUTCMonth() !== month - 1 || local.getUTCDate() !== day) {
+    return undefined;
+  }
+  let offsetMinutes = 0;
+  if (match[6] !== undefined) {
+    const offsetHour = Number(match[7]);
+    const offsetMinute = Number(match[8]);
+    if (offsetHour > 23 || offsetMinute > 59) return undefined;
+    offsetMinutes = (match[6] === "+" ? 1 : -1) * (offsetHour * 60 + offsetMinute);
+  }
+  const ms = local.getTime() - offsetMinutes * 60_000;
+  const utc = new Date(ms);
+  const utcYear = utc.getUTCFullYear();
+  if (!Number.isFinite(ms) || utcYear < 0 || utcYear > 9999) return undefined;
+  const iso = utc.toISOString();
+  return { ms, date: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
 function promoMultiplier(
   schedule: z.infer<typeof PricingSchedule>,
   rule: z.infer<typeof PricingSchedule>["rules"][number],
@@ -1122,13 +1155,12 @@ function promoMultiplier(
   if (schedule.rules.length !== 1 || Object.values(conditions).some((value) => value != null)) {
     throw new Error(`schedule rule ${rule.id} combines effectiveUntil with other rules or conditions`);
   }
-  // `date` compares YYYY-MM-DD and `utc_hours` HH:MM, so the end must fall on a whole UTC minute.
-  const end = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::00(?:\.0+)?)?Z$/.exec(effectiveUntil ?? "");
-  if (end === null || Number.isNaN(Date.parse(effectiveUntil!))) {
+  const end = parseUtcMinute(effectiveUntil);
+  if (end === undefined) {
     throw new Error(`schedule rule ${rule.id} ends at ${effectiveUntil}, not a whole UTC minute`);
   }
-  if (Date.parse(effectiveUntil!) <= now.getTime()) return undefined;
-  const [, date, time] = end;
+  if (end.ms <= now.getTime()) return undefined;
+  const { date, time } = end;
   return {
     when: time === "00:00"
       ? { date: { lt: date } }
@@ -1143,7 +1175,7 @@ function promoMultiplier(
  */
 export function regularUnits(schedule: z.infer<typeof PricingSchedule>, now: Date = new Date()) {
   const change = schedule.rules.find((rule) => rule.when.effectiveFrom != null);
-  if (change !== undefined && priceChangeStart(schedule, change) <= now.getTime()) return change.units;
+  if (change !== undefined && priceChangeStart(schedule, change).ms <= now.getTime()) return change.units;
   return schedule.defaultUnits;
 }
 
@@ -1152,18 +1184,19 @@ function priceChangeStart(schedule: z.infer<typeof PricingSchedule>, rule: z.inf
   if (schedule.rules.length !== 1 || Object.values(conditions).some((value) => value != null)) {
     throw new Error(`schedule rule ${rule.id} combines effectiveFrom with other rules or conditions`);
   }
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.0+)?)?Z$/.test(effectiveFrom ?? "") || Number.isNaN(Date.parse(effectiveFrom!))) {
+  const start = parseUtcMinute(effectiveFrom);
+  if (start === undefined) {
     throw new Error(`schedule rule ${rule.id} starts at ${effectiveFrom}, not a whole UTC minute`);
   }
-  return Date.parse(effectiveFrom!);
+  return start;
 }
 
 function priceChangeMultiplier(
   schedule: z.infer<typeof PricingSchedule>,
   rule: z.infer<typeof PricingSchedule>["rules"][number],
+  start: { date: string; time: string },
 ): { when: Record<string, unknown>; factor: CostFactorV2 } | undefined {
-  // `date` compares YYYY-MM-DD and `utc_hours` HH:MM; priceChangeStart checked the format.
-  const [, date, time] = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(rule.when.effectiveFrom!)!;
+  const { date, time } = start;
   const factor = priceFactors(rule.id, schedule.defaultUnits, rule.units);
   if (factor === undefined) return undefined;
   return {

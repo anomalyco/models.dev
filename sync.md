@@ -38,6 +38,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
+- `bun models:sync coralbricks` syncs only CoralBricks.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
@@ -524,6 +525,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - `trustedrouter/*` routing aliases are hand-authored. While listed they are kept as written, header included (`keepHeader`); new routes are not created.
 - Headers are authoritative (`authoritativeHeaders`) and state each file's reasoning wire fields.
 
+## CoralBricks Notes
+
+- CoralBricks is implemented in `packages/core/src/sync/providers/coralbricks.ts`.
+- Source endpoint: the public `https://inference.coralbricks.ai/v1/models` (no API key; the same list a key sees). IDs carry a `coralbricks/` prefix that the sync strips. Prices are USD per 1M tokens as decimal strings.
+- Existing models are updated from the list's input, output and cached-input prices, `context_length` and `max_output_tokens`. The list's `pricing.cache_write` is a surcharge on top of the input price (`"0.00"` when writes bill at the input rate), while models.dev's `cache.write` is the full price of a written token, so the sync writes input + surcharge. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
+- Reasoning controls, `base_model`, modalities, `capabilities.cache` (`implicit`: automatic prefix caching), `[api.*]` tables and comments stay hand-authored.
+- Only `type = "chat"` rows sync. The list is the full public catalog, so a model absent from it, listed with `lifecycle.status = "retired"`, or listed with any other `type` is removed silently (`deleteMissing: true`), with no notice or missing-model issue. An empty list, duplicate IDs or an unprefixed ID fail the run before any write, and so does any disagreement with the website catalog (`https://www.coralbricks.ai/api/public/models`, served by a different system) about which chat models exist: a truncated response from either one cannot delete files.
+- New IDs are not created (`skipCreates`); each opens a missing-model issue for its reasoning controls and base model.
+
 ## Morph Notes
 
 - Morph is implemented in `packages/core/src/sync/providers/morph.ts`.
@@ -664,7 +674,7 @@ Requesty is implemented in `packages/core/src/sync/providers/requesty.ts`.
   - `base_model`, but only when `resolveRequestyBaseModel` has no match for the ID. This keeps a route linked to its lab by hand (e.g. `seed-1.8` → `bytedance-seed/seed-1-8`). A hand-linked file also keeps a curated `name` (e.g. `inkling-256k` → "Inkling 256K"); it is dropped when it equals the lab's.
   - A curated `status`. The catalog's `retires` date is not synced, so `status = "deprecated"` is set by hand once a route retires.
 - A catalog `max_output_tokens` of 0 means unknown. A linked file then inherits the lab's `limit.output` instead of the context-window fallback, unless the lab's output exceeds the context the route serves (then the context is the cap).
-- Managed IDs are bare (`claude-opus-4-7`) or region-pinned (`gpt-5.4@eu`) rather than OpenRouter-shaped, so they resolve through `resolveModelMetadataBaseModel` after the `@<region>` qualifier is stripped. Resolved and hand-linked models emit `base_model` plus provider-specific overrides only; unmatched IDs are written as standalone files.
+- Managed IDs are bare (`claude-opus-4-7`), `vertex/`-prefixed (`vertex/claude-opus-5-6`), or region-pinned (`gpt-5.4@eu`, `vertex/claude-haiku-5-5@eu`) rather than OpenRouter-shaped, so they resolve through `resolveModelMetadataBaseModel` after stripping `@<region>` and any leading `vertex/`. Those qualifiers are added to the display name (`(Vertex)`, `(EU)`, `(Vertex, EU)`) so pinned routes stay distinct from bare ones. Resolved and hand-linked models emit `base_model` plus provider-specific overrides only; unmatched IDs are written as standalone files.
 - Anthropic files `.0` releases with an explicit `-0` (`claude-sonnet-4-0.toml`) while later point releases drop it, so bare `claude-<tier>-<major>` IDs retry against the `-0` filename.
 - Region variants are written as separate models: `gpt-5.4` and `gpt-5.4@eu` are distinct files that share a `base_model` and differ only in served pricing and limits.
 - Prices are per-token USD and are converted to per-1M-token numbers. `pricing[]` bands become `cost.tiers`, with the first band as the flat `cost`. Price fields are nullable upstream, so a route quoting no prices gets no `[cost]` section rather than a fabricated zero.

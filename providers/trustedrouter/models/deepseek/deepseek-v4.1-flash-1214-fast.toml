@@ -7,7 +7,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
-name = "DeepSeek V4.1 Flash 1214 Fast"
+name = "DeepSeek V4.1 Flash 1214 fast"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
