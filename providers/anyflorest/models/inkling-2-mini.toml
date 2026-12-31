@@ -7,7 +7,11 @@
 # the effort values are the peer-relay set for this model
 # (providers/openrouter thinkingmachines/inkling-2-mini: none|minimal|
 # low|medium|high|max); xhigh is not evidenced for this model, so it is
-# not declared.
+# not declared. Live-verified on the AnyFlorest API 2026-12-31: every
+# declared value returned 200 with a populated reasoning field (shorter
+# at none/minimal/low/medium, longer at high and max); a
+# reasoning.enabled toggle had no effect. GET /v1/models publishes
+# context_length = 1048576 and max_output_tokens = 32768 for this model.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 

@@ -5,7 +5,12 @@
 # Reasoning: AnyFlorest docs list `reasoning_effort` as an accepted
 # chat-completions parameter and the gateway forwards it to the model;
 # low|medium|high|xhigh matches the lab settings doc cited in
-# models/meta/muse-glimmer-1.5.toml.
+# models/meta/muse-glimmer-1.5.toml. Live-verified on the AnyFlorest
+# API 2026-12-31: low/medium/high returned progressively longer
+# reasoning, xhigh matched the default, and a reasoning.enabled toggle
+# had no effect; "none" is not a lab setting and is not declared.
+# GET /v1/models publishes context_length = 1048576 and
+# max_output_tokens = 32768 for this model.
 schema = 2
 base_model = "meta/muse-glimmer-1.5"
 
