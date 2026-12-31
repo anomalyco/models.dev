@@ -1,4 +1,5 @@
-# Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-23).
+# Prices: https://llm.protoface.com/v1/models (accessed 2026-12-31).
+# Served limits: https://llm.protoface.com/v1/models (accessed 2026-12-23).
 # Model ID and API examples: https://protoface.com/models/deepseek-deepseek-v4.1-flash-1214
 # Input modalities: https://api.protoface.com/v1/models lists text and image for this exact ID (accessed 2026-12-23).
 # Image MIME formats follow the lab's JPEG, PNG, GIF and WebP list: https://api-docs.deepseek.com/guides/vision
@@ -29,4 +30,4 @@ price = 0.044
 cache = { read = 0.0012 }
 
 [cost.text.output]
-price = 0.16
+price = 0.22
