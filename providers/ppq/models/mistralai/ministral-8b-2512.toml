@@ -5,6 +5,7 @@ base_model = "mistral/ministral-8b-2512"
 reasoning = { supported = false }
 structured_output = true
 top_k = false
+cache = { implicit = true }
 
 [limit]
 input = 262_144
@@ -15,4 +16,3 @@ cache = { read = 0.015825, write = 0.15825 }
 
 [cost.text.output]
 price = 0.15825
-reasoning = 0.15825

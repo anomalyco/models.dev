@@ -8,6 +8,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 128_000

@@ -4,6 +4,7 @@ name = "Inkling 2 Small (Private via TEE)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 524_288

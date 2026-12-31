@@ -5,6 +5,7 @@ base_model = "mistral/mistral-5-nano"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 temperature = false
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

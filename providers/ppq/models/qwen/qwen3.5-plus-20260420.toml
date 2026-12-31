@@ -9,6 +9,7 @@ name = "Qwen3.5 Plus 2026-04-20"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_000_000

@@ -9,6 +9,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 400_000

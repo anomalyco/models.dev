@@ -4,6 +4,7 @@ base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 262_144
@@ -14,4 +15,3 @@ cache = { read = 0.1055, write = 0.3165 }
 
 [cost.text.output]
 price = 1.055
-reasoning = 1.055

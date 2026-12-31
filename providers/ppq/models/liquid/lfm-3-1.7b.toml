@@ -7,6 +7,7 @@ base_model = "liquid/lfm3-1.7b"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 262_144

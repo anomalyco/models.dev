@@ -6,6 +6,7 @@ name = "Nemotron 3.5 Super VL"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

@@ -5,8 +5,10 @@ base_model = "prism-ml/ternary-bonsai-2-27b"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
+input = 262_144
 output = 32_768
 
 [cost.text.input]

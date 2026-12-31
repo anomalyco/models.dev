@@ -4,6 +4,7 @@ base_model = "thinkingmachines/inkling-2-mini"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

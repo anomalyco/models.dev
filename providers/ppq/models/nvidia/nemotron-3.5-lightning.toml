@@ -8,6 +8,7 @@ name = "Nemotron 3.5 Lightning"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 262_144

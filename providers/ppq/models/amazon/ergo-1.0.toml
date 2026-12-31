@@ -11,6 +11,7 @@ structured_output = true
 temperature = true
 top_p = true
 top_k = true
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

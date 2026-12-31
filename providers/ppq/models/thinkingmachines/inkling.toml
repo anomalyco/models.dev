@@ -5,6 +5,7 @@ base_model = "thinkingmachines/inkling"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = false
 top_k = false
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

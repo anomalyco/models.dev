@@ -8,6 +8,10 @@ base_model = "prism-ml/ternary-bonsai-2-9b"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
+
+[limit]
+input = 262_144
 
 [cost.text.input]
 price = 0.0844

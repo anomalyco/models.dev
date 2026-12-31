@@ -6,6 +6,7 @@ name = "GPT-4o-mini (2024-07-18)"
 tools = { supported = true }
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 128_000

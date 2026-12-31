@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { ppq, resolvePpqBaseModel } from "../src/sync/providers/ppq.js";
+import type { ExistingModel } from "../src/sync/index.js";
+import { ppq, ppqCacheV2Set, resolvePpqBaseModel } from "../src/sync/providers/ppq.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 
 function row(id: string, overrides: Record<string, unknown> = {}) {
@@ -33,8 +34,17 @@ test("PPQ sampling flags come from supported_parameters", () => {
   const translated = ppq.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   expect(translated.model).toMatchObject({ base_model: "openai/gpt-6-sol", temperature: false, structured_output: true });
-  expect(translated.v2Set).toMatchObject({ "capabilities.top_p": false, "capabilities.top_k": undefined });
-  expect(translated.model.cost).toMatchObject({ input: 2.11, output: 10.55, cache_read: 0.211, cache_write: 2.11 });
+  expect(translated.v2Set).toMatchObject({
+    "capabilities.top_p": false,
+    "capabilities.top_k": undefined,
+    "capabilities.cache": { implicit: true },
+  });
+  expect(translated.model.cost).toMatchObject({
+    input: 2.11,
+    output: 10.55,
+    cache_read: 0.211,
+    cache_write: 2.11,
+  });
 });
 
 test("PPQ builds standalone models when no lab file resolves", () => {
@@ -50,7 +60,11 @@ test("PPQ builds standalone models when no lab file resolves", () => {
     },
   });
   expect(translated.model).not.toHaveProperty("base_model");
-  expect(translated.v2Set).toMatchObject({ "capabilities.top_p": false, "capabilities.top_k": false });
+  expect(translated.v2Set).toMatchObject({
+    "capabilities.top_p": false,
+    "capabilities.top_k": false,
+    "capabilities.cache": { implicit: true },
+  });
 });
 
 test("PPQ skips unmapped IDs without a created_at", () => {
@@ -84,8 +98,8 @@ test("PPQ throws MissingReasoningOptionsError for a reasoning model without auth
 
 test("PPQ preserves authored reasoning controls", () => {
   const model = ppq.parseModels({ data: [row("openai/gpt-6-sol")] })[0]!;
-  const options = [{ type: "effort", values: ["low", "high"] }];
-  const existing = { base_model: "openai/gpt-6-sol", reasoning: true, reasoning_options: options };
+  const options: ExistingModel["reasoning_options"] = [{ type: "effort", values: ["low", "high"] }];
+  const existing: ExistingModel = { base_model: "openai/gpt-6-sol", reasoning: true, reasoning_options: options };
   const translated = ppq.translateModel(model, { existing: () => existing, authored: () => existing })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   // `reasoning: true` matches the base and may be factored away; the controls must survive.
@@ -105,4 +119,77 @@ test("PPQ does not throw for a non-reasoning model", () => {
   const translated = ppq.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   expect(translated.model).toMatchObject({ reasoning: false });
+});
+
+test("PPQ sets implicit cache when either cache price is published", () => {
+  const model = ppq.parseModels({
+    data: [
+      row("openai/gpt-6-sol", {
+        supported_parameters: ["tools", "structured_outputs"],
+        pricing: {
+          input_per_1M_tokens: 2.11,
+          output_per_1M_tokens: 10.55,
+          cache_read_per_1M_tokens: null,
+          cache_write_per_1M_tokens: 2.11,
+          reasoning_per_1M_tokens: 10.55,
+        },
+      }),
+    ],
+  })[0]!;
+  const translated = ppq.translateModel(model, {
+    existing: () => undefined,
+    authored: () => undefined,
+  })!;
+  expect(translated.v2Set).toMatchObject({
+    "capabilities.cache": { implicit: true },
+  });
+});
+
+test("PPQ leaves cache unset when no cache price is published", () => {
+  const model = ppq.parseModels({
+    data: [
+      row("openai/gpt-6-sol", {
+        supported_parameters: ["tools", "structured_outputs"],
+        pricing: {
+          input_per_1M_tokens: 2.11,
+          output_per_1M_tokens: 10.55,
+          cache_read_per_1M_tokens: null,
+          cache_write_per_1M_tokens: -1,
+          reasoning_per_1M_tokens: 10.55,
+        },
+      }),
+    ],
+  })[0]!;
+  const translated = ppq.translateModel(model, {
+    existing: () => undefined,
+    authored: () => undefined,
+  })!;
+  expect(translated.v2Set).not.toHaveProperty("capabilities.cache");
+});
+
+test("PPQ preserves an authored cache declaration", () => {
+  const model = ppq.parseModels({
+    data: [
+      row("openai/gpt-6-sol", { supported_parameters: ["tools", "structured_outputs"] }),
+    ],
+  })[0]!;
+  const translated = ppq.translateModel(model, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => ({ capabilities: { cache: { explicit: { ttl: ["5m"] } } } }),
+  })!;
+  expect(translated.v2Set).not.toHaveProperty("capabilities.cache");
+});
+
+test("ppqCacheV2Set preserves an authored cache declaration", () => {
+  expect(
+    ppqCacheV2Set(
+      { cost: { cache_read: 0.211, cache_write: 2.11 } },
+      { capabilities: { cache: { explicit: { ttl: ["5m"] } } } },
+    ),
+  ).toBeUndefined();
+  expect(
+    ppqCacheV2Set({ cost: { cache_read: 0.211 } }, undefined),
+  ).toEqual({ "capabilities.cache": { implicit: true } });
+  expect(ppqCacheV2Set({ cost: {} }, undefined)).toBeUndefined();
 });

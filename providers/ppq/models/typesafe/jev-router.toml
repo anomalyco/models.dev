@@ -8,3 +8,6 @@ base_model = "typesafe/jev-router"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+
+[limit]
+input = 1_000_000

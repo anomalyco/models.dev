@@ -6,6 +6,7 @@ tools = { supported = true }
 reasoning = { supported = false }
 structured_output = true
 top_k = false
+cache = { implicit = true }
 
 [limit]
 input = 131_072
@@ -16,4 +17,3 @@ cache = { read = 0.01055, write = 0.1055 }
 
 [cost.text.output]
 price = 0.1055
-reasoning = 0.1055

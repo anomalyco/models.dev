@@ -4,6 +4,7 @@ base_model = "openai/gpt-6-astra"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_050_000

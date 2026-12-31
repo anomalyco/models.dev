@@ -1,3 +1,9 @@
 # Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
 schema = 2
 base_model = "nvidia/switchyard"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 1_000_000

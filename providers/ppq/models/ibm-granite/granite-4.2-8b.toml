@@ -4,6 +4,7 @@ base_model = "ibm/granite-4.2-8b"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 131_072

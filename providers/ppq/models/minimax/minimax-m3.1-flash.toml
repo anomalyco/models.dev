@@ -6,6 +6,7 @@ name = "MiniMax M3.1 Flash"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 top_k = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

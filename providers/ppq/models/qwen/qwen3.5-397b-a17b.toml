@@ -8,6 +8,7 @@ name = "Qwen3.5 397B A17B"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 262_144

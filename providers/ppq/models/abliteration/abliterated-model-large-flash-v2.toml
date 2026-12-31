@@ -9,6 +9,7 @@ temperature = false
 top_p = false
 top_k = false
 structured_output = false
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

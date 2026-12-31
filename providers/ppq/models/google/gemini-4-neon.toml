@@ -6,6 +6,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 temperature = true
 top_p = true
+cache = { implicit = true }
 
 [limit]
 input = 1_048_576

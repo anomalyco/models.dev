@@ -8,6 +8,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 256_000
@@ -19,4 +20,3 @@ cache = { read = 0.03165, write = 0.3165 }
 
 [cost.text.output]
 price = 0.9495
-reasoning = 0.9495

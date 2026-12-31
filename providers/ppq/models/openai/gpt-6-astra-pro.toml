@@ -5,6 +5,7 @@ name = "GPT-6 Astra Pro"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_050_000

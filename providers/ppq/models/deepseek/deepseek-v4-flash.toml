@@ -5,6 +5,7 @@ name = "DeepSeek V4 Flash 0423"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

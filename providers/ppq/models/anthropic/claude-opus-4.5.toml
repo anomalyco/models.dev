@@ -9,6 +9,7 @@ name = "Claude Opus 4.5"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 top_p = false
+cache = { implicit = true }
 
 [limit]
 input = 200_000

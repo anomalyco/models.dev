@@ -8,6 +8,7 @@ name = "Claude Haiku 4.5"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 200_000

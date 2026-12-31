@@ -5,6 +5,7 @@ name = "Nemotron 3 Ultra"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_144

@@ -69,9 +69,20 @@ export const ppq = {
             : supported;
       }
     }
+    Object.assign(v2Set, ppqCacheV2Set(built, context.v2?.(model.id)));
     return { id: model.id, model: built, v2Set };
   },
 } satisfies SyncProvider<PpqModel>;
+
+// PPQ publishes cache read/write prices but no TTL or explicit-cache docs,
+// so a billed cache price means implicit caching (AGENTS.md default). An
+// authored declaration is preserved; no price, no declaration.
+export function ppqCacheV2Set(built: Pick<SyncedModel | SyncedFullModel, "cost">, current: Record<string, unknown> | undefined) {
+  const existing = (current?.capabilities as Record<string, unknown> | undefined)?.cache;
+  if (existing !== undefined) return undefined;
+  const hasPrice = built.cost?.cache_read !== undefined || built.cost?.cache_write !== undefined;
+  return hasPrice ? { "capabilities.cache": { implicit: true } } : undefined;
+}
 
 export function resolvePpqBaseModel(modelID: string) {
   const slug = modelID.split("/").at(-1) ?? modelID;

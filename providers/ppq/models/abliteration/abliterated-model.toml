@@ -4,16 +4,13 @@
 schema = 2
 base_model = "abliteration-ai/abliterated-model"
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = false
 temperature = false
 top_p = false
 top_k = false
+cache = { implicit = true }
 
 [cost.text.input]
 price = 1.055

@@ -5,6 +5,7 @@ name = "Qwen-Plus"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 1_000_000

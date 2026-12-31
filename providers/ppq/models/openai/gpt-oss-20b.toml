@@ -5,6 +5,7 @@ name = "gpt-oss-20b"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 input = 131_072

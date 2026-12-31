@@ -10,6 +10,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 temperature = false
 top_p = false
+cache = { implicit = true }
 
 [limit]
 input = 400_000

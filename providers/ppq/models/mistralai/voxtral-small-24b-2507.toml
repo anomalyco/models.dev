@@ -10,6 +10,7 @@ tools = { supported = true }
 reasoning = { supported = false }
 structured_output = true
 top_k = false
+cache = { implicit = true }
 
 [limit]
 input = 32_768

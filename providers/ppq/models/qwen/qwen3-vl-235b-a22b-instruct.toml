@@ -4,6 +4,7 @@ base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_144
@@ -15,4 +16,3 @@ cache = { read = 0.1055, write = 0.22155 }
 
 [cost.text.output]
 price = 2.0045
-reasoning = 2.0045

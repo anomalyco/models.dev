@@ -6,6 +6,7 @@ name = "Nano Banana Pro (Gemini 3 Pro Image Preview)"
 reasoning = { supported = true, effort = ["low", "high"] }
 structured_output = true
 top_k = false
+cache = { implicit = true }
 
 [limit]
 input = 65_536
