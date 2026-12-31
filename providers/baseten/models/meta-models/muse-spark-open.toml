@@ -16,10 +16,16 @@
 # Media: "Muse Spark Open accepts JPEG, PNG, WebP, GIF, BMP, and TIFF images" and "MP4, MOV, MKV, and WebM videos",
 #   up to 256 images and 2 videos per request (https://docs.baseten.co/inference/model-apis/vision.md, accessed 2026-12-25).
 #   Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red").
-# Audio is left out: https://docs.baseten.co/inference/model-apis/audio lists it, but /v1/models lists text and image
-#   only. Live 2026-12-10 WAV and FLAC audio_url parts (base64) were dropped (prompt tokens barely moved; the model
-#   said no audio was attached). Re-probed live 2026-12-25 (Chat Completions) with the audio guide's
-#   brooklyn_bridge.flac audio_url: still ignored (HTTP 200; the model said no recording was provided).
+# Audio: documented for Muse Spark Open via the audio_url content type: WAV, MP3, FLAC, OGG (Vorbis or Opus), or
+#   M4A/AAC, 8-48 kHz, up to 4 files and 5 minutes per file, converted to input tokens and billed at the standard
+#   input rate with no extra fee (https://docs.baseten.co/inference/model-apis/audio.md,
+#   https://docs.baseten.co/inference/model-apis/overview.md, accessed 2026-12-31). GET /v1/models still lists text
+#   and image only. Live 2026-12-31 (Chat Completions, raw data:audio/flac;base64 of the guide's brooklyn_bridge.flac,
+#   52,410 bytes, no filename/URL, sent as audio_url): with "Answer the question." (reasoning_effort = "low"), HTTP 200
+#   and correctly answered that the Brooklyn Bridge is 143 years old in 2026 (opened May 24, 1883); usage reported
+#   prompt_tokens_details.image_tokens = 23 and audio_tokens = 0. Transcription-worded prompts can refuse in content
+#   claiming no audio access even though reasoning_content decodes the spoken sentence (explaining earlier 2026-12-10
+#   and 2026-12-25 probes). Only FLAC via audio_url was live-probed; OpenAI's input_audio was not tested.
 # Price: $1.25 input, $0.15 cached input, $4.25 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
 # Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
 #   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
@@ -31,7 +37,7 @@ schema = 2
 base_model = "meta/muse-spark-open"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm"]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm", "audio/wav", "audio/mpeg", "audio/flac", "audio/ogg", "audio/mp4", "audio/aac"]
 output = ["text"]
 
 [capabilities]
