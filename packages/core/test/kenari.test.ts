@@ -129,6 +129,8 @@ test("maps mistralai owned_by to the mistral lab directory", () => {
 test("reads v2 capabilities.reasoning controls from first-party lab entries", () => {
   expect(resolveReasoningOptions("kimi-k3-1-pro", "moonshotai/kimi-k3.1-pro", ["low", "medium", "high", "max"], true, false))
     .toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
+  expect(resolveReasoningOptions("grok-4-20-0309-reasoning", "xai/grok-4.20-0309-reasoning", [], true, false)).toEqual([]);
+  // Retired from providers/moonshotai/ on 2026-12-31; keeps always-on [] via REASONING_SOURCE.
   expect(resolveReasoningOptions("kimi-k2-7-code", "moonshotai/kimi-k2.7-code", [], true, false)).toEqual([]);
 });
 
