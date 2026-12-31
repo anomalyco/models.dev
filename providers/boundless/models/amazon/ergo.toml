@@ -1,0 +1,22 @@
+# Source: https://inference.boundless.network/models/amazon/ergo.md and https://inference.boundless.network/api/catalog, 2026-12-29
+# Serving route: Boundless hosts the open weights (Amazon-FMR/Ergo) on its own vLLM pods; nothing is relayed to Bedrock.
+# Reasoning: always on, with no effort control. The model card says "Fixed reasoning effort: Amazon Ergo always reasons" (https://huggingface.co/Amazon-FMR/Ergo),
+# and its chat_template.jinja reads no effort value. The gateway's deployed configuration (2026-12-29) accepts reasoning_effort low, medium and high,
+# as it does for every reasoning model, but has no mapping for Ergo, so they select no level and are not listed. It refuses `none` (`thinking_off_unsupported`).
+# Not probed on this host.
+# Structured output: the model page lists it, and the gateway's deployed configuration enables json_schema for this model.
+# Cache: Boundless hosts the weights; the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.765
+cache = { read = 0.0255 }
+
+[cost.text.output]
+price = 2.295
