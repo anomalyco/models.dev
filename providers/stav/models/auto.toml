@@ -19,6 +19,10 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = false }
 temperature = true
+# top_p: taken on every route. top_k: refused with a 400 on OpenAI-compatible and Mistral endpoints.
+# https://stav.ai/docs/api/chat/create-chat-completion (2026-12-31)
+top_p = true
+top_k = false
 
 [limit]
 context = 128_000
