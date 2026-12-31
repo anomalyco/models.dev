@@ -6,6 +6,7 @@
 # Function tool call and strict json_schema output verified over chat on 2026-12-30.
 # Media probe 2026-12-30: PNG read correctly over chat; inherit lab inputs.
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+# Context: all three DeepSeek ids here inherit the lab entry (1,000,000). pricing.json lists 1048576, the figure DeepSeek's own API reports.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 

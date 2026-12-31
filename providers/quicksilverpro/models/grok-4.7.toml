@@ -7,7 +7,8 @@
 # Long-context tier: pricing.json sets prompt_tokens_over = 200000; the model page says
 # base rates apply up to 200000 tokens and the long-context tier applies strictly above it.
 # PDF probe 2026-11-21 (PST): chat file and /v1/responses input_file read CEDAR731;
-# repeated 2026-12-30 with a second code over both APIs. The lab entry lists PDF, so it is listed here too.
+# repeated 2026-12-30 with a second code over both APIs. The lab entry has no PDF; xAI's own provider entry
+# (providers/xai/models/grok-4.7.toml) lists it, and these probes confirm it here.
 # Probe endpoint: https://api.quicksilverpro.io/v1 (tiny inline media, max_tokens = 32).
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
 schema = 2

@@ -6,16 +6,15 @@
 # Toggle: reasoning.enabled = true|false
 # Effort: reasoning_effort = low|high|max
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+# Snapshot: this id serves DeepSeek-V4-Pro-0813 (GA), hence the -0813 base.
+# Context: all three DeepSeek ids here inherit the lab entry (1,000,000). pricing.json lists 1048576, the figure DeepSeek's own API reports.
 schema = 2
-base_model = "deepseek/deepseek-v4-pro"
+base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-context = 1048576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

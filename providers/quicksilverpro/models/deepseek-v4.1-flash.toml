@@ -5,8 +5,9 @@
 # Relay controls: https://quicksilverpro.io/docs/quickstart/
 # Toggle: reasoning.enabled = true|false
 # Effort: reasoning_effort = low|high|max
-# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); listed in https://quicksilverpro.io/pricing.json (version 106).
+# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); same as the lab entry, so inherited.
 # APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+# Context: all three DeepSeek ids here inherit the lab entry (1,000,000). pricing.json lists 1048576, the figure DeepSeek's own API reports.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -14,13 +15,6 @@ base_model = "deepseek/deepseek-v4.1-flash"
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
-
-[limit]
-context = 1048576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
