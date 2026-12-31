@@ -1,14 +1,16 @@
 # Sources (accessed 2026-12-31):
 # - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/deepseek/deepseek-v4.1-flash
 # - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
-# - Reasoning: Chat Completions forwards reasoning_effort to the model (native DeepSeek V4.1 levels low|high|max; non-OpenAI fields like thinking.type are dropped per openapi.json, so no toggle). ChatResponse returns reasoning in message.reasoning (not reasoning_content/reasoning_details, so compatibility.reasoning_field is omitted for v1 compatibility). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
+# - Toggle: reasoning.enabled = true|false
+# - Effort: reasoning_effort = low|high|max
+# - Reasoning: Chat Completions forwards reasoning.enabled (boolean on/off toggle) and reasoning_effort (native DeepSeek V4.1 levels low|high|max) per openapi.json ChatRequest. ChatResponse returns reasoning in message.reasoning (not reasoning_content/reasoning_details, so compatibility.reasoning_field is omitted for v1 compatibility). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
 # - Prices converted RUB->USD at 82.60127 (2026-12-31, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
 # - RUB per 1M tokens: input 1.75, output 11.23, cached_input 0.25
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
