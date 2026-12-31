@@ -1,3 +1,7 @@
+# We maintain this selection by hand. https://tokendance.space/gateway/v1/models lists
+# model IDs, context limits and protocols, but has no prices or retirement status.
+# We use the portal links in each model file to check rates. There is no stable public
+# bulk feed for pricing, and a missing ID alone does not establish retirement.
 name = "TokenDance"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
