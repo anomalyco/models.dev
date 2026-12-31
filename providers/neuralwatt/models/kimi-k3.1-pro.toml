@@ -5,6 +5,8 @@
 # metadata.limits.max_output_tokens = null: no separate cap, so output can use
 # the whole context.
 # Budget: thinking_token_budget (integer reasoning tokens)
+# Reasoning comes back in reasoning_content (live check 2026-12-30):
+# https://docs.neuralwatt.com/api/chat-completions
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
