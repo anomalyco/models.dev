@@ -1,25 +1,12 @@
-# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+# Source: GET https://api.ppq.ai/v1/models (fetched 2026: PPQ caps output at 32,768.
 schema = 2
-name = "Ternary Bonsai 2 27B"
-description = "Ternary Bonsai 2 27B on PayPerQ."
-open_weights = false
-release_date = "2026-09-18"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+base_model = "prism-ml/ternary-bonsai-2-27b"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "medium", "xhigh"] }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
-context = 262_144
-input = 262_144
 output = 32_768
 
 [cost.text.input]

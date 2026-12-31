@@ -1,0 +1,21 @@
+# Source: PPQ GET https://api.ppq.ai/v1/models (fetched 202: release 2026-09-21, text in/out, no tools/reasoning/sampling.
+schema = 2
+name = "Switchyard"
+description = "NVIDIA Switchyard router"
+open_weights = false
+release_date = "2026-09-21"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 1_000_000

@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-19):
+# - Model card, limits (262,144 context / input, 262,134 max output), capabilities, structured outputs:
+#   https://docs.abliteration.ai/models
+#   https://docs.abliteration.ai/compatibility-matrix
+# - Pricing ($1 per 1M input, $0.10 per 1M cached input read, $3 per 1M output):
+#   https://docs.abliteration.ai/pricing
+#   https://abliteration.ai/models/abliterated-model
+# - Automatic prompt caching (cache creation billed at standard input rate, no write premium):
+#   https://docs.abliteration.ai/capabilities/prompt-caching
+# - Reasoning effort ladder and per-endpoint request fields (native depth default;
+#   "none" disables reasoning so there is no separate toggle; Chat Completions accepts
+#   none..max, Responses accepts up to xhigh; legacy thinking:false also disables):
+#   https://docs.abliteration.ai/capabilities/thinking
+# - Image MIME types ("Accepted MIME types"): https://docs.abliteration.ai/capabilities/images
+# effort: API: {"reasoning_effort": "<value>"} on /v1/chat/completions
+schema = 2
+name = "Abliterated Model"
+description = "Multimodal model for analyzing text, images, documents, and rich media"
+open_weights = true
+release_date = "2026-01-06"
+last_updated = "2026-12-19"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 262_134
+

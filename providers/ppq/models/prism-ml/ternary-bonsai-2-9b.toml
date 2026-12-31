@@ -1,26 +1,13 @@
+# Source: https://api.ppq.ai/models (prism-ml/ternary-bonsai-9b)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only - PPQ supported_parameters lists reasoning, no reasoning_effort, no budget.
 # Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
 schema = 2
-name = "Ternary Bonsai 2 9B"
-description = "Ternary Bonsai 2 9B on PayPerQ."
-open_weights = false
-release_date = "2026-10-16"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+base_model = "prism-ml/ternary-bonsai-2-9b"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
-
-[limit]
-context = 262_144
-input = 262_144
-output = 65_536
 
 [cost.text.input]
 price = 0.0844

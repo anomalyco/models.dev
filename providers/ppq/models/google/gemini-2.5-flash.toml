@@ -1,8 +1,14 @@
+# Source: https://api.ppq.ai/models
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`
+# but no `reasoning_effort` and no thinking budget. Cf. providers/google/models/gemini-2.5-flash
+# (toggle + budget on generate-content) and providers/trustedrouter/models/google/gemini-2.5
+# (toggle only on OpenAI-compatible relays).
 schema = 2
 base_model = "google/gemini-2.5-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 top_k = false
 

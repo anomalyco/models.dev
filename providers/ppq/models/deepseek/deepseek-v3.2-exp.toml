@@ -1,9 +1,12 @@
+# Source: https://api.ppq.ai/models (deepseek/deepseek-v3.2-exp)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`, no `reasoning_effort`, no budget.
 schema = 2
 base_model = "deepseek/deepseek-v3.2-exp"
 name = "DeepSeek V3.2 Exp"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]

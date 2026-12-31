@@ -1,9 +1,12 @@
+# Source: https://api.ppq.ai/models (anthropic/claude-opus-4.5)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`, no `reasoning_effort`, no budget.
 schema = 2
 base_model = "anthropic/claude-opus-4-5"
 name = "Claude Opus 4.5"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 top_p = false
 

@@ -1,8 +1,11 @@
+# Source: https://api.ppq.ai/models (google/gemini-omni-1.2-flash)
+# Effort: reasoning_effort = minimal|low|medium|high
+# Reasoning controls: effort only — PPQ supported_parameters lists `reasoning_effort`.
 schema = 2
 base_model = "google/gemini-omni-1.2-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = false
 temperature = true
 top_p = true

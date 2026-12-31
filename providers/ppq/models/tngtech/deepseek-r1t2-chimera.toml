@@ -1,3 +1,5 @@
+# Source: https://api.ppq.ai/models (tngtech/deepseek-r1t2-chimera)
+# Reasoning: always on — no caller control. PPQ supported_parameters lists `reasoning` only, no `reasoning`/`reasoning_effort` off switch.
 schema = 2
 base_model = "tngtech/deepseek-tng-r1t2-chimera"
 

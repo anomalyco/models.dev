@@ -1,3 +1,6 @@
+# Source: https://api.ppq.ai/models (moonshotai/kimi-k2.5)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`, no `reasoning_effort`, no budget.
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 
@@ -6,7 +9,7 @@ input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 temperature = true
 top_p = true

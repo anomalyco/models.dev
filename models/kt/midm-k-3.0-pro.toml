@@ -1,0 +1,22 @@
+# Source: PPQ GET https://api.ppq.ai/v1/models (fetched 2026-12-27): release 2026-11-05, text in/out, tool calling, sampling.
+# Limits: PPQ caps context at 261,795 and output at 235,615; lab window is the round 262,144.
+schema = 2
+name = "Mi:dm K 3.0 Pro"
+description = "Mi:dm K 3.0 Pro reasoning model for text tasks"
+open_weights = false
+release_date = "2026-11-05"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144

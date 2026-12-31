@@ -1,9 +1,12 @@
+# Source: https://api.ppq.ai/models (nvidia/nemotron-3-nano-omni-30b-a3b-reasoning)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`, no `reasoning_effort`, no budget.
 schema = 2
 base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 name = "Nemotron 3 Nano Omni"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = false
 top_k = false
 

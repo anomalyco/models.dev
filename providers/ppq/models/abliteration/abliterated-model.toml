@@ -1,26 +1,19 @@
-# Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
+# Source: https://api.ppq.ai/models (abliteration/abliterated-model)
+# Effort: reasoning_effort = low|high|max
+# Reasoning controls: effort only - PPQ supported_parameters lists reasoning_effort.
 schema = 2
-name = "Abliterated Model"
-description = "Abliterated Model on PayPerQ."
-open_weights = false
-release_date = "2026-11-23"
+base_model = "abliteration-ai/abliterated-model"
 
 [modalities]
 input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = false
 temperature = false
 top_p = false
 top_k = false
-
-[limit]
-context = 262_144
-input = 262_144
-output = 262_134
 
 [cost.text.input]
 price = 1.055

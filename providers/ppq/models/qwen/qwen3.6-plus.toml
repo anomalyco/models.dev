@@ -1,8 +1,11 @@
+# Source: https://api.ppq.ai/models (qwen/qwen3.6-plus)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only — PPQ supported_parameters lists `reasoning`, no `reasoning_effort`, no budget.
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]

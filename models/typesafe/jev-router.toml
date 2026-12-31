@@ -1,0 +1,23 @@
+# Source: PPQ GET https://api.ppq.ai/v1/models (fetched 2026: release 2026-09-25, 1M window, multimodal input.
+schema = 2
+type = "decision"
+name = "Jev Router"
+family = "jev"
+description = "Jev router for typed probabilistic decisions over text, images, audio, video, and documents"
+open_weights = false
+release_date = "2026-09-25"
+
+[modalities]
+input = ["audio", "application/pdf", "image", "text", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 1_000_000

@@ -1,21 +1,13 @@
+# Source: https://api.ppq.ai/models (kt/midm-k-3.0-pro)
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls: toggle only - PPQ supported_parameters lists reasoning, no reasoning_effort, no budget.
 # Source: GET https://api.ppq.ai/v1/models (fetched 2026-12-27)
 schema = 2
-name = "Mi:dm K 3.0 Pro"
-description = "Mi:dm K 3.0 Pro on PayPerQ."
-open_weights = false
-release_date = "2026-11-05"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "kt/midm-k-3.0-pro"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 
 [limit]
 context = 261_795
