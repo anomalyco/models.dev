@@ -2,12 +2,18 @@
 # AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
 # x 1.30. Converting back to USD, the exchange rate cancels, so the USD
 # prices below are underlying USD cost x 1.30 per million tokens.
+# Structured output/sampling: the gateway forwards response_format,
+# temperature and top_p, but the upstream MiniMax API does not enforce
+# the schema and fixes temperature=1 / top_p=0.95 (see the first-party
+# providers/minimax entry), and AnyFlorest does not enforce them itself.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = true
+structured_output = false
+temperature = false
+top_p = false
 
 [limit]
 output = 32_768

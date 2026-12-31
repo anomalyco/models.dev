@@ -4,12 +4,15 @@
 # prices below are underlying USD cost x 1.30 per million tokens.
 # Reasoning: AnyFlorest docs list `reasoning_effort` as an accepted
 # chat-completions parameter and the gateway forwards it to the model;
-# the effort values are the graded set this model exposes (not always-on).
+# the effort values are the peer-relay set for this model
+# (providers/openrouter thinkingmachines/inkling-2-mini: none|minimal|
+# low|medium|high|max); xhigh is not evidenced for this model, so it is
+# not declared.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = true
 
 [limit]

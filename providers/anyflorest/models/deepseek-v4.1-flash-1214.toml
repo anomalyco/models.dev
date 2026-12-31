@@ -2,12 +2,15 @@
 # AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
 # x 1.30. Converting back to USD, the exchange rate cancels, so the USD
 # prices below are underlying USD cost x 1.30 per million tokens.
-# Toggle: reasoning.enabled = true|false
+# Reasoning: no `reasoning.enabled` toggle is exposed on this host; the
+# gateway only forwards the documented `reasoning_effort` parameter
+# (live-verified on this host 2026-12-30, see nemotron-3.5-content-safety).
+# Off is reasoning_effort="none"; graded levels are as listed.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
