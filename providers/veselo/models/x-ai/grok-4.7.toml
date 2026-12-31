@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-31):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/x-ai/grok-4.7
+# - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching, long-context tiers): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
+# - Reasoning: Chat Completions forwards reasoning_effort (native Grok 4.7 levels low|medium|high|xhigh). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
+# - Modalities: /v1/models lists text + image (matching models/xai/grok-4.7.toml, so [modalities] is inherited without override).
+# - Long-context tier: /v1/models lists above_tokens = 200000 (input > 200K billed at tier rates).
+# - Prices converted RUB->USD at 82.60127 (2026-12-31, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens (<=200K): input 249.55, output 748.64, cached_input 62.39
+# - RUB per 1M tokens (>200K): input 499.09, output 1497.27, cached_input 124.78
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://veselo.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 3.02114
+cache = { read = 0.755315 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 6.042159
+cache = { read = 1.510631 }
+
+[cost.text.output]
+price = 9.063299
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 18.126477
