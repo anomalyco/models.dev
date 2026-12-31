@@ -1,0 +1,7 @@
+# https://www.maxrouter.ai/models/qwen-qwen3-coder-next
+# No flat cost quoted: https://www.maxrouter.ai/api/v1/models lists a conditional discount.
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+
+[capabilities]
+structured_output = true

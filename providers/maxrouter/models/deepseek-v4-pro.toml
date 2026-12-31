@@ -1,0 +1,18 @@
+# https://www.maxrouter.ai/models/deepseek-v4-pro
+# Standard USD/MTok = catalog rates × 1.05 (https://www.maxrouter.ai/guides/coding-agents).
+# The catalog lists reasoning_effort. Levels follow Chat Completions peers for this model.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.9345
+
+[cost.text.output]
+price = 1.582245

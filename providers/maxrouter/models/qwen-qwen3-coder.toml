@@ -1,0 +1,16 @@
+# https://www.maxrouter.ai/models/qwen-qwen3-coder
+# Standard USD/MTok = catalog rates × 1.05 (https://www.maxrouter.ai/guides/coding-agents).
+schema = 2
+base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.315
+
+[cost.text.output]
+price = 1.05
