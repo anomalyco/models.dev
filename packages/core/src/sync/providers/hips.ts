@@ -101,6 +101,15 @@ const ownNames: Record<string, { name: string; description: string }> = {
   },
 };
 
+// A control HIPS honors that its catalog does not name: the gateway sends reasoning_effort = "none"
+// to the model's chat template, which reads it as enable_thinking = false.
+const honoredControls: Record<string, { supported: true; toggle: true }> = {
+  "gemma-4-e4b-it-8b": { supported: true, toggle: true },
+};
+
+// Explicit caching as HIPS takes it: cache_control marks, at most four, kept about five minutes.
+const MARKED_CACHE = { ttl: ["5m"], max_breakpoints: 4, targets: ["tools", "system", "messages"] };
+
 // Why a model that reasons offers no control here, written above its file.
 const noControlNotes: Record<string, string[]> = {
   "muse-glimmer-30b": [
@@ -248,18 +257,23 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
 
   // The v1 output needs a reasoning model to state its controls here, none included.
   const reasoning = reasoningControls(model)
+    ?? honoredControls[model.id]
     ?? (lab.capabilities?.reasoning?.supported ? { supported: true } : undefined);
   const contextTokens = model.limits?.context_tokens;
   const outputTokens = model.limits?.max_output_tokens;
   if (!contextTokens || !outputTokens) throw new Error(`HIPS model ${model.id} has no limits`);
 
+  // A model with a cache write price keeps what a request marks; any other HIPS caches on its own,
+  // and where a cached token is billed as input there is no cache price.
+  const cacheRead = cached !== undefined && (cacheWrite !== undefined || cached < input) ? cached : undefined;
   const capabilities: Record<string, unknown> = {
     // An image model keeps the maker's answer on tool calls.
     tools: lab.type === "image" ? undefined : { supported: model.tool_calls?.state === "validated" },
     reasoning,
     structured_output: pool.supported_parameters?.includes("response_format") || undefined,
-    // How a model outside the pools caches depends on its maker's API.
-    cache: certified && cached !== undefined ? { implicit: true } : undefined,
+    cache: cacheWrite !== undefined
+      ? { explicit: MARKED_CACHE }
+      : cacheRead !== undefined ? { implicit: true } : undefined,
   };
   for (const [key, value] of Object.entries(capabilities)) {
     const stated = lab.capabilities?.[key];
@@ -304,7 +318,7 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
       text: {
         input: {
           price: input,
-          cache: cached === undefined && cacheWrite === undefined ? undefined : { read: cached, write: cacheWrite },
+          cache: cacheRead === undefined && cacheWrite === undefined ? undefined : { read: cacheRead, write: cacheWrite },
         },
         output: { price: output },
       },

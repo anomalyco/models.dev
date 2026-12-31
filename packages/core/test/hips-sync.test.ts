@@ -63,10 +63,25 @@ test("HIPS sync lists a model that is in no pool at its one price", () => {
   );
   const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
   expect(result.v2.cost).toEqual({ text: { input: { price: 5.6, cache: { read: 0.28, write: 7 } }, output: { price: 28 } } });
-  // Neither the cache kind nor a reasoning field is stated for a model outside the pools.
+  // A write price means marked caching; no reasoning field is stated for a model outside the pools.
+  expect((result.v2.capabilities as Record<string, unknown>).cache)
+    .toEqual({ explicit: { ttl: ["5m"], max_breakpoints: 4, targets: ["tools", "system", "messages"] } });
   expect(result.v2.api).toBeUndefined();
-  expect((result.v2.capabilities as Record<string, unknown>).cache).toBeUndefined();
   expect(result.header).not.toContain("Certified");
+});
+
+test("HIPS sync claims a cache only where a cached token costs less than input", () => {
+  const translate = (cached: number) => {
+    const raw = catalog([{ ...model, id: "claude-sonnet-5-5", pools: [{ pool: null }], reasoning_effort: null }]);
+    for (const [kind, amount_micros] of [["language_input", 2_800_000], ["language_input_cached", cached], ["language_output", 14_000_000]] as const) {
+      raw.data.prices.push({ model: "claude-sonnet-5-5", kind, pool: null as unknown as string, plan: null, batch: false, scheduled: false, amount_micros });
+    }
+    return hips.translateModel(parseHipsModels(raw)[0]!, context)!.v2 as Record<string, any>;
+  };
+  expect(translate(140_000).capabilities.cache).toEqual({ implicit: true });
+  expect(translate(140_000).cost.text.input).toEqual({ price: 2.8, cache: { read: 0.14 } });
+  expect(translate(2_800_000).capabilities.cache).toBeUndefined();
+  expect(translate(2_800_000).cost.text.input).toEqual({ price: 2.8 });
 });
 
 function media(id: string, type: string, task: string, prices: Array<Record<string, unknown>>, extra = {}) {
@@ -143,13 +158,20 @@ test("HIPS sync leaves out modalities the lab names in another order", () => {
 });
 
 test("HIPS sync keeps the lab's reasoning where the catalog names no control", () => {
+  const raw = catalog([{ ...model, reasoning_effort: null }]);
+  const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+});
+
+test("HIPS sync writes the toggle HIPS honors for Gemma 4 E4B", () => {
   const silent = { ...model, id: "gemma-4-e4b-it-8b", reasoning_effort: null };
   const raw = catalog([silent]);
   for (const kind of ["language_input", "language_output"]) {
     raw.data.prices.push({ model: silent.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 32_340 });
   }
   const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
-  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true, toggle: true });
+  expect(result.header).toContain(`# Toggle: reasoning_effort = "none"`);
 });
 
 test("HIPS sync says why Muse Glimmer has no reasoning control", () => {

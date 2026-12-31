@@ -1,4 +1,5 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
 schema = 2
 base_model = "google/gemma-4-E4B-it"
 
@@ -7,7 +8,7 @@ input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [limit]
