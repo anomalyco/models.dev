@@ -1,0 +1,28 @@
+# Public rates verified 2026-12-31: https://www.coralbricks.ai/api/public/models (slug
+# qwen4-35b-a3b-abliterated: input $0.04, cache read $0.005, output $0.15 per 1M tokens, no cache-write
+# surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
+# max_output_tokens 131,072, text, image and video input, tools, structured output, reasoning).
+# Cache write is the total written-token price (input rate, no surcharge).
+# Abliterated (refusal-removed) variant of qwen4-35b-a3b: same model at different rates.
+# reasoning_effort accepts none|low|high|max (xhigh is taken as max), as on the base CoralBricks qwen4-35b-a3b file.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B Abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.005, write = 0.04 }
+
+[cost.text.output]
+price = 0.15
