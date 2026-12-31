@@ -1,0 +1,17 @@
+# Source: https://router.requesty.ai/v1/models/managed (accessed 2026-12-31)
+# Reasoning effort levels: https://docs.requesty.ai/features/reasoning
+schema = 2
+base_model = "anthropic/claude-opus-5"
+name = "Claude Opus 5 (Vertex, EU)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[cost.text.input]
+price = 5.5
+cache = { read = 0.55, write = 6.875 }
+
+[cost.text.output]
+price = 27.5
