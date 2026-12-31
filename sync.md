@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync entrim` syncs Entrim prices, lifecycle status and limits, and removes retired models.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
+- `bun models:sync tikiapi` syncs TikiAPI's video models (roster, status and per-second prices).
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.

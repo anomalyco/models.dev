@@ -1,0 +1,24 @@
+# Synced from https://api.tikiapi.com/v1/models (kind video); prices are USD per second of output.
+# API: POST https://api.tikiapi.com/v1/generations, then GET /v1/generations/{id}: https://tikiapi.com/docs
+# Cost conditions: resolution uses the API's own values; input_video = reference videos in `videos`, whose
+#   own seconds are not charged. Some models also cap one clip's price (`max_usd`), which is not modelled here.
+# status beta: the catalog marks the model `preview` (new, may still change).
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.0"
+status = "beta"
+
+[api.videos]
+base_url = "https://api.tikiapi.com/v1"
+
+[cost.video.output]
+unit = "second"
+price = 0.066666
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.166666
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 0.11

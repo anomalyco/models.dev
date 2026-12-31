@@ -1,0 +1,14 @@
+# TikiAPI (sources accessed 2026-12-28):
+# - API reference and OpenAPI document: https://tikiapi.com/docs, https://api.tikiapi.com/openapi.json
+#   ("Authorization: Bearer <key>"; base URL https://api.tikiapi.com/v1)
+# - Public catalog with live prices, no key needed: https://api.tikiapi.com/v1/models
+#   (packages/core/src/sync/providers/tikiapi.ts keeps providers/tikiapi/models in step with it)
+# - Video: POST /v1/generations, then GET /v1/generations/{id} until it succeeds.
+#   tikiapi-ai-sdk-provider implements the AI SDK's VideoModelV4 for this API and defaults to that base URL,
+#   so provider.toml sets no api; each model's [api.videos] names the base URL.
+#   opencodeai = "none": @opencode/ai has no TikiAPI package.
+name = "TikiAPI"
+npm = "tikiapi-ai-sdk-provider"
+opencodeai = "none"
+env = ["TIKIAPI_API_KEY"]
+doc = "https://tikiapi.com/docs"
