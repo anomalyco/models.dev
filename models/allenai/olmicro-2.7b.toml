@@ -1,0 +1,27 @@
+schema = 2
+name = "Olmicro 2.7B"
+description = "Fully open hybrid base language model (275M-2.7B suite) using 80% Gated DeltaNet + 20% attention layers, trained with full data/code/checkpoints, 64K context"
+family = "olmicro"
+open_weights = true
+license = "apache-2.0"
+release_date = "2026-11-30"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 65536
+output = 65536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/allenai/Olmicro-2.7B"
+format = "safetensors"
