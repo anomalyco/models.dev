@@ -19,7 +19,7 @@ open_weights = false
 release_date = "2026-12-31"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "audio/wav", "audio/mpeg", "audio/mp3", "audio/flac"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "audio/wav", "audio/mpeg", "audio/flac"]
 output = ["text"]
 
 [capabilities]
