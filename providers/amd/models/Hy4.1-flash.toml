@@ -1,4 +1,4 @@
-# AMD Token Factory catalog (accessed 2026-12-05): https://developer.amd.com.cn/radeon/api/tokenfactory/model?id=model_gateway%3AHy4-flash
+# AMD Token Factory catalog (accessed 2026-12-31): https://developer.amd.com.cn/radeon/api/tokenfactory/model?id=model_gateway%3AHy4.1-flash
 # Section "Public Free Model APIs"; pricing note "Free to use. Points show relative usage, not a charge.", so every price is 0.
 # vision: true, context_length 1048320, tools and reasoning true; supported_parameters temperature, max_tokens, top_p,
 #   stream, response_format, tools, tool_choice (no top_k). Image formats are not documented.
@@ -10,7 +10,7 @@
 # Context Limit follows AMD API, No input or output limit stated on the AMD API.
 
 schema = 2
-base_model = "tencent/hy4-flash"
+base_model = "tencent/hy4.1-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
