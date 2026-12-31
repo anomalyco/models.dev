@@ -32,7 +32,7 @@ output = 0
 
 [api.videos]
 base_url = "https://token-plan.maas.qwencloudapi.com"
-sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "@opencode/ai/providers/alibaba/videos" }
 
 [cost.text.input]
 price = 0
