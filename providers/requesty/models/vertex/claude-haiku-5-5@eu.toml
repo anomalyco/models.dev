@@ -1,0 +1,36 @@
+schema = 2
+name = "vertex/claude-haiku-5-5@eu"
+description = "Claude Haiku 5.5 is the fastest model in the Claude 5.5 family, built for high volume, speed sensitive workloads. It is much stronger than Haiku 4.5 and is the first Haiku with effort levels to control how much it thinks."
+family = "claude-haiku"
+open_weights = false
+release_date = "2026-10-07"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 0.11
+cache = { read = 0.02, write = 0.14 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.55
+cache = { read = 0.06, write = 0.69 }
+
+[cost.text.output]
+price = 0.55
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.75

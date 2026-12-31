@@ -1,0 +1,27 @@
+schema = 2
+name = "vertex/claude-opus-5-5@us"
+description = "Claude Opus 5.5 is a step-change improvement over Opus 5, with the biggest gains in agentic coding, long-running agentic tasks, and knowledge work. It is also a much better collaborator on long-running work. It reports back in plain language on what it did, what it found, and what it needs next."
+family = "claude-opus"
+open_weights = false
+release_date = "2026-09-22"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 4.4
+cache = { read = 0.22, write = 5.5 }
+
+[cost.text.output]
+price = 22
