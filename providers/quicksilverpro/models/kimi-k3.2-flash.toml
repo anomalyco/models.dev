@@ -1,0 +1,31 @@
+# Pricing and host limits: https://quicksilverpro.io/models/kimi-k3.2-flash/
+# Machine-readable prices and limits: https://quicksilverpro.io/pricing.json (version 105, 2026-12-30)
+# Reasoning baseline: providers/moonshotai/models/kimi-k3.2-flash.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Effort: reasoning_effort = low|medium|high|xhigh|max (each level returned HTTP 200 on 2026-12-30)
+# Function tool call and strict json_schema output verified over chat on 2026-12-30.
+# Media probe 2026-12-30: PNG read correctly over chat. Video is not listed by the host.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[limit]
+output = 943718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.0066 }
+
+[cost.text.output]
+price = 1.32

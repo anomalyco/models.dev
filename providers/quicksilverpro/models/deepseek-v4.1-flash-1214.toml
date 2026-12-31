@@ -1,0 +1,27 @@
+# Pricing and host limits: https://quicksilverpro.io/models/deepseek-v4.1-flash-1214/
+# Machine-readable prices and limits: https://quicksilverpro.io/pricing.json (version 105, 2026-12-30)
+# Reasoning baseline: providers/openrouter/models/deepseek/deepseek-v4.1-flash-1214.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Effort: reasoning_effort = none|low|high|max (each level returned HTTP 200 on 2026-12-30)
+# Function tool call and strict json_schema output verified over chat on 2026-12-30.
+# Media probe 2026-12-30: PNG read correctly over chat; inherit lab inputs.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.3

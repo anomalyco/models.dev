@@ -1,0 +1,28 @@
+# Pricing and host limits: https://quicksilverpro.io/models/glm-5.4/
+# Machine-readable prices and limits: https://quicksilverpro.io/pricing.json (version 105, 2026-12-30)
+# Reasoning baseline: providers/zhipuai/models/glm-5.4.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Effort: reasoning_effort = low|high|max (each level returned HTTP 200 on 2026-12-30)
+# Function tool call and strict json_schema output verified over chat on 2026-12-30.
+# Modalities: the host catalog lists text input only for this route.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.54
+cache = { read = 0.286 }
+
+[cost.text.output]
+price = 4.84
