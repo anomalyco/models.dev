@@ -11,6 +11,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 2.75
