@@ -113,7 +113,7 @@ export const neuralwatt = {
     const paths = allPaths.filter((item) => !listed.has(path.basename(item)));
     if (paths.length === 0) return [];
     return [
-      `${paths.length} local Neuralwatt models were absent from the public API and were retained; absence from the public catalog does not prove retirement, because a model can be a private grant to some accounts.`,
+      `${paths.length} local Neuralwatt models were absent from the public API and were retained; absence from the public catalog does not prove retirement, because a retired ID can keep working as an alias of its successor.`,
       `Retained local paths: ${paths.map((item) => `\`${item}\``).join(", ")}`,
     ];
   },
@@ -337,8 +337,8 @@ function reasoningOptions(
   return values.length > 0 ? [{ type: "effort", values }, ...kept] : kept;
 }
 
-// The API is authoritative for pricing, but a partial payload must never be
-// published as free: keep the authored cost until real numbers come back.
+// The API is authoritative for pricing, but a partial, zero or invalid price
+// must never be published: keep the authored cost until real numbers come back.
 function buildCost(
   model: NeuralwattModel,
   existing: ExistingModel | undefined,
@@ -346,9 +346,15 @@ function buildCost(
   const { pricing } = model.metadata;
   const input = pricing.input_per_million;
   const output = pricing.output_per_million;
+  const cacheRead = pricing.cached_input_per_million ?? undefined;
 
-  if (pricing.pricing_tbd === true || input == null || output == null) {
+  if (
+    pricing.pricing_tbd === true
+    || input == null || !Number.isFinite(input) || input <= 0
+    || output == null || !Number.isFinite(output) || output <= 0
+    || (cacheRead !== undefined && (!Number.isFinite(cacheRead) || cacheRead < 0))
+  ) {
     return existing?.cost;
   }
-  return { input, output, cache_read: pricing.cached_input_per_million ?? undefined };
+  return { input, output, cache_read: cacheRead };
 }

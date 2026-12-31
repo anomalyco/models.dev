@@ -362,6 +362,29 @@ test("never publishes a free rate from a partial pricing payload", () => {
   expect(neuralwatt.translateModel(source, context())).toBeUndefined();
 });
 
+test.each([
+  ["zero input", { input_per_million: 0 }],
+  ["zero output", { output_per_million: 0 }],
+  ["negative input", { input_per_million: -1 }],
+  ["negative output", { output_per_million: -1 }],
+  ["non-finite input", { input_per_million: Number.NaN }],
+  ["non-finite output", { output_per_million: Number.POSITIVE_INFINITY }],
+  ["negative cached input", { cached_input_per_million: -1 }],
+  ["non-finite cached input", { cached_input_per_million: Number.NaN }],
+])("keeps the authored cost when the API sends a %s price", (_reason, price) => {
+  const source = sourceModel("glm-5.2");
+  Object.assign(source.metadata.pricing, {
+    input_per_million: 2,
+    output_per_million: 6,
+    cached_input_per_million: 0.2,
+    pricing_tbd: false,
+    ...price,
+  });
+  const existing = { cost: { input: 1.45, output: 4.5 } };
+
+  expect(buildNeuralwattModel(source, existing, undefined).cost).toEqual({ input: 1.45, output: 4.5 });
+});
+
 test("marks deprecated models", () => {
   const model = buildNeuralwattModel(sourceModel("glm-5.2", { deprecated: true }), undefined, undefined);
 
