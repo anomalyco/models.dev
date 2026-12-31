@@ -5,6 +5,7 @@
 # Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
 # Effort: reasoning_effort = none|low|high|xhigh (off is effort=none, so no separate toggle; no budget because PromptAvenue does not document thinking_budget).
 # Reasoning source (checked 2026-12-31): https://promptavenue.com/docs/quickstart documents that reasoning is on by default and can be turned off with reasoning_effort: "none"; live requests to api.promptavenue.com confirmed that and accepted low, high and xhigh, while an unknown value is rejected with HTTP 400.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B Uncensored"
@@ -30,3 +31,4 @@ cache = { read = 0.007 }
 price = 0.206
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

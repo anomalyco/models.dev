@@ -5,6 +5,7 @@
 # Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
 # Effort: reasoning_effort = low|high|max (default low; none is not supported, so no toggle).
 # Reasoning source (checked 2026-12-31): https://promptavenue.com/models/moonshot/kimi-k3.1-pro-uncensored explicitly states "Supports reasoning_effort: low, high, max; none is not supported (defaults to low)." Live requests on 2026-12-31 accepted all three. Matches providers/moonshotai/models/kimi-k3.1-pro.toml effort levels with PromptAvenue's explicit default = "low". Sampling flags (temperature/top_p/top_k = false) are inherited from base_model.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Uncensored"
@@ -30,3 +31,4 @@ cache = { read = 0.365 }
 price = 5.475
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

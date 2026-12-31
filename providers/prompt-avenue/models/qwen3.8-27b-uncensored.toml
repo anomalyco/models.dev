@@ -5,6 +5,7 @@
 # Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
 # Effort: reasoning_effort = none|low|medium|xhigh (off by default; off is effort=none, no separate toggle, no budget).
 # Reasoning source (live requests to api.promptavenue.com, 2026-12-31): no reasoning by default or with none; reasoning returned with low, medium and xhigh; an unknown value is rejected with HTTP 400.
+# Reasoning output (live requests, 2026-12-31): returned in message.reasoning (delta.reasoning when streaming), not in reasoning_content. reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Uncensored"

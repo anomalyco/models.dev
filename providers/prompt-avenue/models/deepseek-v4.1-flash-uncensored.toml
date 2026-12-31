@@ -5,6 +5,7 @@
 # Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
 # Effort: reasoning_effort = none|low|high|max (off by default; off is effort=none)
 # Reasoning source (live requests to api.promptavenue.com, 2026-12-31): no reasoning returned by default or with none; reasoning returned with low, high and max; an unknown value is rejected with HTTP 400. thinking.type = enabled did not turn reasoning on, so no toggle is listed. top_k = false follows DeepSeek's Chat Completions API. Both max_tokens and max_completion_tokens are accepted per /docs/quickstart.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Uncensored"
@@ -31,3 +32,4 @@ cache = { read = 0.057 }
 price = 0.879
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
