@@ -17,8 +17,10 @@
 # hy3-preview is no longer served on TokenHub pay-as-you-go: retirement notice (2026-07-28)
 #   https://cloud.tencent.com/announce/detail/2391, and it is absent from the TokenHub model list
 #   https://cloud.tencent.com/document/product/1823/130051 and price list
-#   https://cloud.tencent.com/document/product/1823/130055 (both checked 2026-11-24). Only the Hy Token
-#   Plan still accepts the hy3-preview id, routed to Hy3 (see tencent-token-plan/hy3).
+#   https://cloud.tencent.com/document/product/1823/130055 (both checked 2026-11-24). The Hy Token
+#   Plan previously accepted hy3-preview routed to Hy3, and removed it from
+#   https://cloud.tencent.com/document/product/1823/130060 with Hy3 (updated 2026-12-31; see
+#   tencent-token-plan/hy3).
 # Capabilities (structured output, function calling, caching): https://cloud.tencent.com/document/product/1823/130051
 # Effort: reasoning_effort = low|high|no_think (default high). no_think turns thinking off, so it is
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
