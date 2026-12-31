@@ -1,0 +1,17 @@
+# SCNet GET /api/llm/v1/models (pay-as-you-go).
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html
+# Prior contributor observations: https://github.com/anomalyco/models.dev/pull/5415
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget = integer reasoning tokens
+schema = 2
+base_model = "alibaba/qwen3.7-plus"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

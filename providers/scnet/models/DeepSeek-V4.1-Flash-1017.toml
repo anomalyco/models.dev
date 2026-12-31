@@ -1,0 +1,12 @@
+# SCNet pay-as-you-go Chat Completions probe (2026-12-31): text streaming
+# completed with stop and [DONE]; a non-streaming function call returned
+# the expected tool name and arguments. A reasoning field was observed.
+# Reasoning controls and limits have not been live-verified.
+# SCNet GET /api/llm/v1/models (pay-as-you-go).
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html
+# Reasoning baseline (not probed on SCNet): providers/alibaba/models/deepseek-v4.1-flash-1017.toml
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }

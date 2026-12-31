@@ -1,0 +1,12 @@
+# SCNet GET /api/llm/v1/models (pay-as-you-go).
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html
+# Prior contributor observations: https://github.com/anomalyco/models.dev/pull/5415
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "zhipuai/glm-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

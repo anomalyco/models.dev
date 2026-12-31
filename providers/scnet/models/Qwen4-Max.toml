@@ -1,0 +1,8 @@
+# SCNet GET /api/llm/v1/models (pay-as-you-go).
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html
+# Reasoning baseline (not probed on SCNet): providers/alibaba/models/qwen4-max.toml
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
