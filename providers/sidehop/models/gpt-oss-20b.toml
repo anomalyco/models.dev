@@ -1,0 +1,27 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.03, output 0.15,
+# context_length 131,072; also listed on https://sidehop.com/models/.
+# Structured output: response_format json_schema is listed for this model in /v1/models and documented at
+# https://sidehop.com/docs/api/chat-completions/.
+# Reasoning: always on, no caller control on Sidehop. Live probe on 2026-12-24 (36 requests): reasoning_effort none,
+# low, medium and high all reason, with no difference between levels (median tokens low 3,438, high over 3,498); the
+# reasoning.effort object does the same.
+# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
+# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (no top_k).
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.15
