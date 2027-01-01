@@ -1,0 +1,22 @@
+# Prices: https://app.aimarketplace.cloud/api/pricing (accessed 2026-12-31); model list: https://app.aimarketplace.cloud/marketplace/en/models.html
+# Reasoning controls follow the lab's own API; not probed on this host.
+# Budget: thinking_budget (integer reasoning tokens)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Abliterated"
+description = "Abliterated variant with reduced refusals, served by AI Marketplace"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 2.35
