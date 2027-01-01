@@ -1,5 +1,5 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens.
-# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort for this model.
+# Effort: top-level reasoning_effort=low|medium|high|xhigh.
 schema = 2
 base_model = "google/gemini-4-neon"
 name = "Gemini Neon Latest"
@@ -10,7 +10,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 

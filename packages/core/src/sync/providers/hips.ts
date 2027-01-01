@@ -101,12 +101,6 @@ const ownNames: Record<string, { name: string; description: string }> = {
   },
 };
 
-// A control HIPS honors that its catalog does not name: the gateway sends reasoning_effort = "none"
-// to the model's chat template, which reads it as enable_thinking = false.
-const honoredControls: Record<string, { supported: true; toggle: true }> = {
-  "gemma-4-e4b-it-8b": { supported: true, toggle: true },
-};
-
 // Explicit caching as https://hips.com/docs/prompt-caching and https://hips.com/docs/reference/messages
 // state it: cache_control marks on tools, system blocks, messages and content, at most four, kept
 // about five minutes.
@@ -341,7 +335,6 @@ function translateLanguage(model: HipsModel, baseModel: string, lab: Record<stri
 
   // The v1 output needs a reasoning model to state its controls here, none included.
   const reasoning: ReturnType<typeof reasoningControls> = reasoningControls(model)
-    ?? honoredControls[model.id]
     ?? (lab.capabilities?.reasoning?.supported ? { supported: true } : undefined);
   const contextTokens = model.limits?.context_tokens;
   const outputTokens = model.limits?.max_output_tokens;

@@ -1,5 +1,5 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens.
-# Toggle: reasoning_effort = "none" turns thinking off.
+# Effort: top-level reasoning_effort=minimal|medium|high.
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-3"
@@ -9,7 +9,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text", "image/png", "image/jpeg", "image/svg+xml"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
 
 [cost.text.input]
 price = 2.1

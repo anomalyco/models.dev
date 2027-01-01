@@ -199,15 +199,16 @@ test("HIPS sync says why a transcription takes no text where its lab lists it", 
   expect(media("whisper-large-v3", "audio", "transcription", prices).header).not.toContain("# Input:");
 });
 
-test("HIPS sync writes the toggle HIPS honors for Gemma 4 E4B", () => {
+test("HIPS sync offers no reasoning control the catalog does not list", () => {
   const silent = { ...model, id: "gemma-4-e4b-it-8b", reasoning_effort: null };
   const raw = catalog([silent]);
   for (const kind of ["language_input", "language_output"]) {
     raw.data.prices.push({ model: silent.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 32_340 });
   }
   const result = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
-  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true, toggle: true });
-  expect(result.header).toContain(`# Toggle: reasoning_effort = "none"`);
+  expect((result.v2.capabilities as Record<string, unknown>).reasoning).toEqual({ supported: true });
+  expect(result.header).toContain("# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort for this model.");
+  expect(result.header).not.toContain("# Toggle:");
 });
 
 test("HIPS sync says why Muse Glimmer has no reasoning control", () => {
