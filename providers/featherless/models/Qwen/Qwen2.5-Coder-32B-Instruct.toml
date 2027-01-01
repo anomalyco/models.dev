@@ -1,0 +1,13 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen2.5-Coder-32B-Instruct
+#   USD per 1M tokens input 0.68 / output 1.2, context_length 32768, features tool_use.
+schema = 2
+base_model = "alibaba/qwen2.5-coder-32b-instruct"
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 0.68
+
+[cost.text.output]
+price = 1.2

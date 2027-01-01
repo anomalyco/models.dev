@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Amazon-FMR/Ergo
+#   USD per 1M tokens input 1 / output 3, context_length 262144, max_completion_tokens 32768, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Reasoning: always on. Live 2027-01-01: enable_thinking=false is rejected: 400 'This model requires reasoning to stay enabled'.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 3

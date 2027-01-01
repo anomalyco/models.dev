@@ -1,0 +1,24 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id inclusionAI/Ling-3.2-air
+#   USD per 1M tokens input 0.5 / output 1, context_length 262144, features image_input.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning), https://featherless.ai/docs/chat-template-kwargs
+#   Verified live 2027-01-01: reasoning_content present when true, absent when false.
+# Cache: implicit prefix cache. Live 2027-01-02, an identical ~4-8K-token request repeated returned usage.prompt_tokens_details.cached_tokens = prompt_tokens.
+# system_updates: live 2027-01-02, a role "system" message after the assistant turn was followed and the cached prefix survived (cached_tokens ~ previous prompt).
+schema = 2
+base_model = "inclusionai/ling-3.2-air"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+system_updates = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1

@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id RadixArk/DaisyRose-27B
+#   USD per 1M tokens input 0.4 / output 3, context_length 32768, max_completion_tokens 32768, features tool_use, image_input.
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|medium|xhigh (the Qwen3.8-27B peer set other hosts publish for this post-train).
+#   Live 2027-01-02: none returns no reasoning_content, the others return graded reasoning_content, unknown value -> 400.
+schema = 2
+base_model = "radixark/daisyrose-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 3

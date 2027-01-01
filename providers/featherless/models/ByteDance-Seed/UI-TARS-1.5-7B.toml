@@ -1,0 +1,14 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id ByteDance-Seed/UI-TARS-1.5-7B
+#   USD per 1M tokens input 0.1 / output 0.2, context_length 32768, max_completion_tokens 32768, features image_input.
+schema = 2
+base_model = "bytedance-seed/ui-tars-1.5-7b"
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.2

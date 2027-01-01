@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id openai/gpt-oss-safeguard-20b
+#   USD per 1M tokens input 0.075 / output 0.3, context_length 32768, max_completion_tokens 32768, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Effort: reasoning_effort = low|medium|high, accepted on POST /v1/chat/completions (live 2027-01-01: gpt-oss-120b reasoning 26 chars at low vs 156 at high)
+schema = 2
+base_model = "openai/gpt-oss-safeguard-20b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.075
+
+[cost.text.output]
+price = 0.3

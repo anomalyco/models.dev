@@ -1,0 +1,24 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id meta-models/Muse-Glimmer-1.5-30B
+#   USD per 1M tokens input 0.3 / output 1.1, context_length 131072, features image_input.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Effort: reasoning_effort on POST /v1/chat/completions = low|medium|high|xhigh|max. Live 2027-01-02: all accepted and graded (low 281 -> max 4376 reasoning chars);
+#   none and enable_thinking=false -> 400 'This model requires reasoning to stay enabled'; unknown value -> 400.
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+context = 131_072
+output = 131_072
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.1

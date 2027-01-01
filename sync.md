@@ -20,6 +20,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync sparrowcodes` syncs SparrowCodes prices and removes retired models.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
+- `bun models:sync featherless` updates prices and limits for existing Featherless models from the public catalog.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
@@ -183,6 +184,10 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## Featherless Notes
+
+The [public catalog](https://api.featherless.ai/v1/models) needs no key and is paginated (`?page=N` until an empty `data` array). It lists about 1,400 Hugging Face models, most of them fine-tunes without a lab entry, so the sync only updates files that already exist and opens no missing-model issues. It syncs `pricing.input` / `pricing.output` (USD per million tokens), `context_length` and `max_completion_tokens`. The catalog's `features.tool_use` and `features.image_input` flags under-report (several unflagged models call tools and accept images in live tests), so tools, modalities, reasoning controls, cache and mid-conversation flags stay hand-authored. Files the catalog no longer lists are reported, not deleted.
 
 ## Fortytwo Notes
 

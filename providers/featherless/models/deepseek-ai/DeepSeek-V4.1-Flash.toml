@@ -1,0 +1,21 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash
+#   USD per 1M tokens input 0.3 / output 1.2, context_length 262144, max_completion_tokens 32768, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|high|max (lab set low|high|max, plus none = off; no separate toggle).
+#   Live 2027-01-02 on DeepSeek-V4-Pro and V4.1-Flash: none returns no reasoning_content, low..max graded (V4.1-Flash 247 -> 587 chars), unknown value -> 400.
+# Images: catalog omits image_input, but a live image_url request was answered correctly (2027-01-01).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2

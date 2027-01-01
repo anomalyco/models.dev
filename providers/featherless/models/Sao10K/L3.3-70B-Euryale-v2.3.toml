@@ -1,0 +1,16 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Sao10K/L3.3-70B-Euryale-v2.3
+#   USD per 1M tokens input 2.6 / output 3, context_length 32768, features tool_use.
+schema = 2
+base_model = "sao10k/l3.3-euryale-70b"
+
+[capabilities]
+tools = { supported = true }
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 2.6
+
+[cost.text.output]
+price = 3

@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id zai-org/GLM-5.3
+#   USD per 1M tokens input 1.4 / output 4.4, context_length 262144, max_completion_tokens 32768, features tool_use.
+# Effort: reasoning_effort on POST /v1/chat/completions = low|high|max (lab set). Live 2027-01-02: low 79 -> max 262 reasoning chars; unknown value -> 400.
+#   No toggle: enable_thinking=false and reasoning_effort=none are rejected (400 'This model requires reasoning to stay enabled').
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 1.4
+
+[cost.text.output]
+price = 4.4

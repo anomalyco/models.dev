@@ -1,0 +1,17 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen3-VL-8B-Instruct
+#   USD per 1M tokens input 0.18175 / output 1.35125, context_length 32768, max_completion_tokens 32768, features tool_use, image_input.
+schema = 2
+base_model = "alibaba/qwen3-vl-8b-instruct"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 0.18175
+
+[cost.text.output]
+price = 1.35125

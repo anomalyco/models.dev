@@ -1,0 +1,14 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen3-Coder-30B-A3B-Instruct
+#   USD per 1M tokens input 0.125 / output 0.45, context_length 32768, max_completion_tokens 32768, features tool_use.
+schema = 2
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.125
+
+[cost.text.output]
+price = 0.45

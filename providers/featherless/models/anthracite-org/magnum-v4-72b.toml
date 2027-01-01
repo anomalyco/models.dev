@@ -1,0 +1,13 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id anthracite-org/magnum-v4-72b
+#   USD per 1M tokens input 12 / output 20, context_length 32768, features tool_use.
+schema = 2
+base_model = "anthracite-org/magnum-v4-72b"
+
+[capabilities]
+tools = { supported = true }
+
+[cost.text.input]
+price = 12
+
+[cost.text.output]
+price = 20

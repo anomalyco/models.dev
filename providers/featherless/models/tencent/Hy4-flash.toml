@@ -1,0 +1,22 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id tencent/Hy4-flash
+#   USD per 1M tokens input 0.078 / output 0.287, context_length 262144, max_completion_tokens 32768, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Effort: reasoning_effort on POST /v1/chat/completions = none|high (Tencent's high|no_think, as tencent-tokenhub publishes). Live 2027-01-02: none returns
+#   no reasoning_content, high returns it, unknown value -> 400. No separate toggle (none is off).
+# Images: catalog omits image_input, but a live image_url request was answered correctly (2027-01-01).
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[limit]
+context = 262_144
+output = 32_768
+input = 262_144
+
+[cost.text.input]
+price = 0.078
+
+[cost.text.output]
+price = 0.287

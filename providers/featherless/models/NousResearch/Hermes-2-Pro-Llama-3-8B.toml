@@ -1,0 +1,10 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id NousResearch/Hermes-2-Pro-Llama-3-8B
+#   USD per 1M tokens input 0.37 / output 0.38, context_length 8192, features tool_use.
+schema = 2
+base_model = "nousresearch/hermes-2-pro-llama-3-8b"
+
+[cost.text.input]
+price = 0.37
+
+[cost.text.output]
+price = 0.38

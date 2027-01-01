@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-V3.2
+#   USD per 1M tokens input 0.9 / output 1.6, context_length 131072, max_completion_tokens 32768, features tool_use.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning)
+#   https://featherless.ai/docs/chat-template-kwargs
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 131_072
+output = 32_768
+
+[cost.text.input]
+price = 0.9
+
+[cost.text.output]
+price = 1.6
