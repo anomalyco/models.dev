@@ -1,0 +1,38 @@
+# Sources (accessed 2026-11-30):
+# - https://docs.openrelay.inc/docs/inference/models (catalog: modalities, context, APIs per model)
+# - https://docs.openrelay.inc/docs/inference/pricing and GET https://api.openrelay.inc/v1/public/pricing (USD per 1M tokens)
+# - Live requests to https://inference.openrelay.inc/v1 on 2026-11-30 for every capability below (counts in the PR body).
+# Effort: reasoning_effort = none|low|high|max on Chat Completions (none = thinking off, so no toggle). Mean completion
+#   tokens over three runs of one prompt: low 251, high 413, max 796; none returns no reasoning.
+# Modalities: image/jpeg, image/png, image/gif, image/bmp and image/webp accepted; image/heic returns 400; video not served.
+# Limit: 262,144-token window shared by prompt and completion, so output = context.
+# Cache: automatic prefix cache (cached_tokens reported on repeated prompts), billed at the cached-input rate.
+# Structured output: response_format json_schema returns schema-valid content.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 7
