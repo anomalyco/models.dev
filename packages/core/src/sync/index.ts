@@ -80,6 +80,7 @@ import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
+import { ppio } from "./providers/ppio.js";
 import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
@@ -141,7 +142,8 @@ export interface SyncProvider<SourceModel> {
   inheritPredecessorCapabilities?: boolean;
   /** Report remote-only models skipped by skipCreates as GitHub issues. */
   trackMissingModels?: boolean;
-  deleteMissing?: boolean;
+  /** A predicate can confirm an absent model with its detail endpoint before removal. */
+  deleteMissing?: boolean | ((id: string) => Promise<boolean>);
   /** Local model IDs the source lists as retired. Their files are removed even when deleteMissing is false. */
   retiredIDs?(models: SourceModel[]): string[];
   preserveSymlinks?: boolean;
@@ -303,6 +305,7 @@ export const providers: {
   ovhcloud: SyncProvider<any>;
   phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
+  ppio: SyncProvider<any>;
   prime: SyncProvider<any>;
   respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
@@ -384,6 +387,7 @@ export const providers: {
   ovhcloud,
   phala,
   pioneer,
+  ppio,
   prime,
   respan,
   requesty,
@@ -432,6 +436,7 @@ export const groups = {
     "requesty",
     "orcarouter",
     "openrouter",
+    "ppio",
     "prime",
     "respan",
     "trustedrouter",
@@ -761,6 +766,12 @@ export async function syncProvider<SourceModel>(
     }
     if (options.newOnly) {
       console.log(`Skipping removal in new-only mode: ${relativePath}`);
+      unchanged++;
+      continue;
+    }
+    if (typeof provider.deleteMissing === "function" && !await provider.deleteMissing(relativePath.slice(0, -5))) {
+      missingLocal.push(relativePath);
+      console.log(`Retaining model whose removal was not confirmed: ${relativePath}`);
       unchanged++;
       continue;
     }

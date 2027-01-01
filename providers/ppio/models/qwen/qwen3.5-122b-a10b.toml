@@ -1,0 +1,26 @@
+# PPIO prices in CNY per million tokens: https://ppio.com/pricing
+# Converted at 6.677358 CNY per USD on 2026-12-02 (https://open.er-api.com/v6/latest/USD).
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "alibaba/qwen3.5-122b-a10b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.119808
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 0.29952
+
+[cost.text.output]
+price = 0.958463
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 2.396157

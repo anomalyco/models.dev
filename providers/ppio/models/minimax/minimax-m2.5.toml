@@ -1,0 +1,25 @@
+# PPIO prices in CNY per million tokens: https://ppio.com/pricing
+# Converted at 6.677358 CNY per USD on 2026-12-02 (https://open.er-api.com/v6/latest/USD).
+# reasoning_split = true returns reasoning_content separately from the answer.
+# Thinking stays on when the caller sends thinking.type = disabled.
+schema = 2
+base_model = "minimax/MiniMax-M2.5"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.ppio.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.314496
+cache = { read = 0.03145, write = 0.39312 }
+
+[cost.text.output]
+price = 1.257983

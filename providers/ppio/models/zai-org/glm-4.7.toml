@@ -1,0 +1,39 @@
+# PPIO prices in CNY per million tokens: https://ppio.com/pricing
+# Converted at 6.677358 CNY per USD on 2026-12-02 (https://open.er-api.com/v6/latest/USD).
+# Toggle: thinking.type = enabled|disabled
+# Up to 32,000 input tokens, the base rate covers replies longer than 200 tokens.
+# For shorter replies (up to 200 tokens), PPIO charges CNY 2 input, 0.4 cache read and 8 output per million.
+# The catalog schema has no price condition for output length.
+schema = 2
+base_model = "zhipuai/glm-4.7"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 204_800
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.ppio.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.449279
+cache = { read = 0.089856 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.599039
+cache = { read = 0.119808 }
+
+[cost.text.output]
+price = 2.096638
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_000 } }
+price = 2.396157
