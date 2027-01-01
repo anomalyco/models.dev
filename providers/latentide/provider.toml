@@ -1,0 +1,10 @@
+# Relay provider: Latentide is a multi-model API gateway that forwards to upstream model APIs with one key.
+# Prices and capabilities: public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, accessed 2026-11-30); model pages https://latentide.com/models
+# Claude models are served on Anthropic Messages only (POST /v1/messages, see each model's [api.messages]); Chat Completions and Responses return 403 for Claude.
+# Not affiliated with any model vendor.
+name = "Latentide"
+env = ["LATENTIDE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.latentide.com/v1"
+doc = "https://latentide.com/docs?utm_source=models-dev&utm_medium=organic&utm_campaign=presence-2026-12"

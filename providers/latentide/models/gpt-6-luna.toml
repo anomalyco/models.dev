@@ -1,0 +1,32 @@
+# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, accessed 2026-12-31; synced with https://latentide.com/llms.txt).
+# APIs: Chat Completions, Responses and Anthropic Messages are all listed for this model in the catalog (latentide_capabilities.protocols).
+# Effort (catalog per_protocol.*.reasoning_controls, verification accepted_and_invalid_rejected): reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages) = low|medium|high|xhigh|max.
+# Cache: automatic prompt caching; cached input billed at the catalog cache_read price.
+# Input: the catalog lists text and image input only (no PDF).
+# Custom tools (freeform): omitted because the public catalog does not list per-API text/lark/regex support and no restrictive-grammar probe has been run yet.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.latentide.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.01
+cache = { read = 0.001 }
+
+[cost.text.output]
+price = 0.05
