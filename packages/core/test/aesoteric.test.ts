@@ -12,6 +12,8 @@ import {
   type AesotericModel,
 } from "../src/sync/providers/aesoteric.js";
 
+const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
+
 function context(
   entries: Record<string, ExistingModel>,
   v2Entries: Record<string, Record<string, unknown>> = {},
@@ -398,7 +400,7 @@ test("preserves custom image MIME types and lab-inherited top_p on base_model fi
 
     await writeFile(
       path.join(labDir, "deepseek-v4.1-flash-1214.toml"),
-      await readFile(path.join(process.cwd(), "models", "deepseek", "deepseek-v4.1-flash-1214.toml"), "utf8"),
+      await readFile(path.join(REPO_ROOT, "models", "deepseek", "deepseek-v4.1-flash-1214.toml"), "utf8"),
     );
     await writeFile(
       path.join(providerDir, "provider.toml"),
@@ -471,18 +473,18 @@ test("syncs the real DeepSeek-V4.1-Flash-1214-aeso.toml fixture idempotently and
 
     await writeFile(
       path.join(labDir, "deepseek-v4.1-flash-1214.toml"),
-      await readFile(path.join(process.cwd(), "models", "deepseek", "deepseek-v4.1-flash-1214.toml"), "utf8"),
+      await readFile(path.join(REPO_ROOT, "models", "deepseek", "deepseek-v4.1-flash-1214.toml"), "utf8"),
     );
     await writeFile(
       path.join(providerDir, "provider.toml"),
-      await readFile(path.join(process.cwd(), "providers", "aesoteric", "provider.toml"), "utf8"),
+      await readFile(path.join(REPO_ROOT, "providers", "aesoteric", "provider.toml"), "utf8"),
     );
 
     const modelPath = path.join(modelsDir, "DeepSeek-V4.1-Flash-1214-aeso.toml");
     await writeFile(
       modelPath,
       await readFile(
-        path.join(process.cwd(), "providers", "aesoteric", "models", "DeepSeek-V4.1-Flash-1214-aeso.toml"),
+        path.join(REPO_ROOT, "providers", "aesoteric", "models", "DeepSeek-V4.1-Flash-1214-aeso.toml"),
         "utf8",
       ),
     );
