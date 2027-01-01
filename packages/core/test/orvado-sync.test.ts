@@ -166,7 +166,10 @@ test("updates text, image, and video pricing while preserving hand-authored cont
   expect(vid).toContain("price = 0.222");
   expect(vid).toContain('equals = "1080p"');
   expect(vid).toContain('equals = "4k"');
-  expect(vid).not.toContain("+vin");
+  expect(vid).toContain("input_video = { equals = true }");
+  expect(vid).toContain("price = 0.133");
+  expect(vid).toContain("price = 0.329");
+  expect(vid).toContain("price = 0.545");
 
   // Second dry-run must be completely clean (idempotent).
   const second = await syncProvider(provider, { dryRun: true });

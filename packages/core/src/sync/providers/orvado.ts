@@ -203,9 +203,9 @@ function syncVideoModel(model: OrvadoModel, previous: Record<string, any>): Reco
   }
 
   const baseResolution = pricing.base_resolution;
-  const overrides = Object.entries(pricing.resolution_prices_usd ?? {})
+  const standardOverrides = Object.entries(pricing.resolution_prices_usd ?? {})
     .filter(([res, price]) => {
-      if (res.includes("+")) return false; // skip video-input (+vin) modifier keys
+      if (res.includes("+")) return false;
       if (res === baseResolution) return false;
       return price !== pricing.per_second_usd;
     })
@@ -214,6 +214,19 @@ function syncVideoModel(model: OrvadoModel, previous: Record<string, any>): Reco
       when: { resolution: { equals: res } },
       price,
     }));
+
+  const videoInputOverrides = Object.entries(pricing.resolution_prices_usd ?? {})
+    .filter(([res]) => res.endsWith("+vin"))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([res, price]) => ({
+      when: {
+        resolution: { equals: res.slice(0, -4) },
+        input_video: { equals: true },
+      },
+      price,
+    }));
+
+  const overrides = [...standardOverrides, ...videoInputOverrides];
 
   return {
     ...previous,

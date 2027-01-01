@@ -20,3 +20,15 @@ price = 0.549
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "4k" } }
 price = 0.882
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 0.329
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" }, input_video = { equals = true } }
+price = 0.545
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 0.133
