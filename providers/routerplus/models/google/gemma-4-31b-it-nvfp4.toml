@@ -1,0 +1,22 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/google/gemma-4-31b-it-nvfp4 (accessed 2026-12-31), as media types of the lab's list.
+# Effort: reasoning_effort = none|high. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
+# The lab has an on/off switch only: none is off, high is on.
+# structured_output is left out: no provider on the model page lists response_format as a supported parameter; RouterPlus forwards it, and the provider decides (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B IT NVFP4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 262_144
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 0.4

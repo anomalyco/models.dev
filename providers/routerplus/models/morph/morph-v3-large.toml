@@ -1,0 +1,11 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/morph/morph-v3-large (accessed 2026-12-31), as media types of the lab's list.
+# structured_output is left out: no provider on the model page lists response_format as a supported parameter; RouterPlus forwards it, and the provider decides (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "morph/morph-v3-large"
+
+[cost.text.input]
+price = 0.9
+
+[cost.text.output]
+price = 1.9

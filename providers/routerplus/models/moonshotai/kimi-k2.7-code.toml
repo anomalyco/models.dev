@@ -1,0 +1,21 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/moonshotai/kimi-k2.7-code (accessed 2026-12-31), as media types of the lab's list.
+# Always-on reasoning, no caller control.
+# structured_output is left out: no provider on the model page lists response_format as a supported parameter; RouterPlus forwards it, and the provider decides (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 3

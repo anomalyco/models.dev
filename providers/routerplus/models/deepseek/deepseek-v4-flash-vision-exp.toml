@@ -1,0 +1,22 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/deepseek/deepseek-v4-flash-vision-exp (accessed 2026-12-31), as media types of the lab's list.
+# Effort: reasoning_effort = none|low|high|max. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
+# Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# structured_output is left out: no provider on the model page lists response_format as a supported parameter; RouterPlus forwards it, and the provider decides (https://app.routerplus.com/docs/compat).
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-vision-exp"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.2156
+cache = { read = 0.00686 }
+
+[cost.text.output]
+price = 0.6468

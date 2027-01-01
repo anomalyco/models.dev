@@ -1,0 +1,15 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/meta-llama/llama-3.3-70b-instruct (accessed 2026-12-31), as media types of the lab's list.
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.71
+cache = { read = 0.71 }
+
+[cost.text.output]
+price = 0.71

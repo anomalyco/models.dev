@@ -83,6 +83,7 @@ import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
+import { routerplus } from "./providers/routerplus.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
@@ -306,6 +307,7 @@ export const providers: {
   prime: SyncProvider<any>;
   respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
+  routerplus: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
@@ -387,6 +389,7 @@ export const providers: {
   prime,
   respan,
   requesty,
+  routerplus,
   sambanova: sambaNova,
   saygm,
   morph,
@@ -434,6 +437,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "routerplus",
     "trustedrouter",
     "vercel",
   ],

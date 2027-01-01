@@ -1,0 +1,33 @@
+# Prices and limits: https://app.routerplus.com/api/models.json (accessed 2026-12-31); the top-level price, kept current by the RouterPlus sync.
+# Inputs: https://app.routerplus.com/models/gpt-5.5 (accessed 2026-12-31), as media types of the lab's list.
+# Effort: reasoning_effort = none|low|medium|high|xhigh. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
+# Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# Long prompts: above 272,000 input tokens, input is 2x and output 1.5x (https://app.routerplus.com/docs/models#model-notes); the catalog lists the base rate.
+# freeform is left out: custom tools are documented for the GPT-6 and GPT-5.6 models only (https://app.routerplus.com/docs/api-chat-completions, accessed 2026-12-31).
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 10
+cache = { read = 1 }
+
+[cost.text.output]
+price = 30
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 45

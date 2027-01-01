@@ -24,6 +24,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync routerplus` syncs RouterPlus prices and limits for existing models, and removes retired models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -208,6 +209,14 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 - When the effort mapper cannot resolve controls, preserve the existing file's authored reasoning controls (`capabilities.reasoning`) while syncing other authoritative fields. Do not replace authored toggle, effort, or budget controls with `[]`.
 - New reasoning models with neither a resolved mapping nor authored controls remain skipped for manual authoring. No empty placeholder is generated, so the normal auto-merge policy remains unchanged; legitimate always-on `[]` entries are not blanket-blocked.
 - IDs absent from the upstream catalog are removed. A response that is not the routable-name listing fails the sync before any file is touched.
+
+## RouterPlus Notes
+
+- Source endpoint: `https://app.routerplus.com/api/models.json`; no authentication required. Only rows with `output_modalities: ["text"]` are synced; image, video and decision models are ignored.
+- The sync owns input, output and cache prices, context and output limits, and removals. The catalog has no tool, reasoning or input data for chat models, so those stay hand-authored and new IDs go through the missing-model issue workflow.
+- Prices are the row's top-level price, the primary provider's. Other providers of the same model charge their own price, listed per provider.
+- The catalog has base rates only. Long-context prices stay hand-authored; the sync reports a base price change on a model that has them.
+- A row with `enabled: false` is off temporarily, so its file is kept. Fewer than 60 chat rows fails the sync before any file is touched.
 
 ## Command Code Notes
 
