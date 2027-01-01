@@ -5,9 +5,10 @@
 # Responses: https://kunavo.com/docs/integrations/codex-cli. Efforts follow
 # OpenAI's 6.3 Astra entry and the previous Kunavo Astra relay. No extra toggle.
 # Above 272k input tokens the higher rates apply to the complete request.
-# New host entry for the v2 catalog. Keep existing v1 views stable.
+# tools.freeform omitted (matching gpt-6-2-astra.toml): Chat's translator drops
+# custom/free-form tools (https://kunavo.com/docs/chat), and native Responses
+# custom-tool grammar enforcement is undocumented on this host.
 schema = 2
-v2_only = true
 base_model = "openai/gpt-6.3-astra"
 
 [modalities]
