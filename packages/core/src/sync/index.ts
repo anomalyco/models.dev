@@ -85,6 +85,7 @@ import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
+import { sparrowcodes } from "./providers/sparrowcodes.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
 import { munito, munitoEu } from "./providers/munito.js";
@@ -309,6 +310,7 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  sparrowcodes: SyncProvider<any>;
   "teapot-router": SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
@@ -391,6 +393,7 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  sparrowcodes,
   "teapot-router": teapotRouter,
   morph,
   moonshotai,
@@ -437,6 +440,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "sparrowcodes",
     "trustedrouter",
     "vercel",
     "teapot-router",

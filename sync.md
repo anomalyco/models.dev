@@ -17,6 +17,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync sparrowcodes` syncs SparrowCodes prices and removes retired models.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
@@ -216,6 +217,14 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 - Update-only for text token prices: input, output, cache read and cache write, plus context tiers. Prices are the billed `rates`, so open-ended deals (no `expires`, such as MiniMax-M3's 50% off) stay in the price. A deal with an `expires` date is a temporary promo: on IDs that don't end in `:free` the sync writes the standard `listRates` and reports the deal and its expiry so a human can add the dated `cost.multipliers` entry (a dated deal without `listRates` fails the sync); `:free` IDs keep their billed $0. Tier labels (`≤ 256K`, `> 256K`) are decimal (256K is `gt = 256_000`, as in the lab files); a tier with the same rates as the band below it, or one starting at or past the model's context window, is left out. Limits, capabilities and reasoning controls stay hand-authored.
 - Time-of-day models list off-peak rates; the peak factor stays in the file's `cost.multipliers`. The report flags a model whose peak/off-peak ratio no longer matches its multiplier, or that has time-of-day prices but no multiplier. Future `scheduledChange` prices are reported, never applied early.
 - Only IDs the API serves are synced: priced IDs the API doesn't list are ignored, and served IDs without a price are named in the report. New remote IDs are listed in the report instead of opening missing-model issues, since their reasoning controls need research. Nothing is deleted when a model drops out of the API; the report names it for review.
+
+## SparrowCodes Notes
+
+- Implemented in `packages/core/src/sync/providers/sparrowcodes.ts`. Source endpoint: the public `https://api.sparrowcodes.com/v1/models`, no authentication required. Fewer than 50 models or duplicate IDs fail the sync before any file is touched.
+- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output prices of every long-prompt band in `long_context` and `longer_tiers` (`from_prompt_tokens` is inclusive, so the tier size is one below). If the API omits a cache read price, the file's is kept and reported. A $0 input or output price is treated as an API mistake: the file's prices are kept and reported.
+- The API has no cache write prices and no long-prompt cache prices. Those stay hand-authored; the report flags a file whose prices or band boundaries changed so they can be checked.
+- Limits, modalities and reasoning controls stay hand-authored: `context_length` and `max_output_tokens` can exceed the lab's documented limits, and the API has no reasoning controls.
+- A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues, except test, unavailable and $0 models. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.
 
 ## Concentrate Notes
 
@@ -631,6 +640,7 @@ Fireworks AI is implemented in `packages/core/src/sync/providers/fireworks-ai.ts
 - Standard rows update base-model IDs. Fast and other alternate-resource rows update the model or router named by `usage_identifier`; their aliases are tracked as additional invocation IDs. Standard-path aliases inherit the base model's flag modes. Flag-only modes such as Priority become priced `experimental.modes` with the required request-body `service_tier` instead of duplicate catalog IDs. A priority-only model remains discoverable with that service-tier recipe on its base ID.
 - New text/vision invocation IDs are reported but not created automatically because the endpoint does not yet provide output limits, reasoning controls, tool support, or open-weight status. Embedding/reranking rows are ignored because the catalog provider entries describe generation models.
 - Pricing and modalities come from the matching serverless serving mode; complete API pricing can seed an existing model whose authored TOML has no cost. Existing exact context caps smaller than the advertised API value are preserved, while a lower API ceiling is applied. Authored output limits, reasoning options, tool support, and other metadata not exposed by the endpoint are preserved.
+- Dated cached-input promotions that the endpoint reports directly as the discounted rate without an expiry are listed in `PROMO_CACHE_READ` (currently `accounts/fireworks/routers/kimi-k3p2-flash-flex`, `$0` through `2027-01-31`, standard `$0.003`) so sync keeps the standard base price before `until` while preserving the file's dated `[[cost.multipliers]]` window; open-ended `$0` cached-input rates (such as `deepseek-v4p1-flash-1214-flex`) sync as `0`.
 - Models absent from the serverless response are retained for manual lifecycle review.
 
 ## DigitalOcean Notes
