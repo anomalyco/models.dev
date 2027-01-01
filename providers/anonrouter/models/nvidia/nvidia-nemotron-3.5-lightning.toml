@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id nvidia/nvidia-nemotron-3.5-lightning (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Toggle: leave reasoning_effort out (off) | low, medium or high (on). https://docs.anonrouter.ai/reasoning
+# Measured (live 2026-12-23): requests without it, and with minimal, xhigh or max, returned no reasoning. low, medium and high did, at similar length. none was rejected.
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+name = "NVIDIA Nemotron 3.5 Lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.069
+
+[cost.text.output]
+price = 0.184

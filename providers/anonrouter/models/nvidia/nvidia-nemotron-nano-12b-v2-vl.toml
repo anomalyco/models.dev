@@ -1,0 +1,26 @@
+# Source: https://api.anonrouter.ai/v1/models, id nvidia/nvidia-nemotron-nano-12b-v2-vl (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text (live 2026-12-23).
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Video input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "nvidia/nemotron-nano-12b-v2-vl"
+name = "NVIDIA Nemotron Nano 12B v2 VL"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+output = 8_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.23
+
+[cost.text.output]
+price = 0.69

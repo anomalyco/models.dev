@@ -1,0 +1,23 @@
+# Source: https://api.anonrouter.ai/v1/models, id openai/gpt-4.1-mini (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# PDF input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "openai/gpt-4.1-mini"
+name = "GPT-4.1 Mini"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+context = 1_000_000
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.42
+
+[cost.text.output]
+price = 1.7

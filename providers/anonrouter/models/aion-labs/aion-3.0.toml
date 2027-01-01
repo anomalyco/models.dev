@@ -1,0 +1,21 @@
+# Source: https://api.anonrouter.ai/v1/models, id aion-labs/aion-3.0 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: every reasoning_effort from minimal to max was accepted but made no consistent difference in reasoning length, and none was rejected (live 2026-12-23).
+schema = 2
+base_model = "aion-labs/aion-3.0"
+name = "Aion 3.0"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.95
+
+[cost.text.output]
+price = 3.95

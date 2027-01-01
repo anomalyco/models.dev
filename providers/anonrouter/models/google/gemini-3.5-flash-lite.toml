@@ -1,0 +1,30 @@
+# Source: https://api.anonrouter.ai/v1/models, id google/gemini-3.5-flash-lite (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = low|medium|high. https://docs.anonrouter.ai/reasoning
+# Not listed: reasoning_effort none was rejected (live 2026-12-23).
+# Not listed: reasoning_effort minimal is accepted, but the catalog does not list it for this route (live 2026-12-23).
+# Baseline for controls: providers/google/models/gemini-3.5-flash-lite.toml
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# PDF, audio and video input are rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+name = "Gemini 3.5 Flash-Lite"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.39
+
+[cost.text.output]
+price = 3.3

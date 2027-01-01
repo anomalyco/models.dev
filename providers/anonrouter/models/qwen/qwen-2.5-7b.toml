@@ -1,0 +1,16 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen-2.5-7b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "alibaba/qwen2.5-7b-instruct"
+name = "Qwen 2.5 7B"
+
+[limit]
+context = 32_768
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.24

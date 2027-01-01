@@ -1,0 +1,26 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/mistral-small-3.1-24b-instruct:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Text only: https://api.anonrouter.ai/v1/models lists no image input for this free route.
+# Tools: listed by the catalog for this route, served by Cloudflare, as in providers/cloudflare-workers-ai/models/@cf/mistralai/mistral-small-3.1-24b-instruct.toml.
+schema = 2
+base_model = "mistral/mistral-small-3.1-24b-instruct"
+name = "Mistral Small 3.1 24B (Free)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+
+[limit]
+context = 32_768
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

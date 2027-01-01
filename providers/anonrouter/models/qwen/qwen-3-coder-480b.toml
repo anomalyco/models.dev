@@ -1,0 +1,17 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen-3-coder-480b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
+name = "Qwen 3 Coder 480B"
+
+[limit]
+context = 256_000
+output = 16_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.52
+
+[cost.text.output]
+price = 2.1

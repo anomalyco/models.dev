@@ -1,0 +1,17 @@
+# Source: https://api.anonrouter.ai/v1/models, id writer/palmyra-vision-7b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Tools: rejected on this host (live 2026-12-23), in line with the lab file.
+schema = 2
+base_model = "writer/palmyra-vision-7b"
+
+[limit]
+context = 4_000
+output = 4_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.173
+
+[cost.text.output]
+price = 0.69

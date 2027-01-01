@@ -1,0 +1,20 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen3-vl-235b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+schema = 2
+base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.23
+
+[cost.text.output]
+price = 1.015

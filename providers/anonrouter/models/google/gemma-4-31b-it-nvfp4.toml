@@ -1,0 +1,26 @@
+# Source: https://api.anonrouter.ai/v1/models, id google/gemma-4-31b-it-nvfp4 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text and 0 reasoning tokens (live 2026-12-23).
+# Text only: image input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Instruct NVFP4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[limit]
+context = 260_834
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.161
+
+[cost.text.output]
+price = 0.46

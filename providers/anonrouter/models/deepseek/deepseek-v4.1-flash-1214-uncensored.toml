@@ -1,0 +1,25 @@
+# Source: https://api.anonrouter.ai/v1/models, id deepseek/deepseek-v4.1-flash-1214-uncensored (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high|max. https://docs.anonrouter.ai/reasoning
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+# medium and xhigh are aliases of high on DeepSeek V4, so they are not listed.
+# Uncensored variant of DeepSeek V4.1 Flash 1214, linked to models/deepseek/deepseek-v4.1-flash-1214.toml.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "Uncensored variant of DeepSeek V4.1 Flash 1214 for chat, coding, and tool use"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.14
+
+[cost.text.output]
+price = 0.52

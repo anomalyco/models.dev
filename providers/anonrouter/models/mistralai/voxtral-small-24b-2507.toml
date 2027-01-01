@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/voxtral-small-24b-2507 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Audio input is rejected on this host (live 2026-12-23).
+# Tools: rejected with "The requested model does not support tool calling" (live 2026-12-23).
+schema = 2
+base_model = "mistral/voxtral-small-24b-2507"
+name = "Voxtral Small 24B"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0.72

@@ -1,0 +1,28 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen4-35b-a3b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high. https://docs.anonrouter.ai/reasoning
+# Not listed: reasoning_effort xhigh was rejected (live 2026-12-23).
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Video input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+
+[limit]
+output = 66_560
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0.147

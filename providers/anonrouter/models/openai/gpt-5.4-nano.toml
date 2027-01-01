@@ -1,0 +1,27 @@
+# Source: https://api.anonrouter.ai/v1/models, id openai/gpt-5.4-nano (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text and 0 reasoning tokens (live 2026-12-23). none was rejected.
+# Baseline for controls: providers/openai/models/gpt-5.4-nano.toml
+# Text only: image input is rejected on this host (live 2026-12-23).
+# Custom tools: a regex grammar tool was rejected with HTTP 400 (live 2026-12-01), so freeform is not set.
+schema = 2
+base_model = "openai/gpt-5.4-nano"
+name = "GPT-5.4 Nano"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.21
+
+[cost.text.output]
+price = 1.3

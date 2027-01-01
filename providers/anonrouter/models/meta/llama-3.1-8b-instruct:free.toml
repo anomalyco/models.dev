@@ -1,0 +1,19 @@
+# Source: https://api.anonrouter.ai/v1/models, id meta/llama-3.1-8b-instruct:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "meta/llama-3.1-8b-instruct"
+name = "Llama-3.1-8B-Instruct (Free)"
+
+[capabilities]
+tools = { supported = false }
+
+[limit]
+context = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

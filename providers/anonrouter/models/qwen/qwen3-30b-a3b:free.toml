@@ -1,0 +1,24 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen3-30b-a3b:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: live requests on 2026-12-23 returned reasoning. The catalog says this route has no effort control and cannot turn reasoning off
+# (provider_routes capabilities: effort_configurable = false, can_disable = false).
+# reasoning_field is left out: the free quota was used up, so the field name could not be confirmed.
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b"
+name = "Qwen3 30B A3B (Free)"
+family = "qwen-free"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 32_768
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

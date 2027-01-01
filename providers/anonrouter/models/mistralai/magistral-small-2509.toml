@@ -1,0 +1,23 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/magistral-small-2509 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no separate reasoning text (live 2026-12-23). none was rejected.
+# Tools: the default route returned the call as text, not as tool_calls, even with tool_choice = required (live 2026-12-23), so tools are off.
+schema = 2
+base_model = "mistral/magistral-small-2509"
+name = "Magistral Small 2509"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 40_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.58
+
+[cost.text.output]
+price = 1.75

@@ -1,0 +1,18 @@
+# Source: https://api.anonrouter.ai/v1/models, id amazon/ergo-1.0 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons on the default route: every reasoning_effort from minimal to max was accepted but made no consistent difference (live 2026-12-23).
+# none is served by another route, which returned no reasoning, so it is not listed as a control of the default route.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.92
+
+[cost.text.output]
+price = 1.75

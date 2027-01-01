@@ -1,0 +1,27 @@
+# Source: https://api.anonrouter.ai/v1/models, id z-ai/glm-5.3-flash-uncensored (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = low|high|max. https://docs.anonrouter.ai/reasoning
+# reasoning_effort = none still returned some reasoning (live 2026-12-23), so off is not listed.
+# Uncensored variant of GLM 5.3 Flash, linked to models/zhipuai/glm-5.3-flash.toml.
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# PDF and video input are rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Uncensored"
+description = "Uncensored variant of GLM 5.3 Flash for chat, coding, and tool use"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.095
+
+[cost.text.output]
+price = 0.32

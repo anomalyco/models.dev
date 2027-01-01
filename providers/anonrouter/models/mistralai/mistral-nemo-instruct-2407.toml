@@ -1,0 +1,19 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/mistral-nemo-instruct-2407 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "mistral/mistral-nemo"
+name = "Mistral Nemo Instruct 2407"
+
+[capabilities]
+tools = { supported = false }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.034
+
+[cost.text.output]
+price = 0.035

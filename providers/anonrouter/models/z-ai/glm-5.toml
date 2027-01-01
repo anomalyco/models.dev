@@ -1,0 +1,21 @@
+# Source: https://api.anonrouter.ai/v1/models, id z-ai/glm-5 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text (live 2026-12-23).
+schema = 2
+base_model = "zhipuai/glm-5"
+name = "GLM 5"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 198_000
+output = 32_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.15
+
+[cost.text.output]
+price = 3.7

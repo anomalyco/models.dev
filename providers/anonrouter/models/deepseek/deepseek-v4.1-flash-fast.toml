@@ -1,0 +1,26 @@
+# Source: https://api.anonrouter.ai/v1/models, id deepseek/deepseek-v4.1-flash-fast (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: every reasoning_effort from minimal to max was accepted but made no consistent difference in reasoning length, and none was rejected (live 2026-12-23).
+# Text only: image input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Fast"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.69
+
+[cost.text.output]
+price = 2.8

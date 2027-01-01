@@ -1,0 +1,24 @@
+# Source: https://api.anonrouter.ai/v1/models, id deepseek/deepseek-v4-flash (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high. https://docs.anonrouter.ai/reasoning
+# Not listed: reasoning_effort max is accepted but returned no reasoning (live 2026-12-23).
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+# Baseline for controls: providers/deepseek/models/deepseek-v4-flash.toml
+schema = 2
+base_model = "deepseek/deepseek-v4-flash"
+name = "DeepSeek V4 Flash (Preview)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.104
+
+[cost.text.output]
+price = 0.21

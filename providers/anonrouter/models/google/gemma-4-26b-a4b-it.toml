@@ -1,0 +1,27 @@
+# Source: https://api.anonrouter.ai/v1/models, id google/gemma-4-26b-a4b-it (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Toggle: reasoning_effort = none (off) | low (on). https://docs.anonrouter.ai/reasoning
+# Baseline for controls: providers/google/models/gemma-4-26b-a4b-it.toml
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B Instruct"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.081
+
+[cost.text.output]
+price = 0.391

@@ -1,0 +1,17 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/devstral-2-123b (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "mistral/devstral-2512"
+name = "Devstral 2 123B"
+
+[limit]
+context = 256_000
+output = 32_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.46
+
+[cost.text.output]
+price = 2.3

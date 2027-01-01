@@ -29,6 +29,7 @@ import { amazonBedrock } from "./providers/amazon-bedrock.js";
 import { cerebras } from "./providers/cerebras.js";
 import { anthropic } from "./providers/anthropic.js";
 import { azure } from "./providers/azure.js";
+import { anonrouter } from "./providers/anonrouter.js";
 import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
@@ -253,6 +254,7 @@ export const providers: {
   azure: SyncProvider<any>;
   cerebras: SyncProvider<any>;
   anthropic: SyncProvider<any>;
+  anonrouter: SyncProvider<any>;
   baseten: SyncProvider<any>;
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
@@ -335,6 +337,7 @@ export const providers: {
   azure,
   cerebras,
   anthropic,
+  anonrouter,
   baseten,
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
@@ -412,6 +415,7 @@ export const providers: {
 export const groups = {
   aggregators: [
     "abacus",
+    "anonrouter",
     "aimlapi",
     "commandcode",
     "concentrate",
