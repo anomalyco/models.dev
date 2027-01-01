@@ -1,0 +1,50 @@
+# Libremodel: DeepSeek V4.1 Flash (https://libremodel.ai/en/models/deepseek-v4.1-flash-1017)
+# Prices (USD per 1M tokens) and max output: https://libremodel.ai/llms.txt (checked 2026-12-07).
+# Cache: automatic prefix cache on every model and API format, billed at the cached input rate
+#   (https://libremodel.ai/docs/en/prompt-caching).
+# Toggle: reasoning_effort = off (or none) turns thinking off; Messages: thinking.type = disabled.
+# Effort: reasoning_effort = low|high|max, default high; minimal->low, medium->high, xhigh->max
+#   (https://libremodel.ai/docs/en/reasoning). Responses: reasoning.effort; Messages: output_config.effort.
+# Verified on this host on 2026-11-30 with live requests, with thinking on:
+# - tool_choice: auto and none. The model itself ignores tool_choice, so on Chat Completions, Responses
+#   and Messages this host honors none by sending no tools; required and a named tool are passed on but
+#   not followed, so they are left out.
+# - Structured output: response_format json_schema is always followed.
+# - Images (base64 data URLs): JPEG, PNG, GIF and WebP are read, as the base model lists. http(s)
+#   image URLs are downloaded by this host and sent the same way; HEIC, HEIF, AVIF and SVG return
+#   400.
+# Verified on this host on 2026-12-07 with live requests, on Chat Completions, Responses and Messages:
+# - BMP images are converted to PNG by this host and read.
+# - Files (https://libremodel.ai/docs/en/files): PDF, Word, Excel, PowerPoint, LibreOffice and text files
+#   sent as base64 are converted by this host: the model gets the text, and the pictures as images.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+structured_output = true
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "application/pdf"]
+output = ["text"]
+
+[limit]
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.2
