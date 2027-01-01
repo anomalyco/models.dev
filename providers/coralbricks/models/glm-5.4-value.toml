@@ -1,0 +1,41 @@
+# Sources (verified 2027-01-01):
+# - https://www.coralbricks.ai/api/public/models (slug glm-5.4-value:
+#   baseModel zai-org/GLM-5.4; docsUrl https://huggingface.co/zai-org/GLM-5.4;
+#   input $0.28, cache read $0.052, output $0.88 per 1M tokens, no cache-write surcharge;
+#   reasoning supported_efforts low|high|max, default_effort max, mandatory true, disable null,
+#   reasoning_field reasoning_content)
+# - https://inference.coralbricks.ai/v1/models (id coralbricks/glm-5.4-value, active,
+#   context_length 1,048,576, max_output_tokens 131,072, input_modalities ["text", "image"], tools,
+#   structured_output, reasoning, prompt_caching, endpoints ["chat/completions"])
+# Cache write is the total written-token price (input rate, no surcharge).
+# Modalities: /v1/models lists text and image only (no video or PDF), so input keeps the lab's
+# text and image MIME types.
+# Effort: reasoning_effort = low|high|max (default max); always on, no request field turns it off.
+# Reasoning is returned in reasoning_content and accepted back between turns.
+# Flex pricing in the catalog applies only to POST /v1/responses with background=true (400 on
+# Chat Completions per https://www.coralbricks.ai/docs), so it is omitted as on sibling value tiers.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM-5.4 Value"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.28
+cache = { read = 0.052, write = 0.28 }
+
+[cost.text.output]
+price = 0.88
