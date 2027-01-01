@@ -1,0 +1,13 @@
+# StochEdge is a multi-model LLM API gateway supporting Anthropic Messages (/v1/messages),
+# OpenAI Responses (/v1/responses), OpenAI Chat Completions (/v1/chat/completions),
+# and Google Gemini native (/v1beta).
+# Docs: https://docs.stochedge.com (accessed 2026-12-28)
+# Pricing: https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-28)
+# Pricing API: https://www.stochedge.com/api/pricing (accessed 2026-12-28)
+# Model Plaza: https://www.stochedge.com/models (accessed 2026-12-28)
+name = "StochEdge"
+env = ["STOCHEDGE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.stochedge.com/v1"
+doc = "https://docs.stochedge.com"

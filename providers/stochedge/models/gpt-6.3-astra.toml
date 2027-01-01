@@ -1,0 +1,24 @@
+# Pricing and cache rates (default 1.0x standard tier; gpt-fast 1.2x priority tier also available per key group; implicit prompt caching with 0.05x read and no write surcharge, USD per million tokens):
+# https://docs.stochedge.com/reference/pricing.md (accessed 2026-12-30)
+# https://www.stochedge.com/api/pricing (accessed 2026-12-30)
+# Native OpenAI Responses (/v1/responses) and OpenAI Chat Completions (/v1/chat/completions).
+# tools.freeform omitted: custom freeform tools are not documented or verified on this gateway.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.597
+cache = { read = 0.02985 }
+
+[cost.text.output]
+price = 2.985
