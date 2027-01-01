@@ -1,0 +1,24 @@
+# Effort: reasoning_effort = none|low|medium|high; "none" turns thinking off, and the host takes "off" for it too.
+# https://docs.privatemind.com/chat-completions.html#reasoning-effort
+# Input left out for this deployment: image/heic.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 40_000
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 3.8
