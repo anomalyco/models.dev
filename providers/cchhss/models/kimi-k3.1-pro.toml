@@ -1,4 +1,5 @@
-# Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Chinese Models group 0.7x).
+# Prices: https://cchhss.com/api/pricing (accessed 2027-01-01, USD per 1M tokens).
+# Derived directly from CCHHSS's /api/pricing billing_expr (p * 1.857143 + c * 9.714286 + cr * 0.185714 + cc * 1.857143 + cc1h * 3.714286) × group_ratio["Chinese Models"] (0.7) = $1.30 input / $6.80 output / $0.13 cache read / $1.30 5m write / $2.60 1h write (CCHHSS's own CNY-converted catalog base, not 0.7x of Moonshot's USD list).
 # Effort: reasoning_effort = low|high|max on /v1/chat/completions (copied from providers/moonshotai/models/kimi-k3.1-pro.toml).
 # Tool updates: add-only (["add"]) on /v1/chat/completions via Kimi's content-less tool-carrying system message (from providers/moonshotai/models/kimi-k3.1-pro.toml).
 schema = 2

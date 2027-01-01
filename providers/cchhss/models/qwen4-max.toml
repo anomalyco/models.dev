@@ -1,4 +1,5 @@
-# Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Chinese Models group 0.7x).
+# Prices: https://cchhss.com/api/pricing (accessed 2027-01-01, USD per 1M tokens).
+# Derived directly from CCHHSS's /api/pricing billing_expr (p * 1.428571 + c * 4.285714 + cr * 0.071429 + cc * 1.785714 + cc1h * 2.857143) × group_ratio["Chinese Models"] (0.7) = $1.00 input / $3.00 output / $0.05 cache read / $1.25 5m write / $2.00 1h write (CCHHSS's own CNY-converted catalog base).
 # Off is effort = "none" (graded levels, no separate toggle).
 # Live probe 2027-01-01 on /v1/chat/completions: sending enable_thinking=true with thinking_budget=128 returned HTTP 200 with reasoning_tokens=0 (reasoning_content empty), showing thinking_budget is not enforced on this OpenAI-compatible relay; budget is omitted accordingly.
 schema = 2

@@ -1,4 +1,5 @@
-# Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Chinese Models group 0.7x).
+# Prices: https://cchhss.com/api/pricing (accessed 2027-01-01, USD per 1M tokens).
+# Derived directly from CCHHSS's /api/pricing billing_expr (p * 0.714286 + c * 2.857143 + cr * 0.042857) × group_ratio["Chinese Models"] (0.7) = $0.50 input / $2.00 output / $0.03 cache read (CCHHSS's own CNY-converted catalog base, not 0.7x of MiniMax's USD list).
 # Effort: reasoning_effort = low|medium|high|xhigh|max on /v1/chat/completions.
 schema = 2
 base_model = "minimax/MiniMax-M4"
