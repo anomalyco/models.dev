@@ -9,6 +9,7 @@ base_model = "deepseek/deepseek-v3.2"
 reasoning = { supported = true, toggle = true }
 
 [limit]
+context = 131_072
 output = 32_768
 
 [cost.text.input]

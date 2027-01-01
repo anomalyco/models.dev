@@ -1,6 +1,8 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id MiniMaxAI/MiniMax-M3.1-Flash
 #   USD per 1M tokens input 0.15 / output 0.6, context_length 1048576, max_completion_tokens 131072, features tool_use, image_input.
-# Reasoning: always on. Live 2027-01-01: enable_thinking=false is ignored (reasoning_content still returned).
+# Effort: reasoning_effort on POST /v1/chat/completions = low|medium|high|xhigh|max (lab set). Live 2027-01-02: all five accepted;
+#   none and unknown values -> 400 'The reasoning_effort value is not supported by this model'. Always reasons:
+#   enable_thinking=false is ignored.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -9,9 +11,10 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]
+context = 1_048_576
 output = 131_072
 
 [cost.text.input]

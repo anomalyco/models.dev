@@ -1,13 +1,13 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-V4-Flash-0731
 #   USD per 1M tokens input 0.14 / output 0.28, context_length 262144, features none.
 # Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning)
-#   https://featherless.ai/docs/chat-template-kwargs
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|high|max (lab set low|high|max, plus none = off; no separate toggle).
+#   Live 2027-01-02 on DeepSeek-V4-Pro and V4.1-Flash: none returns no reasoning_content, low..max graded (V4.1-Flash 247 -> 587 chars), unknown value -> 400.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [limit]
 context = 262_144

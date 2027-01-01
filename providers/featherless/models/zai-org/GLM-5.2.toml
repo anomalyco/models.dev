@@ -1,12 +1,12 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id zai-org/GLM-5.2
 #   USD per 1M tokens input 1.4 / output 4.4, context_length 262144, features tool_use.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning) (GLM 4.7/5/5.1 row; same enable_thinking chat template)
-#   https://featherless.ai/docs/chat-template-kwargs
+# Toggle: chat_template_kwargs.enable_thinking = true|false; live 2027-01-02, false returns no reasoning_content.
+# Effort: reasoning_effort on POST /v1/chat/completions = high|max (lab set; host accepts the field, verified on GLM-5.3 2027-01-02).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
 
 [limit]
 context = 262_144

@@ -15,6 +15,7 @@ reasoning = { supported = true, toggle = true }
 
 [limit]
 context = 32_768
+output = 32_768
 
 [cost.text.input]
 price = 0.08

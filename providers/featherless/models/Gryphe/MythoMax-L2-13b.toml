@@ -3,6 +3,9 @@
 schema = 2
 base_model = "gryphe/mythomax-l2-13b"
 
+[limit]
+output = 4096
+
 [cost.text.input]
 price = 0.375
 

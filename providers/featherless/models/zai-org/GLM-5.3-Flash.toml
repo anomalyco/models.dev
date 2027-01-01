@@ -1,7 +1,7 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id zai-org/GLM-5.3-Flash
 #   USD per 1M tokens input 0.15 / output 0.5, context_length 262144, max_completion_tokens 32768, features tool_use, image_input.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning) (GLM 4.7/5/5.1 row; same enable_thinking chat template)
-#   https://featherless.ai/docs/chat-template-kwargs
+# Effort: reasoning_effort on POST /v1/chat/completions = low|high|max (lab set; same host path verified on GLM-5.3 2027-01-02).
+#   No toggle: live 2027-01-02, enable_thinking=false is ignored (reasoning_content still returned).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -10,7 +10,7 @@ input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]
 context = 262_144
