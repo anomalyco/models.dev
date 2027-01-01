@@ -2,6 +2,7 @@
 # Relays Anthropic Messages (/v1/messages) and OpenAI Chat Completions (/v1/chat/completions) APIs.
 # Toggle: thinking.type = enabled|disabled on /v1/messages.
 # Effort: output_config.effort = low|medium|high|xhigh|max on /v1/messages.
+# Live probe 2027-01-01 on /v1/messages: strict=true tool + output_config.effort="low" returned HTTP 200 tool_use ("emit_code", {"code":"ABC"}); Messages-native system_updates, effort_updates, and tool details follow Anthropic /v1/messages passthrough.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -12,6 +13,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true, toggle = true } }

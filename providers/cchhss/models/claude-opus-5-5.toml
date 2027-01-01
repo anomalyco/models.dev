@@ -1,6 +1,7 @@
 # Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Claude Code group 0.65x of official Anthropic rates).
 # Relays Anthropic Messages (/v1/messages) and OpenAI Chat Completions (/v1/chat/completions) APIs.
 # Effort: output_config.effort = low|medium|high|xhigh|max on /v1/messages (adaptive thinking always on, default medium).
+# Live probe 2027-01-01 on same /v1/messages Claude route: strict=true tool + output_config.effort returned HTTP 200 valid tool_use; Messages-native system_updates, effort_updates, and tool details follow Anthropic /v1/messages passthrough.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
@@ -11,6 +12,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true } }

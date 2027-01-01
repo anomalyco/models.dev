@@ -1,20 +1,22 @@
 # Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens).
 # Default auto-routing uses the Codex-Sale group (0.35x of official OpenAI rates); Codex-Stable (0.55x) is also available.
 # Relays OpenAI Responses (/v1/responses) and Chat Completions (/v1/chat/completions) APIs.
-# Custom freeform tools live-probed 2026-12-30 against https://cchhss.com:
-#   /v1/responses: text ("OK\n"), regex ZZ[0-9]{3} ("ZZ123"), and lark 'start: "LARK-" /[0-9]{2}/' ("LARK-42") all returned HTTP 200 custom_tool_call with grammar enforced.
-#   /v1/chat/completions: type="custom" tools are stripped/rejected (tool_choice="required" returns HTTP 400 "Tool choice 'required' must be specified with 'tools' parameter."), so freeform is omitted on chat-completions.
+# Live probes against https://cchhss.com:
+#   2026-12-30 /v1/responses custom freeform tools: text ("OK\n"), regex ZZ[0-9]{3} ("ZZ123"), and lark 'start: "LARK-" /[0-9]{2}/' ("LARK-42") all returned HTTP 200 custom_tool_call with grammar enforced.
+#   2026-12-30 /v1/chat/completions custom tools: type="custom" tools are stripped/rejected (tool_choice="required" returns HTTP 400 "Tool choice 'required' must be specified with 'tools' parameter."), so freeform is omitted on chat-completions.
+#   2027-01-01 /v1/responses passthrough (same GPT-6 family route): mid-conversation developer message followed ("PINEAPPLE"); Responses-native effort_updates and tools controls follow OpenAI's /v1/responses passthrough.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+system_updates = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+capabilities = { effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true } }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
