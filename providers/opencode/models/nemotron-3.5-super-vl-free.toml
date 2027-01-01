@@ -1,7 +1,7 @@
 # Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/ (accessed 2026-10-21).
 # Modalities: text input only for now; image input (image/jpeg, image/png) is temporarily disabled, see below.
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh (not re-verified on Zen: the free tier only serves OpenCode clients)
-# Mid-conversation flags left out: nvidia has no provider file for nvidia/nemotron-3.5-super-vl-120b-a12b to follow (Zen passes requests through).
+# Effort: reasoning_effort = none|low|high (default high) per NVIDIA NIM reference (https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b-infer: none disables, low and high enable reasoning); not re-verified on Zen: the free tier only serves OpenCode clients
+# Reasoning controls and system_updates follow providers/nvidia/models/nvidia/nemotron-3.5-super-vl-120b-a12b.toml (Zen passes requests through to NVIDIA); effort_updates/tools.updates are left out (undocumented for this route).
 # Temporarily text-only: NVIDIA cloud functions returns 503 for image inputs since 2026-12-18 (anomalyco/opencode#75692). Restore image/jpeg, image/png once fixed.
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
@@ -13,7 +13,8 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "high"], default = { type = "effort", value = "high" } }
+system_updates = true
 
 [limit]
 input = 1_048_576

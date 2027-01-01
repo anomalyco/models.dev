@@ -4,6 +4,7 @@
 # except: no Pro mode (reasoning.mode "pro") and no Ultrafast mode ("GPT-6.3 Astra doesn't support Pro mode or Ultrafast mode").
 # Reasoning: low through max on the model page. Responses accepted reasoning.effort = "disabled" live on 2026-12-13.
 # Chat Completions, live 2026-12-20: reasoning_effort "max" and "disabled" both returned 400, listing low through xhigh.
+# Reasoning default: medium when effort is omitted on either API (https://developers.openai.com/api/docs/guides/reasoning); repeated in the [api.*] reasoning tables, whose effort lists differ per API.
 # tools: function calling (strict, tool_choice auto/none/required/named) and custom tools (text, lark, regex), as on gpt-6.2-astra:
 #   https://developers.openai.com/api/docs/guides/function-calling. tool_search is in the model page's Supported tools (Responses only).
 # tools.strict sits on [api.responses] as on gpt-6.2-astra (function tools with reasoning effort aren't supported on Chat Completions).
@@ -35,7 +36,7 @@ base_model = "openai/gpt-6.3-astra"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 system_updates = true
 store = true
@@ -45,10 +46,10 @@ service_tier = ["priority"]
 batch = true
 
 [api.responses]
-capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"], async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"], default = { type = "effort", value = "medium" } }, effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"], async = true } }
 
 [api.chat-completions]
-capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } } }
 sdk = { opencodeai = "@opencode/ai/providers/openai/chat" }
 
 [cost.text.input]
