@@ -1,0 +1,38 @@
+# https://api.silentapi.com/public/catalog (capabilities, limits and pricing)
+# 100 credits = $1 (https://silentapi.com/docs/billing, checked 2027-01-01).
+# The catalog advertises function tools only. No freeform formats are documented.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.generate-content]
+base_url = "https://api.silentapi.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 0.13
+cache = { read = 0.013, write = 0.165 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.26
+cache = { read = 0.026, write = 0.325 }
+
+[cost.text.output]
+price = 0.65
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.975

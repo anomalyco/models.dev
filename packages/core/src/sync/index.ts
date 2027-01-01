@@ -84,6 +84,7 @@ import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
+import { silentapi } from "./providers/silentapi.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { sparrowcodes } from "./providers/sparrowcodes.js";
@@ -309,6 +310,7 @@ export const providers: {
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
   respan: SyncProvider<any>;
+  silentapi: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
@@ -393,6 +395,7 @@ export const providers: {
   pioneer,
   prime,
   respan,
+  silentapi,
   requesty,
   sambanova: sambaNova,
   saygm,
@@ -443,6 +446,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "silentapi",
     "sparrowcodes",
     "trustedrouter",
     "vercel",
