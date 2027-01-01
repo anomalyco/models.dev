@@ -1,12 +1,11 @@
-# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2027-01-01).
-# Standard account group: USD per million tokens = model_ratio x 2 x 0.065 standard group ratio (codex);
-# output = input x completion_ratio. Ratios: model_ratio=0.5, completion_ratio=5, cache_ratio=0.05.
+# Prices: kept in step with the public pricing endpoint https://teapotrouter.com/api/pricing by
+# `bun models:sync teapot-router` (USD per million tokens of the codex standard account group).
 # Cache: automatic (OpenAI-style) prompt caching; cached tokens bill at the published cache_ratio, and cache writes
-# at the endpoint's billing_expr 30m rate (1.25x input). Only the default 30m lifetime is priced: this entry catalogs the
+# at the endpoint's billing_expr rate. Only the default 30m lifetime is priced: this entry catalogs the
 # chat-completions surface, where the 12h lifetime is not selectable (it is a Responses-API feature per
 # providers/openai/models/<model>.toml), so the endpoint's 12h write rate is left out.
-# Context tier: requests with more than 272,000 input tokens bill at the endpoint's "long_context" tier
-# (input and cache 2x, output 1.5x), declared as the overrides below.
+# Context tier: requests past the endpoint's "long_context" boundary bill at that tier's prices,
+# declared as the overrides below.
 # Reasoning: $.reasoning_effort passthrough on /v1/chat/completions, same as the upstream OpenAI API.
 # Effort: none|low|medium|high|xhigh — Chat Completions excludes max per providers/openai/models/gpt-6.1-terra.toml.
 # Freeform custom tools: not probed on this model. The same host endpoint was probed live on 2026-11-09 with

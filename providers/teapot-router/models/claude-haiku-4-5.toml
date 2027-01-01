@@ -1,7 +1,7 @@
-# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2027-01-01).
-# Standard account group: USD per million tokens = model_ratio x 2 x 0.34 standard group ratio (claudecode);
-# output = input x completion_ratio. Prompt-cache reads are billed at the endpoint's cache_ratio; cache writes bill as regular input.
-# Ratios: model_ratio=0.5, completion_ratio=5, cache_ratio=0.1.
+# Prices: kept in step with the public pricing endpoint https://teapotrouter.com/api/pricing by
+# `bun models:sync teapot-router` (USD per million tokens of the claudecode standard account group).
+# Prompt-cache reads are billed at the endpoint's cache_ratio. Cache writes bill as regular input: the endpoint
+# lists no write price for a model billed by ratios, so the write price stays hand-authored.
 # Cache: explicit Anthropic-style caching — cache_control markers pass through on /v1/messages;
 # upstream-reported cached tokens bill at the published cache_ratio (see pricing header above).
 # Reasoning: passthrough of the upstream Anthropic Messages controls on the /v1/messages

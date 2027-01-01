@@ -24,6 +24,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync teapot-router` syncs Teapot Router token prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -794,3 +795,15 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## Teapot Router Notes
+
+Teapot Router is implemented in `packages/core/src/sync/providers/teapot-router.ts`.
+
+- Run it with `bun models:sync teapot-router`. The source is public; no API key or workflow secret is needed.
+- Source endpoint: `https://teapotrouter.com/api/pricing`, no auth required. It lists every served model with the billing ratios of the standard account group that serves it (`standard_group` with `standard_group_ratio`: `claudecode` for Claude, `codex` for GPT) and `quotaPerUnit`. The catalog's prices are what a standard account pays, in USD per million tokens.
+- A model bills per token in one of two ways, and both are read. By ratios: input is `model_ratio x (1,000,000 / quotaPerUnit) x standard_group_ratio`, output is input x `completion_ratio` and a cache read is input x `cache_ratio`. By expression (`billing_mode = "tiered_expr"`, the GPT models): `len <= N ? tier("standard", p * a + c * b + cr * c + cc * d + cc12h * e) : tier("long_context", ...)`, where a price is the variable's coefficient x `standard_group_ratio` and the long-context band applies to requests with more than `N` input tokens (written as `gt`). The expression's input, output and cache-read prices must equal what the ratios give; a disagreement, an unknown billing mode or any other expression shape fails the sync before a file is touched.
+- The sync owns every token price the list states on files already in `providers/teapot-router/models`: input, output and cache read and, for a model billed by expression, the 30-minute cache write price and the long-context tier. A price or tier the list no longer states is removed. The ratios give no cache write price for Claude, so a Claude file's write price stays hand-authored. Only the 30-minute write is written, because these files catalog Chat Completions, where the 12-hour lifetime can't be selected; a file with an `[api.responses]` table gets the 12-hour write price too. Prices are rounded to 6 decimals.
+- Everything else is hand-authored and preserved: limits, capabilities, reasoning controls, API tables, descriptions and headers. Models missing from the list are kept and reported for review (`deleteMissing: false`).
+- New models are not created (`skipCreates`): their reasoning controls need research, so new remote IDs are listed in the notices instead of opening issues (`trackMissingModels: false`). A model the list doesn't price per token (a per-request price, or a $0 price) is skipped and named in the report.
+- An empty, short (fewer than 10 rows) or duplicate list, or one with `configured` false, fails before any writes.
