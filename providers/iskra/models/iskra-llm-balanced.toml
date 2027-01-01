@@ -1,0 +1,37 @@
+# Iskra routes can switch backends. These are parallel choices, so no shared family or base_model.
+# Dates refer to the coding profiles. Iskra charges in MT without a fixed USD token price.
+# Cap context at the route's documented OpenCode input budget. Output shares that window.
+# The reference documents max_tokens and no guaranteed reasoning controls. Line 85 confirms
+# all three routes forward temperature, top_p, client tools and streaming. No top_k.
+# https://github.com/iskradevs/iskra-integrations/blob/ca482ecc16a0c38a92ab0cbd114078a8de4f9608/README.md#L70-L86
+# Larger prompts were accepted on all three cloud routes in these tests:
+# https://github.com/sanioka/iskra-integrations/blob/b0f47540867f065bf913d888dd903dd69a3cdb23/opencode/202612-opencode-integration-improvements/report/opencode-iskra-report.md#L83-L92
+# Raw Chat Completions supports json_object but rejects json_schema (structured_output).
+# https://iskrabot.ru/help/api-keys/ (OpenAI raw)
+schema = 2
+v2_only = true
+name = "Iskra Balanced"
+description = "Iskra's balanced route for text chat and client-side tool calls. The underlying model can change with the deployment."
+open_weights = false
+release_date = "2026-12-12"
+last_updated = "2026-12-22"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 32_768
+input = 32_768
+output = 16_384
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }

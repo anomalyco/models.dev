@@ -1,0 +1,7 @@
+# https://github.com/iskradevs/iskra-integrations#provider-reference
+name = "Iskra"
+env = ["ISKRA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://cloud.iskrabot.ru/api/openai/v1"
+doc = "https://github.com/iskradevs/iskra-integrations#provider-reference"
