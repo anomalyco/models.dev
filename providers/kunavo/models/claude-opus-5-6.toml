@@ -5,6 +5,8 @@
 # 5.6 levels and medium default. Chat drops reasoning_effort for Claude
 # (https://kunavo.com/docs/chat#reasoning), so it has no effort selector.
 # The public host feed lists vision. Avoid promising unverified PDF input.
+# Prompt caching: explicit — https://kunavo.com/docs/messages passes
+# cache_control straight through untranslated (checked 2027-01-01).
 schema = 2
 base_model = "anthropic/claude-opus-5-6"
 
@@ -14,6 +16,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { explicit = true }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true } }
