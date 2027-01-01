@@ -1,7 +1,12 @@
-# Pricing and capabilities: https://therouter.ai/models/openai--gpt-5.4/ (checked 2026-12-31).
+# Pricing and capabilities: https://therouter.ai/models/openai--gpt-5.4/ (checked 2027-01-01).
 # Token pricing in USD/MTok: $2.875 input / $17.25 output / $0.2875 cache read
-# up to 272,000 tokens; $5.75 / $25.875 / $0.575 cache read above 272,000.
-# Context 1,000,000; max output 128,000; reasoning effort none/low/medium/high/xhigh.
+# up to 272,000 tokens; $5.75 / $25.875 / $0.575 cache read above 272,000
+# (2.875 and 25.875 are exact 1.15x rates; HTML page rounds display to $2.88 / $25.88).
+# Context 1,000,000 (confirmed in TheRouter catalog); max output 128,000;
+# reasoning effort none/low/medium/high/xhigh.
+# tools.freeform is intentionally unset: https://therouter.ai/ai/openapi.json
+# defines ToolDefinition.properties.type.enum as ["function"] only (see also
+# https://therouter.ai/docs/guides/features/tool-calling/).
 schema = 2
 base_model = "openai/gpt-5.4"
 base_model_omit = ["limit.input"]

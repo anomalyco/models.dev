@@ -1,16 +1,13 @@
-# Pricing and capabilities: https://therouter.ai/models/anthropic--claude-opus-4.7/ (checked 2026-12-31).
-# Token pricing in USD/MTok ($5.75 input / $28.75 output); max_completion_tokens
-# cap in the catalog is 64,000 (below the lab's 128,000); structured_output and
-# reasoning effort controls (none, low, medium, high, xhigh, max) match gateway config.
+# Pricing and capabilities: https://therouter.ai/models/anthropic--claude-opus-4.7/ (checked 2027-01-01).
+# Token pricing in USD/MTok ($5.75 input / $28.75 output); 1M context and 128,000
+# max output (inherited from base_model); structured_output and reasoning effort
+# controls (none, low, medium, high, xhigh, max) match lab/peer gateway config.
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-
-[limit]
-output = 64_000
 
 [cost.text.input]
 price = 5.75
