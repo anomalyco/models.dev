@@ -2,6 +2,8 @@
 # Token pricing in USD/MTok ($5.75 input / $28.75 output); 1M context and 128,000
 # max output (inherited from base_model); structured_output and reasoning effort
 # controls (none, low, medium, high, xhigh, max) match lab/peer gateway config.
+# Live page explicitly lists Max Output 128K and `reasoning` under Supported
+# Parameters (unlike anthropic--claude-haiku-4.5).
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 
