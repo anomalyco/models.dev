@@ -34,6 +34,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
+- `bun models:sync tokenrouter` syncs TokenRouter prices for existing models and reports missing ones.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
@@ -94,7 +95,7 @@ Requires `GH_TOKEN` on the sync workflow step. Local runs are notice-only unless
 
 The first Actions run may open a batch of issues per provider, including remote IDs the catalog intentionally omits (e.g. OpenAI whisper/tts/moderation surfaces, dated snapshots). This one-time volume is accepted by design: close unwanted issues once and the closed-title dedupe suppresses them permanently. If the dedupe list window (1000 labeled issues per provider) ever fills, the sync fails closed and creates nothing rather than risk duplicates.
 
-Pioneer and Ofox track remote-only chat models as missing-model issues. Their APIs are not authoritative enough to create complete TOMLs directly, so the issue-fixer agent researches the missing canonical and provider-specific metadata before opening a PR.
+Pioneer, Ofox and TokenRouter track remote-only chat models as missing-model issues. Their APIs are not authoritative enough to create complete TOMLs directly, so the issue-fixer agent researches the missing canonical and provider-specific metadata before opening a PR.
 
 Ollama Cloud tracks every remote-only ID from its public `/v1/models` endpoint as a missing-model issue. Existing provider TOMLs and entries absent from the endpoint are preserved because the inventory does not provide enough metadata to author complete entries or determine removals safely.
 
@@ -794,3 +795,10 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## TokenRouter Notes
+
+- Source endpoint: `https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing`; no authentication required. It backs TokenRouter's public models page and lists the same IDs as `GET https://api.tokenrouter.com/v1/models`, which has no prices. It is a console endpoint without a stability promise, so a failed request, a changed shape, a default group ratio other than 1 or fewer than 50 models fails the sync before any file is touched.
+- Update-only for text token prices: input is `model_ratio` x 2 USD per million tokens, output and cache scale off input, and `tiered_pricing` gives the context tiers (an entry with only `cache_write_by_ttl` has none, so the flat ratios apply). Limits, capabilities and reasoning controls stay hand-authored, and every token-billed remote ID without a file, paid or free, opens a missing-model issue. Reasoning controls can't be copied from a sibling file: the same model and its `-free` variant can run on upstreams with different toggles and reasoning fields.
+- The endpoint lists cache ratios even for routes that don't cache (the chat-completions Claude 4.x files are `cache = false` on probe evidence), so the sync only updates a cache price the file already has, as Groq's does. It never removes one either: when the endpoint has no cache ratio or band for a model, the authored cache price stays. A model the endpoint lists without context tiers keeps its authored tiers. The endpoint has no stability promise, so a missing value is not treated as a removal.
+- Per-request models (`quota_type` 1) are not tracked. The prices of free models (`model_ratio` 0), embeddings and audio stay as authored. Nothing is deleted when a model drops out of the list; the report names it for review.
