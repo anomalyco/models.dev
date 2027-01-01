@@ -6,6 +6,8 @@
 # or thinking field, so there is no caller reasoning control.
 # Limits: the model catalog of the upstream serving this ID lists 1,000,000 context and
 # 128,000 max output. Abliterated derivative; no weights are published by this host.
+# Input (live test through this gateway, 2027-01-01): image content is not read, so text only.
+# Structured output (live test, 2027-01-01): a strict json_schema request returned matching JSON.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B Uncensored"

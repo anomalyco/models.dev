@@ -6,6 +6,8 @@
 # or thinking field, so there is no caller reasoning control.
 # Limits: the model catalog of the upstream serving this ID lists 1,000,000 context and
 # 128,000 max output. Abliterated derivative; no weights are published by this host.
+# Input (live test through this gateway, 2027-01-01): a PNG image was read correctly.
+# Structured output (live test, 2027-01-01): a strict json_schema request returned matching JSON.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Uncensored"
@@ -13,7 +15,7 @@ description = "Abliterated (uncensored) DeepSeek V4.1 Flash 1214 served by JailB
 open_weights = false
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg"]
 output = ["text"]
 
 [capabilities]

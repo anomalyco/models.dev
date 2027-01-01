@@ -8,6 +8,8 @@
 # 128,000 max output. Abliterated derivative; no weights are published by this host.
 # Reasoning: the upstream catalog lists this ID without reasoning, and live replies
 # report 0 reasoning tokens. Tool calls verified live through this gateway.
+# Input and structured output (live test, 2027-01-01): an image was not read and a strict
+# json_schema request was ignored (plain text reply), so neither is listed.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Uncensored"

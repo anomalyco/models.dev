@@ -6,6 +6,9 @@
 # or thinking field, so there is no caller reasoning control.
 # Limits: the model catalog of the upstream serving this ID lists 1,000,000 context and
 # 128,000 max output. Abliterated derivative; no weights are published by this host.
+# Input (live test through this gateway, 2027-01-01): a PNG image was read correctly.
+# Structured output (live test, 2027-01-01): a strict json_schema request returned matching JSON.
+# Sampling (live test, 2027-01-01): temperature and top_p are forwarded and accepted.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Uncensored"
@@ -13,11 +16,13 @@ description = "Abliterated (uncensored) Kimi K3.1 Pro served by JailBreak AI"
 open_weights = false
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
+temperature = true
+top_p = true
 structured_output = true
 cache = { implicit = true }
 
