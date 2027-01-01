@@ -16,7 +16,7 @@ schema = 2
 base_model = "openai/gpt-5.5-pro"
 
 [capabilities]
-reasoning = { supported = true, effort = ["medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
 structured_output = true
 store = false
 cache = { implicit = { ttl = ["24h"] } }

@@ -1,0 +1,14 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Cache: no discount on this host. Cached prompt tokens are billed at the input price.
+schema = 2
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 0.6
