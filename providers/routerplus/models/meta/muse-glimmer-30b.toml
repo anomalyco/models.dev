@@ -2,6 +2,7 @@
 # Inputs: https://app.routerplus.com/models/meta/muse-glimmer-30b (accessed 2026-12-31), as media types of the lab's list.
 # Effort: reasoning_effort = low|medium|high|xhigh. It is the only reasoning control on this host's Chat Completions; `reasoning` and `thinking` objects are dropped (https://app.routerplus.com/docs/compat).
 # Levels follow the lab's API and same-surface relays; where a provider declares its levels, RouterPlus sends any other as the nearest one.
+# structured_output is left out: no provider on the model page lists response_format as a supported parameter; RouterPlus forwards it, and the provider decides (https://app.routerplus.com/docs/compat).
 schema = 2
 base_model = "meta/muse-glimmer-30b"
 
