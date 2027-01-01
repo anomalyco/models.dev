@@ -3,6 +3,10 @@
 #   https://www.assemblyai.com/docs/streaming/select-the-speech-model
 # Input encodings (pcm_s16le, pcm_mulaw, opus, ogg_opus, aac):
 #   https://www.assemblyai.com/docs/streaming/api-spec/streaming-websocket
+# family = "assemblyai-universal": continues the Universal-3.x STT lineage (3.0 -> 3.5 -> 3.6 -> 3.7) and directly
+#   replaces Universal-Streaming English and Multilingual (same pattern as universal-3-6-pro in this family):
+#   https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7 and
+#   https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
 schema = 2
 v2_only = true
 type = "transcription"

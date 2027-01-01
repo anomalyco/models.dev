@@ -5,6 +5,10 @@
 #   (video containers such as MP4, WebM, and MOV are also accepted; audio is extracted before transcription).
 # temperature: "only takes effect on the AssemblyAI-STT-3.7 model":
 #   https://www.assemblyai.com/docs/pre-recorded-audio/api-reference/transcripts/submit
+# family = "assemblyai-universal": continues the Universal-3.x lineage (3.0 -> 3.5 -> 3.6 -> 3.7) and directly
+#   replaces Universal-3.5 Pro / Universal-3 Pro (which auto-route to assemblyai-stt-3-7 on retirement):
+#   https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7 and
+#   https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
 schema = 2
 v2_only = true
 type = "transcription"
