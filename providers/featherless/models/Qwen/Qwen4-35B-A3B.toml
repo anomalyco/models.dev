@@ -1,8 +1,8 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen4-35B-A3B
 #   USD per 1M tokens input 0.06 / output 0.36, context_length 1048576, max_completion_tokens 32768, features image_input.
 # Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning) (Qwen3.5/3.6 row; same enable_thinking chat template)
-#   https://featherless.ai/docs/chat-template-kwargs
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|high|xhigh (lab set). Live 2027-01-02: none returns no reasoning_content,
+#   the others accepted, unknown value -> 400.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -11,7 +11,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 
 [limit]
 output = 32_768

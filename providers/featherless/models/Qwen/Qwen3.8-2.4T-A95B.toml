@@ -1,12 +1,13 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen3.8-2.4T-A95B
 #   USD per 1M tokens input 1 / output 4, context_length 262144, max_completion_tokens 32768, features tool_use.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning) (Qwen3.5/3.6 row; same enable_thinking chat template)
-#   https://featherless.ai/docs/chat-template-kwargs
+# Reasoning: always on (as the lab documents). Live 2027-01-02: enable_thinking=false and reasoning_effort=none -> 400
+#   'This model requires reasoning to stay enabled'. No effort published: every reasoning_effort on POST /v1/chat/completions value returned the
+#   reasoning inside content with a stray </think> instead of reasoning_content.
 schema = 2
 base_model = "alibaba/qwen3.8-2.4t-a95b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 
 [limit]
 output = 32_768

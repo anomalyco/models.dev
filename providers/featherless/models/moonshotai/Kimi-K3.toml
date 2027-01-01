@@ -1,7 +1,7 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id moonshotai/Kimi-K3
 #   USD per 1M tokens input 3 / output 15, context_length 262144, features tool_use, image_input.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning), https://featherless.ai/docs/chat-template-kwargs
-#   Verified live 2027-01-01: reasoning_content present when true, absent when false.
+# Toggle: chat_template_kwargs.enable_thinking = true|false; live 2027-01-01, false returns no reasoning_content.
+# No effort: live 2027-01-02, reasoning_effort on POST /v1/chat/completions is ignored on this model (an unknown value returns 200; none still returns reasoning_content).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 

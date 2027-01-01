@@ -1,8 +1,8 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id moonshotai/Kimi-K3.1-Pro
 #   USD per 1M tokens input 2 / output 10, context_length 262144, features image_input.
 # Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning), https://featherless.ai/docs/chat-template-kwargs
-#   Verified live 2027-01-01: reasoning_content present when true, absent when false.
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|high|max (lab set low|high|max, plus none = off; no separate toggle).
+#   Live 2027-01-02: none returns no reasoning_content, low..max accepted, unknown value -> 400.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -11,7 +11,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [limit]
 context = 262_144
