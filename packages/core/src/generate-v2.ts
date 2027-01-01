@@ -107,12 +107,14 @@ async function loadProviderV2(
       .slice(0, -5);
     const rawModel = { ...(await readToml(modelPath)), id: modelID };
     const v1Model = modelV2ToV1(rawModel, { modelPath }, v1Provider.npm);
+    if ((rawModel as Record<string, unknown>).v1_only === true) continue;
     const resolved = resolveV1Model(v1Model, baseModels, modelPath);
     const tables = (rawModel as Record<string, unknown>).api as Record<string, AuthoredApiEntryV2> | undefined;
     const { model, tools, recommended } = withV2Fields(toModelV2(resolved, v1Provider), rawModel, labsV2, modelPath);
     if (tables !== undefined) model.api = toModelApis(tables, v1Provider, opencodeai);
     else if (opencodeai !== undefined && opencodeai !== "none") model.api = withOpencodePackage(model.api, opencodeai);
     model.api = withApiTools(model.api, tools, tables, { modelPath });
+    model.api = withApiUpdates(model.api, model.capabilities);
     model.recommended_api = recommended ?? firstApi(model.api);
     models[modelID] = model;
   }
@@ -429,7 +431,7 @@ const DEFAULT_NPM_BASE_URLS: Record<string, string> = {
   "watsonx-ai-provider": "https://${WATSONX_REGION}.ml.cloud.ibm.com",
   // `qvac serve --openai` listens on port 11434 by default (@qvac/cli 0.16.0 README).
   "@qvac/ai-sdk-provider": "http://127.0.0.1:11434/v1",
-  "@jerome-benoit/sap-ai-provider-v2": "${AICORE_DEPLOYMENT_URL}",
+  "@jerome-benoit/sap-ai-provider": "${AICORE_DEPLOYMENT_URL}",
   "gitlab-ai-provider": "https://gitlab.com/api/v4",
 };
 
@@ -502,7 +504,9 @@ function toModelApis(
   opencodeai: string | undefined,
 ): ApiV2 {
   return Object.fromEntries(
-    Object.entries(tables).map(([protocol, table]) => {
+    Object.entries(tables)
+      .filter(([, table]) => table.v1_only !== true)
+      .map(([protocol, table]) => {
       const aisdk = table.sdk?.aisdk ?? provider.npm;
       const npm = aisdk === "none" ? provider.npm : aisdk;
       const base_url = (table.base_url ?? provider.api ?? DEFAULT_NPM_BASE_URLS[npm] ?? "").replace(/\/+$/, "");
@@ -557,6 +561,33 @@ function withApiTools(
         },
       ];
     }),
+  ) as ApiV2;
+}
+
+// Top-level `system_updates = true` / `effort_updates = true` hold on every
+// API the model lists; propagate them onto each API unless that API sets the
+// flag itself, leaving false values omitted.
+function withApiUpdates(
+  api: ApiV2,
+  capabilities: Pick<ModelV2["capabilities"], "system_updates" | "effort_updates">,
+): ApiV2 {
+  if (!capabilities.system_updates && !capabilities.effort_updates) return api;
+  return Object.fromEntries(
+    Object.entries(api).map(([protocol, entry]) => [
+      protocol,
+      {
+        ...entry,
+        capabilities: {
+          ...entry.capabilities,
+          ...(capabilities.system_updates
+            ? { system_updates: entry.capabilities?.system_updates ?? true }
+            : {}),
+          ...(capabilities.effort_updates
+            ? { effort_updates: entry.capabilities?.effort_updates ?? true }
+            : {}),
+        },
+      },
+    ]),
   ) as ApiV2;
 }
 

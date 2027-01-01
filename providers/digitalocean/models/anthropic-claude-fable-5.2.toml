@@ -9,13 +9,14 @@ base_model = "anthropic/claude-fable-5-2"
 name = "Anthropic Claude Fable 5.2"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 service_tier = ["fast"]
 system_updates = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
 

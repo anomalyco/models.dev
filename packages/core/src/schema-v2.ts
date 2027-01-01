@@ -420,7 +420,8 @@ export type AuthoredApiCapabilitiesV2 = z.infer<typeof AuthoredApiCapabilitiesV2
 // `tools` is set on every API of a model that supports tools: the model's
 // top-level tool details merged with the API table's, with `updates` and `async`
 // always stated (`[]` when the API accepts no tool changes, `false` when it has no
-// async tool calls).
+// async tool calls). Top-level `system_updates = true` and `effort_updates = true`
+// are also propagated onto every API entry (unless overridden on that API).
 export const ApiCapabilitiesV2 = AuthoredApiCapabilitiesV2.extend({
   tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2), async: z.boolean() }).strict().optional(),
 }).strict();
@@ -905,6 +906,8 @@ export const OpencodePackageV2 = z.union([
 // and never its `path`.
 export const AuthoredApiEntryV2 = z
   .object({
+    // Kept for v1 compatibility only; v2 omits this API entry.
+    v1_only: z.boolean().optional(),
     base_url: ApiBaseUrlV2.optional(),
     path: ApiPathV2.optional(),
     sdk: z
@@ -961,6 +964,8 @@ export const AuthoredModelV2 = z
   .object({
     // Published in the v2 API only; v1 output leaves the model out.
     v2_only: z.boolean().optional(),
+    // Published in the v1 API only; v2 output leaves the model out (e.g. legacy un-invokable IDs kept for v1 compatibility).
+    v1_only: z.boolean().optional(),
     id: z.string(),
     base_model: z.string().min(1, "Base model cannot be empty").optional(),
     base_model_omit: z.array(z.string()).optional(),
@@ -987,12 +992,30 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
+    if (model.v1_only === true && model.v2_only === true)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["v1_only"],
+        message: "A model cannot set both v1_only and v2_only",
+      });
     if (model.capabilities?.batch !== true && costConditions(model.cost).some(namesBatch))
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["capabilities", "batch"],
         message: "A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
       });
+    if (
+      model.recommended_api !== undefined &&
+      model.api?.[model.recommended_api]?.v1_only === true &&
+      model.v1_only !== true
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["recommended_api"],
+        message: `recommended_api = "${model.recommended_api}" cannot reference a v1_only [api.${model.recommended_api}] table`,
+      });
+      return;
+    }
     if (model.recommended_api === undefined || model.api?.[model.recommended_api] !== undefined) return;
     const tables = Object.keys(model.api ?? {});
     ctx.addIssue({

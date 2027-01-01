@@ -35,6 +35,7 @@ import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
 import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
+import { coralbricks } from "./providers/coralbricks.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
 import { deepinfra } from "./providers/deepinfra.js";
@@ -45,7 +46,9 @@ import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
+import { teapotRouter } from "./providers/teapot-router.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
+import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
@@ -66,6 +69,8 @@ import { mistral } from "./providers/mistral.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
+import { neuralwatt } from "./providers/neuralwatt.js";
+import { nodecode } from "./providers/nodecode.js";
 import { novitaAi } from "./providers/novita-ai.js";
 import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
@@ -81,6 +86,7 @@ import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
+import { sparrowcodes } from "./providers/sparrowcodes.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
 import { munito, munitoEu } from "./providers/munito.js";
@@ -93,6 +99,7 @@ import { uttapen } from "./providers/uttapen.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
+import { waferAi } from "./providers/wafer.ai.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
 
@@ -255,6 +262,7 @@ export const providers: {
   "cloudflare-workers-ai": SyncProvider<any>;
   commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
+  coralbricks: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
   deepinfra: SyncProvider<any>;
@@ -265,6 +273,7 @@ export const providers: {
   engy: SyncProvider<any>;
   entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
+  fortytwo: SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
   google: SyncProvider<any>;
@@ -286,6 +295,8 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  neuralwatt: SyncProvider<any>;
+  nodecode: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
@@ -302,6 +313,8 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  sparrowcodes: SyncProvider<any>;
+  "teapot-router": SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   munito: SyncProvider<any>;
@@ -315,6 +328,7 @@ export const providers: {
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
+  "wafer.ai": SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
@@ -333,6 +347,7 @@ export const providers: {
   "cloudflare-workers-ai": cloudflareWorkersAi,
   commandcode,
   concentrate,
+  coralbricks,
   cortecs,
   crossmodel,
   deepinfra,
@@ -343,6 +358,7 @@ export const providers: {
   engy,
   entrim,
   "fireworks-ai": fireworksAi,
+  fortytwo,
   friendli,
   "github-copilot": githubCopilot,
   google,
@@ -364,6 +380,8 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  neuralwatt,
+  nodecode,
   "novita-ai": novitaAi,
   nvidia,
   obscurify,
@@ -380,6 +398,8 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  sparrowcodes,
+  "teapot-router": teapotRouter,
   morph,
   moonshotai,
   munito,
@@ -393,6 +413,7 @@ export const providers: {
   vercel,
   venice,
   volcengine,
+  "wafer.ai": waferAi,
   wandb,
   xai,
 };
@@ -425,12 +446,14 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "sparrowcodes",
     "trustedrouter",
     "uttapen",
     "vercel",
+    "teapot-router",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "neuralwatt", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -789,16 +812,18 @@ export async function syncProvider<SourceModel>(
     ...listNotices,
   ];
 
-  const issueModels = [...new Set([
-    ...missingRemote.values(),
-    ...(provider.skipCreates === true ? skippedRemote : []),
-    ...missingReasoning.keys(),
-  ])];
-  if (
-    provider.trackMissingModels !== false
-    && issueModels.length > 0
-    && options.openIssues === true
-  ) {
+  const issueModels = [...new Set(
+    provider.trackMissingModels === false
+      // Existing local files are already public, so reasoning-control drift on
+      // them still opens an issue when remote-only model tracking is disabled.
+      ? [...missingReasoning.keys()].filter((id) => existing.has(`${id}.toml`))
+      : [
+          ...missingRemote.values(),
+          ...(provider.skipCreates === true ? skippedRemote : []),
+          ...missingReasoning.keys(),
+        ],
+  )];
+  if (issueModels.length > 0 && options.openIssues === true) {
     try {
       notices.push(
         ...await openMissingModelIssues(

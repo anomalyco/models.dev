@@ -80,7 +80,12 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
 //   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
 //   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
 //   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
+// - Cohere Command A+: OpenRouter lists `{ mandatory: false }`, but its sole endpoint is Cohere
+//   (`cohere/command-a-plus-05-2026`, https://openrouter.ai/api/v1/models/cohere/command-a-plus/endpoints)
+//   and Cohere's POST /v2/chat rejects `thinking.type = "disabled"` with HTTP 400
+//   ("thinking must be enabled for this model.", live 2026-12-27).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
+  "cohere/command-a-plus": { mandatory: true },
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
   "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
@@ -200,6 +205,7 @@ const OpenRouterModelFields = z.object({
     completion: z.string(),
     // Per-token image and audio prices (audio is per second on TIME_BILLED_AUDIO models).
     image: z.string().optional(),
+    image_token: z.string().optional(),
     audio: z.string().optional(),
     audio_output: z.string().optional(),
     internal_reasoning: z.string().optional(),
@@ -406,8 +412,8 @@ export const openrouter = {
       ...models.flatMap((model) => {
         const type = mediaType(model);
         if (type === undefined || model.batch_variant === undefined || isUnavailableMedia(model)) return [];
-        if (type !== "embedding") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
-        return openRouterBatch(model).notices ?? [];
+        if (type !== "embedding" && type !== "transcription") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
+        return openRouterMediaBatch(model, type).notices ?? [];
       }),
       ...models
         .filter((model) => !isUnavailableMedia(model))
@@ -848,6 +854,7 @@ const MEDIA_LAB_PREFIXES: Record<string, string> = {
   kwaivgi: "kuaishou",
   // OpenRouter lists Voyage AI models under MongoDB ("VoyageAI by MongoDB: voyage-4").
   mongodb: "voyageai",
+  resembleai: "resemble-ai",
 };
 
 // Transcription models whose pricing.prompt is per audio hour, not per second.
@@ -891,6 +898,15 @@ const IMAGE_VARIANT_CONDITIONS: Record<string, Record<string, Record<string, unk
 // They have no CostV2 condition, so they are left out and the plain line stays the price of a request
 // without them. https://openrouter.ai/krea/krea-2-medium, https://openrouter.ai/krea/k3-edit
 const IMAGE_SURCHARGE_VARIANTS = new Set(["style_references", "moodboards", "high_thinking_surcharge"]);
+
+// Model-specific pricing variants unreachable through OpenRouter's exposed image request parameters.
+// Seedream 5.5 lists `ultra_high_resolution` ($0.079) on /api/v1/images/models/bytedance-seed/seedream-5-5/endpoints,
+// but its `supported_parameters.resolution` enum only exposes ["1K", "1.5K", "2K"] (no 4K preset or `size` param;
+// BytePlus docs list 1K/1.5K/2K presets plus custom pixel sizes up to 2880x2880:
+// https://docs.byteplus.com/docs/en/modelark/seedream-5-5.md). Leaving it out preserves the reachable 1K/1.5K/2K prices.
+const IMAGE_IGNORED_VARIANTS: Record<string, Set<string>> = {
+  "bytedance-seed/seedream-5-5": new Set(["ultra_high_resolution"]),
+};
 
 const IMAGE_BILLABLES: Record<string, ["text" | "image", "input" | "output"]> = {
   input_text: ["text", "input"],
@@ -943,7 +959,10 @@ export function imageCost(model: OpenRouterModel) {
 
   const groups = new Map<string, typeof lines>();
   for (const line of lines) {
-    if (line.variant !== undefined && IMAGE_SURCHARGE_VARIANTS.has(line.variant)) continue;
+    if (
+      line.variant !== undefined
+      && (IMAGE_SURCHARGE_VARIANTS.has(line.variant) || IMAGE_IGNORED_VARIANTS[model.id]?.has(line.variant))
+    ) continue;
     groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
   }
   const cost: Record<string, Record<string, unknown>> = {};
@@ -1067,20 +1086,32 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
 
 // Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
 // and long_* SKUs are rates for longer videos (HeyGen Video: a higher rate past 15 seconds, per
-// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish, so a model
-// that lists one gets no video price.
-const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$|^long_/;
+// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish. A long_<x>
+// SKU is allowed only when its base SKU <x> is present, readable, and priced identically; otherwise
+// the model gets no video price.
+const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$/;
+
+function matchesBaseVideoSku(skus: Record<string, string>, name: string, value: string): boolean {
+  const baseName = name.slice("long_".length);
+  const base = skus[baseName];
+  if (base === undefined || parseVideoSku(baseName, base) === undefined) return false;
+  if (value.trim() === "" || base.trim() === "") return false;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 && amount === Number(base);
+}
 
 // The model's SKUs with a CostV2 form, and the names of the others, left out of the price
 // (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee or a
-// long-video rate rules out any price.
+// differing/unpaired long-video rate rules out any price.
 export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
   const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
     if (sku !== undefined) parsed.push(sku);
-    else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
+    else if (name.startsWith("long_")) {
+      if (!matchesBaseVideoSku(skus, name, value)) return undefined;
+    } else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
     else skipped.push(name);
   }
   return { parsed, skipped };
@@ -1350,15 +1381,15 @@ export function mediaCost(model: OpenRouterModel, type: MediaType) {
       }
       // "Duration-based ... Priced per second of audio input" (STT guide), except
       // the models OpenRouter prices per audio hour.
-      const perSecond = HOURLY_TRANSCRIPTION.has(model.id) ? prompt / 3600 : prompt;
+      const perSecond = HOURLY_TRANSCRIPTION.has(model.id.replace(/:batch$/, "")) ? prompt / 3600 : prompt;
       return { audio: { input: { unit: "second", price: roundPrice(perSecond) } } };
     }
     case "embedding": {
       const cost: Record<string, unknown> = { text: { input: { price: perMillion(prompt) } } };
-      for (const modality of ["image", "audio"] as const) {
-        const value = Number(model.pricing[modality] ?? 0);
-        if (value > 0) cost[modality] = { input: { price: perMillion(value) } };
-      }
+      const image = Number(model.pricing.image ?? model.pricing.image_token ?? 0);
+      if (image > 0) cost.image = { input: { price: perMillion(image) } };
+      const audio = Number(model.pricing.audio ?? 0);
+      if (audio > 0) cost.audio = { input: { price: perMillion(audio) } };
       return cost;
     }
     case "reranking":
@@ -1416,7 +1447,8 @@ function price(value: string | undefined) {
 // ---------------------------------------------------------------------------
 
 // Where each catalog price goes in a v2 file. Prices are per token in the catalog
-// (per 1M in the file). `image` and `image_output` are per token too: OpenRouter's
+// (per 1M in the file). `image`, `image_token` ("Price in USD per image token" in
+// https://openrouter.ai/openapi.json) and `image_output` are per token too: OpenRouter's
 // model pages show "Image Input: $0.30/M tokens" and "Image Output: $60/M tokens".
 // So are the audio prices ("Price in USD per audio input token"), except on the
 // models in TIME_BILLED_AUDIO.
@@ -1437,6 +1469,7 @@ const PRICE_TARGETS: Record<string, PriceTarget> = {
   completion: { section: "text", entry: "output", field: "price" },
   internal_reasoning: { section: "text", entry: "output", field: "reasoning" },
   image: { section: "image", entry: "input", field: "price" },
+  image_token: { section: "image", entry: "input", field: "price" },
   image_output: { section: "image", entry: "output", field: "price" },
   audio: { section: "audio", entry: "input", field: "price" },
   input_audio_cache: { section: "audio", entry: "input", field: "read" },
@@ -1636,6 +1669,10 @@ export function catalogCost(model: OpenRouterModel, current?: Record<string, unk
       const target = PRICE_TARGETS[key];
       if (target === undefined) {
         note(PER_CALL_PRICES.has(key) ? "v2 has no per-call price" : "no known v2 field", key);
+        continue;
+      }
+      if (key === "image_token" && source.image !== undefined) {
+        note("both image and image_token are set", key);
         continue;
       }
       if (target.ttl !== undefined && defaultTtl === undefined) {
@@ -1868,14 +1905,22 @@ function factorAtPath(factor: unknown, path: string[]): number | undefined {
 // out) under its `when`, as catalogCost reads them.
 function conditionPrices(model: OpenRouterModel) {
   const tokens = (source: Record<string, unknown>) =>
-    Object.fromEntries(Object.entries(source).filter(([key, value]) => PRICE_TARGETS[key] !== undefined && typeof value === "string")) as Record<string, string>;
+    Object.fromEntries(
+      Object.entries(source).filter(([key, value]) =>
+        PRICE_TARGETS[key] !== undefined
+        && !(key === "image_token" && source.image !== undefined)
+        && typeof value === "string"
+      ),
+    ) as Record<string, string>;
   const top = tokens(model.pricing);
   const conditions = new Map<string, Record<string, string>>([["", top]]);
   for (const override of model.pricing.overrides ?? []) {
     if (Object.keys(override).some((key) => !CONDITION_KEYS.has(key) && !isPriceKey(key))) continue;
     const when = overrideWhen(override);
     if (typeof when === "string") continue;
-    conditions.set(JSON.stringify(when), { ...top, ...tokens(override) });
+    const merged = { ...top, ...tokens(override) };
+    if (merged.image !== undefined && merged.image_token !== undefined) delete merged.image_token;
+    conditions.set(JSON.stringify(when), merged);
   }
   return conditions;
 }
@@ -1891,13 +1936,85 @@ function batchPricePath(key: string, defaultTtl: string | undefined) {
   return target.ttl === undefined ? [target.section, target.entry, "cache", "write"] : undefined;
 }
 
-// Embedding prices are the catalog's token prices, so their batch variants fold in as chat models' do. The file is
-// rebuilt from the catalog without multipliers, so when the variant can't be folded, current batch rules carry over
-// only while the variant is unavailable or the stored multiplier still reproduces live `:batch` token prices;
-// otherwise stale batch data is dropped.
+function transcriptionBatchPrices(model: OpenRouterModel, variant: OpenRouterModel): BatchPrice[] | { reason: string } {
+  const baseCost = mediaCost(model, "transcription") as Record<string, Record<string, { unit?: string; price: number }>> | undefined;
+  const batchCost = mediaCost(variant, "transcription") as Record<string, Record<string, { unit?: string; price: number }>> | undefined;
+  if (baseCost === undefined || batchCost === undefined) return { reason: "missing transcription price" };
+  const baseUnit = baseCost.audio?.input?.unit;
+  const batchUnit = batchCost.audio?.input?.unit;
+  if (baseUnit !== batchUnit) return { reason: "transcription pricing unit differs in batch" };
+  // Per-second transcription rates are ~1e-5 USD/s; scale by 1e3 for batchFactor's 1e-6 rounding check
+  // so 10-decimal catalog rates (e.g. $0.004/min = 0.0000666667/s vs 0.0000333333/s) resolve to exact 0.5x
+  // while keeping 1e-9 USD/s precision against non-matching ratios.
+  const scale = baseUnit === "second" ? 1_000 : 1;
+  const paths: Array<[string, string]> = baseUnit === "second"
+    ? [["audio", "input"]]
+    : [["text", "input"], ["text", "output"], ["audio", "input"]];
+  return paths.map(([section, entry]) => ({
+    path: [section, entry, "price"],
+    when: "",
+    base: baseCost[section]?.[entry] === undefined ? undefined : baseCost[section]![entry]!.price * scale,
+    batch: batchCost[section]?.[entry] === undefined ? undefined : batchCost[section]![entry]!.price * scale,
+  }));
+}
+
+function openRouterMediaBatch(model: OpenRouterModel, type: "embedding" | "transcription", current?: Record<string, unknown>) {
+  if (type === "embedding") return openRouterBatch(model, current);
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined, drop: true };
+  const unavailable = [variant.pricing.prompt, variant.pricing.completion].some((value) => Number(value) < 0);
+  const other = Object.keys({ ...model.pricing, ...variant.pricing }).find((key) => {
+    const base = (model.pricing as Record<string, unknown>)[key];
+    const batch = (variant.pricing as Record<string, unknown>)[key];
+    return key !== "overrides" && PRICE_TARGETS[key] === undefined
+      && typeof base === "string" && typeof batch === "string" && Number(base) !== Number(batch);
+  });
+  const prices = unavailable ? undefined : transcriptionBatchPrices(model, variant);
+  const result = unavailable
+    ? { reason: "the batch variant is unavailable" }
+    : other !== undefined
+      ? { reason: `${other} differs in batch` }
+      : "reason" in prices!
+        ? prices!
+        : batchFactor(prices!);
+  if ("reason" in result) {
+    const notices = [`${variant.id}: batch price not synced: ${result.reason}`];
+    const matches = prices !== undefined && !("reason" in prices)
+      ? existingMediaBatchMatches(current, prices)
+      : undefined;
+    if (!unavailable && matches === false) {
+      return { v2Set: batchV2Set(undefined), factor: undefined, drop: true, notices };
+    }
+    return { v2Set: {}, factor: undefined, drop: false, notices };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor, drop: false };
+}
+
+function existingMediaBatchMatches(current: Record<string, unknown> | undefined, prices: BatchPrice[]): boolean | undefined {
+  const hasBatchCap = isPlainObject(current?.capabilities) && current.capabilities.batch === true;
+  const rules = batchRules(current);
+  if (!hasBatchCap && rules.length === 0) return undefined;
+  if (rules.length !== 1) return false;
+  const factor = (rules[0] as { factor?: unknown }).factor;
+  if (factor === undefined) return false;
+  const priced = prices.filter(
+    (entry): entry is Required<BatchPrice> => entry.base !== undefined && entry.batch !== undefined,
+  );
+  if (priced.length === 0) return false;
+  return priced.every((entry) => {
+    const multiplier = factorAtPath(factor, entry.path);
+    if (multiplier === undefined) return false;
+    return Math.abs(entry.base * multiplier - entry.batch) <= Math.max(1e-6, entry.batch * 1e-4);
+  });
+}
+
+// Embedding and transcription prices come from the catalog's prompt/completion rates, so their batch variants
+// fold in as multipliers. The file is rebuilt from the catalog without multipliers, so when the variant can't be
+// folded, current batch rules carry over only while the variant is unavailable or the stored multiplier still
+// reproduces live `:batch` prices; otherwise stale batch data is dropped.
 function withMediaBatch(model: OpenRouterModel, type: MediaType, doc: Record<string, unknown>, current?: Record<string, unknown>) {
-  if (type !== "embedding" || !isPlainObject(doc.cost)) return doc;
-  const batch = openRouterBatch(model, current);
+  if ((type !== "embedding" && type !== "transcription") || !isPlainObject(doc.cost)) return doc;
+  const batch = openRouterMediaBatch(model, type, current);
   const capabilities = { ...(isPlainObject(doc.capabilities) ? doc.capabilities : {}) };
   if (batch.factor !== undefined) capabilities.batch = true;
   else if (batch.drop) delete capabilities.batch;

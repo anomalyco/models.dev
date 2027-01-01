@@ -47,6 +47,11 @@ export const xai = {
   name: "xAI",
   modelsDir: "providers/xai/models",
   skipCreates: true,
+  // Authenticated model endpoints return every model enabled for the key's
+  // team/account (api-key:model:* only disables per-key ACL filtering, and
+  // `unlisted` below is a synthetic flag for UNLISTED_MODELS, not an API
+  // visibility field), so they can include non-public or early-access IDs.
+  trackMissingModels: false,
   sourceID(model) {
     // Alias rows (canonical_id set) exist only to update already-cataloged
     // alias TOMLs; the canonical row carries the missing-model signal, so
@@ -57,7 +62,6 @@ export const xai = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} xAI models returned by the API were not created because the Models API does not provide enough authoritative metadata for the catalog, especially output token limits and some feature/capability flags. Existing models are still updated from API-authoritative fields.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   async fetchModels() {

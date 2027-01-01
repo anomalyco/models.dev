@@ -21,12 +21,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1875
-cache = { write = 0.234375 }
+cache = { write = 0.234375, read = 0.01875 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
 price = 0.75
-cache = { write = 0.9375 }
+cache = { read = 0.075, write = 0.9375 }
 
 [cost.text.output]
 price = 1.125

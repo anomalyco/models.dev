@@ -13,7 +13,7 @@ base_model = "alibaba/happywan"
 
 [api.videos]
 base_url = "https://token-plan.maas.qianwenaiapi.com"
-sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "@opencode/ai/providers/alibaba/videos" }
 
 [cost.video.output]
 price = 0

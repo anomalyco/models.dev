@@ -1,0 +1,22 @@
+# Sources (accessed 2027-01-01):
+# - Model ID: https://docs.cartesia.ai/build-with-cartesia/stt/latest.md (ink-2, Stable).
+# - API: WebSocket streaming only — wss://api.cartesia.ai/stt/turns/websocket (auto turn detection) and
+#   wss://api.cartesia.ai/stt/websocket (manual); batch POST /stt is not available yet:
+#   https://docs.cartesia.ai/use-the-api/stt/compare-endpoints.md. @ai-sdk/cartesia accepts base_url
+#   https://api.cartesia.ai and converts it to wss:// for streaming transcription.
+# - Pricing: https://docs.cartesia.ai/pricing.md (3 credits per second of audio = 180 credits/minute on both
+#   WebSocket endpoints, silence included) and https://cartesia.ai/pricing (Pro plan overage rate: $65 per 1M credits
+#   = $0.000065/credit -> 180 * $0.000065 = $0.0117/minute, $0.702/hour). Lower effective rates apply to included
+#   plan credits and higher tiers (Pro included $50/1M; Startup $45/1M overage; Scale $38/1M overage).
+schema = 2
+v2_only = true
+base_model = "cartesia/ink-2"
+
+[api.transcriptions]
+base_url = "https://api.cartesia.ai"
+path = "/stt/turns/websocket"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0117

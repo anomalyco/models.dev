@@ -1,0 +1,26 @@
+# Prices: https://apiko.app/api/public/models?billing=all (USD per 1M tokens, read 2026-12-29 UTC), model page https://apiko.app/models/claude-opus-5-6
+# Capabilities follow APIKO's existing claude-opus-5-5 entry and providers/anthropic/models/claude-opus-5-6.toml (Messages + Chat Completions pass-through).
+# Effort: output_config.effort = low|medium|high|xhigh|max, default medium.
+# Output cap: 32,000 tokens gateway cap.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true, explicit = true }
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.apiko.app/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 8

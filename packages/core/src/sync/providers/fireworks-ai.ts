@@ -22,6 +22,15 @@ const DEPRECATION_WITHDRAWN: Record<string, string> = {
   "accounts/fireworks/models/nemotron-3-ultra-nvfp4": "2026-11-07",
   "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": "2026-11-07",
 };
+// Dated cached-input promotions that GET /v1/serverless/models reports directly
+// as the discounted rate without an expiry. While the UTC date is before `until`
+// and the API returns `promo`, keep `standard` as the base price; the model file
+// carries the dated [[cost.multipliers]] window.
+// https://docs.fireworks.ai/updates/changelog (2026-12-31)
+// https://docs.fireworks.ai/serverless/pricing
+const PROMO_CACHE_READ: Record<string, { promo: number; standard: number; until: string }> = {
+  "accounts/fireworks/routers/kimi-k3p2-flash-flex": { promo: 0, standard: 0.003, until: "2027-02-01" },
+};
 
 const FireworksPrice = z.object({
   sku: z.string().min(1),
@@ -144,10 +153,11 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/glm-5p3-flash-us",
   // Spot: https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/routers/minimax-m3p1-flash-spot",
-  // Ultramarine 1 Flash, a fine-tune List Models flags supportsServerless=false, under
-  // its global ID and the older -us ID: https://docs.fireworks.ai/serverless/pricing
+  // Ultramarine 1 Flash and 1.5 Flash, PEFT fine-tunes List Models flags supportsServerless=false:
+  // https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/models/ultramarine-1-flash",
   "accounts/fireworks/models/ultramarine-1-flash-us",
+  "accounts/fireworks/models/ultramarine-1p5-flash",
 ];
 
 export const fireworksAi = {
@@ -460,6 +470,8 @@ export function withHandAddedKinds(listed: string[], current: Record<string, unk
 function pricing(
   model: Pick<FireworksModel, "id" | "pricing" | "serverless_mode">,
   existing?: NonNullable<SyncedFullModel["cost"]>,
+  catalogId?: string,
+  today = new Date().toISOString().slice(0, 10),
 ): NonNullable<SyncedFullModel["cost"]> {
   const bySku = new Map(model.pricing.map((price) => [price.sku, Number(price.amount)]));
   const input = bySku.get("LLM input tokens (uncached)") ?? existing?.input;
@@ -469,10 +481,15 @@ function pricing(
       `Fireworks AI model ${model.id} ${model.serverless_mode} mode has incomplete token pricing`,
     );
   }
+  const rawCacheRead = bySku.get("LLM input tokens (cached)");
+  const promo = catalogId === undefined ? undefined : PROMO_CACHE_READ[catalogId];
+  const cacheRead = promo !== undefined && today < promo.until && rawCacheRead === promo.promo
+    ? promo.standard
+    : rawCacheRead;
   return {
     ...existing,
     input,
-    cache_read: bySku.get("LLM input tokens (cached)") ?? existing?.cache_read,
+    cache_read: cacheRead ?? existing?.cache_read,
     output,
   };
 }
@@ -528,6 +545,7 @@ export function buildFireworksModel(
   model: FireworksCatalogModel,
   existing: ExistingModel,
   authored?: ExistingModel,
+  today = new Date().toISOString().slice(0, 10),
 ): SyncedModel {
   const name = existing.name;
   const description = existing.description;
@@ -556,7 +574,7 @@ export function buildFireworksModel(
     throw new Error(`Fireworks AI model ${model.catalogId} has incomplete local TOML metadata required for sync`);
   }
 
-  const modelCost = pricing(model, cost);
+  const modelCost = pricing(model, cost, model.catalogId, today);
   const input = catalogModalities(model.input_modalities, modalities.input);
   const outputModalities = catalogModalities(model.output_modalities, modalities.output);
   // Fireworks reports the advertised context window, while some deployments

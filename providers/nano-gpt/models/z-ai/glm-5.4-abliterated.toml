@@ -1,0 +1,27 @@
+schema = 2
+name = "GLM 5.4 Abliterated"
+description = "A weight-edited version of Z.ai’s GLM 5.4 designed to reduce refusals, with a 1,048,576-token context window."
+family = "glm"
+open_weights = false
+release_date = "2026-12-24"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1
+cache = { read = 0.156 }
+
+[cost.text.output]
+price = 2

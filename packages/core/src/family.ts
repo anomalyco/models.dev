@@ -165,6 +165,9 @@ export const ModelFamilyValues = [
   "deepseek-r",
   "deepseek-flash-think",
 
+  // Fortytwo
+  "laser-blue",
+
   // Microsoft Phi
   "phi",
 
@@ -174,6 +177,7 @@ export const ModelFamilyValues = [
   // Moonshot Kimi
   "kimi",
   "kimi-code",
+  "kimi-flash",
   "kimi-pro",
 
   // Motif Technologies
@@ -273,6 +277,7 @@ export const ModelFamilyValues = [
   "hy-flash",
   "hy",
   "hy-image",
+  "hy-decision",
 
   // Yi
   "yi",
@@ -325,6 +330,7 @@ export const ModelFamilyValues = [
   "veo-lite",
   "runway",
   "dream-machine",
+  "pixverse",
 
   // Audio/Speech
   "whisper",
@@ -699,6 +705,8 @@ export const ModelFamilyValues = [
   "bge-small",
   "blink",
   "chatterbox",
+  "chatterbox-multilingual",
+  "chatterbox-turbo",
   "cicero",
   "clef",
   "clef-flash",
@@ -720,6 +728,7 @@ export const ModelFamilyValues = [
   "d3-mini",
   "decider",
   "deepgram-flux",
+  "deepgram-flux-transcribe",
   "deepgram-nova",
   "devstral-medium",
   "devstral-small",
@@ -759,7 +768,10 @@ export const ModelFamilyValues = [
   "heygen-video",
   "heygen-voice",
   "heygen-voice-turbo",
+  "ink",
+  "inworld-stt",
   "inworld-tts",
+  "inworld-tts-flash",
   "inworld-tts-max",
   "inworld-tts-mini",
   "jamba-large",
@@ -850,6 +862,7 @@ export const ModelFamilyValues = [
   "orpheus",
   "ovis-ocr",
   "p-image-edit",
+  "p-image-ideogram",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -888,6 +901,7 @@ export const ModelFamilyValues = [
   "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
+  "sov-omni-mini",
   "span",
   "subq-savant",
   "subq-snap",
@@ -927,6 +941,7 @@ export function inferKimiFamily(...values: string[]): ModelFamily | undefined {
   const target = values.join(" ").toLowerCase();
   if (!/kimi[\s_-]*k\d/.test(target)) return undefined;
   if (/code/.test(target)) return "kimi-code";
+  if (/[^a-z0-9]flash(?:$|[^a-z0-9])/.test(target)) return "kimi-flash";
   if (/[^a-z0-9]pro(?:$|[^a-z0-9])/.test(target)) return "kimi-pro";
   return "kimi";
 }

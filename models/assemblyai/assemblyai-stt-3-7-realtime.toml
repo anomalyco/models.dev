@@ -1,0 +1,32 @@
+# Released 2026-11-18: https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7 and https://www.assemblyai.com/changelog (accessed 2027-01-01)
+# Model ID assemblyai-stt-3-7-realtime, 32 languages, live conversations/notetakers/captions with realtime speaker labels:
+#   https://www.assemblyai.com/docs/streaming/select-the-speech-model
+# Input encodings (pcm_s16le, pcm_mulaw, opus, ogg_opus, aac):
+#   https://www.assemblyai.com/docs/streaming/api-spec/streaming-websocket
+# family = "assemblyai-universal": continues the Universal-3.x STT lineage (3.0 -> 3.5 -> 3.6 -> 3.7) and directly
+#   replaces Universal-Streaming English and Multilingual (same pattern as universal-3-6-pro in this family):
+#   https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7 and
+#   https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
+schema = 2
+v2_only = true
+type = "transcription"
+name = "AssemblyAI-STT-3.7-Realtime"
+family = "assemblyai-universal"
+description = "Streaming speech-to-text model in 32 languages for live captions, meetings, and notetakers with realtime speaker labels"
+open_weights = false
+release_date = "2026-11-18"
+
+[modalities]
+input = ["audio/pcm", "audio/PCMU", "audio/opus", "audio/ogg", "audio/aac"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

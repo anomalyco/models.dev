@@ -19,7 +19,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }
 service_tier = ["priority"]

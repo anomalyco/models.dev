@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-29):
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500
+#   and https://api.ofox.ai/v2/models/catalog/moonshotai/kimi-k3.2-flash (also in https://api.ofox.ai/v1/models;
+#   is_deprecated false; served via upstream provider_type "moonshot"; no time_pricing/promo).
+#   provider_price override (is_override true, 1.05x list): $0.315 input, $1.26 output, $0.0063 cache read,
+#   $0.315 5m cache write (input_cache_write / input_cache_write_5m), $0.63 1h cache write (input_cache_write_1h)
+#   per MTok; list pricing is $0.30 / $1.20 / $0.006 / $0.30 / $0.60.
+#   context_window 1,048,576, max_output_tokens 1,048,576, vision true, video_input true, audio_input false,
+#   pdf_input false (all match base_model); function_calling, reasoning, prompt_caching true.
+#   web_search false (no web_search price in pricing or provider_price), so [cost.web_search] is omitted.
+# - Ofox model page: https://ofox.ai/models/moonshotai/kimi-k3.2-flash
+# - Ofox Kimi docs: https://ofox.ai/docs/develop/models/kimi (automatic prefix caching; response_format supports
+#   json_schema and json_object).
+# - Lab & first-party: models/moonshotai/kimi-k3.2-flash.toml, providers/moonshotai/models/kimi-k3.2-flash.toml
+#   (https://platform.kimi.ai/docs/api/models-overview, https://platform.kimi.ai/docs/pricing/chat).
+# Effort: always-on thinking (no toggle), reasoning_effort = low|medium|high|xhigh|max, default max (confirmed in
+#   the Ofox catalog description and upstream Moonshot docs).
+# structured_output: Ofox catalog description states strict JSON Schema structured output; matches Ofox Kimi docs.
+# Cache: implicit prefix caching per Ofox Kimi docs; 5m and 1h TTLs and write prices come from the catalog's
+#   input_cache_write_5m / input_cache_write_1h on the moonshot upstream, matching providers/moonshotai.
+# API layout & mid-conversation flags: inherits provider default (https://api.ofox.ai/v1) and leaves system_updates,
+#   effort_updates, and tools.updates unset, matching kimi-k3.1-pro.toml (Ofox Chat Completions,
+#   https://ofox.ai/docs/api/openai/chat-completions, does not document passing them through).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 0.315
+cache = { read = 0.0063, write = { "5m" = 0.315, "1h" = 0.63 } }
+
+[cost.text.output]
+price = 1.26

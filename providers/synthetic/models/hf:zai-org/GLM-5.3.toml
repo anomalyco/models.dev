@@ -1,11 +1,18 @@
-# Pricing, limits, and reasoning efforts from the live model surface:
-# GET https://api.synthetic.new/openai/v1/models  (hf:zai-org/GLM-5.3)
+# Sources (accessed 2026-12-22):
+# - Live model catalog: GET https://api.synthetic.new/openai/v1/models (hf:zai-org/GLM-5.3)
+#   lists context_length 524,288, max_output_length 65,536, text-only input/output, tools, structured_outputs,
+#   and reasoning_parameters.efforts low|high|max.
+# - Pricing: https://synthetic.new/pricing/models — $1.40 input / $0.26 cached input / $4.40 output per MTok
+#   (matches per-token prompt $0.0000014, input_cache_reads $0.00000026, completion $0.0000044).
+# - Docs: https://dev.synthetic.new/docs/api/models and https://synthetic.new/pricing/models mark this model Beta.
 schema = 2
 base_model = "zhipuai/glm-5.3"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 524_288

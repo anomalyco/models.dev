@@ -2,8 +2,8 @@
 # Fast: supported-models says Kimi K3.1 Pro Fast "serves the same model as Kimi K3.1 Pro on a separate pay-per-token endpoint" (context up to 1,048,576 tokens), so this file follows databricks-kimi-k3-1-pro.toml with its own name and price.
 # Inputs: supported-models lists text and image, so video is dropped; image formats follow the lab. query-vision-models doesn't list this endpoint, so no image limit is recorded.
 # Availability: pay-per-token in us-east-1 only (supported-models).
-# Reasoning (accessed 2026-12-12): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
-# Effort: hybrid; Chat `reasoning_effort` (Responses `reasoning.effort`) = none|low|high|max, default max. `none` disables reasoning; minimal, medium and xhigh fall back to max (the databricks-kimi-k3-1-pro-fast line). Untested (no Databricks key).
+# Reasoning (accessed 2026-12-22; doc updated 2026-12-21): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
+# Effort: hybrid; Chat `reasoning_effort` (Responses `reasoning.effort`) = none|low|medium|high|max, default max. `none` disables reasoning; `minimal` maps to `low` and `xhigh` maps to `max` (the databricks-kimi-k3-1-pro-fast line). Untested (no Databricks key).
 # Pricing (accessed 2026-12-12): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
 # Standard DBU per 1M input/output/cache-read tokens: 57.142/285.714/5.714 (the Kimi K3.1 Pro Fast row; USD 3.99994 rounded to 4).
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
@@ -21,7 +21,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }
 

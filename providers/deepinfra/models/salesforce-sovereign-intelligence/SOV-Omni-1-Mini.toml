@@ -1,0 +1,46 @@
+# Sources (accessed 2026-12-30):
+# - Catalog & pricing: https://api.deepinfra.com/models/list,
+#   https://api.deepinfra.com/models/salesforce-sovereign-intelligence/SOV-Omni-1-Mini,
+#   https://api.deepinfra.com/v1/openai/models,
+#   https://deepinfra.com/salesforce-sovereign-intelligence/SOV-Omni-1-Mini
+#   ($0.20 input, $0.40 output per 1M tokens; no discount, cached-input rate,
+#   cache write, explicit cache retention, or service tier multipliers;
+#   public = true, is_partner = false, zdr = true; tags: openai, tools,
+#   cc-native, input-audio, reasoning, can-disable-reasoning, json,
+#   structured-output).
+# - Audio billing & formats: audio is ~375 tokens/minute (6.25/s) and billed as
+#   input tokens (no separate audio rate, so only cost.text.input is set).
+#   Accepts wav and mp3 (up to 8 audio parts/request, 10 min / 25 MB each) per
+#   the model readme
+#   (https://shared.deepinfra.com/models/salesforce-sovereign-intelligence/SOV-Omni-1-Mini/readme.432665b6ff92c9d2cd9a6a5db1efa54d160624479d8d328fa9ff9e971129beec.md)
+#   and InputAudio schema (enum: ["wav", "mp3"]) at
+#   https://api.deepinfra.com/models/salesforce-sovereign-intelligence/SOV-Omni-1-Mini/schema/openai-chat-completions.
+# - Limits: inherits lab 32,768 context and output (max_tokens = 32768,
+#   max_output_tokens = null).
+# - Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also
+#   disables; https://docs.deepinfra.com/chat/reasoning). Binary thinking switch
+#   (enable_thinking on the Gemma 4 31B backbone, per
+#   https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini),
+#   matching this host's google/gemma-4-31B-it. Off by default per the Deep
+#   Infra model readme ("Reasoning is off by default").
+# - Mid-conversation: system_updates, effort_updates, and tools.updates left
+#   out, following this host's google/gemma-4-31B-it (Deep Infra's docs don't
+#   say where a later system message goes, and most models probed on this host
+#   lost the cached prefix to one). Verified from docs and catalog API only (no
+#   live inference probes).
+schema = 2
+base_model = "salesforce/sov-omni-1-mini"
+
+[modalities]
+input = ["text", "audio/wav", "audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+structured_output = true
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.4

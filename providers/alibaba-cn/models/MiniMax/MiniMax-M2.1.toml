@@ -17,8 +17,16 @@
 # max_tokens_field: the Chat API reference lists max_completion_tokens support for Alibaba-hosted models and Zhipu-direct GLM
 #   only, "not other third-party-direct models" (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+# Deprecated: MiniMax-direct (稀宇科技直供) MiniMax/MiniMax-M2.1 is scheduled to go offline on 2027-01-01 (no exact hour listed;
+#   calls fail after shutdown). Retained as deprecated pending move to 已下线模型 (still in the upcoming table, and no China
+#   API key is available to confirm shutdown live). Sources (accessed 2026-12-31 UTC / 2027-01-01 UTC+8):
+#   https://help.aliyun.com/zh/model-studio/model-depreciation (last-modified 2026-12-30T11:06:00+08:00),
+#   https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax,
+#   https://platform.qianwenai.com/docs/models/minimax-m2-1-by-minimax.md,
+#   https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md
 schema = 2
 base_model = "minimax/MiniMax-M2.1"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }

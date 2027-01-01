@@ -1,4 +1,4 @@
-# Sources (checked 2026-12-18):
+# Sources (checked 2026-12-21):
 # - Public alias, admission budget, output cap, tools, effort and request fields:
 #   https://oathbreaker.ai/docs and https://oathbreaker.ai/models/qwen4-35b-a3b-abliterated
 # - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
@@ -28,7 +28,14 @@
 # turned off, and there is no thinking toggle.
 # Cache reads are implicit and billed only when reported by upstream usage (streamed usage
 # carried cached tokens in Oathbreaker's 2026-12-05 qualification runs).
-# No image or video input on this alias, and no strict tool schemas.
+# Image input (enabled 2026-12-20; documented at https://oathbreaker.ai/docs#images,
+# https://oathbreaker.ai/llms.txt, and architecture.input_modalities at
+# GET https://oathbreaker.ai/v1/models): inline base64 data URLs in PNG, JPEG, WebP, or GIF
+# (up to 64 images and 4,194,304 bytes of base64 data per request; remote image URLs are
+# refused). limit.image.max_bytes counts base64 data across the whole request, not per image,
+# so it is also the most a single image can take. max_width and max_height: "An image can be
+# at most 16,384 pixels on a side" (https://oathbreaker.ai/docs#images).
+# No audio, video, or strict tool schemas.
 # Tool choice: auto, none, required and a named function are accepted, as on the other
 # Oathbreaker entries; a named function is rejected only when it isn't in the request's
 # tools. Oathbreaker's 2026-12-05 qualification runs forced a named function inside a
@@ -41,12 +48,12 @@
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Oathbreaker Qwen4 35B-A3B Abliterated"
-description = "Qwen4-35B-A3B Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+description = "Qwen4-35B-A3B Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
 release_date = "2026-12-05"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["text"]
 
 [capabilities]
@@ -61,6 +68,7 @@ stream_usage = true
 context = 524_288
 output = 24_576
 request_bytes = 6_291_456
+image = { max_per_request = 64, max_bytes = 4_194_304, max_width = 16_384, max_height = 16_384 }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

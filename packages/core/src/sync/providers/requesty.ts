@@ -29,6 +29,7 @@ const TOKENS_PER_MILLION = 1_000_000;
 const PRICE_DECIMALS = 1_000_000;
 // Documented shared values; xhigh is model-specific and not in the catalog API.
 const REASONING_EFFORTS = ["none", "low", "medium", "high", "max"] as const;
+const VERTEX_PREFIX = /^vertex\//;
 const REGION_SUFFIX = /@[a-z0-9-]+$/i;
 const ANTHROPIC_DOT_ZERO = /^claude-(?:opus|sonnet|haiku)-\d+$/;
 const canonicalNameByID = new Map<string, string>();
@@ -120,7 +121,7 @@ export function buildRequestyModel(
                 // A hand-linked route keeps its curated display name (e.g. a
                 // context-limited variant); factorBaseModel drops it when it
                 // equals the lab's.
-                name: regionVariantName(model.id, canonical)
+                name: variantName(model.id, canonical)
                     ?? (resolved === undefined ? existing?.name : undefined),
                 // supports_reasoning says whether this route takes
                 // reasoning_effort, not whether the model thinks: a lab
@@ -162,7 +163,7 @@ export function buildRequestyModel(
 }
 
 export function resolveRequestyBaseModel(id: string) {
-    const bare = id.replace(REGION_SUFFIX, "");
+    const bare = id.replace(REGION_SUFFIX, "").replace(VERTEX_PREFIX, "");
     return (
         resolveModelMetadataBaseModel(bare) ??
         (bare.startsWith("claude-")
@@ -174,13 +175,18 @@ export function resolveRequestyBaseModel(id: string) {
     );
 }
 
-function regionVariantName(id: string, baseModel: string) {
+function variantName(id: string, baseModel: string) {
+    const host = VERTEX_PREFIX.test(id) ? "Vertex" : undefined;
     const region = REGION_SUFFIX.exec(id)?.[0].slice(1);
-    if (region === undefined) return undefined;
+    if (host === undefined && region === undefined) return undefined;
 
     const canonicalName = canonicalModelName(baseModel);
     if (canonicalName === undefined) return id;
-    return `${canonicalName} (${region.toUpperCase()})`;
+    const qualifiers = [
+        ...(host === undefined ? [] : [host]),
+        ...(region === undefined ? [] : [region.toUpperCase()]),
+    ];
+    return `${canonicalName} (${qualifiers.join(", ")})`;
 }
 
 function canonicalModelName(baseModel: string) {

@@ -8,8 +8,8 @@ base_model = "google/gemma-4-31b-it"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.15 }
+price = 0.14
+cache = { read = 0.14 }
 
 [cost.text.output]
-price = 0.46
+price = 0.4

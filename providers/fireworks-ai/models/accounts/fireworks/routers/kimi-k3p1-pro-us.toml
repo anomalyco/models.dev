@@ -16,6 +16,9 @@
 #   tools.updates = ["add"] (add only): Kimi's tool-carrying system message ({role: "system", tools: [...]}, no content) before a user turn
 #   asking for the tool was answered with a get_weather call and kept the cache [16384/20019 on first send]. Without it the model said it had no such tool.
 #   Responses and Messages weren't tested, so the flags sit on [api.chat-completions] only.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro (US)"
@@ -41,6 +44,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [api.messages]
 base_url = "https://us.api.fireworks.ai/inference/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 2.5

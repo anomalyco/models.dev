@@ -16,7 +16,7 @@ async function run(args: string[]) {
   } finally {
     console.log = log;
     console.error = error;
-    process.exitCode = exitCode;
+    process.exitCode = exitCode ?? 0;
   }
 }
 

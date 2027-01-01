@@ -15,8 +15,8 @@ base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_I
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.007 }
+price = 0.21
+cache = { read = 0.0045 }
 
 [cost.text.output]
-price = 1.2
+price = 0.9

@@ -8,10 +8,15 @@
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 983_616
@@ -22,3 +27,7 @@ cache = { read = 0.016 }
 
 [cost.text.output]
 price = 0.47
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.65 }

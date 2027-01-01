@@ -2,12 +2,14 @@
 # Context: 8K per NVIDIA's cards (accessed 2026-12-17): "Context length up to 8K",
 #   https://huggingface.co/nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3, and "Context Length: 8,192 tokens",
 #   https://build.nvidia.com/nvidia/llama-3_1-nemotron-safety-guard-8b-v3
+# License (nvidia-open-model-license): https://huggingface.co/nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3
 schema = 2
 name = "Llama 3.1 Nemotron Safety Guard 8B v3"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "nemotron-safety"
 open_weights = true
 release_date = "2025-10-28"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text"]
