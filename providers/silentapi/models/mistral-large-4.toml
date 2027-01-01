@@ -1,0 +1,32 @@
+# https://api.silentapi.com/public/catalog (capabilities, limits and pricing)
+# 100 credits = $1 (https://silentapi.com/docs/billing, checked 2027-01-01).
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.generate-content]
+base_url = "https://api.silentapi.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.7
+cache = { read = 0.175 }
+
+[cost.text.output]
+price = 5.23

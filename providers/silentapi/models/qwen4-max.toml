@@ -1,0 +1,36 @@
+# https://api.silentapi.com/public/catalog (capabilities, limits and pricing)
+# 100 credits = $1 (https://silentapi.com/docs/billing, checked 2027-01-01).
+# Cache types and write TTLs: Alibaba Qwen4 Max, with separate one-hour pricing in the catalog.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "xhigh" } }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.generate-content]
+base_url = "https://api.silentapi.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.88
+cache = { read = 0.0938, write = { "5m" = 2.35, "1h" = 3.75 } }
+
+[cost.text.output]
+price = 5.63

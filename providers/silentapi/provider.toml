@@ -1,0 +1,13 @@
+# https://silentapi.com/docs/overview lists the four API formats. The setup wizard uses
+# SILENTAPI_KEY (https://silentapi.com/docs/coding-tools).
+# https://silentapi.com/docs/openai#reasoning documents reasoning_effort (Chat) and
+# reasoning.effort (Responses). Messages and generateContent convert token budgets
+# to these levels, so there is no exact token budget control:
+# https://silentapi.com/docs/anthropic#reasoning and https://silentapi.com/docs/gemini#reasoning
+# Prices: https://api.silentapi.com/public/catalog (bun models:sync silentapi).
+name = "SilentAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SILENTAPI_KEY"]
+api = "https://api.silentapi.com/v1"
+doc = "https://silentapi.com/docs/openai"

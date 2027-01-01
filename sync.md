@@ -24,6 +24,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync silentapi` syncs SilentAPI's chat prices, cache rates and context tiers.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -597,6 +598,12 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 - Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
 - The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
 - New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
+
+## SilentAPI Notes
+
+- `packages/core/src/sync/providers/silentapi.ts` reads `https://api.silentapi.com/public/catalog` without a key. Only `text` and `multimodal` rows are chat models.
+- `bun models:sync silentapi` replaces `[cost]` on existing chat entries. It reads `pricing.credits.tokensPerMillion` because it includes image and audio input rates. Divide by 100 for USD per million tokens ([billing](https://silentapi.com/docs/billing), checked 2027-01-01). Context tiers apply above each `threshold`. Where the catalog quotes a separate one-hour write price, the standard write price is for five minutes.
+- Lab mappings, limits, capabilities and APIs stay hand-authored. Review new and missing IDs in the notices; the sync never creates or deletes a model.
 
 ## Meta Notes
 
