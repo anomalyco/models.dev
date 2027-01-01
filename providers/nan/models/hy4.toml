@@ -1,4 +1,4 @@
-# Source: https://nan.builders/docs/models (accessed 2026-11-10)
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
 # Relayed from an external provider. Vision, 1M context, "Max answer 64K tokens"
 # in NaN's model card. "Larger model" tier, the lowest-priced one. A small
 # max_tokens (~2K) can return empty content on code tasks.
@@ -20,6 +20,10 @@ base_model = "tencent/hy4"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high"] }
 cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 64_000
 
 [cost.text.input]
 price = 1.170936

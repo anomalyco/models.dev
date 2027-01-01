@@ -1,0 +1,18 @@
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
+# Relayed from an external provider. "Larger model" tier. Text + image input, 1M context,
+# 128,000 max answer. Served on /v1/chat/completions and /v1/messages.
+# reasoning_effort none turns reasoning off; low, medium, high, max (minimal is
+# applied as low, xhigh as max). Prompt caching with cache_control blocks.
+# json_object is not enforced, so structured_output is left out.
+# Pricing: not listed. Credit rates are at https://cloud.nan.builders/tokens
+# (behind login).
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }

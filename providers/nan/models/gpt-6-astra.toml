@@ -1,0 +1,25 @@
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
+# Relayed from an external provider. "Larger model" tier. Text + image input,
+# 1,050,000 context, 128,000 max answer. Function tools are served on
+# /v1/responses; on /v1/chat/completions a request with function tools answers
+# 400, so this entry uses the Responses API.
+# Always reasons: low to xhigh (none and minimal are applied as low, max as
+# xhigh).
+# Pricing: not listed. Credit rates are at https://cloud.nan.builders/tokens
+# (behind login).
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+legacy_shape = "responses"

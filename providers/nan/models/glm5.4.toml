@@ -1,0 +1,23 @@
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
+# "GLM 5.4 (full)". Relayed from an external provider. "Larger model" tier.
+# Text + image input on this host, 1,048,576 context, 131,072 max answer.
+# It always reasons: none and minimal are applied as low, medium as high,
+# xhigh as max, so the effective levels are low, high and max.
+# Pricing: not listed. Credit rates are at https://cloud.nan.builders/tokens
+# (behind login).
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
