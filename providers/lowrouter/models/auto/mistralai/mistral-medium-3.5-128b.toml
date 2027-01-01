@@ -1,0 +1,26 @@
+# Source: https://api.lowrouter.ai/v1/models?currency=usd (synced 2026-12-10): this ID has 3 routes.
+# Cost is the default route, scaleway/mistralai/mistral-medium-3.5-128b/fr-par (routing_reason eu_sovereign_preferred);
+# that route bills in EUR, converted by LowRouter at 1.0907 USD/EUR (ECB monthly fixing, 2026-12-01).
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Limit: context_length 256000 in https://api.lowrouter.ai/v1/models (read 2026-12-10).
+# No max_output_tokens is listed, so output is capped at that context.
+# Effort: reasoning_effort = none|high, forwarded unchanged to Mistral
+# (https://lowrouter.ai/docs/guides/request-parameters). Same values as
+# providers/mistral for this model.
+schema = 2
+base_model = "mistral/mistral-medium-2604"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 256_000
+output = 256_000
+
+[cost.text.input]
+price = 1.6361
+
+[cost.text.output]
+price = 8.1803
