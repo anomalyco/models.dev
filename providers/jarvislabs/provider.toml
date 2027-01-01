@@ -1,0 +1,13 @@
+name = "Jarvislabs Token Factory"
+env = ["JARVISLABS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Raw HTTP is POST `/v1/chat/completions` (OpenAI Chat Completions). The Responses
+# API, legacy Completions, embeddings, audio and image generation are not available.
+# Thinking controls go through `chat_template_kwargs` (per-model parameter names in
+# each model file); reasoning arrives in `message.reasoning_content`.
+# Prompt caching is automatic and implicit; cached input tokens are cheaper and
+# cache writes are free.
+# https://docs.jarvislabs.ai/token-factory/ (accessed 2026-12-31)
+api = "https://models.jarvislabs.net/v1"
+doc = "https://docs.jarvislabs.ai/token-factory/"

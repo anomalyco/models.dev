@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-31):
+# - https://models.jarvislabs.net/v1/public/models (deepseek-v4.1-flash-1214: "DeepSeek V4.1 Flash",
+#   developer DeepSeek, precision fp8, context_length 1_048_576, input text+image, output text,
+#   tool_calling true, structured_output true;
+#   pricing USD per MTok: input 0.07, cached input 0.003, output 0.49;
+#   thinking: supported, supports_toggle true, supported_efforts low|high|max,
+#   template_parameters effort = "reasoning_effort", toggle = "thinking", default_enabled true, default_effort high)
+# - https://docs.jarvislabs.ai/token-factory/ (Chat Completions only; thinking settings go in
+#   `chat_template_kwargs`, so the toggle is `chat_template_kwargs.thinking`; reasoning is returned
+#   in `message.reasoning_content`; prompt caching is automatic and implicit with a cheaper cached
+#   input price and no cache-write fee; no documented host output cap, so output is inherited
+#   from the lab)
+# - https://docs.jarvislabs.ai/token-factory/coding-agents (Jarvislabs' own OpenCode setup cites
+#   reasoning content in `reasoning_content` and a 1M context)
+# Context: the host serves 1_048_576, above the lab's 1_000_000, so the host overrides it.
+# Effort: sent as `chat_template_kwargs.reasoning_effort` = low|high|max; the OpenAI top-level
+# `reasoning_effort` is an alias into the same kwarg (out-of-range values are rejected on
+# both paths, probed 2026-12-31). Thinking off is a separate toggle (`chat_template_kwargs.thinking = false`),
+# so `toggle = true` and off is not an effort level.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.49
