@@ -2,7 +2,8 @@
 # One base URL serves OpenAI Chat Completions (/v1/chat/completions), OpenAI Responses (/v1/responses) and Anthropic Messages (/v1/messages), one key for all:
 #   https://scrokroad.com/docs/quickstart, https://scrokroad.com/docs/coding-agents
 # Model ids, context, max output, reasoning levels and USD prices per 1M tokens: https://scrokroad.com/models/<id>
-#   and https://scrokroad.com/pricing (also GET https://api.scrokroad.com/v1/models with a key).
+#   and https://scrokroad.com/pricing. GET https://api.scrokroad.com/v1/models (API key required) returns ids, context,
+#   max output and prices, but not the reasoning levels.
 # Authentication: Authorization: Bearer <key>: https://scrokroad.com/docs/authentication
 # Logo: the Scrokroad mark (same path data as https://scrokroad.com/icon.svg), filled with currentColor.
 name = "Scrokroad"
