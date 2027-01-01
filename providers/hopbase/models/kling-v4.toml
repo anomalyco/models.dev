@@ -1,0 +1,23 @@
+# Model ID listed in the public catalog https://hop-base.com/models (category video) and in
+# https://api.hop-base.com/api/v1/models/pricing; integration guide:
+# https://hop-base.com/en/docs/media/kling. No generation was run for this listing.
+# API: asynchronous task. POST https://api.hop-base.com/v1/video/generate, then poll
+# GET /v1/video/tasks/{task_id} (https://hop-base.com/llms.txt). No AI SDK or @opencode/ai package
+# speaks this task format, so both are "none", and `v2_only = true` keeps this async video-task
+# model out of v1.
+# Modalities: HopBase serves text-to-video and first-frame image-to-video for `kling-v4` without
+# reference-image or video input, narrowing `kuaishou/kling-v4.0`'s input list; `output` repeats the
+# lab output because `[modalities]` requires both keys when overriding `input`.
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v4.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[api.videos]
+path = "/video/generate"
+sdk = { aisdk = "none", opencodeai = "none" }

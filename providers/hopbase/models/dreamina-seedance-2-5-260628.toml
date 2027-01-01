@@ -1,0 +1,16 @@
+# Model ID listed in the public catalog https://hop-base.com/models (category video) and in
+# https://api.hop-base.com/api/v1/models/pricing; integration guide:
+# https://hop-base.com/en/docs/media/seedance. No generation was run for this listing.
+# API: asynchronous task with the Seedance content-array body. POST
+# https://api.hop-base.com/v1/video/generate, then poll GET /v1/video/tasks/{task_id}
+# (https://hop-base.com/llms.txt). No AI SDK or @opencode/ai package speaks this task format, so
+# both are "none", and `v2_only = true` keeps this async video-task model out of v1.
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5"
+
+[api.videos]
+path = "/video/generate"
+sdk = { aisdk = "none", opencodeai = "none" }

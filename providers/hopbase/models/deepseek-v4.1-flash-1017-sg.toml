@@ -1,0 +1,35 @@
+# Verified live 2026-10-31 against POST https://api.hop-base.com/v1/chat/completions with this exact
+# model ID: non-streaming, streaming (stream_options.include_usage returns usage), and a
+# tool call (tool_choice auto) that returned a well-formed function call.
+# Same DeepSeek V4.1 Flash 2026-10-17 release, served from a Singapore data center under its own ID
+# (https://hop-base.com/en/docs/protocols/deepseek#singapore-data-center, https://hop-base.com/llms.txt).
+# Limits: 1M context (inherited from the lab file), up to 393,216 output tokens (same sources).
+# Toggle: thinking.type = enabled|disabled (disabled -> 0 reasoning tokens).
+# Effort: reasoning_effort = low|high|max, the native DeepSeek levels; medium is accepted and
+# mapped by DeepSeek, none also turns thinking off, an unknown value returns HTTP 400.
+# Relative effort was not benchmarked.
+# top_k: false follows DeepSeek's Chat Completions API, which documents no top_k
+# (providers/deepseek/models/deepseek-v4-flash.toml).
+# Reasoning text is returned in message.reasoning_content and delta.reasoning_content.
+# Images: a red PNG data URL returned "Red". Structured output: json_schema with strict = true
+# returned an enum-valid object. Cache: a repeated ~2.4K-token prefix returned
+# prompt_tokens_details.cached_tokens = 2432. tool_choice none|required|named all honoured.
+# Also checked through @ai-sdk/openai-compatible 1.0.60 (generateText, streamText, tool round trip).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,33 @@
+# Verified live 2026-10-31 against POST https://api.hop-base.com/v1/chat/completions with this exact
+# model ID: non-streaming, streaming (stream_options.include_usage returns usage), and a
+# tool call (tool_choice auto) that returned a well-formed function call.
+# Docs: https://hop-base.com/en/docs/protocols/glm-5-3
+# Limits: max_tokens=131072 -> 200, 131073 -> HTTP 400 "限制数值范围[1,131072]" (inherited from the lab file).
+# Text only: an image returns HTTP 400 image_input_not_supported.
+# No toggle: thinking is always on (https://hop-base.com/en/docs/protocols/glm-5-3; 2026-10-31 live
+# retest with thinking.type = disabled still returned 182 reasoning tokens and reasoning_content),
+# matching providers/zhipuai/models/glm-5.3.toml.
+# Effort: reasoning_effort = low|high|max, Zhipu's three distinct levels; HopBase aliases
+# none/minimal -> low, medium -> high, and xhigh -> max for OpenAI client compatibility.
+# top_k: false follows Zhipu's Chat Completions API, which takes no top_k
+# (providers/zhipuai/models/glm-5.3.toml).
+# Reasoning text is returned in message.reasoning_content and delta.reasoning_content.
+# Structured output: json_schema with strict = true returned an enum-valid object.
+# Cache: repeating a ~2.6K-token prefix returned cached_tokens = 2560.
+# tool_choice: none honoured; required/named did not force a call, so only auto and none.
+# Also checked through @ai-sdk/openai-compatible 1.0.60 (generateText, streamText, tool round trip).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

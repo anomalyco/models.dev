@@ -1,0 +1,33 @@
+# Verified live 2026-10-31 against POST https://api.hop-base.com/v1/chat/completions with this exact
+# model ID: non-streaming, streaming (stream_options.include_usage returns usage), and a
+# tool call (tool_choice auto) that returned a well-formed function call.
+# Docs: https://hop-base.com/en/docs/protocols/deepseek and https://hop-base.com/llms.txt.
+# Limits: 1M context (inherited from the lab file), up to 393,216 output tokens (same sources).
+# Toggle: thinking.type = enabled|disabled (disabled -> 0 reasoning tokens).
+# Effort: reasoning_effort = low|high|max, the native DeepSeek levels; medium is accepted and
+# mapped by DeepSeek, none also turns thinking off, an unknown value returns HTTP 400.
+# Relative effort was not benchmarked.
+# top_k: false follows DeepSeek's Chat Completions API, which documents no top_k
+# (providers/deepseek/models/deepseek-v4-flash.toml).
+# Reasoning text is returned in message.reasoning_content and delta.reasoning_content.
+# Images: a red PNG data URL returned "Red". Structured output: json_schema with strict = true
+# returned an enum-valid object. Cache: repeating a ~2.4K-token prefix returned cached_tokens = 2432.
+# tool_choice none|required|named all honoured.
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

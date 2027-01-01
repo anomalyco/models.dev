@@ -1,0 +1,14 @@
+# Model ID listed in the public catalog https://hop-base.com/models (category image) and in
+# https://api.hop-base.com/api/v1/models/pricing; integration guide:
+# https://hop-base.com/en/docs/media/seedream. No generation was run for this listing.
+# API: synchronous OpenAI-compatible POST https://api.hop-base.com/v1/images/generations
+# (optional `image` for image-to-image; up to 10 reference images), plus /v1/images/edits
+# (https://hop-base.com/llms.txt).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.0-pro"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
