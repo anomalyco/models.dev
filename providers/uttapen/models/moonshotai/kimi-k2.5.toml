@@ -1,0 +1,16 @@
+# Prices and context window: `bun models:sync uttapen` from GET https://api.uttapen.com/v1/models (public, no key).
+# Uttapen lists prices in its wallet currency; the sync converts to USD at the rate implied by the same response (Uttapen Notes in sync.md).
+# Reasoning: Uttapen forwards OpenRouter-style `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`; controls copied from same-model relay peers (providers/openrouter first).
+schema = 2
+base_model = "moonshotai/kimi-k2.5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 3

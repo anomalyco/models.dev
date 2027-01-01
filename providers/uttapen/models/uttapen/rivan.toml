@@ -1,0 +1,27 @@
+# Uttapen's own model: a router that sends each request to an upstream model chosen by Uttapen.
+# Source: GET https://api.uttapen.com/v1/models (public, no key; 2026-12-17) and https://uttapen.com/models/uttapen/benchmark
+# Billed at the rate of the upstream model that served the request ("billing": "usage"), so no fixed price is listed.
+# Reasoning is set by the router; the API drops reasoning fields from the request, so there are no caller controls.
+# Sampling: `supported_parameters` in that list has temperature and top_p but not top_k.
+# Output limit: the gateway's default output ceiling when max_tokens is unset.
+schema = 2
+name = "Uttapen Rivan 1.1"
+description = "Uttapen's default routed model, balanced for coding"
+family = "model-router"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 32_768

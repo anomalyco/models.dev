@@ -1,0 +1,17 @@
+# Prices and context window: `bun models:sync uttapen` from GET https://api.uttapen.com/v1/models (public, no key).
+# Uttapen lists prices in its wallet currency; the sync converts to USD at the rate implied by the same response (Uttapen Notes in sync.md).
+# Reasoning: Uttapen forwards OpenRouter-style `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`; controls copied from same-model relay peers (providers/openrouter first).
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[cost.text.input]
+price = 10
+cache = { read = 0.25, write = { "5m" = 12.5, "1h" = 20 } }
+
+[cost.text.output]
+price = 50

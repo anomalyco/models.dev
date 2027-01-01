@@ -95,6 +95,7 @@ import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
 import { trustedrouter } from "./providers/trustedrouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
+import { uttapen } from "./providers/uttapen.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
@@ -323,6 +324,7 @@ export const providers: {
   togetherai: SyncProvider<any>;
   trustedrouter: SyncProvider<any>;
   unrestricted: SyncProvider<any>;
+  uttapen: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
@@ -407,6 +409,7 @@ export const providers: {
   togetherai,
   trustedrouter,
   unrestricted,
+  uttapen,
   vercel,
   venice,
   volcengine,
@@ -445,6 +448,7 @@ export const groups = {
     "respan",
     "sparrowcodes",
     "trustedrouter",
+    "uttapen",
     "vercel",
     "teapot-router",
   ],
