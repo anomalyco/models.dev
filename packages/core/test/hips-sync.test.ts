@@ -144,6 +144,25 @@ test("HIPS sync names a variant and reports a model with no lab file", () => {
   expect(hips.missingModelID(unmapped!)).toBe("no-lab-file");
 });
 
+test("HIPS sync writes a fine-tune no lab file describes in full, with no base model", () => {
+  const tuned = { ...model, id: "qwen3.6-40b-uncensor" };
+  const raw = catalog([tuned]);
+  for (const kind of ["language_input", "language_output"]) {
+    raw.data.prices.push({ model: tuned.id, kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros: 196_000 });
+  }
+  const { v2 } = hips.translateModel(parseHipsModels(raw)[0]!, context)!;
+  expect(v2.base_model).toBeUndefined();
+  expect(v2).toMatchObject({
+    name: "Qwen3.6 40B Uncensored Thinking",
+    family: "qwen",
+    open_weights: true,
+    release_date: "2026-11-11",
+    modalities: { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] },
+    capabilities: { tools: { supported: true }, reasoning: { supported: true, toggle: true }, temperature: true, top_p: true, top_k: true },
+    limit: { context: 262_144, output: 32_768 },
+  });
+});
+
 test("HIPS sync lists a preview model, skips a draft one and rejects a truncated catalog", () => {
   const [preview] = parseHipsModels(catalog([{ ...model, status: "preview" }]));
   expect(hips.translateModel(preview!, context)!.v2.base_model).toBe("alibaba/qwen3.6-35b-a3b");

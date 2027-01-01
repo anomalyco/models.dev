@@ -81,7 +81,6 @@ const baseModels: Record<string, string> = {
   "wan2.7-image-edit": "alibaba/wan2.7-image",
   "agent-venus-35ba3b-57b": "inclusionai/agent-venus-35ba3b",
   "qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
-  "qwen3.6-40b-uncensor": "alibaba/qwen3.6-27b",
   "qwen3-embedding-0.6b": "alibaba/qwen3-embedding-0.6b",
   "flux.2-klein-4b": "black-forest-labs/flux-2-klein-4b",
   "flux.2-klein-9b": "black-forest-labs/flux-2-klein-9b",
@@ -107,9 +106,18 @@ const ownNames: Record<string, { name: string; description: string }> = {
     name: "Huihui Qwen3.8 27B abliterated",
     description: "Abliterated version of Qwen3.8 27B",
   },
+};
+
+// Fine-tunes that no lab file describes: the sync writes their whole definition, these facts included.
+const ownModels: Record<string, Record<string, unknown>> = {
   "qwen3.6-40b-uncensor": {
-    name: "Qwen3.6 40B Uncensored",
-    description: "Uncensored 40B version of Qwen3.6",
+    name: "Qwen3.6 40B Uncensored Thinking",
+    description: "Uncensored 40B fine-tune of Qwen3.6 for research and security use",
+    family: "qwen",
+    open_weights: true,
+    // The day HIPS lists it.
+    release_date: "2026-11-11",
+    capabilities: { temperature: true, top_p: true, top_k: true },
   },
 };
 
@@ -207,15 +215,16 @@ export type HipsModel = CatalogModel & {
   price: { input?: number; output?: number; cached?: number; cacheWrite?: number; imageOutput?: number };
 };
 
-// The catalog ids that have a lab file here.
-export const hipsModelIDs = Object.keys(baseModels);
+// The catalog ids the sync writes.
+export const hipsModelIDs = [...Object.keys(baseModels), ...Object.keys(ownModels)];
 
 function serves(model: CatalogModel, task: string) {
   return (model.endpoints ?? []).some((endpoint) => endpoint.task === task);
 }
 
 function listed(model: CatalogModel) {
-  // A preview is callable like a live model.
+  // HIPS serves a preview model as it does a live one; a draft or retired model is never listed
+  // (https://hips.com/docs/reference/prices).
   return (model.status === "live" || model.status === "preview")
     && (model.type === "language" || MEDIA_TASKS.some((task) => serves(model, task)));
 }
@@ -286,7 +295,7 @@ function sameModalities(ours: { input: string[]; output: string[] }, lab: Record
     .every((side) => Bun.deepEquals([...ours[side]].sort(), [...(lab?.[side] ?? [])].sort()));
 }
 
-function document(model: HipsModel, baseModel: string, header: string[], fields: Record<string, unknown>) {
+function document(model: HipsModel, baseModel: string | undefined, header: string[], fields: Record<string, unknown>) {
   const v2 = { schema: 2, base_model: baseModel, ...ownNames[model.id], ...fields };
   // Drop the undefined keys, which TOML cannot hold.
   return { id: model.id, v2: JSON.parse(JSON.stringify(v2)), header: `${header.join("\n")}\n` };
@@ -340,7 +349,7 @@ function keepAuthored(
   return { ...built, v2, header: built.header + notes.map((line) => `${line}\n`).join("") };
 }
 
-function translateLanguage(model: HipsModel, baseModel: string, lab: Record<string, any>) {
+function translateLanguage(model: HipsModel, baseModel: string | undefined, lab: Record<string, any>) {
   const certified = quotedPool(model) === "certified";
   const pool = model.pools?.find((entry) => (entry.pool ?? null) === quotedPool(model));
   const { input, output, cached, cacheWrite, imageOutput } = model.price;
@@ -523,14 +532,18 @@ export const hips = {
     return listed(model) ? model.id : undefined;
   },
   skippedNotice(ids: string[]) {
-    const unpriced = ids.filter((id) => baseModels[id]);
+    const unpriced = ids.filter((id) => hipsModelIDs.includes(id));
     return unpriced.length ? [`HIPS lists these without a pool or price, so they were not synced: ${unpriced.join(", ")}`] : [];
   },
   translateModel(model: HipsModel, context): SyncedV2Model | undefined {
     const baseModel = baseModels[model.id];
-    if (!listed(model) || !baseModel) return undefined;
-    const lab = labDocument(baseModel, context.catalogRoot ?? catalogRoot);
-    const built = model.type === "language" ? translateLanguage(model, baseModel, lab) : translateMedia(model, baseModel, lab);
+    const own = ownModels[model.id];
+    if (!listed(model) || (!baseModel && !own)) return undefined;
+    const lab = baseModel ? labDocument(baseModel, context.catalogRoot ?? catalogRoot) : {};
+    const built = model.type === "language"
+      ? translateLanguage(model, baseModel, lab)
+      : baseModel ? translateMedia(model, baseModel, lab) : undefined;
+    if (built && own) fill(built.v2, structuredClone(own));
     return built && keepAuthored(model, lab, built, context.v2?.(model.id), context.header?.(model.id));
   },
 } satisfies SyncProvider<HipsModel>;

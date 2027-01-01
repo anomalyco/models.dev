@@ -1,5 +1,7 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
 # Effort: top-level reasoning_effort=none|low|high|xhigh; side channel: reasoning_content.
+# HIPS serves inclusionAI/Agent-Venus-35BA3B, the base_model here; the 57b in the id is that checkpoint's
+# total parameter count.
 schema = 2
 base_model = "inclusionai/agent-venus-35ba3b"
 

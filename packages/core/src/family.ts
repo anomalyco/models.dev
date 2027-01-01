@@ -496,6 +496,7 @@ export const ModelFamilyValues = [
   "lingsante",
   "ming-image",
   "ring",
+  "agent-venus",
 
   // Kat Coder
   "kat-coder",

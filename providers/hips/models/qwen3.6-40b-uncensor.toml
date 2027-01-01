@@ -1,19 +1,28 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
 # Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
+# A third-party fine-tune of Qwen3.6 that HIPS hosts, 39.5B parameters. No lab file here describes it,
+# so this is its whole definition. release_date is the day HIPS lists it.
 schema = 2
-base_model = "alibaba/qwen3.6-27b"
-name = "Qwen3.6 40B Uncensored"
-description = "Uncensored 40B version of Qwen3.6"
+name = "Qwen3.6 40B Uncensored Thinking"
+description = "Uncensored 40B fine-tune of Qwen3.6 for research and security use"
+family = "qwen"
+open_weights = true
+release_date = "2026-11-11"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
 
 [limit]
+context = 262_144
 output = 32_768
 
 [api.chat-completions]

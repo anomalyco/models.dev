@@ -9,7 +9,7 @@
 schema = 2
 name = "Agent Venus 35BA3B"
 description = "Small MoE agent model (35B total, 3B active) for tools, files, browsers and desktop applications"
-family = "qwen"
+family = "agent-venus"
 open_weights = true
 license = "Apache-2.0"
 release_date = "2026-12-23"

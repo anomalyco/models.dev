@@ -3,6 +3,7 @@
 /** Model family identifiers used to group related models. */
 export type ModelFamily =
   | "affine"
+  | "agent-venus"
   | "agi"
   | "aion"
   | "aion-mini"
