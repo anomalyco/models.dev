@@ -28,6 +28,8 @@ const REASONING_CONTENT_MODELS = new Set(["moonshotai/kimi-k3.1-pro"]);
 // A canonical ID may carry an MoE active-parameter suffix the served ID drops.
 const MOE_SUFFIX = /^-a\d+b$/;
 
+// Matches resolveModelMetadataBaseModel/modelMetadata in openrouter.ts, which
+// read this checkout's models/ directory directly rather than taking a root.
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
 
 // Catalog effort levels, from lowest to highest.
@@ -173,7 +175,7 @@ export const neuralwatt = {
     }
     // Prompt caching is automatic wherever the API lists a cached input price.
     // https://docs.neuralwatt.com/guides/flex-tier#prompt-caching-and-model-names
-    if (model.metadata.pricing.cached_input_per_million != null) {
+    if (translated.cost?.cache_read !== undefined) {
       v2Set["capabilities.cache"] = (current: unknown) =>
         current !== null && typeof current === "object" ? current : { implicit: true };
     }
