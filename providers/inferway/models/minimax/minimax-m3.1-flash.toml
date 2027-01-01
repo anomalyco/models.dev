@@ -1,6 +1,7 @@
 # Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
 # Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
-# Reasoning controls and wire behavior from https://inferway.ai/playground.
+# Inferway Chat Completions request mapping (local check, 2027-01-01): medium maps to high; xhigh maps to max.
+# Signed-in API spec: https://inferway.ai/console/models/minimax-m3.1-flash.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"

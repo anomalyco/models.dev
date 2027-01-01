@@ -1,8 +1,10 @@
 # Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
 # Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
-# Reasoning controls and wire behavior from https://inferway.ai/playground.
 # Uncensored variant of the base model; the description is inherited.
-# Graded reasoning wire field: reasoning_effort.
+# Inferway Chat Completions request mapping (local check, 2027-01-01): high maps to native xhigh; xhigh is an alias; none disables thinking.
+# reasoning.max_tokens sets a budget while thinking is on (local request mapping check, 2027-01-01).
+# /v1/models (2027-01-01): image input, context 262144.
+# Signed-in API spec: https://inferway.ai/console/models/qwen3.8-27b-uncensored.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Uncensored"
@@ -12,10 +14,11 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"], budget = {} }
 cache = { implicit = true }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.35
