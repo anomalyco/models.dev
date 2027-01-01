@@ -1,8 +1,10 @@
 # Prices: https://cchhss.com/api/pricing (accessed 2026-12-30, USD per 1M tokens, Claude Code group 0.65x of official Anthropic rates).
 # Relays Anthropic Messages (/v1/messages) and OpenAI Chat Completions (/v1/chat/completions) APIs.
-# Toggle: thinking.type = enabled|disabled on /v1/messages.
+# Toggle: thinking.type = adaptive|disabled on /v1/messages (adaptive is default; disabled accepted at effort high or below) and thinking.type = adaptive|disabled on /v1/chat/completions.
 # Effort: output_config.effort = low|medium|high|xhigh|max on /v1/messages.
-# Live probe 2027-01-01 on /v1/messages: strict=true tool + output_config.effort="low" returned HTTP 200 tool_use ("emit_code", {"code":"ABC"}); Messages-native system_updates, effort_updates, and tool details follow Anthropic /v1/messages passthrough.
+# Live probes against https://cchhss.com (2027-01-01):
+#   /v1/messages: strict=true tool + output_config.effort="low" returned HTTP 200 tool_use; thinking.type="adaptive" and thinking.type="disabled" both returned HTTP 200.
+#   /v1/chat/completions: thinking.type="adaptive" and thinking.type="disabled" both returned HTTP 200 (matching providers/anthropic/models/claude-haiku-5-5.toml).
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -16,7 +18,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true } }
 
 [api.chat-completions]
-capabilities = { reasoning = { supported = true } }
+capabilities = { reasoning = { supported = true, toggle = true } }
 
 [cost.text.input]
 price = 0.065
