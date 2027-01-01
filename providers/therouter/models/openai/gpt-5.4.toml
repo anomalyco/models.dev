@@ -6,7 +6,11 @@
 # reasoning effort none/low/medium/high/xhigh.
 # tools.freeform is intentionally unset: https://therouter.ai/ai/openapi.json
 # defines ToolDefinition.properties.type.enum as ["function"] only (see also
-# https://therouter.ai/docs/guides/features/tool-calling/).
+# https://therouter.ai/docs/guides/features/tool-calling/). models/openai/gpt-5.4.toml
+# sets only tools = { supported = true } (no strict/choice/freeform), so nothing
+# is inherited; freeform is omitted per AGENTS.md.
+# Modalities: live https://therouter.ai/models/openai--gpt-5.4/ lists
+# "text image -> text" (no PDF, checked 2027-01-01), so application/pdf is dropped.
 schema = 2
 base_model = "openai/gpt-5.4"
 base_model_omit = ["limit.input"]
