@@ -1,12 +1,12 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id RadixArk/DaisyRose-27B
 #   USD per 1M tokens input 0.4 / output 3, context_length 32768, max_completion_tokens 32768, features tool_use, image_input.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning), https://featherless.ai/docs/chat-template-kwargs
-#   Verified live 2027-01-01: reasoning_content present when true, absent when false.
+# Effort: reasoning_effort on POST /v1/chat/completions = none|low|medium|xhigh (the Qwen3.8-27B peer set other hosts publish for this post-train).
+#   Live 2027-01-02: none returns no reasoning_content, the others return graded reasoning_content, unknown value -> 400.
 schema = 2
 base_model = "radixark/daisyrose-27b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 
 [limit]
 context = 32_768

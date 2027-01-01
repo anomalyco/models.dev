@@ -1,11 +1,15 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id tngtech/DeepSeek-TNG-R1T2-Chimera
 #   USD per 1M tokens input 1 / output 2.625, context_length 131072, max_completion_tokens 32768, features tool_use.
 # Reasoning: no documented caller control on Featherless (always reasons; chat-template-kwargs lists no toggle for this family).
+# Cache: implicit prefix cache. Live 2027-01-02, an identical ~4-8K-token request repeated returned usage.prompt_tokens_details.cached_tokens = prompt_tokens.
+# system_updates: live 2027-01-02, a role "system" message after the assistant turn was followed and the cached prefix survived (cached_tokens ~ previous prompt).
 schema = 2
 base_model = "tngtech/deepseek-tng-r1t2-chimera"
 
 [capabilities]
 reasoning = { supported = true }
+system_updates = true
+cache = { implicit = true }
 
 [limit]
 context = 131_072

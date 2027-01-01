@@ -1,5 +1,6 @@
 # Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id meta-models/Muse-Glimmer-30B
 #   USD per 1M tokens input 0.3 / output 1.1, context_length 131072, features image_input.
+# Tools: catalog omits tool_use; live 2027-01-01, a request with a get_weather tool returned no tool_calls (the model answered in plain text).
 # Reasoning: always on. Live 2027-01-01: enable_thinking=false is ignored (reasoning_content still returned).
 schema = 2
 base_model = "meta/muse-glimmer-30b"
