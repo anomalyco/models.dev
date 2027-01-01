@@ -1,4 +1,5 @@
-# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-4-35b-a3b-uncensored (price, context, input, reasoning levels;
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-4-35b-a3b-uncensored (price, context, input types;
+#   reasoning.supported_efforts and reasoning.default_effort = high;
 #   release_date is the day it was first listed there).
 # Output limit: https://brutal.ai/en/models/docs/limits-and-errors
 # Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
