@@ -62,13 +62,19 @@
 # Image input, live probe 2026-11-12 on Chat Completions (thinking off): a 64x64 red image as a
 #   JPEG, PNG, GIF and WebP data URL each -> HTTP 200 "Red" (197 prompt tokens); the PNG again on
 #   1214 (2026-12-21) -> 200 "Red". So the base model's image input is inherited.
-# Weights: nodecode.ai/cyber (accessed 2026-12-21) says "The weights are a public Hugging Face
-#   checkpoint", so open_weights is inherited (true).
+# Weights: open_weights = false while keeping base_model attribution to the public DeepSeek V4.1
+#   Flash 1214 base. The served abliterated Cyber v1 checkpoint is not publicly downloadable:
+#   https://huggingface.co/nodecode-ai/DeepSeek-V4.1-Flash-1214-Cyber-v1 (accessed 2026-12-31;
+#   proprietary license, "This is an API-only model card. There are no weights to download here."),
+#   https://github.com/nodecode-ai/deepseek-v4.1-flash-1214-abliterated-api (accessed 2026-12-31;
+#   "Can I download the weights? No, this is an API."), and https://nodecode.ai/cyber (accessed
+#   2026-12-31) no longer lists a public Hugging Face checkpoint for Cyber v1.
 # Release date: the model was first listed as Cyber v1 on nodecode.ai/pricing on 2026-10-19.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Cyber v1"
 description = "Abliterated DeepSeek V4.1 Flash 1214 for authorized security testing and pentest agents"
+open_weights = false
 release_date = "2026-10-19"
 last_updated = "2026-12-14"
 
