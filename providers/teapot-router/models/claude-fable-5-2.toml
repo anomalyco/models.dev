@@ -1,0 +1,26 @@
+# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2027-01-01).
+# Standard account group: USD per million tokens = model_ratio x 2 x 0.34 standard group ratio (claudecode);
+# output = input x completion_ratio. Prompt-cache reads are billed at the endpoint's cache_ratio; cache writes bill as regular input.
+# Ratios: model_ratio=4, completion_ratio=5, cache_ratio=0.025.
+# Cache: explicit Anthropic-style caching — cache_control markers pass through on /v1/messages;
+# upstream-reported cached tokens bill at the published cache_ratio (see pricing header above).
+# Reasoning: passthrough of the upstream Anthropic Messages controls on the /v1/messages
+# surface declared below; chat-completions (provider default) does not expose them.
+# Effort: $.output_config.effort = "low"|"medium"|"high"|"xhigh"|"max" on /v1/messages.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[api.messages]
+base_url = "https://api.teapotrouter.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.72
+cache = { read = 0.068 }
+
+[cost.text.output]
+price = 13.6

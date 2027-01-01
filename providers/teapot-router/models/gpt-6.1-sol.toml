@@ -1,22 +1,35 @@
-# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2026-11-08).
-# Standard account group: USD per million tokens = model_ratio x 2 x 0.35 standard group ratio;
-# output = input x completion_ratio. Prompt-cache pricing is not published, so none is declared.
+# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2027-01-01).
+# Standard account group: USD per million tokens = model_ratio x 2 x 0.065 standard group ratio (codex);
+# output = input x completion_ratio. Ratios: model_ratio=1, completion_ratio=5, cache_ratio=0.05.
+# Cache: automatic (OpenAI-style) prompt caching; cached tokens bill at the published cache_ratio, and cache writes
+# at the endpoint's billing_expr rates (30m = 1.25x input, 12h = 2.5x input).
+# Context tier: requests with more than 272,000 input tokens bill at the endpoint's "long_context" tier
+# (input and cache 2x, output 1.5x), declared as the overrides below.
 # Reasoning: $.reasoning_effort passthrough on /v1/chat/completions, same as the upstream OpenAI API.
-# Ratios from https://teapotrouter.com/api/pricing (retrieved 2026-11-08): model_ratio=1, completion_ratio=5 —
-# the standard-group list price now follows the official 5x output ratio (previously billed at a 2x ratio).
-# Freeform probe (2026-11-09, operator, live): chat-completions accepts requests carrying
-# freeform custom tools without erroring but does not execute them — a regex-grammar probe
-# (syntax "regex", definition ZZ[0-9]{3}) came back as plain content "ZZ000" with
-# finish_reason "stop" (no tool_calls object), and a text-format probe had the model state
-# it had no such tool. No format is enforced or callable, so freeform is omitted.
+# Effort: low|medium|high|xhigh — Chat Completions excludes max per providers/openai/models/gpt-6.1-sol.toml.
+# Freeform probe (2026-11-09, operator, live) on this host's chat-completions endpoint: requests carrying
+# freeform custom tools were accepted without erroring but not executed — a regex-grammar probe (syntax "regex",
+# definition ZZ[0-9]{3}) came back as plain content "ZZ000" with finish_reason "stop" (no tool_calls object),
+# and a text-format probe had the model state it had no such tool. No format is enforced or callable, so freeform is omitted.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.7
+price = 0.13
+cache = { read = 0.0065, write = { "30m" = 0.1625, "12h" = 0.325 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.26
+cache = { read = 0.013, write = { "30m" = 0.325, "12h" = 0.65 } }
 
 [cost.text.output]
-price = 3.5
+price = 0.65
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.975

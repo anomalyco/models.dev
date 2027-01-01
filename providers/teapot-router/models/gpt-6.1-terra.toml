@@ -1,0 +1,34 @@
+# Prices: Teapot Router public pricing endpoint https://teapotrouter.com/api/pricing (retrieved 2027-01-01).
+# Standard account group: USD per million tokens = model_ratio x 2 x 0.065 standard group ratio (codex);
+# output = input x completion_ratio. Ratios: model_ratio=0.5, completion_ratio=5, cache_ratio=0.05.
+# Cache: automatic (OpenAI-style) prompt caching; cached tokens bill at the published cache_ratio, and cache writes
+# at the endpoint's billing_expr rates (30m = 1.25x input, 12h = 2.5x input).
+# Context tier: requests with more than 272,000 input tokens bill at the endpoint's "long_context" tier
+# (input and cache 2x, output 1.5x), declared as the overrides below.
+# Reasoning: $.reasoning_effort passthrough on /v1/chat/completions, same as the upstream OpenAI API.
+# Effort: none|low|medium|high|xhigh — Chat Completions excludes max per providers/openai/models/gpt-6.1-terra.toml.
+# Freeform custom tools: not probed on this model. The same host endpoint was probed live on 2026-11-09 with
+# gpt-6-astra and gpt-6.1-sol: requests carrying freeform custom tools were accepted but not executed or enforced,
+# so freeform is omitted here as on those sibling files; no per-model probe has been run.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.00325, write = { "30m" = 0.08125, "12h" = 0.1625 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.13
+cache = { read = 0.0065, write = { "30m" = 0.1625, "12h" = 0.325 } }
+
+[cost.text.output]
+price = 0.325
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.4875
