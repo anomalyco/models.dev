@@ -1,0 +1,35 @@
+# Model card & availability: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-6.html
+# Anthropic docs: https://platform.claude.com/docs/en/models/sonnet-5-6/overview and https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy
+# Global cross-Region inference profile (global.anthropic.claude-sonnet-5-6); bare ID anthropic.claude-sonnet-5-6 is INFERENCE_PROFILE-only across all AWS regions and not on bedrock-mantle (live 2026-12-22).
+# Pricing (full 1M context, no long-context premium): https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json (accessed 2026-12-22):
+#   USE1-MP:USE1_input_tokens_global_standard-Units ($2/MTok), output ($10/MTok), cache_read ($0.10/MTok), cache_write 5m ($2.50/MTok), cache_write 1h ($4/MTok).
+# Batch: model card lists Batch Inference supported; USE1-MP:USE1_input_tokens_global_batch-Units ($1/MTok) and USE1-MP:USE1_output_tokens_global_batch-Units ($5/MTok) = 50% of on-demand (accessed 2026-12-22). Prompt caching is not supported with batch inference (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so halved cache prices never bill.
+# Reasoning: adaptive thinking is always on and cannot be disabled (no toggle or budget; live 2026-12-22 Converse returned 400 for thinking.type=disabled); effort = low|medium|high|xhigh|max (all 5 returned 200 live 2026-12-22), default medium via additionalModelRequestFields.output_config.effort (Converse) per model card.
+# Service tiers: Standard only (Priority, Flex, Reserved all unsupported per model card; fast mode unsupported on Bedrock per https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability and live 2026-12-22 400).
+# Cache: explicit cachePoint only (Implicit Prompt Caching: No), 512-token minimum, up to 4 checkpoints on system/messages/tools, 5m and 1h TTLs per model card and https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html.
+# Structured outputs & tools.strict: Converse outputConfig.textFormat and toolSpec.strict per model card ("Structured outputs — Yes") and https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html (both returned 200 live 2026-12-22).
+# tools.choice: auto only. Converse toolChoice has auto/any/tool and no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); model card states tool_choice supports auto and none only (live 2026-12-22: auto 200, any 400).
+# Mid-conversation (Converse): system_updates = true via role "system" messages (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html and https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html, which lists Claude Sonnet 5.6; live 2026-12-22 returned 200).
+# Per-turn effort, tools.updates, tools.search, tools.async: left out. This file uses Converse only; per-message output_config, tool_addition/tool_removal, tool search, and async tools require InvokeModel or the Messages API on Bedrock (https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support, https://platform.claude.com/docs/en/build-with-claude/effort-per-message#feature-availability).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+name = "Claude Sonnet 5.6 (Global)"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+system_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+batch = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

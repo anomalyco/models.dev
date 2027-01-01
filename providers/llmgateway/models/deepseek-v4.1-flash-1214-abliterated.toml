@@ -1,27 +1,18 @@
+# Source: https://api.llmgateway.io/v1/models (deepseek-v4.1-flash-1214-abliterated, context_length 1,048,576, accessed 2026-12-28)
 schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Abliterated"
-description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
-family = "deepseek"
-open_weights = false
-release_date = "2026-12-17"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-temperature = true
 
 [limit]
 context = 1_048_576
-output = 1_048_576
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.03 }
+price = 0.25
+cache = { read = 0.002 }
 
 [cost.text.output]
-price = 1.2
+price = 0.65

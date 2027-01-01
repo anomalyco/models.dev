@@ -1,0 +1,44 @@
+# Model ID and release (2026-12-17, "Realtime STT-1.5"):
+#   https://inworld.ai/blog/introducing-realtime-stt-1-5
+#   https://docs.inworld.ai/release-notes/stt
+# Input formats (LINEAR16/WAV/PCM, MP3, OGG_OPUS, FLAC, M4A via AUTO_DETECT, MP4/M4V/MOV, WEBM/MKV;
+#   MXF is also accepted by Inworld's API but omitted from modalities.input because its IANA MIME type
+#   application/mxf is rejected by packages/core/src/translate.ts toV1Modality, which only maps
+#   application/pdf and text/image/audio/video/*) and request parameters (no temperature, top_p or top_k):
+#   https://docs.inworld.ai/stt/audio-formats
+#   https://docs.inworld.ai/api-reference/sttAPI/speechtotext/transcribe
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Realtime STT-1.5"
+family = "inworld-stt"
+description = "Low-latency multilingual speech-to-text model across 30 languages with SAVA turn detection, voice profiles, diarization and word timestamps"
+open_weights = false
+release_date = "2026-12-17"
+
+[modalities]
+input = [
+  "audio/wav",
+  "audio/pcm",
+  "audio/mpeg",
+  "audio/ogg",
+  "audio/flac",
+  "audio/mp4",
+  "audio/webm",
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+  "video/x-matroska",
+]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

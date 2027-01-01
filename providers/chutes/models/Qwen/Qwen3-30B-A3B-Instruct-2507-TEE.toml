@@ -1,0 +1,25 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id Qwen/Qwen3-30B-A3B-Instruct-2507-TEE
+#   (chute https://api.chutes.ai/chutes/dbccddac-c54f-5c07-b045-1ae2f047a046, source
+#   https://api.chutes.ai/chutes/code/dbccddac-c54f-5c07-b045-1ae2f047a046, execution_backend hosted, TEE, vLLM,
+#   NVFP4, root NVFP4/Qwen3-30B-A3B-Instruct-2507-FP4 @ 585a2c9e794deb856281697ca21a1c5090157b85):
+#   USD per 1M tokens input 0.1 / cached input 0.05 / output 0.32, context_length 262144 (inherited),
+#   max_output_length 65536, input_modalities text, features json_mode, structured_outputs, tools (non-reasoning).
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
+name = "Qwen3 30B A3B Instruct 2507 TEE"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.32

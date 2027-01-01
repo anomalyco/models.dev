@@ -19,6 +19,7 @@
 #   Global standard meters "61terra ShCo/LoCo ... 12h" = $2.5 / $5 per 1M; flex, priority and data-zone 12h meters match the existing multipliers. https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6' (accessed 2026-11-30)
 # Data zone (Azure Retail Prices API, Azure OpenAI GPT6 product, accessed 2026-12-13): "61 terra ShortCo Inp / Cd Inp / Opt Std DZ" US 1.1 / 0.055 / 5.5 per 1M (1.1x) in 7 US regions, EU 1.2 / 0.06 / 6 (1.2x) in 6 EU regions; all 10 DZ meters (long context, cache writes incl. 12h) follow the same 1.1x / 1.2x.
 #   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6'
+# Effort: "max works only with GPT-6 or GPT-5.6 models and the Responses API", so [api.chat-completions] narrows effort to none|low|medium|high|xhigh: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning (accessed 2026-12-28).
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
@@ -35,6 +36,7 @@ system_updates = true
 capabilities = { effort_updates = true, tools = { search = true, updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
 
 [cost.text.input]

@@ -1,0 +1,73 @@
+# Sources (accessed 2026-12-23):
+# - Model id arlen-1, Kimi K3.1 Pro base, text and image input.
+#   Limits, quoted from https://docs.abliteration.ai/models (accessed 2026-12-23).
+#   The compare-models table lists arlen-1 as Context 1,048,576 / Max output
+#   1,048,576. The Output limits section says: "For arlen-1, you can request up
+#   to 1,048,576 output tokens. The API uses the smaller of your requested
+#   budget and the space left after input." An earlier revision of that page
+#   listed 16,384; that cap is no longer documented. Both numbers match
+#   models/moonshotai/kimi-k3.1-pro.toml, so [limit] is inherited.
+#   When a request omits an output budget, Chat Completions and Responses
+#   default to 131,072; Messages requires max_tokens
+#   (https://docs.abliteration.ai/api/openai-compatibility).
+#   https://docs.abliteration.ai/faq
+# - Reasoning modes and per-endpoint request fields (default high). Four distinct
+#   depths: none, low, high, max. Off is effort=none, so there is no separate
+#   toggle. Aliases: medium -> high and xhigh -> max. Chat Completions and
+#   Responses also map minimal -> low; on Messages, send low directly:
+#   https://docs.abliteration.ai/capabilities/thinking
+# - Automatic prompt caching (implicit). Cache creation is billed at the standard
+#   input rate, so there is no write premium. Chat Completions and Responses
+#   take prompt_cache_key. prompt_cache_retention and a cache_control ttl are
+#   not honored:
+#   https://docs.abliteration.ai/capabilities/prompt-caching
+# - Sampling for arlen-1: temperature and top_p are configurable on Chat
+#   Completions, Responses, and Messages. No top_k parameter:
+#   https://docs.abliteration.ai/compatibility-matrix
+#   https://docs.abliteration.ai/api/openai-compatibility
+#   The Kimi lab file fixes temperature and top_p, so those are overridden.
+#   top_k is already false on the lab file and this host has no top_k
+#   parameter, so it is inherited rather than restated.
+# - Image MIME types: image/png, image/jpeg, image/webp, image/gif, image/heic,
+#   image/heif. Docs also list image/jpg as an alias of image/jpeg. Video is
+#   rejected, so the lab's video and image/bmp inputs are not inherited:
+#   https://docs.abliteration.ai/capabilities/images
+#   https://docs.abliteration.ai/faq
+# - Pricing ($3 per 1M input, $0.30 per 1M cached input, $10 per 1M output).
+#   Each web search or web fetch call is $0.008 ($8 per 1,000):
+#   https://docs.abliteration.ai/pricing
+# - Streaming usage is opt-in: stream_options.include_usage on Chat Completions:
+#   https://docs.abliteration.ai/capabilities/prompt-caching
+# - Release date: no launch post. First attested on the public models page;
+#   sitemap lastmod for https://docs.abliteration.ai/models is 2026-12-23.
+# effort: API: {"reasoning_effort": "<value>"} on /v1/chat/completions
+# Derivative weights are not published, so open_weights = false.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "arlen-1"
+description = "Kimi K3.1 Pro post-trained with abliteration and reinforcement learning for cybersecurity tasks"
+open_weights = false
+release_date = "2026-12-23"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+cache = { implicit = true }
+prompt_cache_key = true
+stream_usage = true
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 10
+
+[cost.web_search]
+price = 8

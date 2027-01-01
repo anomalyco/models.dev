@@ -1,35 +1,31 @@
-# Flex-tier variant of qwen3.6-35b: same model, context (262,128), vision,
-# and effort ladder as the standard tier; requested via the `-flex` model ID
-# or service_tier="flex" and requires stream=true (non-streaming requests
-# fall through to the standard tier). Cost is the flex rate: 0.65x of
-# standard pricing (35% off) per the flex-tier guide, applied to the standard
-# rates advertised by GET /v1/models ($0.29/$1.15/$0.029, checked 2026-09-18).
-# Context verified with authenticated GET /v1/models on 2026-11-12.
-# Budget: thinking_token_budget (integer reasoning tokens)
+# Deprecated 2026-12-18: alias routed to qwen4-35b-flex at its limits and prices, and
+# no longer in GET /v1/models.
+# https://portal.neuralwatt.com/changelog
+# Flex tier: 0.65x of standard pricing; requires stream=true
 # https://portal.neuralwatt.com/docs/guides/flex-tier
-# https://portal.neuralwatt.com/docs/api/chat-completions
+# The low and xhigh effort levels were accepted in live checks on 2026-12-29.
 schema = 2
-base_model = "alibaba/qwen3.6-35b-a3b"
-name = "Qwen3.6 35B Flex"
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen3.6 35B Flex (Qwen4 35B alias)"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"], budget = {} }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 structured_output = true
 
 [limit]
-context = 262_128
-output = 131_056
+context = 1_048_560
 
 [api.chat-completions]
 legacy_interleaved = true
 
 [cost.text.input]
-price = 0.1885
-cache = { read = 0.01885 }
+price = 0.039
+cache = { read = 0.00195 }
 
 [cost.text.output]
-price = 0.7475
+price = 0.234

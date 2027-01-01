@@ -9,6 +9,7 @@ description = "Open-weight GPT model for self-hosted reasoning and instruction-f
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+batch = true
 
 [api.chat-completions]
 
@@ -24,3 +25,7 @@ cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.13
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.8, cache = { read = 0.4 } }, output = 0.86154 } }

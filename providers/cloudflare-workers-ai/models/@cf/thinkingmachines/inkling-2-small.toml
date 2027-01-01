@@ -2,12 +2,16 @@
 # Workers AI overrides from Search (GET /accounts/{id}/ai/models/search?format=openrouter, accessed 2026-12-09):
 # max_output_length 1,048,576; prompt $0.30, input_cache_read $0.10, completion $1.00 per 1M tokens, matching
 # https://developers.cloudflare.com/workers-ai/platform/pricing/ (accessed 2026-12-09).
+# Cache: implicit prefix caching (https://developers.cloudflare.com/workers-ai/features/prompt-caching/);
+# model page (https://developers.cloudflare.com/workers-ai/models/inkling-2-small/) and pricing page list $0.10 per M cached input tokens.
+# Reasoning: none|minimal|low|medium|high|max (default: high) per model page and Workers AI Search.
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+cache = { implicit = true }
 structured_output = true
 
 [limit]

@@ -215,6 +215,16 @@ test("a retired model is neither translated nor reported as missing, even when s
   expect(githubCopilot.retiredIDs([model!])).toEqual(["claude-sonnet-4", "claude-sonnet-4-preview"]);
 });
 
+test("ignores stale grok-4.5 pricing row absent from the retirement table", () => {
+  const [model] = parseGitHubCopilotSource({
+    pricing: [row({ model: "Grok 4.5", provider: "xai" })],
+    page: "",
+    retirements: [],
+  }, today);
+  expect(githubCopilot.sourceID(model!)).toBeUndefined();
+  expect(githubCopilot.translateModel(model!, translationContext({ "grok-4.5": authoredTerra }))).toBeUndefined();
+});
+
 test("a model with a future retirement date keeps its status, keeps syncing prices and emits a notice", () => {
   const [priced, unpriced] = parseGitHubCopilotSource({
     pricing: [row({})],
@@ -409,15 +419,15 @@ test("runner still reports a model scheduled for retirement that has no local fi
   const rows = [
     row({ model: "GPT-5.6 Sol", threshold: "≤ 272K", tier: "Default", input: "$4.00", cached_input: "$0.40", cache_write: "$5.00", output: "$20.00" }),
     row({ model: "GPT-5.6 Sol", threshold: "> 272K", tier: "Long context", input: "$8.00", cached_input: "$0.80", cache_write: "$10.00", output: "$30.00" }),
-    row({ model: "Grok 4.5", provider: "xai" }),
+    row({ model: "Grok 4.7", provider: "xai" }),
   ];
-  const retirements = [retirement("Grok 4.5", "2999-01-01"), retirement("Kimi K2.7 Code", "2999-01-01")];
+  const retirements = [retirement("Grok 4.7", "2999-01-01"), retirement("Kimi K2.7 Code", "2999-01-01")];
   const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements }) };
 
   const result = await syncProvider(provider, { dryRun: true });
   expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   // Priced and scheduled for retirement: reported. Only in the retirement table: not.
-  expect(result.notices.join("\n")).toContain("`grok-4.5`");
+  expect(result.notices.join("\n")).toContain("`grok-4.7`");
   expect(result.notices.join("\n")).not.toContain("kimi-k2.7-code");
 });
 

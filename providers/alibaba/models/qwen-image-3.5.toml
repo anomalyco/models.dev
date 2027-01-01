@@ -1,0 +1,33 @@
+# Pricing (Singapore, International, USD, accessed 2026-12-30):
+#   https://docs.qwencloud.com/models/qwen-image-3-5.md
+#   https://www.alibabacloud.com/help/en/model-studio/model-pricing
+# Billed per input image and per output image; base price is 1K output ($0.012), 2K output is an override ($0.024).
+# Singapore Global (and GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-12-30) lists
+#   $0.007067 input / $0.011307 1K output / $0.022613 2K output; International scope is recorded here to match
+#   providers/alibaba/models/qwen-image-3.0-pro.toml.
+# Released 2026-12-30: https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+# API: POST /api/v1/services/aigc/multimodal-generation/generation (sync; also supports async
+#   POST /api/v1/services/aigc/image-generation/generation):
+#   https://docs.qwencloud.com/api-reference/image-generation/qwen-text-to-image.md
+#   https://docs.qwencloud.com/api-reference/image-generation/qwen-text-to-image-30-async.md
+# Live check on dashscope-intl 2026-12-30: empty-input POST to /api/v1/services/aigc/multimodal-generation/generation
+#   returned HTTP 400 InvalidParameter ("Field required: input.messages").
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-image-3.5"
+
+[api.images]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/alibaba/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.008
+
+[cost.image.output]
+unit = "image"
+price = 0.012
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.024

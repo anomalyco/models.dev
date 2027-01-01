@@ -248,15 +248,28 @@ test("adds Clairic and Clairic Flash's PDF input, which search leaves out", () =
   }
 });
 
-test("prices Clairic from its model page, not search's stale input price", () => {
-  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+test("prices Clairic and PhoneLLM Mini Alpha 2 from their model pages, not search's stale prices", () => {
+  const clairicRow = searchRow("@cf/cloudflare/clairic", 65_536);
   const [clairic] = cloudflareWorkersAi.parseModels({
-    result: { data: [{ ...row, pricing: { prompt: "0.0000001000", completion: "0" } }] },
+    result: { data: [{ ...clairicRow, pricing: { prompt: "0.0000001000", completion: "0" } }] },
   });
   expect(buildWorkersAiModel(clairic!, undefined).cost).toMatchObject({ input: 0.24, output: 0 });
+  const phoneRow = searchRow("@cf/daily-co/phonellm-mini-alpha-2", 262_140);
+  const [phonellm] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...phoneRow, pricing: { prompt: "0.0000000011", completion: "0.0000000011" } }] },
+  });
+  expect(buildWorkersAiModel(phonellm!, undefined).cost).toMatchObject({ input: 0.06, output: 0.24 });
   // Other models keep search's price.
   const [other] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clairic-flash", 65_536)] } });
   expect(buildWorkersAiModel(other!, undefined).cost).toMatchObject({ input: 1, output: 2 });
+});
+
+test("skips legacy unpriced LoRA-only models returned by search with placeholder prices", () => {
+  const row = searchRow("@cf/mistral/mistral-7b-instruct-v0.2-lora", 15_000);
+  const [lora] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, pricing: { prompt: "0.0000000000", completion: "0.0000000001" } }] },
+  });
+  expect(cloudflareWorkersAi.translateModel(lora!, { authored: () => undefined, existing: () => undefined })).toBeUndefined();
 });
 
 test("detects Workers AI request schemas that take a Responses body", () => {

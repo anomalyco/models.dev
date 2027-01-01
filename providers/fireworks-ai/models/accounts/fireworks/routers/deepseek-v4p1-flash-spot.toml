@@ -10,6 +10,10 @@
 # Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+# Context: GET https://api.fireworks.ai/v1/serverless/models and GET https://api.fireworks.ai/inference/v1/models report context_length 1,048,576 (accessed 2026-12-22), matching the sibling deepseek-v4p1-flash* routes.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Spot"
@@ -21,6 +25,9 @@ structured_output = true
 system_updates = true
 cache = { implicit = true }
 
+[limit]
+context = 1_048_576
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
@@ -29,6 +36,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

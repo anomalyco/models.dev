@@ -14,6 +14,9 @@
 #   5553 -> 5573), and the cache still served its full 4096-token window (control 4096/5553 -> 4096/5573 x4), so nothing was moved in front
 #   of the prefix; a message hoisted to the top would break the cached prefix at the start. Same reading as this host's ember-1.
 #   system_updates = true on [api.chat-completions]; Responses and Messages are untested. The model followed the late instruction 1 of 4 times.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "paperinstruments/ultramarine-1-flash"
 name = "Ultramarine 1 Flash (legacy -us ID)"
@@ -31,6 +34,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

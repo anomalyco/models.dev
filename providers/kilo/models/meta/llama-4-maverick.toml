@@ -1,0 +1,26 @@
+schema = 2
+name = "Meta: Llama 4 Maverick 17B Instruct"
+description = "As a general purpose LLM, Llama 4 Maverick contains 17 billion active parameters, 128 experts, and 400 billion total parameters, offering high quality at a lower price compared to Llama 3.3 70B."
+family = "llama"
+open_weights = false
+release_date = "2025-04-05"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+
+[limit]
+context = 128_000
+output = 8_192
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0.97

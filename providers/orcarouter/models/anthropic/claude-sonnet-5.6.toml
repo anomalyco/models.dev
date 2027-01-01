@@ -1,0 +1,18 @@
+# Effort follows the host's previous Claude entries (low|medium|high on reasoning_effort, per
+# https://docs.orcarouter.ai/advanced/reasoning and the parameter docs on
+# https://www.orcarouter.ai/models/anthropic/claude-sonnet-5.6; the catalog has no structured `reasoning` object).
+# Prices: https://api.orcarouter.ai/api/v1/models and https://api.orcarouter.ai/api/pricing (accessed 2026-12-23):
+# $2/M input, $10/M output, $0.10/M cache read, $2.50/M cache write (create_cache_ratio 1.25 x input).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 10

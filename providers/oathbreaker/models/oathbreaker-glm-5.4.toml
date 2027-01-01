@@ -1,0 +1,62 @@
+# Sources (checked 2026-12-24):
+# - Public alias, limits, image input and attribution: https://oathbreaker.ai/models/glm-5-4-abliterated
+# - Request fields, tool choice, default effort and image rules: https://oathbreaker.ai/docs,
+#   https://oathbreaker.ai/docs#images
+# - USD per million tokens: https://oathbreaker.ai/pricing
+# - Public availability and current limits/prices: https://oathbreaker.ai/api/config and
+#   GET https://oathbreaker.ai/v1/models
+# Oathbreaker serves an abliterated variant of Z.ai GLM-5.4; it does not train the underlying
+# model. The exact served derivative is not published as downloadable Oathbreaker weights, so
+# open_weights is false. The canonical model link identifies the GLM-5.4 lineage, not
+# equivalent benchmark results.
+# release_date is the Oathbreaker alias's public launch, not the base model launch.
+# Context is 1,048,576 GLM tokens shared by input, safety headroom and requested output; the
+# request body is at most 6,291,456 bytes (limit.request_bytes).
+# Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends high on a
+# request without tools and low on an agent request (tools, tool_choice or tool results). With
+# no single default, capabilities.reasoning.default is left out.
+# No off toggle or reasoning budget.
+# max_tokens and max_completion_tokens are supported; output includes reasoning.
+# Cache reads are implicit and billed only when reported by upstream usage.
+# Image input: inline base64 data URLs in PNG, JPEG, WebP or GIF; remote image URLs are refused.
+# limit.image.max_bytes counts base64 data across the whole request, not per image. The lab's
+# video and PDF input are not offered here. No strict tool schemas.
+# Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
+# compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
+# stateless (previous_response_id and stored items are rejected, so clients send store: false
+# and the whole conversation) and Messages translates Anthropic-format requests. They are
+# left out of the API list on purpose.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "Oathbreaker GLM-5.4 Abliterated"
+description = "GLM-5.4 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
+open_weights = false
+release_date = "2026-12-23"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+top_k = false
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 32_768
+request_bytes = 6_291_456
+image = { max_per_request = 64, max_bytes = 4_194_304, max_width = 16_384, max_height = 16_384 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.30 }
+
+[cost.text.output]
+price = 4

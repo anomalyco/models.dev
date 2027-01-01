@@ -13,7 +13,7 @@ description = "Efficient GLM model for fast reasoning, coding, and agent workflo
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 cache = false
 structured_output = true
 system_updates = true

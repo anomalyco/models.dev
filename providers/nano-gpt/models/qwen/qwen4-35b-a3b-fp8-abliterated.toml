@@ -1,0 +1,27 @@
+schema = 2
+name = "Qwen4 35B A3B FP8 Abliterated"
+description = "An abliterated (refusal-removed) FP8 deployment of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters) using runtime FP8 abliteration, distinct from Qwen4 35B A3B Abliterated. Supports text and image inputs, tool calling, parallel tool calls, structured outputs, and prompt caching across a 1,048,576-token context window (up to 32,768 output tokens). Reasoning is off by default; set low, medium, high, or max effort to turn it on. Pay-as-you-go only; not zero data retention."
+family = "qwen"
+open_weights = true
+release_date = "2026-12-31"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.147
+cache = { read = 0.0105 }
+
+[cost.text.output]
+price = 0.8925

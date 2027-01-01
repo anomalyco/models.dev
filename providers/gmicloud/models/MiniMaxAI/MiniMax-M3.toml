@@ -1,13 +1,10 @@
-# Sources verified 2026-08-25:
-# Authenticated GET https://api.gmi-serving.com/v1/models paid record:
-# context_length=1048576; pricing.prompt=0.000000600,
-# pricing.completion=0.000002400, pricing.input_cache_read=0.000000120.
-# pricing.overrides[0]: min_prompt_tokens=512000, prompt=0.000001200,
-# completion=0.000004800, input_cache_read=0.000000240.
-# Costs below convert those per-token USD values to USD per million tokens.
-# https://docs.gmicloud.ai/inference-engine/billing/price directs users to the
-# live GMI rate card; https://www.gmicloud.ai/minimax-week documents the
-# duplicate zero-price record as a temporary 14-day promotion.
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact 3c25d31e-d652-4d0b-bb0f-24476766da32 (MiniMaxAI/MiniMax-M3) lists
+# context_length=1048576, a 20% discount (percentageDiscount=2000, no end date) and
+# two tiers. Prices below are the discounted rates: $0.24 input, $0.048 cached input
+# and $0.96 output, and from 512,000 prompt tokens $0.48, $0.096 and $1.92.
+# Regular list rates: $0.30, $0.06 and $1.20, and $0.60, $0.12 and $2.40 above 512,000.
 # Toggle: $.thinking.type = adaptive|disabled
 # A GMI Chat Completions probe with reasoning_split=true returned 170 chars of
 # reasoning_content for adaptive and omitted reasoning_content for disabled.
@@ -19,17 +16,17 @@ base_model = "minimax/MiniMax-M3"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.12 }
+price = 0.24
+cache = { read = 0.048 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 512_000 } }
-price = 1.2
-cache = { read = 0.24 }
+price = 0.48
+cache = { read = 0.096 }
 
 [cost.text.output]
-price = 2.4
+price = 0.96
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 512_000 } }
-price = 4.8
+price = 1.92

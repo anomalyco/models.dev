@@ -9,8 +9,10 @@
 # structured_output: response_format json_schema on pay-per-token chat models (https://docs.databricks.com/aws/en/machine-learning/model-serving/structured-outputs).
 # system_updates = false: Chat Completions takes the system role "only once, as the first message in a conversation" and Responses input roles are user|assistant (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference). effort_updates and tools.updates are undocumented and untested (no Databricks key).
 # max_tokens_field: the Foundation Model API chat request documents max_tokens and not max_completion_tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference, accessed 2026-10-28)
+# Deprecated (announced 2026-12-22, accessed 2026-12-24): DeepSeek V4.1 Flash (1017) pay-per-token and provisioned throughput retirement date 2027-02-19, replacement DeepSeek V4.1 Flash (1214). Under Databricks' maintenance policy, announcing a retirement date marks the model deprecated and restricts access to workspaces that used it in the 30 days before the announcement (https://docs.databricks.com/aws/en/machine-learning/retired-models-policy, https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/release-notes/product/2026/december).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }

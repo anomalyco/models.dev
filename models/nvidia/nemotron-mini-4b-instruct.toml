@@ -1,4 +1,5 @@
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+# License (nvidia-open-model-license): https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct
 schema = 2
 name = "Nemotron Mini 4B Instruct"
 description = "Compact Nemotron model for efficient reasoning and deployable AI agents"
@@ -6,6 +7,7 @@ family = "nemotron-mini"
 open_weights = true
 release_date = "2024-08-21"
 last_updated = "2024-08-26"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text"]
