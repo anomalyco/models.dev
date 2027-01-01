@@ -1,0 +1,38 @@
+# Sources: https://aichat.fyi/v1/models, https://aichat.fyi/openrouter/v1/models, and https://aichat.fyi/proxy.mjs (accessed 2026-12-14)
+# Served via llama-server GGUF (-c 65536, UD-Q4_K_XL) text-only chat completions;
+# $0/M tokens via local llama-server or client-side SHA-256 micro-PoW.
+# Limits: context = 65,536 (-c 65536 in /v1/models and context_length in /openrouter/v1/models);
+# output = 4,096 per top_provider.max_completion_tokens in both https://aichat.fyi/openrouter/v1/models
+# and proxy.mjs line 1036 (hosted micro-PoW free turns cap at free_max_tokens = 512 per /v1/models;
+# local llama-server and paid turns through proxy.mjs use up to 4,096).
+# No caller reasoning control over http://127.0.0.1:4141/v1: proxy.mjs
+# _handleOpenAIChatCompletions (lines 1717-1734) builds an allow-listed openAIReq
+# (model, messages, stream, max_tokens, temperature, top_p, stop, tools,
+# tool_choice, response_format, stream_options) and drops chat_template_kwargs,
+# enable_thinking, thinking, reasoning_effort, reasoning, and top_k before
+# forwarding upstream. Reasoning output is mapped to reasoning_content
+# (proxy.mjs lines 1765-1776, 1855).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B (aichat.fyi)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+
+[limit]
+context = 65_536
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
