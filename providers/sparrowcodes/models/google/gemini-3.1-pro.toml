@@ -6,8 +6,10 @@
 # Cache: upstream prompt caching is automatic (no markers); cache reads are reported in
 # usage.prompt_tokens_details.cached_tokens and billed at the cache read price below. Cache writes carry no extra charge.
 # Long prompts: the whole request is billed at the higher rate from 200,000 prompt tokens (inclusive), so gt is one below.
+# Status: the API names it "Gemini 3.1 Pro (preview)", and the lab model is a preview.
 schema = 2
 base_model = "google/gemini-3.1-pro-preview"
+status = "beta"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]

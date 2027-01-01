@@ -220,10 +220,10 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 ## SparrowCodes Notes
 
 - Implemented in `packages/core/src/sync/providers/sparrowcodes.ts`. Source endpoint: the public `https://api.sparrowcodes.com/v1/models`, no authentication required. Fewer than 50 models or duplicate IDs fail the sync before any file is touched.
-- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output price of the long-prompt band the API lists (`from_prompt_tokens` is inclusive, so the tier size is one below). If the API omits a cache read price, the file's is kept and reported.
-- The API has no cache write prices, no long-prompt cache prices and only the first long-prompt band. Those stay hand-authored; the report flags a file whose base price or band boundary changed so they can be checked.
+- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output prices of every long-prompt band in `long_context` and `longer_tiers` (`from_prompt_tokens` is inclusive, so the tier size is one below). If the API omits a cache read price, the file's is kept and reported. A $0 input or output price is treated as an API mistake: the file's prices are kept and reported.
+- The API has no cache write prices and no long-prompt cache prices. Those stay hand-authored; the report flags a file whose prices or band boundaries changed so they can be checked.
 - Limits, modalities and reasoning controls stay hand-authored: `context_length` and `max_output_tokens` can exceed the lab's documented limits, and the API has no reasoning controls.
-- A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.
+- A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues, except test, unavailable and $0 models. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.
 
 ## Concentrate Notes
 

@@ -36,7 +36,7 @@ test("updates base prices and keeps hand-authored fields", () => {
   } as ExistingModel;
   const { model, notices } = buildSparrowCodesModel(source(), authored);
   expect(model).toEqual({ ...authored, cost: { input: 2, output: 8, cache_read: 0.2, cache_write: 1.25 } } as never);
-  expect(notices[0]).toContain("base price changed");
+  expect(notices[0]).toContain("prices changed");
 });
 
 test("keeps the authored cache read price when the API lists none", () => {
@@ -47,26 +47,69 @@ test("keeps the authored cache read price when the API lists none", () => {
   expect(notices[0]).toContain("no cache read price");
 });
 
-test("updates the matching long-prompt band and keeps its cache price and later bands", () => {
-  const band = (size: number, input: number, output: number, cache_read: number) => ({
-    tier: { type: "context", size },
-    input,
-    output,
-    cache_read,
-  });
-  const authored = {
-    base_model: "lab/model",
-    cost: { input: 2, output: 8, cache_read: 0.2, tiers: [band(31_999, 3, 9, 0.4), band(255_999, 8, 32, 0.8)] },
-  } as ExistingModel;
-  const long_context = { from_prompt_tokens: 32_000, input: 4, output: 16 };
-  const { model, notices } = buildSparrowCodesModel(source({ long_context }), authored);
-  expect(model.cost?.tiers).toEqual([band(31_999, 4, 16, 0.4), band(255_999, 8, 32, 0.8)] as never);
-  expect(notices).toEqual([]);
+const band = (size: number, input: number, output: number, cache_read: number) => ({
+  tier: { type: "context", size },
+  input,
+  output,
+  cache_read,
+});
+const banded = {
+  base_model: "lab/model",
+  cost: { input: 2, output: 8, cache_read: 0.2, tiers: [band(31_999, 3, 9, 0.4), band(255_999, 8, 32, 0.8)] },
+} as ExistingModel;
+const first = { from_prompt_tokens: 32_000, input: 3, output: 9 };
+const second = { from_prompt_tokens: 256_000, input: 8, output: 32 };
 
-  const moved = { ...long_context, from_prompt_tokens: 64_000 };
-  const stale = buildSparrowCodesModel(source({ long_context: moved }), authored);
-  expect(stale.model.cost?.tiers).toEqual(authored.cost?.tiers as never);
-  expect(stale.notices[0]).toContain("review its bands");
+test("updates every long-prompt band, keeps its cache price and asks for a check", () => {
+  const same = buildSparrowCodesModel(source({ long_context: first, longer_tiers: [second] }), banded);
+  expect(same).toEqual({ model: banded as never, notices: [] });
+
+  const pricing = { long_context: { ...first, input: 4 }, longer_tiers: [{ ...second, output: 40 }] };
+  const { model, notices } = buildSparrowCodesModel(source(pricing), banded);
+  expect(model.cost?.tiers).toEqual([band(31_999, 4, 9, 0.4), band(255_999, 8, 40, 0.8)] as never);
+  expect(notices).toHaveLength(1);
+  expect(notices[0]).toContain("prices changed");
+});
+
+test("reports long-prompt bands that differ between the API and the file", () => {
+  for (const pricing of [
+    {},
+    { long_context: first },
+    { long_context: first, longer_tiers: [{ ...second, from_prompt_tokens: 128_000 }] },
+    { long_context: first, longer_tiers: [second, { ...second, from_prompt_tokens: 512_000 }] },
+  ]) {
+    const { model, notices } = buildSparrowCodesModel(source(pricing), banded);
+    expect(model).toEqual(banded as never);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain("review its bands");
+  }
+  const flat = { base_model: "lab/model", cost: { input: 2, output: 8, cache_read: 0.2 } } as ExistingModel;
+  expect(buildSparrowCodesModel(source({ long_context: first }), flat).notices[0]).toContain("review its bands");
+});
+
+test("keeps the file's prices when the API lists a $0 input or output price", () => {
+  for (const pricing of [
+    { input: 0 },
+    { output: 0 },
+    { long_context: { ...first, input: 0 }, longer_tiers: [second] },
+    { long_context: { ...first, output: 0 }, longer_tiers: [second] },
+    { long_context: first, longer_tiers: [{ ...second, input: 0 }] },
+  ]) {
+    const { model, notices } = buildSparrowCodesModel(source({ cache_read: 0.5, ...pricing }), banded);
+    expect(model).toEqual(banded as never);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain("$0");
+  }
+  const authored = { base_model: "lab/model", cost: { input: 2, output: 8, cache_read: 0.2 } } as ExistingModel;
+  const freeCache = buildSparrowCodesModel(source({ cache_read: 0 }), authored);
+  expect(freeCache.model.cost?.cache_read).toBe(0);
+});
+
+test("opens no missing-model issue for test, unavailable or $0 models", () => {
+  expect(sparrowcodes.sourceID(source())).toBe("lab/model");
+  expect(sparrowcodes.sourceID({ ...source(), test: true })).toBeUndefined();
+  expect(sparrowcodes.sourceID({ ...source(), available: false })).toBeUndefined();
+  expect(sparrowcodes.sourceID(source({ output: 0 }))).toBeUndefined();
 });
 
 test("keeps the unpriced router as is", () => {
