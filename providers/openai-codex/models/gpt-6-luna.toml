@@ -7,6 +7,7 @@
 # tools.freeform: live 2026-11-21 on a ChatGPT plan. A custom tool with no format returned the text it was given; with a
 #   regex grammar `ZZ[0-9]{3}` and with the equivalent Lark grammar, a request to send "hello world" came back as
 #   "ZZ" plus three digits (grammar enforced).
+# tools.choice: live 2026-09-29 on a ChatGPT plan (#18572): tool_choice "auto" and "required" returned 200 and "required" called the tool; choosing by name was not tested, so it is left out.
 # structured_output: live 2026-11-21: with a json_schema whose only allowed `code` value is "ZZ417" and a prompt asking
 #   for a plain-prose greeting, the reply was {"code":"ZZ417"}.
 # Fast: the catalog lists a "Fast" service tier with id "priority", which Codex sends as `service_tier`; accepted live
@@ -24,7 +25,7 @@ v2_only = true
 base_model = "openai/gpt-6-luna"
 
 [capabilities]
-tools = { supported = true, freeform = ["text", "lark", "regex"] }
+tools = { supported = true, choice = ["auto", "required"], freeform = ["text", "lark", "regex"] }
 structured_output = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 prompt_cache_key = true
