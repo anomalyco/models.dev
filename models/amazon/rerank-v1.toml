@@ -1,0 +1,31 @@
+# Sources:
+# - Amazon Bedrock reranking: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Rerank.html
+#   and Bedrock pricing terms (each document together with the query is capped at
+#   512 tokens and split beyond that; billed per query of up to 100 documents)
+# - OpenRouter model page (accessed 2026-12-09): https://openrouter.ai/amazon/rerank-v1
+#   (512-token chunks, released December 3, 2026, $0.001/search there)
+# Reranking returns relevance scores, not generated tokens (limit.output = 0), and
+# there is no token context window beyond the 512-token query+document cap.
+schema = 2
+v2_only = true
+type = "reranking"
+name = "Rerank 1.0"
+description = "Amazon text reranking model that scores documents by relevance to a query"
+family = "amazon-rerank"
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text"]
+output = ["reranking"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 512
+output = 0
