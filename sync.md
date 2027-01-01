@@ -41,6 +41,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync uncensoredlabs` syncs UncensoredLabs prices, limits, capabilities, reasoning efforts, and retired models.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
@@ -571,6 +572,16 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
 - New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## UncensoredLabs Notes
+
+- UncensoredLabs is implemented in `packages/core/src/sync/providers/uncensoredlabs.ts`.
+- Run it with `bun models:sync uncensoredlabs` or `bun uncensoredlabs:sync`. No API key or workflow secret is required.
+- Source endpoint: the public `https://uncensoredlabs.dev/v1/models`.
+- Prices are integer nano-USD strings per million tokens (`input_nano_per_million`, `cached_nano_per_million`, `output_nano_per_million`) and convert exactly to USD per million tokens via `BigInt` scaling. The top-level `pricing` object carries the standard billed paid rates (temporary `free_tier` promotions are ignored).
+- Existing models are updated for `cost` (including removing stale cache prices and `capabilities.cache` when `cached_nano_per_million` is null/absent), `limit.context` and `limit.output` (keeping inherited lab limits implicit when equal), `tool_call`, image modality flips, and sorted `reasoning_efforts`.
+- Hand-authored `base_model` links, `open_weights = false` on hosted abliterated variants, abliterated descriptions, gateway-narrowed image MIME intersections, `top_k = false`, `[api.*]` tables, and file header comments are preserved.
+- New remote IDs are not auto-created (`skipCreates: true`) and open deduped missing-model issues so `base_model` wiring, `open_weights`, descriptions, and MIME intersections can be authored cleanly. Models no longer returned by `/v1/models` are removed (`deleteMissing: true`). Empty, duplicate-ID, invalid-effort, and `max_output_tokens > context_length` payloads fail before any write.
 
 ## Unrestricted Notes
 
