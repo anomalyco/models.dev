@@ -1,0 +1,43 @@
+# Sources: see ../../provider.toml. Priced as "Kimi K3.1 Pro" on the rate card.
+# Effort: reasoning_effort = low|high|max. The gateway also takes none, left out because the model
+# always thinks: with none, its thinking came back in the answer text.
+# Input: the gateway lists text and image only.
+# Live 2027-01-01 on Chat Completions: a strict json_schema was enforced; tool_choice none, required and a named
+# tool were obeyed; a repeated prompt was served from cache; a late system message kept the cached prefix.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
+]
+output = ["text"]
+
+[api.chat-completions]
+capabilities = { system_updates = true, tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
