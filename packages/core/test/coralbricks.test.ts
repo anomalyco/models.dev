@@ -81,9 +81,11 @@ test("publishes no cache prices for a row with no cache pricing", () => {
   expect(cost?.cache_write).toBeUndefined();
 });
 
-test("a deprecated model is marked deprecated; an active one keeps its status", () => {
+test("a deprecated model is marked deprecated; an active one loses a beta or deprecated mark", () => {
   expect(buildCoralBricksModel(source({ lifecycle: { status: "deprecated" } }), authored()).status).toBe("deprecated");
-  expect(buildCoralBricksModel(source(), authored({ status: "beta" })).status).toBe("beta");
+  for (const status of ["beta", "deprecated"]) {
+    expect(buildCoralBricksModel(source(), authored({ status })).status).toBeUndefined();
+  }
 });
 
 test("a beta or preview model is marked beta; an unknown status leaves an existing file's alone", () => {
@@ -91,7 +93,9 @@ test("a beta or preview model is marked beta; an unknown status leaves an existi
     expect(buildCoralBricksModel(source({ lifecycle: { status } }), authored()).status).toBe("beta");
   }
   expect(buildCoralBricksModel(source({ lifecycle: { status: "gated" } }), authored()).status).toBeUndefined();
-  expect(buildCoralBricksModel(source({ lifecycle: { status: "gated" } }), authored({ status: "beta" })).status).toBe("beta");
+  for (const lifecycle of [{ status: "gated" }, undefined]) {
+    expect(buildCoralBricksModel(source({ lifecycle }), authored({ status: "beta" })).status).toBe("beta");
+  }
 });
 
 test("a $0 input or output price never replaces a real one", () => {

@@ -343,7 +343,9 @@ export function buildCoralBricksModel(model: CoralBricksModel, existing: Existin
       : round(input + perMillion(model.pricing.cache_write ?? "0")),
   };
   const limit = { ...existing.limit, context: model.context_length, output: model.max_output_tokens };
-  const status = STATUSES.get(model.lifecycle?.status) ?? existing.status;
+  // "active" clears a beta or deprecated mark; only a status we don't know keeps the file's.
+  const listed = model.lifecycle?.status;
+  const status = STATUSES.has(listed) ? STATUSES.get(listed) : existing.status;
   const values = { ...current, cost, limit, status } as SyncedFullModel;
 
   return baseModel === undefined
