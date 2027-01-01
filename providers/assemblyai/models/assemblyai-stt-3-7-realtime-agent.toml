@@ -5,7 +5,8 @@
 #   Pricing: https://www.assemblyai.com/pricing — $0.45/hr of WebSocket session duration = $0.0075/min (USD).
 #     Keyterms prompting included. Optional additive add-ons not modeled: Voice Focus +$0.10/hr,
 #     streaming diarization +$0.12/hr, general prompting (beta) +$0.05/hr, Medical Mode +$0.15/hr.
-#   sdk.opencodeai = "none" pending @opencode/ai/providers/assemblyai/transcriptions.
+#   sdk.opencodeai = "none": @opencode/ai/providers/assemblyai/transcriptions only serves pre-recorded REST
+#     (/v2/upload + /v2/transcript), not the /v3/ws streaming WebSocket.
 schema = 2
 v2_only = true
 base_model = "assemblyai/assemblyai-stt-3-7-realtime-agent"
