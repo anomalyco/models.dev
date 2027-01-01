@@ -8,9 +8,6 @@ base_model = "alibaba/qwen3.6-27b"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
-[limit]
-output = 32_768
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_details" }
 
