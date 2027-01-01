@@ -1,0 +1,39 @@
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: Chat Completions narrows to low|medium|high|xhigh per providers/openai/models/gpt-6.3-astra.toml (live Chat Completions rejects max); Responses conservatively keeps low|medium|high|xhigh|max matching OpenRouter and omits unverified "disabled".
+# Modalities: /v1/text/models lists vision and file support without audio, and OpenAI Chat Completions rejects audio input; audio/* inputs are omitted (matching providers/orcarouter/models/openai/gpt-6.3-astra.toml).
+# Endpoints: BeatAPI serves Chat Completions (/v1/chat/completions) and Responses (/v1/responses) for GPT-6.3 Astra.
+# Cache: cache.read and cache.write billing rates come from /v1/pricing; capabilities.cache stays { implicit = true } because BeatAPI does not document explicit cache_control parameters on Chat Completions.
+# freeform: left out (custom tool grammar enforcement is unverified on BeatAPI).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
