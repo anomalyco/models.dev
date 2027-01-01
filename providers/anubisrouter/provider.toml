@@ -1,0 +1,14 @@
+# OpenAI-compatible gateway. Endpoints, authentication and request fields: https://anubisrouter.com/docs (accessed 2026-12-25)
+# Chat Completions: "The gateway forwards the body as you sent it and changes only three things: it swaps the public
+#   ID for the destination's model, caps the output fields at the gateway limit, and enables
+#   stream_options.include_usage when stream is true. All other parameters are passed to the model". Hence stream_usage.
+# Output cap: "Output tokens per call: 65,536 by default. Larger values are reduced to the cap", set where the lab allows more.
+# Responses and Messages are served only for models whose destination supports them, and the docs don't list which,
+#   so the model files keep the default API, Chat Completions.
+# GET /v1/models needs a key and returns ids only, so costs and context come from the public model pages.
+name = "Anubis Router"
+env = ["ANUBIS_ROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.anubisrouter.com/v1"
+doc = "https://anubisrouter.com/docs"

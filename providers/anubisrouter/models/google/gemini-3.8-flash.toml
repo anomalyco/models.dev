@@ -1,0 +1,25 @@
+# Costs and limits (accessed 2026-12-25): https://anubisrouter.com/models and https://anubisrouter.com/models/gemini-3-8-flash
+# Input: the model page lists text and image, so video, audio and PDF are left out.
+# Effort: reasoning_effort = low|medium|high, passed to the model as is; levels as in providers/google
+# Cache: automatic, "repeated prefixes are reused with no extra field" (https://anubisrouter.com/docs).
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.024151, write = 0.048302 }
+
+[cost.text.output]
+price = 1.125
