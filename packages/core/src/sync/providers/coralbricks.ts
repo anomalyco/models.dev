@@ -21,6 +21,15 @@ const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
 
 const Price = z.string().regex(/^\d+(\.\d+)?$/);
 
+// What each listed lifecycle status is here. A new model with any other status (or none) is
+// not created; "retired" never gets that far (isServed).
+const STATUSES = new Map<string | undefined, "beta" | "deprecated" | undefined>([
+  ["active", undefined],
+  ["beta", "beta"],
+  ["preview", "beta"],
+  ["deprecated", "deprecated"],
+]);
+
 export const CoralBricksModel = z.object({
   id: z.string().startsWith(PREFIX),
   type: z.string(),
@@ -92,6 +101,9 @@ const HostReasoning = z.object({
   disable: z.object({ reasoning_effort: z.literal("none") }).strict().nullable(),
   // The response field the reasoning text comes back in, accepted back on the next turn.
   reasoning_field: z.enum(["reasoning_content", "reasoning_details"]),
+  // The level a request without `reasoning_effort` gets, "none" included. Extra: a value that is
+  // not one of the model's levels leaves the default out, not the model.
+  default_effort: z.unknown().optional(),
 }).passthrough().refine((reasoning) => reasoning.mandatory === (reasoning.disable === null));
 
 // The website catalog also lists models that are not chat models (text-to-speech,
@@ -159,7 +171,7 @@ export const coralbricks = {
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} CoralBricks models were not created because the catalog does not describe them fully or their base model has no lab file yet.`,
+      `${ids.length} CoralBricks models were not created because the catalog does not describe them fully, lists them at $0 or under an unknown status, or their base model has no lab file yet.`,
       `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
@@ -174,7 +186,16 @@ export const coralbricks = {
     if (!isServed(model)) return undefined;
     const id = localID(model);
     const existing = context.existing(id);
-    return existing === undefined ? createCoralBricksModel(model) : { id, model: buildCoralBricksModel(model, existing) };
+    if (existing === undefined) return createCoralBricksModel(model);
+    // A $0 row is a placeholder, so nothing in it replaces what the file has.
+    if (!isPriced(model)) {
+      return {
+        id,
+        model: context.authored(id) as SyncedModel,
+        notices: [`Kept \`${id}\` as written: CoralBricks lists it at $${model.pricing.input} input and $${model.pricing.output} output.`],
+      };
+    }
+    return { id, model: buildCoralBricksModel(model, existing) };
   },
 } satisfies SyncProvider<CoralBricksModel>;
 
@@ -198,13 +219,15 @@ async function fetchJSON(url: string, fetcher: typeof fetch = fetch) {
 export function coralBricksReasoning(raw: unknown) {
   const parsed = HostReasoning.safeParse(raw);
   if (!parsed.success) return undefined;
-  const { mandatory, reasoning_field: field, supported_efforts: listed } = parsed.data;
+  const { mandatory, reasoning_field: field, supported_efforts: listed, default_effort: listedDefault } = parsed.data;
   const levels = EFFORTS.filter((effort) => listed.includes(effort));
   const values = mandatory ? levels : ["none" as const, ...levels];
+  const defaultEffort = values.find((value) => value === listedDefault);
   return {
     options: [{ type: "effort" as const, values }],
+    defaultEffort,
     field,
-    header: `# Effort: reasoning_effort = ${values.join("|")}${mandatory ? "; always on, no request field turns reasoning off" : "; none turns reasoning off"}.\n`
+    header: `# Effort: reasoning_effort = ${values.join("|")}${defaultEffort === undefined ? "" : ` (default ${defaultEffort})`}${mandatory ? "; always on, no request field turns reasoning off" : "; none turns reasoning off"}.\n`
       + `# Reasoning comes back in ${field} and is taken back between turns.\n`,
   };
 }
@@ -212,11 +235,14 @@ export function coralBricksReasoning(raw: unknown) {
 /**
  * The file for a model that has none, from what CoralBricks states about it: a
  * base_model overlay with the list's prices, limits, input kinds and capabilities, and
- * the catalog's reasoning controls. Undefined when a fact is missing, the released model
- * has no lab file yet or the name is not its own, which opens a missing-model issue. After that the file is
- * like any other: only prices, limits and deprecation follow the list.
+ * the catalog's reasoning controls. Undefined when a fact is missing, the price is $0, the
+ * status is not one we know, the released model has no lab file yet or the name is not its
+ * own, which opens a missing-model issue. After that the file is like any other: only
+ * prices, limits and status follow the list.
  */
 export function createCoralBricksModel(model: CoralBricksModel) {
+  if (!isPriced(model) || !STATUSES.has(model.lifecycle?.status)) return undefined;
+
   const id = localID(model);
   const parsed = NewModel.safeParse({ ...model, baseModel: model.catalog?.baseModel });
   if (!parsed.success) return undefined;
@@ -268,6 +294,9 @@ export function createCoralBricksModel(model: CoralBricksModel) {
     v2Set: {
       ...(input === undefined ? {} : { modalities: { input, output: modalities.output } }),
       ...(cached ? { "capabilities.cache": { implicit: true } } : {}),
+      ...(controls?.defaultEffort === undefined ? {} : {
+        "capabilities.reasoning.default": { type: "effort", value: controls.defaultEffort },
+      }),
       // A model the catalog keeps out of v1 is kept out on this host too.
       ...(lab.v2_only === true ? { v2_only: true } : {}),
     },
@@ -314,7 +343,7 @@ export function buildCoralBricksModel(model: CoralBricksModel, existing: Existin
       : round(input + perMillion(model.pricing.cache_write ?? "0")),
   };
   const limit = { ...existing.limit, context: model.context_length, output: model.max_output_tokens };
-  const status = model.lifecycle?.status === "deprecated" ? "deprecated" : existing.status;
+  const status = STATUSES.get(model.lifecycle?.status) ?? existing.status;
   const values = { ...current, cost, limit, status } as SyncedFullModel;
 
   return baseModel === undefined
@@ -330,6 +359,11 @@ function localID(model: CoralBricksModel) {
 // treated as absent and its file is removed.
 function isServed(model: CoralBricksModel) {
   return model.type === "chat" && model.lifecycle?.status !== "retired";
+}
+
+// A model is never free here, so $0 is a price that has not been filled in. Cache reads can be $0.
+function isPriced(model: CoralBricksModel) {
+  return Number(model.pricing.input) > 0 && Number(model.pricing.output) > 0;
 }
 
 function perMillion(value: string) {

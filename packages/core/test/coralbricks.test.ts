@@ -86,6 +86,29 @@ test("a deprecated model is marked deprecated; an active one keeps its status", 
   expect(buildCoralBricksModel(source(), authored({ status: "beta" })).status).toBe("beta");
 });
 
+test("a beta or preview model is marked beta; an unknown status leaves an existing file's alone", () => {
+  for (const status of ["beta", "preview"]) {
+    expect(buildCoralBricksModel(source({ lifecycle: { status } }), authored()).status).toBe("beta");
+  }
+  expect(buildCoralBricksModel(source({ lifecycle: { status: "gated" } }), authored()).status).toBeUndefined();
+  expect(buildCoralBricksModel(source({ lifecycle: { status: "gated" } }), authored({ status: "beta" })).status).toBe("beta");
+});
+
+test("a $0 input or output price never replaces a real one", () => {
+  const files = { "amazon-ergo-1.0-value": authored() };
+  for (const price of [{ input: "0" }, { input: "0.00" }, { output: "0" }, { output: "0.00" }, { input: "0", output: "0" }]) {
+    const row = source({ context_length: 1, pricing: { ...source().pricing, ...price } });
+    const kept = coralbricks.translateModel(row, context(files) as any) as any;
+    expect(kept.model).toEqual(authored());
+    expect(kept.notices).toEqual([expect.stringContaining("Kept `amazon-ergo-1.0-value` as written")]);
+  }
+  // A free cache read is a real price.
+  const free = source({ pricing: { ...source().pricing, cached_input: "0.00" } });
+  const updated = coralbricks.translateModel(free, context(files) as any) as any;
+  expect(updated.model.cost).toMatchObject({ input: 0.3, output: 0.9, cache_read: 0 });
+  expect(updated.notices).toBeUndefined();
+});
+
 test("maps the prefixed ID onto the local file", () => {
   const result = coralbricks.translateModel(source(), context({ "amazon-ergo-1.0-value": authored() }) as any);
   expect(result?.id).toBe("amazon-ergo-1.0-value");
@@ -130,8 +153,32 @@ test("creates a new model from what both endpoints state", () => {
   expect(created.v2Set).toMatchObject({
     modalities: { input: ["text", "image/jpeg", "image/png"], output: ["text"] },
     "capabilities.cache": { implicit: true },
+    "capabilities.reasoning.default": { type: "effort", value: "max" },
   });
   expect(created.header).toContain("base model zai-org/GLM-5.4");
+  expect(created.header).toContain("low|high|max (default max); always on");
+});
+
+test("a new model's status is the listed one, and an unknown status or a $0 price is not created", () => {
+  const listed = (status?: string) => newModel({ lifecycle: status === undefined ? undefined : { status } });
+  expect(create(listed("active")).model.status).toBeUndefined();
+  expect(create(listed("beta")).model.status).toBe("beta");
+  expect(create(listed("preview")).model.status).toBe("beta");
+  expect(create(listed("deprecated")).model.status).toBe("deprecated");
+
+  const priced = (price: Record<string, string>) => newModel({ pricing: { ...newModel().pricing, ...price } });
+  for (const model of [
+    listed("gated"),
+    listed("private"),
+    listed(undefined),
+    priced({ input: "0" }),
+    priced({ output: "0.00" }),
+  ]) {
+    expect(create(model)).toBeUndefined();
+    expect(coralbricks.missingModelID(model)).toBe("glm-5.4-value");
+    expect(coralbricks.sourceID(model)).toBe("glm-5.4-value");
+  }
+  expect(create(priced({ cached_input: "0" })).model.cost.cache_read).toBe(0);
 });
 
 test("inherits the lab's input when the model takes every kind the lab lists", () => {
@@ -162,6 +209,18 @@ test("none joins the levels only when it turns reasoning off", () => {
   expect(coralBricksReasoning(controls)?.options).toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
   // Levels are written low to high whatever order the catalog lists them in.
   expect(coralBricksReasoning({ ...controls, supported_efforts: ["max", "low"] })?.options[0]?.values).toEqual(["low", "max"]);
+});
+
+test("the default level is written only when it is one of the model's own", () => {
+  const off = { ...controls, mandatory: false, disable: { reasoning_effort: "none" } };
+  expect(coralBricksReasoning({ ...off, default_effort: "none" })?.defaultEffort).toBe("none");
+  // Always-on reasoning cannot default to off, and an unlisted or missing default is left out.
+  for (const default_effort of ["none", "medium", "turbo", 3, null, undefined]) {
+    const created = create(newModel({}, { reasoning: { ...controls, default_effort } }));
+    expect(created.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
+    expect(created.v2Set["capabilities.reasoning.default"]).toBeUndefined();
+    expect(created.header).not.toContain("(default");
+  }
 });
 
 test("reasoning controls that are missing, unknown or contradictory are never guessed", () => {
