@@ -1,6 +1,7 @@
-# Public catalog and pricing: https://api.bf16.ai/v1/models and https://bf16.ai/pricing (accessed 2026-11-19).
+# Public catalog and pricing: https://api.bf16.ai/v1/models, https://bf16.ai/pricing.json, and https://bf16.ai/pricing (verified 2027-01-01).
 # Model pages: https://bf16.ai/models
 # API protocols (OpenAI Chat Completions, OpenAI Responses, Anthropic Messages): https://bf16.ai/docs
+# API keys: https://bf16.ai/docs/api-keys
 name = "bf16.ai"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

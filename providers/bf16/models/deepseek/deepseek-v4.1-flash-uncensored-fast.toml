@@ -1,4 +1,4 @@
-# Catalog & pricing: https://api.bf16.ai/v1/models and https://bf16.ai/models/deepseek-v4-1-flash-uncensored-fast (verified 2026-12-20: $0.28 in / $0.055 cached / $1.12 out per 1M, 1,048,576 context, 131,072 max output).
+# Catalog & pricing: https://api.bf16.ai/v1/models, https://bf16.ai/pricing.json, and https://bf16.ai/models/deepseek-v4-1-flash-uncensored-fast (verified 2027-01-01: $0.108 in / $0.05 cached / $0.405 out per 1M, 1,048,576 context, 131,072 max output).
 # Base weights: DeepSeek-V4.1-Flash-1214 (live /v1/models display_name "DeepSeek V4.1 Flash 1214 Fast (Uncensored)" and OpenAPI alias deepseek/deepseek-v4.1-flash-1214-uncensored-fast in https://raw.githubusercontent.com/BF16-AI/bf16-openapi/main/openapi.yaml). Because this unpinned wire id tracks the latest build, update base_model if DeepSeek ships a newer release.
 # Reasoning: reasoning_effort (Chat) / reasoning.effort (Responses) / output_config.effort (Messages) = none|low|high|max (matching DeepSeek V4.1 Flash 1214 lab and OpenRouter peer baseline; none aliases off and disables thinking, so no separate toggle; medium/xhigh omitted without proof they are distinct non-alias tiers rather than aliases of high).
 #   - Wire fields & off/none support: https://raw.githubusercontent.com/BF16-AI/bf16-openapi/main/openapi.yaml (ChatCompletionRequest.reasoning_effort: none aliases off; accepts low, high, max) and https://bf16.ai/llms-full.txt (Wire protocols & auth: Chat reasoning_effort, Responses reasoning.effort, Messages output_config.effort).
@@ -29,8 +29,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.28
-cache = { read = 0.055 }
+price = 0.108
+cache = { read = 0.05 }
 
 [cost.text.output]
-price = 1.12
+price = 0.405
