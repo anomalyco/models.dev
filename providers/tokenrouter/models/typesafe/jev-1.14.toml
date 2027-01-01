@@ -3,7 +3,7 @@
 # TokenRouter id omits the vendor patch suffix; maps to typesafe/jev-1.14.0
 # API (verified 2027-01-01): pricing API lists supported_endpoint_types = ["system-one"] -> POST /api/alpha/decisions.
 #   Unauthenticated POST returns 401 at /api/alpha/decisions and 404 at /v1/systemone, /v1/decisions, /v1/system-one.
-#   sdk.opencodeai = "none": @opencode/ai's system-one protocol posts to /systemone and does not yet honor custom path.
+# SDK: @opencode/ai/providers/typesafe-ai/decisions with api.path support (https://github.com/anomalyco/opencode/commit/7e834c706505d5aeae2588d80330aacff92ab349).
 schema = 2
 v2_only = true
 base_model = "typesafe/jev-1.14.0"
@@ -11,7 +11,7 @@ base_model = "typesafe/jev-1.14.0"
 [api.systemone]
 base_url = "https://api.tokenrouter.com"
 path = "/api/alpha/decisions"
-sdk = { aisdk = "none", opencodeai = "none" }
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
 
 [cost.text.input]
 price = 0.042
