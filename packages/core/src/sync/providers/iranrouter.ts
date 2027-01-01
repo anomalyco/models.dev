@@ -50,8 +50,12 @@ export function buildIranRouterModel(model: IranRouterModel, existing: ExistingM
   const lab = modelMetadata(baseModel).limit as Partial<SyncedFullModel["limit"]> | undefined;
   const context = below(model.context_length, lab?.context);
   const output = below(Math.min(model.max_output_tokens || Infinity, context ?? Infinity), lab?.output);
-  const limit = { ...existing.limit, context, output } as Partial<SyncedFullModel["limit"]>;
-  return factorBaseModel(baseModel, { ...current, limit } as SyncedFullModel, limit, baseModelOmit);
+  // The `limit.input` omit is worked out again each run: the lab's input is put back, and factorBaseModel drops it
+  // where the served context is below it. An empty list still replaces the file's own.
+  const input = existing.limit?.input ?? lab?.input;
+  const omit = baseModelOmit?.filter((key) => key !== "limit.input");
+  const limit = { ...existing.limit, ...(input === undefined ? {} : { input }), context, output } as Partial<SyncedFullModel["limit"]>;
+  return factorBaseModel(baseModel, { ...current, limit } as SyncedFullModel, limit, omit);
 }
 
 function below(served: number | null | undefined, lab: number | undefined) {

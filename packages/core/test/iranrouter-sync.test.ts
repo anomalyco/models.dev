@@ -62,3 +62,20 @@ test("inherits the lab's limits where IranRouter serves at least as much", () =>
   expect(synced).toMatchObject({ base_model: BASE });
   expect("limit" in synced ? synced.limit : undefined).toBeUndefined();
 });
+
+test("drops the lab's input limit below it and restores it once the context fits again", () => {
+  const base = "openai/gpt-5";
+  const full = modelMetadata(base).limit as { context: number; input: number; output: number };
+  const context = Math.floor(full.input / 2);
+  const sync = (served: number, existing: Parameters<typeof buildIranRouterModel>[1]) => buildIranRouterModel(
+    IranRouterModel.parse(row("openai/gpt-5", CHAT, { context_length: served, max_output_tokens: full.output })),
+    existing,
+  );
+
+  const reduced = sync(context, { base_model: base, limit: full });
+  expect(reduced).toMatchObject({ base_model_omit: ["limit.input"], limit: { context } });
+
+  const restored = sync(full.context, { base_model: base, base_model_omit: ["limit.input"], limit: { context, output: context } });
+  expect(restored).toMatchObject({ base_model_omit: [] });
+  expect("limit" in restored ? restored.limit : undefined).toBeUndefined();
+});
