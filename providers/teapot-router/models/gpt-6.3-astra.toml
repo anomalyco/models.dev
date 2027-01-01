@@ -12,8 +12,14 @@
 # Freeform custom tools: not probed on this model. The same host endpoint was probed live on 2026-11-09 with
 # gpt-6-astra and gpt-6.1-sol: requests carrying freeform custom tools were accepted but not executed or enforced,
 # so freeform is omitted here as on those sibling files; no per-model probe has been run.
+# Input: text, image and PDF only — audio input is Responses-API-only (400 on Chat Completions per
+# providers/openai/models/gpt-6.3-astra.toml), so the lab's audio MIME types are dropped here.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
