@@ -1,5 +1,5 @@
-# Effort: reasoning_effort = low|high|max; thinking is mandatory.
-# Source: Workers AI /ai/models/search?format=openrouter (2026-09-18).
+# Effort: reasoning_effort = low|high|max (default: max); thinking is mandatory.
+# Source: Workers AI /ai/models/search?format=openrouter and https://developers.cloudflare.com/workers-ai/models/glm-5.3/
 # Context/output capped to Cloudflare Workers AI context window (1,048,576).
 # Search reports 1,310,720, exceeding AI Gateway max_completion_tokens.
 # Cache: implicit prefix caching; cached-input price on the model page (https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
@@ -12,7 +12,7 @@ description = "Flagship GLM model for hybrid reasoning, coding, and agentic engi
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
 system_updates = true

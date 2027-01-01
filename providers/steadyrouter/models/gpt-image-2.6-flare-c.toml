@@ -1,0 +1,7 @@
+# Images: POST /v1/images/generations (https://www.steadyrouter.com/site/docs.html#images)
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-flare"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }

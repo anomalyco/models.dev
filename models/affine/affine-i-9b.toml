@@ -1,0 +1,66 @@
+# Sources (accessed 2026-12-19):
+# - https://huggingface.co/affine-sn120/Affine-I-9B (model card: MIT license; trained by the miners of Affine, Bittensor
+#   Subnet 120, starting from XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B, itself an SFT of Qwen/Qwen3.5-9B; Qwen3.5 architecture;
+#   262,144-token context (evaluated up to 128K); "Input: Text; the vision encoder is retained from the base model";
+#   recommended temperature 0.6, top_p 0.95, top_k 20, thinking on, "allow up to 64K-80K output tokens"; benchmarks)
+# - https://huggingface.co/api/models/affine-sn120/Affine-I-9B (createdAt and lastModified 2026-12-18; pipeline
+#   image-text-to-text; base_model XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+# - https://huggingface.co/affine-sn120/Affine-I-9B/blob/main/config.json (max_position_embeddings 262144, vision_config)
+# Output: no hard cap is published; 81,920 is the card's largest recommended output budget (64K-80K) and its LiveCodeBench budget.
+# Input: image formats are not documented, so image stays generic. Video is not claimed by the card.
+# Knowledge cutoff: not published.
+schema = 2
+name = "Affine-I-9B"
+description = "Open-weight 9B reasoning model trained on Bittensor Subnet 120 for agentic coding, long context, and math"
+family = "affine"
+open_weights = true
+release_date = "2026-12-18"
+license = "MIT"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 81_920
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/affine-sn120/Affine-I-9B"
+
+[[benchmarks]]
+name = "SWE-bench Verified"
+score = 70.1
+metric = "%"
+source = "https://huggingface.co/affine-sn120/Affine-I-9B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 60.2
+metric = "%"
+version = "2.1"
+source = "https://huggingface.co/affine-sn120/Affine-I-9B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 81.4
+metric = "%"
+source = "https://huggingface.co/affine-sn120/Affine-I-9B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "AIME 2026"
+score = 90.8
+metric = "%"
+source = "https://huggingface.co/affine-sn120/Affine-I-9B"
+date = "2026-12-18"

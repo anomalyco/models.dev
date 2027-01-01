@@ -1,0 +1,35 @@
+# NEAR-hosted TEE route, not a deepseek/... OpenRouter-backed route.
+# Pricing ($0.12 in / $0.48 out / $0.002 cache read per 1M) and context: https://cloud-api.near.ai/v1/models (2026-12-17)
+# https://near.ai/models/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Layout, modalities and controls follow this host's previous TEE route,
+# providers/nearai/models/deepseek-ai/DeepSeek-V4.1-Flash-1017.toml. The catalog's input_modalities
+# lists image for both TEE routes but is not trusted for modalities (see packages/core/src/sync/providers/nearai.ts).
+# TEE reasoning passthrough: https://docs.near.ai/cloud/reasoning-models
+# Native serving controls: https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: reasoning_effort = low|high|max
+# Controls follow the 1017 TEE route and native model; not live-probed on NEAR (no NEARAI_API_KEY).
+# Cache: https://docs.near.ai/cloud/guides/prompt-caching
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

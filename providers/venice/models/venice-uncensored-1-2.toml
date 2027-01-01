@@ -3,7 +3,7 @@
 # on 12 models across Anthropic, OpenAI, Google, xAI, Moonshot, MiniMax, Z.AI, Qwen, DeepSeek, Xiaomi and NVIDIA routes (anonymized and private).
 # tools.updates = false: `tools` is request-level, with no tool addition/removal message.
 schema = 2
-name = "Venice Uncensored 1.2"
+name = "Venice Unrestricted 1.2"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
 family = "venice"
 open_weights = true
@@ -30,10 +30,10 @@ base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.2
+price = 0.1
 
 [cost.text.output]
-price = 0.9
+price = 0.45
 
 [cost.web_search]
 price = 10

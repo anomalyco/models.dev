@@ -168,3 +168,52 @@ variant = "max"
 version = "1.4"
 source = "https://artificialanalysis.ai/articles/benchmarking-gpt-6-astra"
 date = "2026-09-03"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 96.9
+metric = "resolve rate"
+harness = "Codex"
+variant = "high effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 90.2
+metric = "resolve rate"
+harness = "Codex"
+variant = "high effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-09-22"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 53.6
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 87.42
+metric = "resolution rate"
+harness = "Codex"
+variant = "high effort"
+version = "2.1"
+source = "https://www.tbench.ai/?efforts=all&version=2.1"
+date = "2026-09-03"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 60.3
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-03"

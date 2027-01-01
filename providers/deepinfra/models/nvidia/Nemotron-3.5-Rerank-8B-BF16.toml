@@ -1,0 +1,21 @@
+# Catalog (accessed 2026-12-21): https://api.deepinfra.com/models/list and https://api.deepinfra.com/models/nvidia/Nemotron-3.5-Rerank-8B-BF16
+#   list nvidia/Nemotron-3.5-Rerank-8B-BF16 (type "reranker", active, not deprecated, max_tokens 32768 matching lab);
+#   model page https://deepinfra.com/nvidia/Nemotron-3.5-Rerank-8B-BF16.
+# Pricing: cents_per_input_token 0.000005 = $0.05 per 1M input tokens. The catalog tags "priority" without a
+#   rate_per_service_tier_priority multiplier (same as DeepInfra's embedding models), so service_tier is left unset.
+# Modalities (https://api.deepinfra.com/models/nvidia/Nemotron-3.5-Rerank-8B-BF16/schema/default): RerankerIn takes text queries
+#   and documents as strings or multimodal {"content": [{"type": "text"} | {"type": "image_url"}]} objects, matching the lab.
+# API: DeepInfra native POST https://api.deepinfra.com/v1/inference/nvidia/Nemotron-3.5-Rerank-8B-BF16
+#   (https://docs.deepinfra.com/apis/reranker.md). Neither @ai-sdk/deepinfra nor @opencode/ai supports DeepInfra rerankers.
+# Not tested live: DeepInfra catalog/docs only (no live probes).
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-rerank-8b"
+
+[api.rerank]
+base_url = "https://api.deepinfra.com/v1/inference"
+path = "/nvidia/Nemotron-3.5-Rerank-8B-BF16"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.05

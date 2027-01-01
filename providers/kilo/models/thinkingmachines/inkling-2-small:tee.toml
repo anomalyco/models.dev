@@ -1,0 +1,23 @@
+# Capabilities the catalog doesn't state (api.chat-completions.compatibility.reasoning_field) come from thinkingmachines/inkling-small, this host's previous model in the family.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+name = "Thinking Machines: Inkling 2 Small (TEE)"
+description = "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
+structured_output = true
+temperature = false
+
+[limit]
+context = 524_288
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1

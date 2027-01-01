@@ -1,0 +1,25 @@
+# Prices listed in EUR on Regolo; converted to USD at the ECB rate 1 EUR = 1.0820 USD (2026-12-11)
+# EUR 0.45 / 1.80 per 1M tokens → USD 0.49 / 1.95
+# Data: https://api.regolo.ai/model_group/info (accessed 2026-12-14); vision supported, the host
+# caps input at 750K and output at 96K tokens (lab: 1M context, 384K output)
+# Effort: reasoning_effort = none|low|high|max (none turns thinking off, so no toggle; Regolo's
+# thinking param never disables reasoning: https://docs.regolo.ai/models/features/reasoning/)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 750_000
+output = 96_000
+
+[cost.text.input]
+price = 0.49
+
+[cost.text.output]
+price = 1.95

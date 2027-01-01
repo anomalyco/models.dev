@@ -1,11 +1,13 @@
 # Sampling: open weights; generation_config.json sets temperature 0.9, top_p 1, top_k -1 and the model card
 #   recommends temperature=0.9, top_p=1.0 (https://huggingface.co/tencent/Hy3-preview).
+# License: https://huggingface.co/tencent/Hy3-preview (card metadata license: other; LICENSE file title "TENCENT HY COMMUNITY LICENSE AGREEMENT" (https://huggingface.co/tencent/Hy3-preview/blob/main/LICENSE), checked 2026-12-12).
 schema = 2
 name = "Hy3 preview"
 description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
 family = "hy"
 open_weights = true
 release_date = "2026-04-20"
+license = "Tencent Hy Community License Agreement"
 
 [modalities]
 input = ["text"]

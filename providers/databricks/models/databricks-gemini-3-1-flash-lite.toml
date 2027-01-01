@@ -4,7 +4,7 @@
 # Effort: Chat `reasoning_effort` = minimal|low|medium|high (Gemini 3 group); `low` is the default and `minimal` returns no reasoning tokens.
 # Pricing (accessed 2026-10-20): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google and OpenAI on AWS Premium/Enterprise, every region).
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
-# Gemini promotion: listed DBU rates exclude a 20% discount that runs through 2027-01-31, so base prices are 80% of list and a 1.25x multiplier applies from 2027-02-01.
+# Gemini promotion (pricing page footnote *, accessed 2026-12-18): "promotional pricing is 20% lower than shown. The promotion expires on Jan 31, 2027, after which date all prices will revert to the DBU rates shown in this table." Base prices are the listed standard rates; a 0.8x multiplier applies before 2027-02-01.
 # Audio input and cache-read rates are the page's "Audio tokens" row; image tokens share the text rates.
 # Priority: request `service_tier = "priority"` (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode); priority DBU rates are 1.8x standard.
 # Batch inference is billed per DBU-hour, not per token; not modeled.
@@ -61,23 +61,23 @@ image = { max_per_request = 50 }
 compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.025 }
+price = 0.3125
+cache = { read = 0.03125 }
 
 [cost.text.output]
-price = 1.5
+price = 1.875
 
 [cost.audio.input]
-price = 0.5
-cache = { read = 0.05 }
+price = 0.625
+cache = { read = 0.0625 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
 factor = 1.8
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-02-01" } }
-factor = 1.25
+when = { date = { lt = "2027-02-01" } }
+factor = 0.8
 
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }

@@ -1,0 +1,41 @@
+# Catalog (accessed 2026-12-21): https://api.deepinfra.com/models/list and https://api.deepinfra.com/models/Wan-AI/HappyWan
+#   list Wan-AI/HappyWan (type "text-to-video", active, not deprecated); model page https://deepinfra.com/Wan-AI/HappyWan.
+# Pricing (pricing.table / pricing.full): generated video $0.28/s at 1080P (default resolution in schema/default), $0.14/s at 720P,
+#   $0.068/s at 480P; input videos (edit, extend, reference) $0.168/s at 1080P, $0.084/s at 720P, $0.0408/s at 480P.
+# Schema (https://api.deepinfra.com/models/Wan-AI/HappyWan/schema/default): HappyWanMedia accepts JPEG/PNG/BMP/WEBP/HEIC/HEIF/TIFF/GIF
+#   images, MP4/MOV videos and WAV/MP3 audio; output_format "mp4" or "mov" — identical to models/alibaba/happywan.toml, so inherited.
+# API: DeepInfra native POST https://api.deepinfra.com/v1/inference/Wan-AI/HappyWan (https://docs.deepinfra.com/apis/text-to-video.md;
+#   not tagged openai). Neither @ai-sdk/deepinfra nor @opencode/ai has a DeepInfra video model entry point.
+# Not tested live: DeepInfra catalog/docs only (no live probes).
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://api.deepinfra.com/v1/inference"
+path = "/Wan-AI/HappyWan"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.input]
+unit = "second"
+price = 0.168
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.0408
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.084
+
+[cost.video.output]
+unit = "second"
+price = 0.28
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.068
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.14

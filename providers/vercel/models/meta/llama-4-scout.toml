@@ -1,5 +1,6 @@
 # Was a symlink into providers/llama/models; replaced with a regular file when the Llama API
 # entries were deprecated, so Vercel's entry no longer follows them.
+# Mid-conversation: system_updates left out. Vercel routes this model to bedrock and deepinfra (https://ai-gateway.vercel.sh/v1/models/meta/llama-4-scout/endpoints, 2026-12-18); Bedrock Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place, and neither Vercel nor DeepInfra documents mid-conversation system messages.
 schema = 2
 base_model = "meta/llama-4-scout-17b-instruct"
 name = "Llama-4-Scout-17B-16E-Instruct-FP8"

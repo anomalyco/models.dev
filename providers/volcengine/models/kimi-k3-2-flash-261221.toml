@@ -1,0 +1,77 @@
+# Model ID, limits and capabilities: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-12-29):
+#   上下文窗口 1024K, 最大输入 1024K, 最大输出 1024K, 最大思维链 128K (1,048,576-token shared window confirmed on
+#   https://ark.volcengine.com/models/kimi-k3-2-flash.md; default max_completion_tokens is 131,072 per
+#   https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md). Public GA: listed as 新发布 in the 202612 release
+#   announcement (https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md) and in
+#   https://ark.volcengine.com/models.json (primaryVersion 261221, no 邀测/白名单/beta tag). Not called live (no Ark key).
+# CNY list prices (在线推理（常规）, row Kimi-K3.2-Flash): https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md
+#   (accessed 2026-12-29). Flat across the 1M context; not listed in the low-latency, flex (低优) or batch (批量推理) tables,
+#   and no active promotion.
+# CNY→USD rate: 6.691605, 2026-12-29, source: https://open.er-api.com/v6/latest/USD (rounded to 5 decimal places).
+# CNY 2.00 input / 0.04 cache hit / 2.00 cache write (5m) / 4.00 cache write (1h) / 8.00 output per M tokens.
+#   Cache writes are billed once per written token by TTL tier rather than hourly storage (model-pricing.md and
+#   https://ark.volcengine.com/models/kimi-k3-2-flash.md).
+# Always thinks: reasoning_effort = low|medium|high|xhigh|max (default max); the thinking parameter is not used.
+#   Ark's 兼容映射 table (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-29) lists
+#   default max, "始终开启思考，不使用 thinking 参数", and no level-collapsing mappings; the model card's 能力规格 lists
+#   all five levels (low, medium, high, xhigh, max), matching Moonshot's own API.
+# Sampling: chat-api.md (accessed 2026-12-29) documents top_p default 0.95 with range [0, 1] for kimi-k3-2-flash-261221
+#   (unlike kimi-k3-1-pro-261024, which is fixed at 0.95), so top_p is overridden to true; temperature is fixed at 1.0
+#   (other values error) and top_k is not exposed, matching the lab file.
+# Cache: implicit prefix caching is on by default on the Chat API with a 256-token minimum and configurable TTL
+#   (prompt_cache_options.ttl = "5m" | "1h", default "5m"), per
+#   https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md#cache-ttl and the model list's 上下文缓存能力 table
+#   (accessed 2026-12-29). The model list also lists explicit caching on the Responses API, which is not declared here
+#   because only [api.chat-completions] is listed (matching the other Volcengine chat entries).
+# PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
+#   for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
+#   into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
+#   (accessed 2026-12-29). The other input types are the lab file's.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Moonshot's in-place system message and tool-carrying system message
+#   (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) are documented for Moonshot's API, not Ark's.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/mpeg",
+  "video/mov",
+  "video/avi",
+  "video/x-flv",
+  "video/mpg",
+  "video/webm",
+  "video/wmv",
+  "video/3gpp",
+  "application/pdf",
+]
+output = ["text"]
+
+[capabilities]
+top_p = true
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { ttl = ["5m", "1h"], min_tokens = 256 } }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.29888
+cache = { read = 0.00598, write = { "5m" = 0.29888, "1h" = 0.59776 } }
+
+[cost.text.output]
+price = 1.19553

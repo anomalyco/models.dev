@@ -1,0 +1,25 @@
+# Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
+# Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
+# Effort: reasoning_effort = low|high|max.
+# Reasoning: returned in reasoning_content on Chat Completions, whole and streamed (probed 2026-12-28).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.156, write = 1.05 }
+
+[cost.text.output]
+price = 2.64

@@ -1,0 +1,57 @@
+# Sources (accessed 2026-12-28):
+# - Ofox model page: https://ofox.ai/models/bytedance/seedance-2.6-flash
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (id bytedance/seedance-2.6-flash,
+#   canonical_slug bytedance/seedance-2.6-flash-20261215, mode video_generation, endpoint /v1/videos, default_resolution 720p,
+#   resolutions 480p/720p/1080p, 4-30 s, supports_audio true, provider_type volcengine, is_override true).
+# - Pricing (per million video tokens, matching bytedance/seedance-2.6): catalog base token_price is
+#   720p t2v $4.50 (v2v $2.70), 480p t2v $5.00 (v2v $3.10), 1080p t2v $4.00 (v2v $2.40) (catalog per-second equivalents:
+#   t2v $0.0972 / $0.0480375 / $0.1944; v2v $0.05832 / $0.02978325 / $0.11664).
+#   provider_price.pricing.time_pricing defines two rules on calendar promo_seedance_2_6_flash_20261224:
+#   - standard_rate (not_in): multiplier 1.05 -> recorded as the base post-promo prices below:
+#     720p t2v 4.5 * 1.05 = $4.725 (v2v 2.7 * 1.05 = $2.835),
+#     480p t2v 5.0 * 1.05 = $5.25  (v2v 3.1 * 1.05 = $3.255),
+#     1080p t2v 4.0 * 1.05 = $4.20 (v2v 2.4 * 1.05 = $2.52).
+#   - launch_promo (in): multiplier 0.85 -> relative to the 1.05x standard base, factor = 0.85 / 1.05 = 17/21 = 0.809524
+#     (gives 720p $3.825/$2.295, 480p $4.25/$2.635, 1080p $3.40/$2.04 within $0.000001).
+#   Calendar promo_seedance_2_6_flash_20261224 (embedded on the model page): timezone Asia/Shanghai (UTC+8, no DST),
+#   every date 2026-12-24 through 2027-01-31 inclusive (no makeup_workdays, weekly, or sub-day windows), i.e.
+#   2026-12-24T00:00:00+08:00 (2026-12-23T16:00:00Z) to 2027-02-01T00:00:00+08:00 (2027-01-31T16:00:00Z, exclusive).
+# API: no AI SDK or @opencode/ai package targets Ofox's /v1/videos task API, so both are "none" (as on bytedance/seedance-2.6).
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6-flash"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+price = 4.725
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 5.25
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 4.2
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 2.835
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, input_video = { equals = true } }
+price = 3.255
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 2.52
+
+[[cost.multipliers]]
+factor = { video = 0.809524 }
+[cost.multipliers.when]
+any = [
+  { date = { equals = "2026-12-23" }, utc_hours = { gte = "16:00" } },
+  { all = [{ date = { gte = "2026-12-24" } }, { date = { lte = "2027-01-30" } }] },
+  { date = { equals = "2027-01-31" }, utc_hours = { lt = "16:00" } },
+]

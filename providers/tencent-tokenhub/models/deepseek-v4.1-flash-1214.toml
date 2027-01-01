@@ -1,0 +1,52 @@
+# Pricing (USD per million tokens, intl list price, Singapore): deepseek-v4.1-flash-1214 input 0.15, output 0.6,
+#   cache hit 0.003 off-peak; 0.3 / 1.2 / 0.006 at peak. Intl Model Pricing, updated 2026-12-16
+#   (https://intl.cloud.tencent.com/document/product/1300/78937; same table in the Billing PDF,
+#   https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf).
+#   China list: CNY 1 / 4 / 0.02 off-peak, 2 / 8 / 0.04 at peak, https://cloud.tencent.com/document/product/1823/130055
+# Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): "DeepSeek-V4.1-Flash-1214"
+#   (deepseek-v4.1-flash-1214), 1M context, 1M input, 384k output; thinking, structured output, function calling, cache,
+#   image understanding. Limits match the lab file.
+# Tencent id deepseek-v4.1-flash-1214 is Tencent's own deployment, listed separately from the vendor-direct
+#   deepseek/deepseek-flash (labelled "DeepSeek-V4.1-Flash-1214 原厂直供").
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Controls copy this host's deepseek-v4.1-flash-1017 entry (the reasoning guide doesn't list 1214 yet):
+#   Toggle: thinking.type = enabled|disabled (default enabled)
+#   Effort: reasoning_effort = low|high|max
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-12-02)
+# Mid-conversation: system_updates left out. Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate
+#   from the DeepSeek-served deepseek/* rows (model list https://cloud.tencent.com/document/product/1823/130051, price list 130055 and
+#   protocol overview 130079, checked 2026-12-17), so DeepSeek's API behavior can't be assumed to carry over. Tencent doesn't document
+#   where this deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[cost.web_search]
+price = 1.68
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = 2 }

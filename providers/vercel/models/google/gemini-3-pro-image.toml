@@ -1,8 +1,9 @@
+# Reasoning: https://ai-gateway.vercel.sh/v1/models (reasoning_options effort low|medium|high) and https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
 schema = 2
 base_model = "google/gemini-3-pro-image"
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 service_tier = ["flex"]
 

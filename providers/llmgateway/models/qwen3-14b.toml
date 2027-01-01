@@ -1,18 +1,16 @@
+# Linked to the lab file models/alibaba/qwen3-14b.toml. From LLM Gateway's catalog
+# (https://api.llmgateway.io/v1/models, checked 2026-12-14): served context 16,384; structured_outputs = true;
+# $0.076 input and $0.228 output per 1M tokens with the catalog's 20% discount: $0.0608 / $0.1824.
+# Reasoning: no caller on/off control. The catalog lists no reasoning parameters for qwen3-14b (served by Nebius and
+# Greenference), the same state as qwen3-32b and qwen3-30b-a3b on this host, where the hybrid Qwen3 model keeps
+# thinking: the gateway drops reasoning_effort = "none" for these hosts (theopenco/llmgateway@1a1791f
+# packages/actions/src/prepare-request-body.ts).
 schema = 2
-name = "Qwen3 14B"
-description = "Tool-capable chat model for instruction following and agentic application workflows"
-open_weights = false
-release_date = "2025-04-28"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "alibaba/qwen3-14b"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
+reasoning = { supported = true }
 structured_output = true
-temperature = true
 
 [limit]
 context = 16_384

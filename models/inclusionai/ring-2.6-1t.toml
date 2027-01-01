@@ -1,0 +1,35 @@
+# https://huggingface.co/inclusionAI/Ring-2.6-1T (model card, MIT): trillion-parameter MoE reasoning model for
+#   agent workflows, with two reasoning effort levels (high, xhigh).
+# release_date: Hugging Face repo created 2026-05-14 (https://huggingface.co/api/models/inclusionAI/Ring-2.6-1T).
+# Context: config.json's native max_position_embeddings, 131,072. The card lists 128K -> 256K (YaRN); hosts serving the
+#   YaRN window set it as their own limit, as with ling-3.0-tiny.
+# Output: the lab documents no cap; 65,536 is the max_tokens maximum other hosts publish
+#   (https://www.agrouter.ai/docs/model-api-reference/llm-models/inclusionai/ring-2.6-1t, https://pi.dev/models/ant-ling/ring-2-6-1t).
+# Effort: high (default) and xhigh (https://developer.ant-ling.com/en/docs/tutorials/effort/).
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "Ring 2.6 1T"
+description = "Trillion-parameter MoE reasoning model for long-horizon agent workflows, with high and xhigh reasoning effort"
+family = "ring"
+open_weights = true
+release_date = "2026-05-14"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ring-2.6-1T"

@@ -1,5 +1,6 @@
-# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false); not probed live (no plan key), so system_updates is left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
+# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false). Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# system_updates on [api.messages]: follows glm-5.1 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions (left out): moved it out of place (2026-10-19); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "zhipuai/glm-5.1"
 
@@ -18,6 +19,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 [api.messages]
 base_url = "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 0

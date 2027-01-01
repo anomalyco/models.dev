@@ -1,0 +1,28 @@
+# Price and context: https://api.deepinfra.com/models/list?type=text-generation (meta-models/Muse-Glimmer-1.5-30B, read 2026-12-20):
+#   $0.30 input, $1.20 output per 1M tokens, cached input at 0.1333x ($0.04); 1,048,576-token context (matches lab);
+#   tags openai, cc-native, tools, multimodal, json, structured-output, reasoning, input-video, openrouter.
+# Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations). Video: catalog tag input-video;
+#   Deep Infra documents no video formats and the lab lists none.
+# Effort: reasoning_effort = low|medium|high|xhigh (https://docs.deepinfra.com/chat/reasoning; Meta settings docs
+#   https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5; same controls and layout as this host's
+#   meta-models/Muse-Glimmer-30B). Reasoning is always on, so no none and no toggle.
+# Mid-conversation: follows meta-models/Muse-Glimmer-30B (system_updates, effort_updates, tools.updates left out).
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.2

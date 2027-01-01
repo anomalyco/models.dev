@@ -2,6 +2,7 @@
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#azure-openai (accessed 2026-11-25)
 # Image prices: Azure OpenAI Media product, global meters "gpt img 1 mini inp txt" 0.002/1K, "inp cchd txt" 0.0002/1K,
 #   "inp img" 0.0025/1K, "inp cchd img" 0.00025/1K, "out img" 0.008/1K: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Media' (accessed 2026-11-25)
+# Data zone (Azure Retail Prices API, Azure OpenAI Media product, eastus2 & swedencentral, accessed 2026-12-21): "gpt img 1 mini ... dzone" meters are 0.0022/1K text in, 0.00022/1K cached text, 0.00275/1K image in, 0.000275/1K cached image, 0.0088/1K image out (1.1x global) in US and EU; no APAC DZ meters: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Media'
 schema = 2
 base_model = "openai/gpt-image-1-mini"
 
@@ -18,3 +19,7 @@ cache = { read = 0.25 }
 
 [cost.image.output]
 price = 8
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = 1.1

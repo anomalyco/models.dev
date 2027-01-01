@@ -6,7 +6,9 @@
 # Images: System One takes base64 PNG, JPEG or WebP data URLs
 #   (https://docs.baseten.co/reference/inference-api/system-one#image-inputs).
 # Sampling: GET https://inference.baseten.co/v1/models lists no supported sampling parameters.
-# Baseten Model APIs serves it with a 16,384-token context (GET /v1/models context_length); that limit belongs in the host file.
+# Baseten Model APIs documents a 131,072-token context (https://docs.baseten.co/inference/model-apis/decision-models#supported-models,
+# accessed 2026-12-19; POST /v1/systemone accepted 22,105 tokens live 2026-12-19); GET /v1/models context_length 16,384 is
+# unenforced, and the Baseten sync keeps the documented 131,072 via DOCUMENTED_LIMITS.
 schema = 2
 v2_only = true
 type = "decision"

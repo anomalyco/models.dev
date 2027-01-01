@@ -12,6 +12,7 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

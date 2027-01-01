@@ -1,19 +1,31 @@
-# Sources (accessed 2026-07-25):
+# Sources:
+# - Model card: https://build.nvidia.com/qc69jvmznzxy/laguna-xs-2.1.md (chat template supports optional thinking,
+#   tool calls, and preserved reasoning content)
+# - API reference: https://build.nvidia.com/qc69jvmznzxy/laguna-xs-2.1/apireference.md (updated 2026-11-24;
+#   example sends `chat_template_kwargs.enable_thinking = true`; `max_tokens` maximum 16,384)
 # - https://docs.api.nvidia.com/nim/reference/poolside-laguna-xs-2-1-infer
 # - https://integrate.api.nvidia.com/v1/models id: poolside/laguna-xs-2.1
-# NIM Chat schema exposes no reasoning control field (only temperature/top_p/max_tokens).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (default false)
+# Reasoning, structured output & reasoning field (live 2026-12-20 against https://integrate.api.nvidia.com/v1/chat/completions):
+#   default (omitted) and `chat_template_kwargs.enable_thinking = false` returned 200 with 0 reasoning tokens and no
+#   `reasoning_content`; `chat_template_kwargs.enable_thinking = true` returned 200 with 128 reasoning tokens in
+#   `message.reasoning_content`. Strict `json_schema` `response_format` returned 200 with schema-conforming JSON.
+#   Output limit keeps the documented 16,384 cap from `apireference.md`.
 # Mid-conversation (live 2026-10-21, ~8k-token prefix, control turn then changed turn): a late system message was
 # followed and kept the cache in 2 of 2 trials. Tool changes couldn't be measured (503 ResourceExhausted).
 schema = 2
 base_model = "poolside/laguna-xs-2.1"
 
 [capabilities]
-reasoning = { supported = true }
-structured_output = false
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+structured_output = true
 system_updates = true
 
 [limit]
 output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0

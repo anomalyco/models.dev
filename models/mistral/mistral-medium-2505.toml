@@ -43,3 +43,18 @@ score = 3.8
 metric = "success rate"
 source = "https://openrouter.ai/mistralai/mistral-medium-3/benchmarks"
 date = "2026-05-30"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 59.53
+metric = "accuracy"
+variant = "Epoch AI; mistral-medium-2505"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-05-07"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 4.52
+metric = "accuracy"
+variant = "Scale SEAL; Mistral Medium 3"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

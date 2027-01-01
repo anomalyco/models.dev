@@ -1,0 +1,43 @@
+# Sources:
+# - https://github.blog/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/
+# - https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+# - https://docs.github.com/en/copilot/reference/ai-models/supported-models
+# - https://platform.claude.com/docs/en/models/opus-5-6/overview
+# Pricing and GA status (github/docs data/tables/copilot/models-and-pricing.yml, model-release-status.yml,
+#   model-supported-plans.yml, accessed 2026-12-22): GA on Pro+, Max, Business, and Enterprise; $4.00 input / $0.20 cached
+#   input / $5.00 cache write / $20.00 output per 1M tokens. No fast mode (not supported on Claude Opus 5.6:
+#   https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability).
+# Reasoning: effort = low|medium|high|xhigh|max from Anthropic (https://platform.claude.com/docs/en/build-with-claude/effort)
+#   and claude-opus-5.5 on Copilot. Adaptive thinking is always on (no toggle or budget).
+# structured_output: true (same as claude-opus-5.5 on Copilot and Anthropic first-party capabilities.structured_outputs).
+# system_updates (Messages API only): Anthropic documents stable mid-conversation role "system" messages for claude-opus-5-6
+#   with no beta header (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages), and Copilot's
+#   /v1/messages relays the request body. Not known for /chat/completions.
+# tools.updates and effort_updates are left out: tool_addition/tool_removal and per-message output_config need Anthropic
+#   betas (inline-tools-2026-09-15, mid-conversation-output-config-2026-07-01) that GitHub doesn't document for Copilot, and
+#   VS Code's Copilot client sends neither those betas nor the blocks (extensions/copilot/src/platform/endpoint/node/chatEndpoint.ts:313-333
+#   and messagesApi.ts:310 at https://github.com/microsoft/vscode/tree/bb29884).
+# APIs: /v1/messages and /chat/completions, matching claude-opus-5.5 (GET /models supported_endpoints for Claude models; see provider.toml).
+# tools.async: on [api.messages] only (tool_result status "running" plus the wait_20261101 tool:
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support), matching claude-opus-5.5 on Copilot
+#   (live 2026-12-11 on api.individual.githubcopilot.com/v1/messages: running result then late result both returned 200).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.messages]
+base_url = "https://api.githubcopilot.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic" }
+capabilities = { system_updates = true, tools = { async = true } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20

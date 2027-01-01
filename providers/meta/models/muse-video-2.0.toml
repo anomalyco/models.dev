@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-16):
+# - API: POST https://api.meta.ai/v1/videos (JSON body), poll GET /v1/videos/{id}, download GET /v1/videos/{id}/content:
+#   https://dev.meta.ai/docs/muse-video
+# - Pricing: https://dev.meta.ai/docs/pricing-rate-limits ($0.08 per second of generated video, and $0.08 per second
+#   of input video sent as reference_videos or previous_video; audio and reference images included). A completed job
+#   reports usage.output_video_seconds and usage.input_video_seconds (confirmed live on 2026-12-16).
+schema = 2
+v2_only = true
+base_model = "meta/muse-video-2.0"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/meta/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.08
+
+[cost.video.input]
+unit = "second"
+price = 0.08

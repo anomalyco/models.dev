@@ -1,0 +1,33 @@
+# Prices: https://apiko.app/api/public/models?billing=all (USD per image, read 2026-12-29 UTC), model page https://apiko.app/models/nano-banana-3
+# Request schema: https://apiko.app/docs/api-manual/image-series/nano-banana-3/images (POST https://api.apiko.app/v1/images/generations and /v1/images/edits).
+# Resolution parameter: `resolution` accepts lowercase enum values `"1k"`, `"2k"`, `"4k"`, `"8k"` (default `"1k"`), matching the standard per-image cost overrides below ($0.0169 / $0.0199 / $0.0225 / $0.0338). Optional per-layer bitmap decomposition (`layer_decomposition: true`, $0.0225/layer at 1k-4k and $0.0375/layer at 8k) is omitted from [cost.image.output] because schema-v2 has no `layer_decomposition` condition key or per-layer billing unit.
+# Reasoning control: `thinking_level` accepts `"minimal"`, `"medium"`, `"high"` (default `"medium"` when omitted, matching providers/google/models/gemini-nano-banana-3.toml).
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"], default = { type = "effort", value = "medium" } }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0169
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2k" } }
+price = 0.0199
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.0225
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "8k" } }
+price = 0.0338

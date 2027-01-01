@@ -1,0 +1,33 @@
+# Model: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-thinking (accessed 2026-12-15) and
+#   https://ai.azure.com/catalog/models/MAI-Thinking-1 (Microsoft, version 2026-06-01; "sparse Mixture-of-Experts Transformer with 35B active and 1T total
+#   parameters"; input type text, output type text; context window 256k; 64000 output; accessed 2026-12-15).
+# Release: public preview in Microsoft Foundry on 2026-08-12 ("Introducing MAI Thinking 1", Aug 12, 2026: https://microsoft.ai/news/introducing-mai-thinking-1/).
+#   Microsoft's EU AI Act training-data summary gives 2 June 2026 as the model release date and 12 August 2026 as the date it was placed on the market;
+#   the public date is used here.
+# Limits: "a total token budget of 256K per request ... Output is capped at 64K tokens" (Token limits and context window, first link). The technical report
+#   also gives a 256K maximum context (https://microsoft.ai/pdf/mai-thinking-1.pdf); Microsoft AI's model page says 128K, which the Foundry docs supersede.
+# Tools: function tools only (first link). Reasoning: always on, adaptive effort; the chain of thought is only returned encrypted (reasoning_display = encrypted).
+# Sampling: the documented request parameters are model, messages, max_completion_tokens, tools, stream and reasoning_display (Request parameters, first link),
+#   so temperature, top_p and top_k are false.
+# Knowledge cutoff: not published.
+schema = 2
+name = "MAI-Thinking-1"
+description = "Microsoft AI's sparse MoE reasoning model for math, coding, and enterprise agent workflows"
+family = "mai-thinking"
+open_weights = false
+release_date = "2026-08-12"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 256_000
+output = 64_000

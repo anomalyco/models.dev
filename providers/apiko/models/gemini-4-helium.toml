@@ -1,0 +1,26 @@
+# Prices: https://apiko.app/api/public/models?billing=all (USD per 1M tokens, read 2026-12-29 UTC), model page https://apiko.app/models/gemini-4-helium
+# Effort: minimal|low|medium|high|xhigh, default high (follows providers/google/models/gemini-helium.toml); native generateContent (POST /v1/models/gemini-4-helium:generateContent) accepts generationConfig.thinkingConfig.thinkingLevel, while Chat Completions accepts reasoning_effort / extra_body.google.thinking_config.thinking_level (per https://apiko.app/docs/api-manual/text-series/gemini).
+# Cache: Gemini Helium supports implicit caching only.
+# Output cap: 32,000 tokens gateway cap.
+schema = 2
+base_model = "google/gemini-helium"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+
+[api.generate-content]
+base_url = "https://api.apiko.app/v1"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 0.98
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 4.9

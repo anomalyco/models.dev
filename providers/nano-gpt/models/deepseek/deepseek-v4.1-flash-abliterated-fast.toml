@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash Abliterated Fast"
+description = "DeepSeek V4.1 Flash Abliterated Fast is a fast abliterated variant of DeepSeek V4.1 Flash with a 262,144-token context window and up to 128,000 output tokens. It supports text and inline JPEG/PNG image input (up to 4 images), optional reasoning with none, low, medium, high, or max effort, tool calling, parallel tool calls, JSON object output, and prompt caching. Separate model from the retired DeepSeek V4.1 Flash Abliterated."
+family = "deepseek"
+open_weights = true
+release_date = "2026-12-27"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 262_144
+input = 262_144
+output = 128_000
+
+[cost.text.input]
+price = 0.136
+cache = { read = 0.016 }
+
+[cost.text.output]
+price = 0.48

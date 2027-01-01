@@ -14,15 +14,11 @@ sdk = { opencodeai = "none" }
 
 [cost.video.output]
 unit = "second"
-price = 0
+price = 0.1
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "480P" } }
 price = 0.05
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "720P" } }
-price = 0.14
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080P" } }

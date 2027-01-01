@@ -1,0 +1,17 @@
+# structured_output = true: https://api.llmgateway.io/v1/models (top-level structured_outputs: true; 10 of 16 upstreams true, 5 false, deepseek unset; accessed 2026-12-28)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_050_000
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35

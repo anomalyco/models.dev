@@ -3,11 +3,13 @@
 #   (README line 34), its pipeline_tag is image-text-to-text, and its benchmarks cover image and video understanding only (no audio encoder or audio benchmark).
 #   Model Studio documents image and video input for the "qwen3.5 series"/"qwen3.6 series" (https://www.alibabacloud.com/help/en/model-studio/vision, Image limits and Video limits) and no audio input.
 # Sampling: temperature, top_p and top_k are request parameters on Model Studio: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+# License: Apache-2.0 (https://huggingface.co/Qwen/Qwen3.6-27B, accessed 2026-12-20).
 schema = 2
 name = "Qwen3.6 27B"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
 family = "qwen"
 open_weights = true
+license = "Apache-2.0"
 release_date = "2026-04-22"
 
 [modalities]
@@ -34,3 +36,33 @@ name = "SWE-Bench Verified"
 score = 77.2
 metric = "resolved"
 source = "https://huggingface.co/Qwen/Qwen3.6-27B"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 13.3
+metric = "resolve rate"
+harness = "Claude Code"
+version = "1.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 63.4
+metric = "success rate"
+harness = "Terminus"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 53.5
+metric = "resolve rate"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 85.86
+metric = "accuracy"
+variant = "Epoch AI; qwen3.6-27b"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

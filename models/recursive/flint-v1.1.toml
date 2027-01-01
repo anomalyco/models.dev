@@ -1,0 +1,40 @@
+# Recursive Flint 1.1. Model card: https://huggingface.co/RecursiveSI/flint-v1.1
+#   Decoder-only MoE, 39.8B total / ~2.5B active parameters; text in, text out; reasoning and multi-turn tool use;
+#   262,144-token context shared by prompt and output; stated knowledge cutoff June 2026; Apache 2.0.
+#   Same pretrained base as Flint (recursive/flint), newly post-trained.
+# release_date: Hugging Face repo created 2026-12-02 (https://huggingface.co/api/models/RecursiveSI/flint-v1.1);
+#   Vercel AI Gateway listed it the same day (https://vercel.com/changelog/flint-v1-1-now-available-on-ai-gateway-for-free).
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host;
+#   the card recommends temperature 1.0, top_p 0.95, top_k 20.
+schema = 2
+name = "Flint 1.1"
+description = "Open-weight mixture-of-experts coding model with about 2.5B active parameters, post-trained for reliable tool calling across agent harnesses"
+family = "flint"
+open_weights = true
+knowledge = "2026-06"
+release_date = "2026-12-02"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/RecursiveSI/flint-v1.1"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/RecursiveSI/flint-v1.1"
+type = "model_card"

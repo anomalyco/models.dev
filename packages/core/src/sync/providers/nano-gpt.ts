@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel, withSystemOneMediaInput } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel, withSystemOneMediaInput } from "./openrouter.js";
 
 const API_ENDPOINT = "https://nano-gpt.com/api/v1/models?detailed=true";
 
@@ -18,6 +18,22 @@ const Pricing = z.object({
   cacheReadInputPer1kTokens: z.number().nullish(),
   cacheWriteInputPer1kTokens: z.number().nullish(),
   note: z.string().optional(),
+}).passthrough();
+
+const ScheduledPrice = z.object({
+  inputPer1kTokens: z.number().nullish(),
+  outputPer1kTokens: z.number().nullish(),
+  cacheReadInputPer1kTokens: z.number().nullish(),
+  cacheWriteInputPer1kTokens: z.number().nullish(),
+}).passthrough();
+
+// The price behind `pricing`: for a "scheduled" type (a time-of-day discount), the list price and the
+// discount that applies at fetch time.
+const EffectivePricing = z.object({
+  list_price: ScheduledPrice.nullish(),
+  effective_price: ScheduledPrice.nullish(),
+  pricing_type: z.string().nullish(),
+  discount_percentage: z.number().nullish(),
 }).passthrough();
 
 const Architecture = z.object({
@@ -48,6 +64,7 @@ export const NanoGptModel = z.object({
   reasoning_efforts: z.array(ReasoningEffort).nullish(),
   open_weights: z.boolean().nullish(),
   pricing: Pricing.optional(),
+  effective_pricing: EffectivePricing.nullish(),
 }).passthrough();
 
 export const NanoGptResponse = z.object({
@@ -57,6 +74,9 @@ export const NanoGptResponse = z.object({
 export type NanoGptModel = z.infer<typeof NanoGptModel>;
 
 type Modality = "text" | "audio" | "image" | "video" | "pdf";
+
+/** A model file's own v2 modality lists, with exact formats (`image/png`). */
+type FileModalities = { input?: string[]; output?: string[] };
 
 export const nanoGpt = {
   id: "nano-gpt",
@@ -77,7 +97,8 @@ export const nanoGpt = {
     const id = normalizeModelID(model.id);
     const existing = context.existing(id);
     const baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id);
-    const translated = buildNanoGptModel(model, existing, baseModel);
+    const fileModalities = context.v2?.(id)?.modalities as FileModalities | undefined;
+    const translated = buildNanoGptModel(model, existing, baseModel, context.authored(id), fileModalities);
     if (translated === undefined) return undefined;
     const images = inputModalities(model, existing).includes("image");
     return {
@@ -113,6 +134,8 @@ export function buildNanoGptModel(
   model: NanoGptModel,
   existing: ExistingModel | undefined,
   baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id),
+  authored?: ExistingModel,
+  fileModalities?: FileModalities,
 ): SyncedModel | undefined {
   const capabilities = model.capabilities ?? {};
   const hasInputMetadata = model.architecture?.input_modalities !== undefined || hasInputCapabilityMetadata(model);
@@ -136,7 +159,7 @@ export function buildNanoGptModel(
     ? true
     : capabilities.reasoning ?? (model.reasoning_efforts != null ? true : undefined);
   const reasoning = inferredSourceReasoning ?? existing?.reasoning ?? false;
-  const cost = buildCost(model.pricing, existing);
+  const cost = buildCost(model.pricing, existing, model.effective_pricing);
   if (baseModel !== undefined) {
     const existingAlreadyFactored = existing?.base_model === baseModel;
     const factoredModalities = {
@@ -155,7 +178,7 @@ export function buildNanoGptModel(
     const sourceReasoningOptions = reasoningOptions(model, sourceReasoning, existing?.reasoning_options);
 
     // Model facts (family, dates, knowledge, open weights) come from the lab file.
-    return factorBaseModel(
+    const factored = factorBaseModel(
       baseModel,
       {
         name: existing?.name ?? model.name ?? undefined,
@@ -179,6 +202,12 @@ export function buildNanoGptModel(
       factoredLimit,
       existingAlreadyFactored ? existing?.base_model_omit : undefined,
     );
+    return existingAlreadyFactored
+      ? withAuthoredOverrides(factored, baseModel, authored, fileModalities, factoredModalities, {
+        open_weights: model.open_weights ?? undefined,
+        release_date: dateFromTimestamp(model.created),
+      })
+      : factored;
   }
 
   if (context === undefined || outputLimit === undefined || releaseDate === undefined) {
@@ -215,6 +244,44 @@ export function buildNanoGptModel(
   } satisfies SyncedFullModel;
 }
 
+// A host build linked to its lab model (an abliterated, uncensored or security build) can set its own
+// open_weights and release_date by hand. Each stays only while it differs from the lab's and the catalog
+// reports the same value, so a hand-set fact never restates the lab or outlives the source. A hand-set
+// modality list stays while it names the kinds the catalog reports and its exact formats (`image/png`)
+// differ from the lab's.
+function withAuthoredOverrides(
+  synced: SyncedModel,
+  baseModel: string,
+  authored: ExistingModel | undefined,
+  file: FileModalities | undefined,
+  modalities: { input?: Modality[]; output?: Modality[] },
+  source: { open_weights?: boolean; release_date?: string },
+): SyncedModel {
+  if (authored === undefined) return synced;
+  const lab = modelMetadata(baseModel);
+  const labModalities = rawLabModel(baseModel)?.modalities as FileModalities | undefined;
+  const sameList = (a: readonly string[] | undefined, b: readonly string[] | undefined) =>
+    a !== undefined && b !== undefined && [...a].sort().join() === [...b].sort().join();
+  const keepModalities = synced.modalities === undefined
+    && authored.modalities !== undefined
+    && sameList(authored.modalities.input, modalities.input)
+    && sameList(authored.modalities.output, modalities.output)
+    && file !== undefined
+    && !(sameList(file.input, labModalities?.input) && sameList(file.output, labModalities?.output));
+  const keepOpenWeights = authored.open_weights !== undefined
+    && authored.open_weights === source.open_weights
+    && authored.open_weights !== lab.open_weights;
+  const keepReleaseDate = authored.release_date !== undefined
+    && authored.release_date === source.release_date
+    && authored.release_date !== lab.release_date;
+  return {
+    ...synced,
+    ...(keepOpenWeights ? { open_weights: authored.open_weights } : {}),
+    ...(keepReleaseDate ? { release_date: authored.release_date, last_updated: authored.last_updated } : {}),
+    ...(keepModalities ? { modalities: authored.modalities } : {}),
+  } as SyncedModel;
+}
+
 function hasInputCapabilityMetadata(model: NanoGptModel) {
   const capabilities = model.capabilities ?? {};
   return capabilities.vision !== undefined
@@ -237,9 +304,20 @@ function inputModalities(model: NanoGptModel, existing: ExistingModel | undefine
 }
 
 function buildCost(
-  pricing: NanoGptModel["pricing"],
+  sourcePricing: NanoGptModel["pricing"],
   existing: ExistingModel | undefined,
+  effective?: NanoGptModel["effective_pricing"],
 ): SyncedFullModel["cost"] {
+  let pricing = sourcePricing;
+  // `pricing` is the price at fetch time, so a scheduled (time-of-day) price would flip with the hour of the
+  // run. The base price is the off-peak one, the list price less the scheduled discount; peak hours belong in
+  // the model file as a hand-written `[[cost.multipliers]]`, which the sync keeps. During peak hours NanoGPT
+  // reports no discount (`discount_percentage: 0`), and an existing file keeps its cost.
+  if (effective?.pricing_type === "scheduled") {
+    const offPeak = offPeakPricing(effective);
+    if (offPeak !== undefined) pricing = { ...pricing, ...offPeak };
+    else if (existing?.cost !== undefined) return existing.cost;
+  }
   if (pricing === undefined) return existing?.cost;
   if (pricing.note === "varies_by_modality") return existing?.cost;
 
@@ -260,6 +338,21 @@ function buildCost(
     input_audio: existing?.cost?.input_audio,
     output_audio: existing?.cost?.output_audio,
     tiers: existing?.cost?.tiers,
+  };
+}
+
+function offPeakPricing(effective: NonNullable<NanoGptModel["effective_pricing"]>) {
+  const list = effective.list_price;
+  const discount = effective.discount_percentage;
+  if (list == null || discount == null || !(discount > 0 && discount < 100)) return undefined;
+  if (!validPrice(list.inputPer1kTokens) || !validPrice(list.outputPer1kTokens)) return undefined;
+  const factor = 1 - discount / 100;
+  const { cacheReadInputPer1kTokens: cacheRead, cacheWriteInputPer1kTokens: cacheWrite } = list;
+  return {
+    input: list.inputPer1kTokens * 1_000 * factor,
+    output: list.outputPer1kTokens * 1_000 * factor,
+    ...(validPrice(cacheRead) ? { cacheReadInputPer1kTokens: cacheRead * factor } : {}),
+    ...(validPrice(cacheWrite) ? { cacheWriteInputPer1kTokens: cacheWrite * factor } : {}),
   };
 }
 

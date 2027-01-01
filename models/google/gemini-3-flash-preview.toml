@@ -78,3 +78,11 @@ score = 30.3
 metric = "score"
 harness = "Mini-SWE-Agent"
 source = "https://labs.scale.com/leaderboard/sweatlas-tw"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 89.39
+metric = "accuracy"
+variant = "Epoch AI; gemini-3-flash-preview_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"

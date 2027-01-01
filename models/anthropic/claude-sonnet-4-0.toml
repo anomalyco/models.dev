@@ -34,3 +34,13 @@ score = 42.7
 metric = "resolve rate"
 dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 9.06
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "private"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2025-09-19"

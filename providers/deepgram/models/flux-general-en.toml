@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/flux/quickstart
+# - https://developers.deepgram.com/docs/models-languages-overview
+# - https://deepgram.com/pricing (and https://deepgram.com/pricing.md)
+# API: Streaming WebSocket only at wss://api.deepgram.com/v2/listen (/v1/listen rejects Flux STT).
+#   @ai-sdk/deepgram supports streaming transcription on /v2/listen; @opencode/ai only implements
+#   REST /v1/listen, so opencodeai = "none".
+# Pricing (USD, pay-as-you-go, billed per second): Flux STT English $0.0065/min (promo, was $0.0077/min).
+schema = 2
+v2_only = true
+base_model = "deepgram/flux-general-en"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+path = "/v2/listen"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0065

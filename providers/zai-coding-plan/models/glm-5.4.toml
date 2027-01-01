@@ -7,6 +7,12 @@
 # Tools: tool_choice supports only auto on Chat Completions and none|auto on Responses; no strict tool mode
 #   (https://docs.bigmodel.cn/cn/guide/capabilities/function-calling, https://docs.bigmodel.cn/cn/guide/develop/responses/introduction),
 #   so [api.responses] adds none. Messages documents no tool_choice.
+# Mid-conversation: the Coding Plan serves the same model on the same Chat Completions API as the pay-as-you-go
+#   endpoint, where a late system message keeps the cached prefix and is followed (live 2026-12-15 on api.z.ai,
+#   cached/prompt tokens, control -> test: 14784/14834 -> 14784/14858; also checked 2026-12-01 for glm-5.4 and 2026-10-19 for glm-5.3).
+#   The Coding Plan endpoint itself wasn't probed (our plan has lapsed). Messages and Responses have no documented
+#   or tested in-place system message, so system_updates sits on [api.chat-completions] only, as on the
+#   pay-as-you-go files.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -19,6 +25,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.z.ai/api/anthropic/v1"

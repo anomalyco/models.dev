@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored TEE"
+description = "DealignAI's uncensored FP8 build of DeepSeek V4.1 Flash 1214 runs in a confidential computing enclave. It accepts text and images, supports tool calls and optional reasoning, and has a 1,048,576-token context window with up to 393,216 output tokens. Requests require verified hardware attestation and an approved enclave measurement."
+family = "deepseek"
+open_weights = true
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.55
+cache = { read = 0.077 }
+
+[cost.text.output]
+price = 1.4

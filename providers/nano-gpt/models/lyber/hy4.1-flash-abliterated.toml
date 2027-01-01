@@ -1,0 +1,26 @@
+schema = 2
+name = "HY4.1 Flash Uncensored NVFP4"
+description = "An uncensored NVFP4 checkpoint derived from Tencent HY4.1 Flash. Input and output share the context window."
+open_weights = false
+release_date = "2026-12-25"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.2

@@ -1,0 +1,14 @@
+# Cartesia API (accessed 2027-01-01):
+# - Conventions & auth: https://docs.cartesia.ai/use-the-api/api-conventions (base URL https://api.cartesia.ai,
+#   "Authorization: Bearer <api_key>" and "Cartesia-Version" header; WebSocket endpoints use wss://api.cartesia.ai).
+# - Overview (links TTS and STT model docs): https://docs.cartesia.ai/get-started/overview
+# - Logo: official monochrome mark from https://www.cartesia.ai/brand (black-archie.svg), centered in a square viewBox.
+# - npm: @ai-sdk/cartesia reads CARTESIA_API_KEY and appends /tts/* and /stt/* to https://api.cartesia.ai,
+#   so each model's [api.*] table sets base_url = "https://api.cartesia.ai".
+# - opencodeai = "none": @opencode/ai does not yet ship /providers/cartesia/speech or /providers/cartesia/transcriptions
+#   entrypoints (and @opencode/ai/providers/cartesia is not yet wired into OpenCode's builtin provider packages).
+name = "Cartesia"
+npm = "@ai-sdk/cartesia"
+opencodeai = "none"
+env = ["CARTESIA_API_KEY"]
+doc = "https://docs.cartesia.ai/get-started/overview"

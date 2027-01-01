@@ -1,0 +1,29 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-18).
+# Confidential (TEE) id; follows the google/gemma-4-26B-A4B-it-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (context_length 262,144, max_output_length 65,536, input text and image), like
+# SayGM's other TEE entries; SayGM's list gives the same context and max_completion_tokens 65,536.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, as on this host's gemma-4-31b-turbo-tee (served template
+#   https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/main/chat_template.jinja reads enable_thinking).
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B IT TEE"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.032
+cache = { read = 0.00864 }
+
+[cost.text.output]
+price = 0.117

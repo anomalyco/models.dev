@@ -175,3 +175,11 @@ score = 78.0
 metric = "success rate"
 source = "https://openai.com/index/introducing-gpt-5-5/"
 date = "2026-04-23"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 49.3
+metric = "pass@1"
+variant = "Mercor APEX; max effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"

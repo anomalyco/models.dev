@@ -8,6 +8,9 @@
 #   Off is effort=none; graded levels, no toggle. The chat template takes low|medium|xhigh: Wafer's model list
 #   names high and max, and both run as xhigh (Wafer also accepts xhigh directly, which is listed here).
 # Reasoning text is returned in reasoning_content.
+# List prices and limits re-read 2026-12-19 from GET https://pass.wafer.ai/v1/models (the microcents fields where set;
+#   max_model_len and max_output_tokens). Re-checked 2026-12-20: catalog still lists none|low|medium|high|max
+#   (default high), matching the high/max -> xhigh mapping noted above.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 description = "Dense 27B vision-language model for coding, agent tasks, and image understanding"
@@ -21,6 +24,9 @@ reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, 
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+output = 120_000
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
@@ -29,4 +35,4 @@ price = 0.06
 cache = { read = 0.05 }
 
 [cost.text.output]
-price = 2.3
+price = 1.96

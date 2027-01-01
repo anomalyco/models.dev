@@ -1,0 +1,26 @@
+# Prices listed in EUR on Regolo; converted to USD at the ECB rate 1 EUR = 1.0820 USD (2026-12-11)
+# EUR 2.30 / 6.90 per 1M tokens → USD 2.49 / 7.47
+# Data: https://api.regolo.ai/model_group/info (accessed 2026-12-14); the host caps input at 750K
+# and output at 96K tokens (lab: 1M context, 131,072 output)
+# Effort: reasoning_effort = low|high|max (GLM-5.3 lab levels; thinking is always on — the lab's
+# thinking.type only accepts enabled, and Regolo's thinking param never disables reasoning:
+# https://docs.regolo.ai/models/features/reasoning/)
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 750_000
+output = 96_000
+
+[cost.text.input]
+price = 2.49
+
+[cost.text.output]
+price = 7.47

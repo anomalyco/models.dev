@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-23): https://api.decisionmodels.io/v1/models ,
+# https://decisionmodels.io/models/reax-1.5 , https://huggingface.co/decisionmodels/REAX-1.5
+# EU tier only (S1-Region: eu or a key with EU as its default tier). Prices in USD
+# per 1M input tokens; output is free. The hosted API requires Terms 1.7.0.
+# Images: one PNG, JPEG or WebP image per request (4 MiB, 2,000,000 pixels at most) in the
+# root `images` array of POST /v1/systemone; POST /v1/multimodal takes the same body and
+# requires an image. Requests that contain an image bill ALL input tokens at $0.285 per 1M
+# (override below).
+# release_date is the date the hosted id launched.
+schema = 2
+type = "decision"
+name = "REAX 1.5"
+description = "Open decision model hosted on Decision Models' EU tier for up to three typed noul, choice or score questions per request about text and one optional image, answered together with probabilities"
+open_weights = true
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 28_672
+output = 0
+
+[api.systemone]
+base_url = "https://api.decisionmodels.io/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.041
+
+[[cost.text.input.overrides]]
+when = { input_images = { gt = 0 } }
+price = 0.285
+
+[cost.text.output]
+price = 0

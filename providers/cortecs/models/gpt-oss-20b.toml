@@ -12,10 +12,10 @@ structured_output = true
 
 [limit]
 context = 131_000
-output = 131_000
+output = 128_000
 
 [cost.text.input]
-price = 0.045
+price = 0.043
 
 [cost.text.output]
-price = 0.167
+price = 0.161

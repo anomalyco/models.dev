@@ -4,6 +4,7 @@
 # The open-source whisper package decodes audio with ffmpeg and publishes no narrower list.
 # Released 2023-11-06: openai/whisper v20231106 "large-v3" (https://github.com/openai/whisper/blob/main/CHANGELOG.md#v20231106).
 #   2024-10-01 was large-v3-turbo (v20240930).
+# License: Apache-2.0 (Hugging Face model card: https://huggingface.co/openai/whisper-large-v3, checked 2026-12-19).
 schema = 2
 type = "transcription"
 name = "Whisper 3 Large"
@@ -11,6 +12,7 @@ description = "Open Whisper checkpoint for robust multilingual transcription and
 family = "whisper"
 open_weights = true
 release_date = "2023-11-06"
+license = "Apache-2.0"
 
 [modalities]
 input = ["audio/flac", "audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav", "audio/webm"]

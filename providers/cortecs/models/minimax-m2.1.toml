@@ -19,7 +19,7 @@ output = 196_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.359
+price = 0.345
 
 [cost.text.output]
-price = 1.435
+price = 1.379

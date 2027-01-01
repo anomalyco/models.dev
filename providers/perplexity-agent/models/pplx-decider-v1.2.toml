@@ -3,6 +3,7 @@
 #   Alias pplx-decider-latest.
 # System One body at POST /v1/decisions, so path = "/v1/decisions". @ai-sdk/perplexity decisionModel posts to
 #   `${baseURL}/v1/decisions`, so base_url leaves out /v1.
+# SDK: @opencode/ai/providers/typesafe-ai/decisions with api.path support (https://github.com/anomalyco/opencode/commit/7e834c706505d5aeae2588d80330aacff92ab349).
 schema = 2
 v2_only = true
 base_model = "perplexity/pplx-decider-v1.2"
@@ -10,7 +11,7 @@ base_model = "perplexity/pplx-decider-v1.2"
 [api.systemone]
 base_url = "https://api.perplexity.ai"
 path = "/v1/decisions"
-sdk = { aisdk = "@ai-sdk/perplexity", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/perplexity", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
 compatibility = { media_input = "state" }
 
 [cost.text.input]

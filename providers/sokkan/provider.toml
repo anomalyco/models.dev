@@ -9,5 +9,6 @@
 name = "SOKKAN Router"
 env = ["SOKKAN_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 doc = "https://router.sokkan.ch/docs"
 api = "https://router.sokkan.ch/v1"

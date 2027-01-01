@@ -4,8 +4,9 @@ import { generate } from "../src/generate";
 import { generateV2 } from "../src/generate-v2";
 import { explicitFalseFlags, isSchemaV2, readLabMetadata } from "../src/translate";
 import { logoErrors } from "../src/logo";
-import { limitErrors, type LimitEntry } from "../src/limits";
+import { limitErrors, providerLimitEntries, type LimitEntry } from "../src/limits";
 import { pathCollisions } from "../src/paths";
+import { existsSync } from "node:fs";
 import path from "path";
 import { ZodError } from "zod";
 
@@ -52,7 +53,7 @@ try {
   }
   if (falseFlags.length > 0) {
     console.error(
-      "system_updates and effort_updates default to false, and tools.updates to none. Leave them out instead of writing `= false` or `tools = { updates = [] }` (see AGENTS.md):\n" +
+      "system_updates, effort_updates and tools.async default to false, and tools.updates to none. Leave them out instead of writing `= false` or `tools = { updates = [] }` (see AGENTS.md):\n" +
         falseFlags.map((flag) => `  ${flag}`).join("\n"),
     );
     process.exit(1);
@@ -79,15 +80,14 @@ try {
     const toml = await import(path.join(rootDir, file), { with: { type: "toml" } }).then((mod) => mod.default);
     labLimits.push({ file, limit: toml.limit, modalities: toml.modalities });
   }
+  const v1WithOwnModels = Object.fromEntries(
+    Object.entries(result).filter(([providerID]) =>
+      existsSync(path.join(providersDir, providerID, "models")),
+    ),
+  );
   const overLimit = limitErrors([
     ...labLimits,
-    ...Object.entries(v2).flatMap(([providerID, provider]) =>
-      Object.entries(provider.models).map(([id, model]) => ({
-        file: `providers/${providerID}/models/${id}.toml`,
-        limit: model.limit,
-        modalities: model.modalities,
-      })),
-    ),
+    ...providerLimitEntries(v1WithOwnModels, v2),
   ]);
   if (overLimit.length > 0) {
     console.error(
@@ -105,6 +105,28 @@ try {
   );
   if (missing.length > 0) {
     console.error("Missing [provider] api:", missing.join(", "));
+    process.exit(1);
+  }
+  const decisionApis = new Set(["systemone", "decisions", "gemini-decisions", "workers-ai-run"]);
+  const badDecisionSdk = Object.entries(v2).flatMap(([providerID, provider]) =>
+    Object.values(provider.models)
+      .filter((model) => model.type === "decision")
+      .flatMap((model) =>
+        Object.entries(model.api ?? {})
+          .filter(
+            ([protocol, entry]) =>
+              decisionApis.has(protocol) &&
+              entry.sdk?.opencodeai !== undefined &&
+              !entry.sdk.opencodeai.endsWith("/decisions"),
+          )
+          .map(([protocol, entry]) => `${providerID}/${model.id} [api.${protocol}]: ${entry.sdk?.opencodeai}`),
+      ),
+  );
+  if (badDecisionSdk.length > 0) {
+    console.error(
+      "Decision APIs must set sdk.opencodeai to a /decisions entrypoint or \"none\" (not a bare provider package):\n" +
+        badDecisionSdk.map((item) => `  ${item}`).join("\n"),
+    );
     process.exit(1);
   }
   console.log(JSON.stringify(result, null, 2));

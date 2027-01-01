@@ -1,0 +1,23 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-15
+#   input = model_ratio x 2 (model_ratio 0.075); output = input x completion_ratio 4; cache read = input x cache_ratio 0.02
+# Toggle: reasoning.enabled = true|false. Probed 2026-12-15: false gave 0 reasoning tokens; thinking.type = disabled
+#   was ignored (still reasoned). reasoning.effort = none also gave 0 reasoning tokens.
+# Effort: reasoning_effort (or reasoning.effort) = low|high|max, the DeepSeek V4 set. The host accepts
+#   none|minimal|low|medium|high|xhigh|max (its error for an invalid value); low, high and max all returned 200 (probed 2026-12-15).
+#   Default high: the lab's documented default, as on this host's other DeepSeek entries; nothing shows this upstream differs.
+# Reasoning field unset: unlike the -free variant, this model returns message.reasoning (live chat-completions
+#   response on this host, 2026-12-15); see moonshotai/kimi-k2.5.toml on this host for why "reasoning" is not set.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6

@@ -3,8 +3,10 @@
 # API: POST https://<resource>.services.ai.azure.com/mai/v1/images/generations (and /images/edits) with {model, prompt, width, height};
 #   the response is OpenAI-shaped (data[].b64_json): https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image
 #   The size is width/height rather than OpenAI's `size`, so no package is named for it.
-# Pricing: MAI Models product, global meters "Image 2.6 Text Input Glbl" 5, "Image 2.6 Image Input Glbl" 8, "Image 2.6 Image Output Glbl" 38 per 1M tokens; data-zone meters are 1.1x (5.5 / 8.8 / 41.8):
+# Pricing: MAI Models product, global meters "Image 2.6 Text Input Glbl" 5, "Image 2.6 Image Input Glbl" 8, "Image 2.6 Image Output Glbl" 38 per 1M tokens (data zone below):
 #   https://prices.azure.com/api/retail/prices?$filter=productName eq 'MAI Models' (accessed 2026-11-25)
+# Data zone (Azure Retail Prices API, MAI Models product, accessed 2026-12-13): "Image 2.6 Text Input / Image Input / Image Output DZ" US 5.5 / 8.8 / 41.8 per 1M (1.1x) in 9 US regions, EU 6 / 9.6 / 45.6 (1.2x) in 11 EU regions.
+#   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'MAI Models'
 schema = 2
 v2_only = true
 base_model = "microsoft/mai-image-2.6"
@@ -23,5 +25,9 @@ price = 8
 price = 38
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu"] } }
+when = { region = { equals = "us" } }
 factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = 1.2

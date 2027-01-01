@@ -20,3 +20,11 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 30_000
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 89.33
+metric = "accuracy"
+variant = "Epoch AI; grok-4.20-0309-reasoning"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-07-13"

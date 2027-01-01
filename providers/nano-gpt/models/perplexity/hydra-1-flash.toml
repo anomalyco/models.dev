@@ -1,0 +1,26 @@
+schema = 2
+name = "Hydra 1 Flash"
+description = "Perplexity trained Hydra 1 Flash from GLM-5.3-Flash and released the 321B mixture-of-experts weights under the MIT license. It handles text, reasoning and function calls in a 1,048,576-token context window, with up to 32,768 output tokens. Repeated prompt prefixes may qualify for automatic cache discounts."
+open_weights = true
+release_date = "2026-12-17"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03, write = 0 }
+
+[cost.text.output]
+price = 0.5

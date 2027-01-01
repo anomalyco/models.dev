@@ -1,0 +1,25 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/models-languages-overview
+# - https://deepgram.com/blog/introducing-nova-3-medical-speech-to-text-api (starting at $0.0043/min pre-recorded)
+# - https://deepgram.com/pricing (and https://deepgram.com/pricing.md)
+# API: POST https://api.deepgram.com/v1/listen (pre-recorded) and wss://api.deepgram.com/v1/listen (streaming).
+#   Both @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions append /v1/listen to base_url.
+# Pricing (USD, pay-as-you-go, billed per second, per channel):
+#   Nova-3 Monolingual tier: $0.0043/min pre-recorded (base); $0.0048/min streaming (promo, was $0.0077/min).
+#   Not modeled (no v2 condition): Multilingual (language=multi) is $0.0052/min pre-recorded and
+#   $0.0058/min streaming (promo, was $0.0092/min).
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-3-medical"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+sdk = { opencodeai = "@opencode/ai/providers/deepgram/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0043
+
+[[cost.audio.input.overrides]]
+when = { websocket = { equals = true } }
+price = 0.0048

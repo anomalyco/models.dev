@@ -9,9 +9,12 @@
 # cap-1 on purpose: the Umans API 400s max_tokens >= max_completion_tokens
 # (131072), so 131071 is the largest value that serves (its advertised
 # `recommended_max_tokens`). Text only, like the base (supports_vision=false).
+# Deprecated 2026-12-25: retires 2026-12-28; its successor is umans-glm-5.4
+# (GLM 5.4, same 1M context and reasoning settings, image input, same price).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

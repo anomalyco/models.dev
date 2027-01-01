@@ -23,3 +23,11 @@ top_k = false
 [limit]
 context = 128_000
 output = 102_400
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 38.76
+metric = "accuracy"
+variant = "Epoch AI; mistral-large-2402"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

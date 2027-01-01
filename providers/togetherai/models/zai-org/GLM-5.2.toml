@@ -6,9 +6,12 @@
 # Effort: reasoning_effort = high|max. Live 2026-10-21, the rendered prompt says "Reasoning
 # Effort: High" for high and "Max" for every other value; none and minimal turn thinking off.
 # Inputs: text only ("multimodal not supported for model", live 2026-10-21).
-# Mid-conversation (live 2026-10-21): adding a tool dropped the cache to 0. system_updates unset:
-# a late system message was followed, but the cache was kept in 1 of 3 trials (requests with
-# prompt_cache_key returned 503, so routing wasn't pinned).
+# Mid-conversation (live 2026-10-21): adding a tool dropped the cache to 0. A late system message was followed, but the cache
+# was kept in 1 of 3 trials then (requests with prompt_cache_key returned 503, so routing wasn't pinned).
+# system_updates = true on [api.chat-completions]: GLM-5.2's chat template renders a system message in place wherever it appears
+# (https://huggingface.co/zai-org/GLM-5.2/blob/main/chat_template.jinja lines 113-114), and a live probe on 2026-12-15 with
+# prompt_cache_key pinned kept the prefix (cached/prompt tokens: control 7232/7295 -> late system message 7296/7333); the
+# "reply only BANANA" instruction was followed on the repeat request.
 # APIs: Together serves this model on Chat Completions, Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages):
 #   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
 #   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
@@ -37,6 +40,7 @@ output = 164_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 base_url = "https://api.together.xyz/v1"

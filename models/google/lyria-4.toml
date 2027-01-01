@@ -1,0 +1,35 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/lyria-4 (inputs: text and purely instrumental audio, no images; output: audio
+#   as 48 kHz stereo MP3 or WAV plus text song plan and lyrics; input limit 1,048,576, output limit 65,536)
+# - https://ai.google.dev/gemini-api/docs/music-generation (instrumental reference is one WAV or MP3 clip; output defaults to
+#   audio/mpeg, response_format mime_type audio/wav for WAV; song state carried across turns by an encrypted thought signature)
+# - https://ai.google.dev/gemini-api/docs/audio (Gemini's MIME types for WAV and MP3 input: audio/wav, audio/mp3)
+# - https://ai.google.dev/gemini-api/docs/changelog and https://ai.google.dev/gemini-api/docs/deprecations (GA 2026-12-15)
+# - https://generativelanguage.googleapis.com/v1beta/models/lyria-4: thinking true, temperature/topP/topK, limits
+# Reasoning: the Models API reports thinking = true and the model returns thought signatures, but takes no thinking config
+# (always on, no caller control). The model page lists Thinking as not-supported
+# (https://ai.google.dev/gemini-api/docs/models/lyria-4, checked 2026-12-17); the Google sync sets reasoning from the API's
+# thinking field, so this file follows the API.
+schema = 2
+v2_only = true
+type = "audio"
+name = "Lyria 4"
+description = "Music generation and editing model for full-length 48 kHz stereo songs from text prompts and instrumental audio references, with multi-turn and stem edits"
+family = "lyria"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "audio/wav", "audio/mp3"]
+output = ["text", "audio/mpeg", "audio/wav"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 65_536

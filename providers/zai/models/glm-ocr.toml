@@ -4,6 +4,7 @@
 # - API: https://docs.z.ai/api-reference/tools/layout-parsing (POST /paas/v4/layout_parsing, body { model, file }).
 #   Live 2026-12-03: layout_parsing returned layout_details for a PNG; /chat/completions rejects glm-ocr with error 1214
 #   for text-only and image_url (PNG) messages alike, so Chat Completions isn't listed. No SDK package calls this API.
+# Mid-conversation flags don't apply: GLM-OCR is only served on the layout_parsing API (one file per request, no messages), so there's no conversation to add a system message, effort or tools to.
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-ocr"

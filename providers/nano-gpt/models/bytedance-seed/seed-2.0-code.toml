@@ -4,13 +4,19 @@ schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
 name = "ByteDance Seed 2.0 Code"
 
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = false
-tools = { supported = true }
+tools = { supported = false }
 
 [limit]
-input = 262_144
+context = 62_000
+input = 62_000
+output = 32_000
 
 [cost.text.input]
 price = 0.5

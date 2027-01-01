@@ -2,6 +2,10 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|medium|xhigh
 # Budget: thinking_budget (reasoning tokens); cannot be combined with effort.
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 6656/8435 -> 6656/8482, 0/4944 -> 3328/4991; obeyed on 3 of 4 requests.
+#   Novita accepts the late system message here (Qwen's open-weights template would reject it), and the cached prefix reaches past it.
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
@@ -13,6 +17,7 @@ structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

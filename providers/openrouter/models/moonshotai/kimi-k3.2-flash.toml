@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-25):
+# - Catalog & pricing: https://openrouter.ai/api/v1/models?output_modalities=text,decisions and https://openrouter.ai/moonshotai/kimi-k3.2-flash
+# - Endpoints: https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.2-flash/endpoints (sole endpoint: Moonshot AI, status 0, supports_implicit_caching = true).
+# - Reasoning: always-on, five-level ladder (unlike kimi-k3 and kimi-k3.1-pro, which stay low|high|max).
+#   OpenRouter /api/v1/models row: {"mandatory":true,"default_enabled":true,"supported_efforts":["max","xhigh","high","medium","low"],"default_effort":"max"}.
+#   https://platform.kimi.ai/docs/api/models-overview.md (K3 Series Models table, kimi-k3.2-flash column): `"low" / "medium" / "high" / "xhigh" / "max" (default "max")`.
+#   https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md: "Reasoning effort supports five levels: `low`, `medium`, `high`, `xhigh`, and `max` (default `max`)."
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions], resting on moonshotai/kimi-k3.1-pro.toml, this host's previous Kimi K3 model on the same API and sole Moonshot AI endpoint (live-probed 2026-10-27: late system message obeyed and kept the cached prefix; tools.updates left unset because Kimi's content-less tool-carrying system message was rejected with HTTP 400).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+description = "Kimi multimodal agent model for visual understanding, coding, and planning"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

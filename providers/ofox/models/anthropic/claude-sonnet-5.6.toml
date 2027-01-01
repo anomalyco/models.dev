@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-29):
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500
+#   and https://api.ofox.ai/v2/models/catalog/anthropic/claude-sonnet-5.6 (also in https://api.ofox.ai/v1/models;
+#   is_deprecated false; served via upstream provider_type "anthropic"; provider_price.is_override false;
+#   no time_pricing/promo). Pricing: $2 input, $10 output, $0.10 cache read, $2.50 5m cache write, $4 1h cache write
+#   per MTok; web_search true at $0.01 per search ($10 per 1,000 searches).
+#   context_window 1,000,000, max_output_tokens 128,000, vision true, pdf_input true, audio_input false,
+#   video_input false (all match base_model); function_calling, reasoning, prompt_caching true.
+# - Ofox model page: https://ofox.ai/models/anthropic/claude-sonnet-5.6
+# - Lab & first-party: models/anthropic/claude-sonnet-5-6.toml, providers/anthropic/models/claude-sonnet-5-6.toml
+#   (https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort).
+# Effort: always-on adaptive thinking (no toggle or budget); output_config.effort = low|medium|high|xhigh|max,
+#   default medium (https://ofox.ai/docs/develop/models/claude/thinking and Anthropic effort docs for 5.6).
+# structured_output: matches predecessor claude-sonnet-5.5 on this host (https://ofox.ai/docs/develop/guides/structured-output)
+#   and upstream Anthropic (https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
+# Cache: explicit cache_control only (neither endpoint caches automatically), 5m TTL or 1h with ttl = "1h";
+#   minimum length per Anthropic (https://ofox.ai/docs/develop/models/claude/caching). 1h write price: catalog input_cache_write_1h.
+# Mid-conversation (Ofox Anthropic Messages, https://ofox.ai/docs/api/anthropic/messages): system_updates,
+#   effort_updates, tools.updates unset: Anthropic supports them, but Ofox's reference doesn't document passing them through.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://api.ofox.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[cost.web_search]
+price = 10

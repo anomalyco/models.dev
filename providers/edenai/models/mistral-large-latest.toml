@@ -6,10 +6,8 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "applicat
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
-
-[limit]
-context = 1_048_576
 
 [cost.text.input]
 price = 0.7

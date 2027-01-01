@@ -1,0 +1,26 @@
+# GA 2023-11-14: https://developers.deepgram.com/changelog/2023/11/14 (early access 2023-09-19: https://deepgram.com/blog/nova-2-speech-to-text-api)
+# Model overview: https://developers.deepgram.com/docs/models-languages-overview
+# Input formats (MP3, MP4, AAC, WAV, FLAC, M4A, Ogg, Opus, WebM): https://developers.deepgram.com/docs/supported-audio-formats
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Nova-2"
+family = "deepgram-nova"
+description = "Previous-generation general-purpose speech-to-text model supporting filler word identification and additional languages"
+open_weights = false
+release_date = "2023-11-14"
+
+[modalities]
+input = ["audio/mpeg", "audio/mp4", "audio/aac", "audio/wav", "audio/flac", "audio/ogg", "audio/opus", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

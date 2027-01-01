@@ -1,6 +1,10 @@
 # Lab identity: https://huggingface.co/Qwen/Qwen3.5-397B-A17B
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: live provider(s) (deepinfra, parasail) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
+# Output: inherits lab 65,536; both live providers allow more (deepinfra 81920, parasail 235929 on
+#   https://router.huggingface.co/v1/models; https://api.deepinfra.com/models/Qwen/Qwen3.5-397B-A17B
+#   reports max_output_tokens 81920, accessed 2026-12-30).
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 name = "Qwen3.5-397B-A17B"
@@ -13,10 +17,8 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
 cache = { implicit = true }
-
-[limit]
-output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

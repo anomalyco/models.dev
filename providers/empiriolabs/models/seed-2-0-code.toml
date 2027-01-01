@@ -8,10 +8,16 @@
 schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic", "video/mp4", "video/x-msvideo", "video/quicktime", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = false
 cache = { implicit = true }
+temperature = false
+top_p = false
 
 [limit]
 context = 229_096

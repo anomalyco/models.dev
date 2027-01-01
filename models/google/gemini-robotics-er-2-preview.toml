@@ -3,12 +3,14 @@
 # - https://ai.google.dev/gemini-api/docs/robotics-overview
 # - https://ai.google.dev/gemini-api/docs/changelog (preview 2026-07-30)
 # - https://generativelanguage.googleapis.com/v1beta/models (limits, topP/topK)
+# Knowledge cutoff: January 2025 (https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview, accessed 2026-12-21).
 schema = 2
 v2_only = true
 name = "Gemini Robotics-ER 2 Preview"
 description = "Embodied reasoning model for robotics: spatial understanding, video progress, and multi-robot orchestration"
 family = "gemini-robotics-er"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-07-30"
 
 [modalities]

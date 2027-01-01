@@ -1,0 +1,35 @@
+# AIHubMix Chat Completions, checked 2026-12-28.
+# Catalog (input kinds, limits, reasoning_options and structured_outputs):
+# https://aihubmix.com/api/v1/models?type=llm&sort_by=order
+# Route details: https://aihubmix.com/call/mdl_info/deepseek-v4.1-flash-1214
+# Public listing: https://aihubmix.com/call/models_square?q=deepseek-v4.1-flash-1214
+# Cost uses the model-level /api/v1/models listing. The 1214 row has no pricing_lines
+# or time_condition. Supplier schedules and temporary promotions vary by route,
+# so no single peak multiplier applies across the listing. The catalog lists USD/MTok
+# 0.1617 input, 0.6468 output, 0.0032 cached input. For example, Alibaba lists
+# 0.1408 / 0.5632 / 0.01408 off peak, doubling on Chinese workdays at
+# 01:00-04:00 and 06:00-10:00 UTC. Pareto lists 0.1408 / 0.5632 / 0.002816
+# before promotions and doubles during those hours every day.
+# Effort: $.reasoning_effort = none|low|high|max on /v1/chat/completions.
+# The catalog lists none alongside a toggle. Use none for off without a duplicate toggle.
+# https://docs.aihubmix.com/cn/api/unified-inference
+# Implicit caching and reasoning_content follow providers/aihubmix/models/deepseek-v4.1-flash.toml.
+# The host lists text and image, context 1000000 and max_output 393216.
+# Keep the lab's conservative 384000 output limit within the host cap.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1617
+cache = { read = 0.0032 }
+
+[cost.text.output]
+price = 0.6468

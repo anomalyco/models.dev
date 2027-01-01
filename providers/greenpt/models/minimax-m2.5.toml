@@ -12,8 +12,11 @@
 # max_completion_tokens 512000 and a 259k-token prompt are accepted, and reasoning_effort
 # none|minimal|low|medium|high is accepted (xhigh is a 400); tool calls and
 # response_format json_schema work. Checked on api.greenpt.ai 2026-11-20.
+# Deprecated: retired on 5 November 2026 (https://docs.greenpt.ai/support/changelog); the id is
+# not documented as a current model, and requests to it are answered by minimax-m3.
 schema = 2
 base_model = "minimax/MiniMax-M3"
+status = "deprecated"
 name = "MiniMax-M2.5"
 
 [modalities]
