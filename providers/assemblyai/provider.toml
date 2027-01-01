@@ -4,8 +4,9 @@
 # @ai-sdk/assemblyai (v3.0.103) serves pre-recorded STT (https://api.assemblyai.com), streaming STT
 #   (wss://streaming.assemblyai.com/v3/ws), and TTS (https://tts.us.assemblyai.com); each model's
 #   [api.*] table sets its own base_url and path.
-# opencodeai = "none": @opencode/ai does not yet expose @opencode/ai/providers/assemblyai/transcriptions
-#   or /speech (and @opencode/ai/providers/assemblyai is not yet registered in OpenCode's builtin packages).
+# opencodeai = "none": only the pre-recorded REST STT models set sdk.opencodeai =
+#   "@opencode/ai/providers/assemblyai/transcriptions"; @opencode/ai has no streaming WebSocket STT or
+#   /speech entrypoint yet, and the media-only root @opencode/ai/providers/assemblyai is not a builtin model package.
 name = "AssemblyAI"
 npm = "@ai-sdk/assemblyai"
 opencodeai = "none"

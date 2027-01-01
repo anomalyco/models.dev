@@ -7,7 +7,8 @@
 #     Also served synchronously via POST https://sync.assemblyai.com/v1/transcribe (X-AAI-Model: universal-3-6-pro)
 #     at $0.30/hr ($0.005/min) for clips up to 20 minutes: https://www.assemblyai.com/docs/sync-stt/getting-started/transcribe-a-short-audio-file
 #   Pricing: https://www.assemblyai.com/pricing — $0.45/hr of WebSocket session duration = $0.0075/min (USD).
-#   sdk.opencodeai = "none" pending @opencode/ai/providers/assemblyai/transcriptions.
+#   sdk.opencodeai = "none": @opencode/ai/providers/assemblyai/transcriptions only serves pre-recorded REST
+#     (/v2/upload + /v2/transcript), not the /v3/ws streaming WebSocket or sync.assemblyai.com/v1/transcribe.
 schema = 2
 v2_only = true
 base_model = "assemblyai/universal-3-6-pro"
