@@ -4,19 +4,22 @@
 # https://docs.neuralwatt.com/api/chat-completions#reasoning-token-budget
 # Pricing, limits, vision, and effort ladder from the public GET /v1/models
 # metadata (checked 2026-09-18): $0.15/$0.6/$0.015, 1,048,560-token context,
-# 393,216-token output cap, 20-image cap. Effort: reasoning_effort =
-# none|low|high|xhigh|max (default high, reasoning on by default; aliases
-# medium -> high, minimal -> low). Off is effort=none, so no separate toggle.
+# 393,216-token output cap, 20-image cap. Effort (checked 2026-12-30):
+# reasoning_effort = none|minimal|low|high|xhigh|max (default high, reasoning on
+# by default). medium is an alias of low, per metadata.reasoning.effort_aliases
+# ({"medium": "low"}, re-verified live 2027-01-01 against GET /v1/models). Off is
+# effort=none, so no separate toggle.
 # https://portal.neuralwatt.com/docs/api/chat-completions
 # https://portal.neuralwatt.com/docs/api/models
-# Lab: GET /v1/models lists huggingface_id deepseek-ai/DeepSeek-V4.1-Flash-1017 for this id (checked 2026-10-21).
+# Lab: GET /v1/models lists huggingface_id deepseek-ai/DeepSeek-V4.1-Flash-1214 for this id (checked 2026-12-18).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = {} }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "high", "xhigh", "max"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_560

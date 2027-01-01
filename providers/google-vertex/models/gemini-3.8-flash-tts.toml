@@ -5,7 +5,7 @@
 # Same cost shape as the gemini-3.8-flash-tts file under google: text input and audio output only. The pricing page
 #   lists no text output price (checked 2026-11-29); the model outputs audio only.
 # GenerateContent is the only API; Interactions, Live and Chat Completions are listed as not supported.
-# Introductory prices are delivered as 50% credits back through 2026-12-31 and double from 2027-01-01.
+# Introductory pricing (promotion): base prices are the standard rates ($1.00 text input, $18.00 audio output from 2027-01-01); the 50%-credits-back promotional rate through 2026-12-31 is a dated 0.5x multiplier: https://cloud.google.com/model-garden/pricing (accessed 2026-12-19).
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.8-flash-tts"
@@ -18,11 +18,11 @@ cache = false
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/speech" }
 
 [cost.text.input]
-price = 0.5
+price = 1
 
 [cost.audio.output]
-price = 9
+price = 18
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = 2
+when = { date = { lt = "2027-01-01" } }
+factor = 0.5

@@ -11,20 +11,20 @@ reasoning = { supported = true, toggle = true }
 cache = { implicit = { min_tokens = 1_024 } }
 
 [cost.text.input]
-price = 0.276
-cache = { read = 0.056 }
+price = 0.2208
+cache = { read = 0.0442 }
 
 [[cost.text.input.overrides]]
 when = { context = { gte = 256_000 } }
-price = 0.826
-cache = { read = 0.116 }
+price = 0.6608
+cache = { read = 0.1322 }
 
 [cost.text.output]
-price = 1.101
+price = 0.8808
 
 [[cost.text.output.overrides]]
 when = { context = { gte = 256_000 } }
-price = 3.301
+price = 2.6408
 
 [cost.web_search]
 price = 0.573411

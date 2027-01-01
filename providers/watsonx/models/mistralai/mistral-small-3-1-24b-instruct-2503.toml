@@ -2,6 +2,9 @@
 # Model details: https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-foundation-models (accessed 2026-08-08)
 # Context: watsonx foundation_model_specs reports max_sequence_length = 128000, the lab value
 # (https://us-south.ml.cloud.ibm.com/ml/v1/foundation_model_specs?version=2025-01-01, accessed 2026-11-25).
+# Mid-conversation flags: left out. IBM's watsonx.ai chat API takes system messages in its message list but documents
+#   nothing about one sent after the conversation starts, per-turn effort or tool changes
+#   (https://www.ibm.com/docs/en/watsonx/saas?topic=code-chat), and it wasn't probed (no watsonx key).
 schema = 2
 base_model = "mistral/mistral-small-3-1-24b-instruct-2503"
 

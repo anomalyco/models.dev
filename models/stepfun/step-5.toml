@@ -31,3 +31,28 @@ top_k = true
 context = 1_000_000
 input = 1_000_000
 output = 65_536
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 44.4
+metric = "success rate"
+version = "4.1"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.8
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 63.9
+variant = "machine learning subset"
+dataset = "12 machine learning tasks"
+version = "4.0"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"

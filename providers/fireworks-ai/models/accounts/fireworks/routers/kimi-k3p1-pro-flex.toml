@@ -1,0 +1,60 @@
+# Flex serving mode for Kimi K3.1 Pro (accounts/fireworks/routers/kimi-k3p1-pro-flex), accessed 2026-12-31:
+#   same model at 50% off Standard, for workloads that can tolerate slower response speeds, selected by model ID
+#   (https://docs.fireworks.ai/serverless/serverless-modes#flex lists accounts/fireworks/routers/kimi-k3p1-pro-flex;
+#   not labeled Preview). Chat Completions echoes the underlying accounts/fireworks/models/kimi-k3p1-pro.
+# - Pricing and catalog: https://docs.fireworks.ai/serverless/pricing ("Kimi K3.1 Pro Flex" row, not labeled Preview),
+#   GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "flex", inference_geo "global",
+#   usage_identifier = this ID, context_length 1048576, input_modalities ["text", "image"], output_modalities ["text"]),
+#   and https://app.fireworks.ai/models/fireworks/kimi-k3p1-pro (serverlessModes/flex):
+#   $1.00 input / $0.10 cached input / $5.00 output per 1M tokens (50% of Standard $2.00 / $0.20 / $10.00), no Priority.
+#   Also listed in GET https://api.fireworks.ai/inference/v1/models (kind HF_BASE_MODEL, supports_image_input true,
+#   supports_tools true, context_length 1048576). Underlying model record
+#   GET https://api.fireworks.ai/v1/accounts/fireworks/models/kimi-k3p1-pro reports state READY, public true,
+#   supportsServerless true, contextLength 1048576, deprecationDate null.
+# - Live probes (2026-12-31) on https://api.fireworks.ai/inference/v1: Chat Completions returned HTTP 200 with
+#   reasoning_effort = "none" (max_completion_tokens = 1, 0 reasoning tokens) and with default reasoning
+#   (max_completion_tokens = 1, 1 reasoning token in reasoning_content), echoing accounts/fireworks/models/kimi-k3p1-pro;
+#   Responses (POST /inference/v1/responses, reasoning.effort = "none") and Anthropic Messages
+#   (POST /inference/v1/messages, thinking.type = "disabled") both returned HTTP 200.
+# - Reasoning controls, modalities, limits (inherited 1_048_576 context and output), structured output, cache, API layout,
+#   and mid-conversation flags (system_updates = true on [api.chat-completions] only; no tools.updates) follow the
+#   Standard sibling accounts/fireworks/models/kimi-k3p1-pro and routers/kimi-k3p1-pro-spot (same model, host, and APIs;
+#   see kimi-k3p1-pro.toml for its sources and live tests).
+# - Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
+# - Effort: reasoning_effort = low|medium|high|max (https://docs.fireworks.ai/api-reference/post-chatcompletions)
+# - Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
+#   (https://docs.fireworks.ai/guides/prompt-caching).
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Flex"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 5

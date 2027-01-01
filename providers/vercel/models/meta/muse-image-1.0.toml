@@ -3,10 +3,6 @@ schema = 2
 base_model = "meta/muse-image-1.0"
 name = "Muse Image 1.0"
 
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
-output = ["image/webp", "image/png", "image/jpeg"]
-
 [api.images]
 base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/images" }

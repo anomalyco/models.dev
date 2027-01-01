@@ -441,7 +441,7 @@ const MAX_TOKENS_FIELD = { max_tokens_field: "max_tokens" };
 // A chat model's APIs: its own first table (what v1 reads; an empty table takes the
 // provider's Chat Completions API), then Responses.
 export function chatApis(current: unknown): Record<string, unknown> {
-  const { responses: _responses, ...own } = isRecord(current) ? current : {};
+  const { responses, ...own } = isRecord(current) ? current : {};
   const tables: Record<string, unknown> = Object.keys(own).length > 0 ? own : { "chat-completions": {} };
   const chat = tables["chat-completions"];
   if (isRecord(chat)) {
@@ -450,7 +450,9 @@ export function chatApis(current: unknown): Record<string, unknown> {
       compatibility: { ...(isRecord(chat.compatibility) ? chat.compatibility : {}), ...MAX_TOKENS_FIELD },
     };
   }
-  return { ...tables, responses: structuredClone(RESPONSES_API) };
+  // Capabilities authored on the Responses table (mid-conversation flags, tool details) aren't in the router's catalog.
+  const capabilities = isRecord(responses) ? responses.capabilities : undefined;
+  return { ...tables, responses: { ...structuredClone(RESPONSES_API), ...(capabilities === undefined ? {} : { capabilities }) } };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

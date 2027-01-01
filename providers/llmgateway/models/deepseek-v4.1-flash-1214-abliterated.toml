@@ -1,0 +1,18 @@
+# Source: https://api.llmgateway.io/v1/models (deepseek-v4.1-flash-1214-abliterated, context_length 1,048,576, accessed 2026-12-28)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.65

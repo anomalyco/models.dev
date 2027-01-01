@@ -1,0 +1,16 @@
+# Endpoint (OpenAI Transcription): POST https://opencode.ai/inference/openai/v1/audio/transcriptions, OpenAI's multipart
+#   upload, served through Zen's Mistral transcription endpoint (POST https://api.mistral.ai/v1/audio/transcriptions,
+#   model voxtral-small-transcribe-3-0). language goes as written; prompt and keywords[] drop. Only response_format json, and no streaming.
+# Pricing: Mistral's global price, $0.004 per minute of audio, billed by the prompt_audio_seconds Mistral reports, without
+#   a markup (https://docs.mistral.ai/inference/pricing, accessed 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-small-transcribe-3-0"
+
+[api.transcriptions]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.004

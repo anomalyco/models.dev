@@ -8,9 +8,12 @@
 #   (https://docs.arcee.ai/capabilities/reasoning-traces.md).
 # Mid-conversation behavior is undocumented and could not be probed (no key), so those flags stay unset.
 # max_tokens_field: Arcee's Chat Completions API reference lists max_tokens and not max_completion_tokens (https://docs.arcee.ai/api-reference/chat-completion, accessed 2026-10-24)
+# Deprecated: absent from Arcee's pricing page, which lists "all models on Arcee Platform" (https://docs.arcee.ai/get-started/pricing.md,
+#   checked 2026-12-15). Arcee has published no public notice; its deprecation policy says retirement notices go out by email and in
+#   the API dashboard (https://docs.arcee.ai/policies/deprecation-policy). Kept until removal is confirmed.
 schema = 2
 base_model = "zhipuai/glm-5.2"
-status = "beta"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["high", "max"] }

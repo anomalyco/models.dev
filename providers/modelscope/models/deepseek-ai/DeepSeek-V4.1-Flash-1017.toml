@@ -1,0 +1,51 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1):
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Effort: reasoning_effort = low|high honoured (checked live); max per DeepSeek's
+#   native levels (https://api-docs.deepseek.com/guides/thinking_mode);
+#   "none" also accepted on the wire (turns thinking off)
+# - DeepSeek's native thinking.type does not route through this gateway; the
+#   Qwen-style enable_thinking does
+# - Image input accepted (URL test)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage usage chunk (checked live on this model)
+# Gateway quirk: images shorter than 10 px on any edge are rejected
+# ("height:1 or width:1 must be larger than 10"); base64 data URLs accepted
+# (checked live 2026-12-01).
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
+# Limits on this gateway: a ModelScope input-length probe (either enable_thinking value)
+# confirms a 1,048,576-token input window, matching Bailian's third-party vanchin page
+# (https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash-by-vanchin, accessed 2026-12-25);
+# Bailian's direct deepseek-v4-1-flash page lists 1,000,000, so only the vanchin page backs
+# the larger window. Max output is not range-checked on this gateway (max_tokens 999999 is
+# accepted); 393,216 follows the alibaba Bailian peer
+# (providers/alibaba/models/deepseek-v4.1-flash-1017.toml), whose header cites DashScope's
+# catalog API max_output_tokens 393216.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

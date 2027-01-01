@@ -1,6 +1,13 @@
+# Mid-conversation, live Chat Completions probe 2026-12-15 (POST https://inference.do-ai.run/v1/chat/completions, one prompt_cache_key/user;
+#   cached/prompt tokens, control -> request with a system message after the assistant turn saying "reply only BANANA"): 7168/7274 -> 7168/7322, obeyed 2 of 2.
+#   MiniMax M3.1 Flash's template keeps a later system message in place (https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/main/chat_template.jinja line 230).
+#   system_updates sits on [api.chat-completions], where it was tested; Responses and Messages are untested.
+# Cache: DigitalOcean-hosted automatic prefix caching, scoped by prompt_cache_key (https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/);
+#   live 2026-12-15 with one prompt_cache_key, the repeated request read 7168 of 7274 tokens from cache.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 name = "MiniMax M3.1-Flash (Public Preview)"
+status = "beta"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
@@ -9,12 +16,14 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
+prompt_cache_key = true
 
 [limit]
 context = 1_048_576
 output = 1_048_576
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

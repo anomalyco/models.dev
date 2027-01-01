@@ -1,0 +1,35 @@
+# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.effort_updates, capabilities.cache, api.messages.capabilities.tools.updates) come from anthropic/claude-sonnet-5.5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+description = "Balanced Claude model for coding, analysis, agent workflows, and cost control"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+batch = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { updates = ["remove"] } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

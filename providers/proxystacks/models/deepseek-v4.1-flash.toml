@@ -4,10 +4,10 @@
 # Toggle: thinking.type = enabled|disabled (default enabled)
 # Effort: reasoning_effort = low|high|max (default high; `none` also disables thinking upstream)
 # max_tokens: the upstream accepts only the legacy `max_tokens` output-cap field.
-# Cost (retrieved 2026-11-13): https://proxystacks.com/public/model-rates ,
-# https://proxystacks.com/en/pricing . Rate card per MTok (input/cache read/output):
-# peak $0.18/$0.0039/$0.74, off-peak $0.0895/$0.002/$0.37 — the card's peak rates are not
-# exact doubles, so both tiers are written as explicit prices. Base prices are the peak
+# Cost (re-verified 2026-12-16; card effective 2026-12-16): https://proxystacks.com/public/model-rates ,
+# https://proxystacks.com/api/public/model-rates , https://proxystacks.com/en/pricing . Rate card per
+# MTok (input/cache read/output): peak $0.18/$0.0036/$0.72, off-peak $0.09/$0.0018/$0.36 (the card's
+# off_peak multiplier 0.5), written as explicit prices. Base prices are the peak
 # rate; the overrides give the off-peak rate, billed outside Mon-Fri 09:00-11:59 and
 # 14:00-17:59 Asia/Shanghai (= 01:00-03:59 and 06:00-09:59 UTC). The windows coincide
 # with the official DeepSeek peak hours, but the published rate card defines them purely
@@ -32,18 +32,18 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 
 [cost.text.input]
 price = 0.18
-cache = { read = 0.0039 }
+cache = { read = 0.0036 }
 
 [[cost.text.input.overrides]]
 when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
-price = 0.0895
-cache = { read = 0.002 }
+price = 0.09
+cache = { read = 0.0018 }
 
 [cost.text.output]
-price = 0.74
-reasoning = 0.74
+price = 0.72
+reasoning = 0.72
 
 [[cost.text.output.overrides]]
 when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
-price = 0.37
-reasoning = 0.37
+price = 0.36
+reasoning = 0.36

@@ -90,3 +90,11 @@ metric = "pass@1"
 harness = "Claude Code"
 version = "2.1"
 source = "https://artificialanalysis.ai/agents/coding-agents"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 90.78
+metric = "accuracy"
+variant = "Epoch AI; kimi-k2.6"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-05-01"

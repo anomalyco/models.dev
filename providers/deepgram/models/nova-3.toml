@@ -1,0 +1,26 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/models-languages-overview
+# - https://deepgram.com/pricing (and https://deepgram.com/pricing.md)
+# API: POST https://api.deepgram.com/v1/listen (pre-recorded) and wss://api.deepgram.com/v1/listen (streaming).
+#   Both @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions append /v1/listen to base_url.
+# Pricing (USD, pay-as-you-go, billed per second, per channel):
+#   Nova-3 Monolingual pre-recorded $0.0043/min (base); streaming $0.0048/min (promo, was $0.0077/min).
+#   Not modeled (no v2 condition): Multilingual (language=multi) is $0.0052/min pre-recorded and
+#   $0.0058/min streaming (promo, was $0.0092/min); optional pre-recorded add-ons are keyterm prompting
+#   +$0.0013/min, redaction +$0.0020/min, entity detection +$0.0017/min (smart formatting and pre-recorded
+#   speaker diarization are included).
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-3"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+sdk = { opencodeai = "@opencode/ai/providers/deepgram/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0043
+
+[[cost.audio.input.overrides]]
+when = { websocket = { equals = true } }
+price = 0.0048

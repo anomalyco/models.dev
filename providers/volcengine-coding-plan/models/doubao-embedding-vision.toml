@@ -1,0 +1,28 @@
+# Coding Plan model name `doubao-embedding-vision` (maps to `doubao-embedding-vision-251215`),
+#   128K context, text/image/video input:
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models
+#   (accessed 2026-12-21); launched on Coding Plan 2026-03-31 per
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md.
+# API and configuration: https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-embedding-memory.md
+#   (accessed 2026-12-21); inherits Base URL https://ark.cn-beijing.volces.com/api/coding/v3 from provider.toml.
+#   Uses Ark's multimodal embeddings endpoint (/embeddings/multimodal, typed text / image_url / video_url items
+#   rather than OpenAI's string input), matching providers/volcengine/models/doubao-embedding-vision-251215.toml,
+#   so no SDK package is named (https://ark.volcengine.com/region:cn-beijing/docs/multimodal-vectorization-api.md).
+#   Not called live (no Coding Plan key).
+# Subscription tier: text, image, and video inputs are included in Coding Plan quota (no per-token price).
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/doubao-embedding-vision"
+
+[api.embeddings]
+path = "/embeddings/multimodal"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.image.input]
+price = 0
+
+[cost.video.input]
+price = 0

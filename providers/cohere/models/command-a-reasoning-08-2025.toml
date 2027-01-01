@@ -11,10 +11,14 @@
 #     request dropped cached_tokens (e.g. 6032 -> 112 on Command A) -> tools.updates = false.
 # Structured output: https://docs.cohere.com/docs/structured-outputs; live response_format json_object +
 #   json_schema returned schema-valid JSON.
-# Reasoning (https://docs.cohere.com/docs/reasoning, https://docs.cohere.com/reference/chat):
-# Toggle: thinking.type = "enabled" (default) | "disabled". Budget: thinking.token_budget (positive integer;
-#   leave at least 1K tokens for the response). Live: switching thinking off between turns rewrote the
-#   cached prefix (Command A Reasoning: 6144 -> 480 cached tokens; Command A+: 0 cached in 2/2 runs).
+# Reasoning (https://docs.cohere.com/docs/reasoning, https://docs.cohere.com/reference/chat,
+#   https://docs.cohere.com/docs/compatibility-api; re-checked live 2026-12-27):
+# Toggle: thinking.type = "enabled" (default) | "disabled" on native /v2/chat (disabled returned 200).
+# Budget: thinking.token_budget (positive integer; 16 returned 200 and capped thinking; leave at least 1K
+#   tokens for the response). Live (2026-10-19): switching thinking off between turns rewrote the cached prefix
+#   (6144 -> 480 cached tokens).
+# Effort ([api.chat-completions]): reasoning_effort = "none" | "high" (default "high"; both returned 200 live
+#   2026-12-27, mapping to disabled/enabled thinking; no token_budget control on the Compatibility API).
 # Tools: tool_choice returns 400 "tool_choice is not supported for this model"; strict_tools = true is accepted.
 # APIs: native Chat (POST /v2/chat) and the Compatibility API's Chat Completions (https://docs.cohere.com/docs/compatibility-api), both confirmed live 2026-10-22.
 # Per-API flags: system_updates sits on [api.cohere-chat] only. Native /v2/chat documents system messages anywhere in the conversation and kept them in place live (2026-10-23); the Compatibility API's Chat Completions doesn't document where a late system message goes and wasn't checked for it.
@@ -34,6 +38,7 @@ capabilities = { system_updates = true }
 base_url = "https://api.cohere.ai/compatibility/v1"
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/cohere/chat" }
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "high"] } }
 
 [cost.text.input]
 price = 2.5

@@ -1,0 +1,34 @@
+# https://huggingface.co/ResembleAI/chatterbox-turbo (MIT license, 350M English weights)
+# https://github.com/resemble-ai/chatterbox (src/chatterbox/tts_turbo.py & models/t3/t3.py:
+#   release 2025-12-15 in PR #380 "Chatterbox Turbo 350M Model"; generate() passes temperature, top_p and top_k)
+# https://www.linkedin.com/posts/resembleai_5-million-downloads-taught-us-what-developers-activity-7406364002936614912-lTBY
+# Input is limited by characters, not tokens, so limits are left at 0.
+# Output format depends on the host, so it stays generic.
+schema = 2
+v2_only = true
+type = "speech"
+name = "Chatterbox Turbo"
+family = "chatterbox-turbo"
+description = "Low-latency 350M English text-to-speech model with paralinguistic tags and zero-shot voice cloning"
+open_weights = true
+release_date = "2025-12-15"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/ResembleAI/chatterbox-turbo"

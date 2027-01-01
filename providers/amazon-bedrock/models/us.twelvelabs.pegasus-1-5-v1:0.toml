@@ -5,6 +5,7 @@
 #   MP:inputVideoSecond-Units and MP:outputTokenCount-Units): video $0.00049 per second, output $7.50 per 1M tokens.
 #   Prompt text isn't billed: the price list has no text input row and https://aws.amazon.com/bedrock/pricing/ shows NA for Pegasus 1.5's text and image input, so text input is $0.
 # Neither @ai-sdk/amazon-bedrock nor @opencode/ai's Bedrock provider (Converse only) supports Pegasus's request format.
+# Mid-conversation: none. Pegasus's InvokeModel body is one inputPrompt (or prompt_v2) plus media, with no message history (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-pegasus-1-5.html).
 schema = 2
 v2_only = true
 base_model = "twelvelabs/pegasus1.5"

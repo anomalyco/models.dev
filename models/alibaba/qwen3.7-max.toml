@@ -86,3 +86,17 @@ score = 47.2
 harness = "Claude Code"
 source = "https://qwen.ai/blog?id=qwen3.7"
 date = "2026-05-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 21.6
+metric = "resolve rate"
+version = "1.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 74.5
+metric = "success rate"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B"

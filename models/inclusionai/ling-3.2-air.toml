@@ -36,3 +36,34 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 31.42
+metric = "accuracy"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 27
+metric = "pass rate"
+version = "4.0"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 58.28
+metric = "resolve rate"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 42.48
+metric = "resolve rate"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 85.47
+metric = "accuracy"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"

@@ -1,10 +1,12 @@
 # Pricing and endpoint (Responses): https://opencode.ai/v2/docs/console/go/.
 # Effort: reasoning.effort = minimal|low|medium|high|xhigh|max (https://dev.meta.ai/docs/muse-ember).
 # Same Meta API and capabilities as providers/opencode/models/muse-ember-1.1-free.toml.
+# Deprecated: the limited-time free period on Go ended; Go now serves the paid opencode-go/muse-ember-1.1 (providers/opencode-go/models/muse-ember-1.1.toml) in its place.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 family = "muse-ember-free"
 name = "Muse Ember 1.1 Free"
+status = "deprecated"
 description = "Muse Ember 1.1 is Meta's efficient reasoning model for agent work, free for a limited time"
 release_date = "2026-12-09"
 

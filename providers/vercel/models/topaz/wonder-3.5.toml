@@ -1,5 +1,6 @@
 # Image input: POST https://ai-gateway.vercel.sh/v1/images/edits uses the input image (verified live 2026-10-28)
 # Modalities: Topaz Image API output_format jpeg, png, tiff, https://developer.topazlabs.com/reference/image/enhance
+# Price: up to 8 MP $0.08/image, 16 MP $0.16, 24 MP $0.24, 32 MP $0.32, 40 MP $0.40, 50 MP $0.56, 64 MP $0.64, 100 MP $1.04 (https://vercel.com/ai-gateway/models/topaz/wonder-3.5, accessed 2026-12-21)
 schema = 2
 type = "image"
 name = "Wonder 3.5"
@@ -25,3 +26,35 @@ output = 0
 [api.images]
 base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.08
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 8 } }
+price = 0.16
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 16 } }
+price = 0.24
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 24 } }
+price = 0.32
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 32 } }
+price = 0.4
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 40 } }
+price = 0.56
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 50 } }
+price = 0.64
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 64 } }
+price = 1.04

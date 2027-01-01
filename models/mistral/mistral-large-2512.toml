@@ -2,11 +2,13 @@
 # Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
 # Knowledge: Mistral's published system prompt says "Your knowledge base was last updated on 2023-10-01"
 #   (https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512/blob/main/SYSTEM_PROMPT.txt).
+# License: Apache-2.0 (https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512, accessed 2026-12-21).
 schema = 2
 name = "Mistral Large 3"
 description = "Mistral's largest general model for enterprise agents, coding, and multilingual reasoning"
 family = "mistral-large"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2023-10"
 release_date = "2025-12-02"
 

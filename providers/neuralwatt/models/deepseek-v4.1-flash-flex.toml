@@ -12,14 +12,15 @@
 # Source: https://api.neuralwatt.com/v1/models
 # https://portal.neuralwatt.com/docs/guides/flex-tier
 # https://portal.neuralwatt.com/docs/api/chat-completions
-# Lab: GET /v1/models lists huggingface_id deepseek-ai/DeepSeek-V4.1-Flash-1017 for this id (checked 2026-10-21).
+# Lab: GET /v1/models lists huggingface_id deepseek-ai/DeepSeek-V4.1-Flash-1214 for this id (checked 2026-12-18).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash Flex"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = {} }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "high", "xhigh", "max"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_560

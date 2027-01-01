@@ -1,0 +1,30 @@
+# Sources (accessed 2027-01-01):
+# - Model ID, GA status, and snapshot: https://docs.cartesia.ai/build-with-cartesia/tts-models/latest.md
+#   (sonic-3.6 points at the latest stable snapshot, sonic-3.6-2026-08-27, released August 27, 2026; 44 languages).
+# - Launch: https://docs.cartesia.ai/changelog/2026.md ("generally available from August 27 on sonic-3.6").
+# - Output formats: raw PCM (pcm_s16le, pcm_f32le, pcm_mulaw, pcm_alaw), WAV and MP3 via output_format.container:
+#   https://docs.cartesia.ai/build-with-cartesia/capability-guides/tts-output-audio-format.md,
+#   https://docs.cartesia.ai/api-reference/tts/bytes.md
+schema = 2
+v2_only = true
+type = "speech"
+name = "Sonic 3.6"
+family = "sonic"
+description = "Real-time text-to-speech model in 44 languages with expressive pacing, regional locales, and speed, volume, and emotion controls"
+open_weights = false
+release_date = "2026-08-27"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg", "audio/basic", "audio/alaw"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

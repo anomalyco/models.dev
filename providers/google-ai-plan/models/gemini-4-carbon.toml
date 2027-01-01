@@ -6,8 +6,11 @@
 # Capabilities: reasoning controls, tools.strict/choice, structured_output, temperature and implicit cache as
 #   providers/google/models/gemini-4-carbon.toml lists them for the same model on the same Interactions format and base URL
 #   (sources there); modalities come from the base model.
-# limit.output: 32,768, following the API-key route's /v1beta/models value for this model (outputTokenLimit per
-#   synchronous request, as `google` sets it); models.get isn't available with a per-user quota token.
+# limit.output: inherits 65,536 from base_model, matching `google`. /v1beta/models reports 32,768 (the non-streaming
+#   single-hop cap), while https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon and
+#   https://ai.google.dev/gemini-api/docs/long-decode document 65,536 as the default and streaming/background per-hop
+#   limit (models.get isn't available with a per-user quota token; POST /v1beta/interactions accepted 65,536 live
+#   2026-12-24 on the API-key route, not directly probed on interactions:createPerUserQuota).
 # Left out: explicit caching (cachedContents) and batch are not supported on per-user quota. Flex/priority service
 #   tiers are not verified on this route, so they aren't listed. Mid-conversation system and tool updates
 #   (system_updates, tools.updates) aren't verified on the per-user quota path either, so they stay unset.
@@ -23,9 +26,6 @@ reasoning = { supported = true, default = { type = "effort", value = "medium" },
 structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 temperature = true
-
-[limit]
-output = 32_768
 
 [api.interactions]
 base_url = "https://generativelanguage.googleapis.com/v1beta"

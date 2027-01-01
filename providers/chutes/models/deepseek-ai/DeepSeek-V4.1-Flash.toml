@@ -1,0 +1,29 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash
+#   (chute https://api.chutes.ai/chutes/d3c1e4ca-9286-5404-b5a7-bc190593d02b, execution_backend external):
+#   USD per 1M tokens input 0.2 / cached input 0.005 / output 0.8, context_length 1000000, max_output_length 393216,
+#   input_modalities text, image, features json_mode, structured_outputs, tools, reasoning.
+#   Image MIME types are inherited from the lab file (Chutes reports generic image input without formats).
+# Cache: implicit (Chutes bills cached_input with no cache-write price or cache_control parameter).
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   Matches first-party DeepSeek V4.1 Flash (https://api-docs.deepseek.com/guides/thinking_mode) and this host's
+#   deepseek-ai/DeepSeek-V4.1-Flash-1017 and deepseek-ai/DeepSeek-V4.1-Flash-1214-TEE; wire path per
+#   https://chutes.ai/docs/inference/reasoning/ (Chutes accepts thinking or enable_thinking and fills the other).
+#   Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.8

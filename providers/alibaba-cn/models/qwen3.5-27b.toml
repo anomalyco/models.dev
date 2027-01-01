@@ -4,11 +4,11 @@
 # CNY→USD rate: 6.679299, 2026-11-24, source: https://open.er-api.com/v6/latest/USD
 # Toggle: enable_thinking true|false (default on); Budget: thinking_budget (max chain of thought 81,920 tokens per the model page). Controls follow providers/alibaba/models/qwen3.5-27b.toml.
 # Limits: 262,144 context, 65,536 output (model page), matching the lab file. No context cache on this model.
-# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
 # Input MIME types: https://www.alibabacloud.com/help/en/model-studio/vision (images, video).
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
+# system_updates on [api.chat-completions] and [api.responses]: follows qwen3.5-27b on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: accepted and followed (2026-10-19/23); no cache hits on this model, so no cached prefix to lose; Responses: accepted and followed (2026-12-15); no cache hits on this model, so no cached prefix to lose; Anthropic Messages (left out): accepted but not followed (0/2, 2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "alibaba/qwen3.5-27b"
 status = "deprecated"
@@ -21,9 +21,11 @@ stream_usage = true
 cache = false
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://dashscope.aliyuncs.com/apps/anthropic/v1"

@@ -15,16 +15,13 @@ structured_output = true
 
 [limit]
 context = 258_048
-output = 64_000
 
 [cost.text.input]
 price = 0.17
-cache = { read = 0.17 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 128_000 } }
 price = 0.38
-cache = { read = 0.38 }
 
 [cost.text.output]
 price = 1.35

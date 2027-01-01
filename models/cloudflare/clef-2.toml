@@ -1,0 +1,46 @@
+# Sources: https://developers.cloudflare.com/changelog/post/2026-12-11-clef-2-workers-ai/ (2026-12-11),
+# https://developers.cloudflare.com/workers-ai/models/clef-2/ and
+# https://huggingface.co/Cloudflare/clef-2 (public, not gated; all accessed 2026-12-13).
+# Clef 2 is the second-generation Clef: a Qwen4-35B-A3B mixture-of-experts backbone with a joint schema head
+# that returns one probability per allowed option and generates no free-form text, so output is 0 (provider
+# entries set structured_output = true). The hosted context window is 64K; the weights are published under
+# Apache-2.0 (Hugging Face license tag and LICENSE file). Input follows the Workers AI model page: text and
+# embedded PNG, JPEG or WebP images (up to 32). Sampling flags follow Workers AI search's
+# supported_sampling_parameters for @cf/cloudflare/clef-2 (temperature, top_p, top_k), as for Clef.
+schema = 2
+type = "decision"
+name = "Clef 2"
+family = "clef"
+description = "Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images"
+open_weights = true
+release_date = "2026-12-11"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 65_536
+output = 0
+
+[[links]]
+label = "Announcement"
+url = "https://developers.cloudflare.com/changelog/post/2026-12-11-clef-2-workers-ai/"
+type = "announcement"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/Cloudflare/clef-2"
+type = "model_card"
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Cloudflare/clef-2"

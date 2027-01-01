@@ -1,0 +1,66 @@
+# Catalog: https://api.cortecs.ai/v1/models and https://api.cortecs.ai/v1/models/kimi-k3.2-flash
+#   (kimi-k3.2-flash, owned_by "Moonshot AI", accessed 2027-01-01): EUR 0.289 in, 1.156 out, 0.006 cache
+#   read per 1M; context_size 1,048,576, max_output_tokens 1,048,576 (the context window repeated, so the
+#   lab's 1,048,576 context and output limits are inherited); input_modalities text, image;
+#   output_modalities text; supported_features json_mode, reasoning, tools; routed solely to nebius
+#   (fp4, deprecation_date null). kimi-k3-flash:latest is an Auto-Update alias resolving to
+#   kimi-k3.2-flash (https://docs.cortecs.ai/routing/auto-update).
+#   Model page: https://cortecs.ai/models/kimi-k3.2-flash.
+# Prices: catalog EUR converted at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB euro reference rate
+#   for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml;
+#   packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync (checked 2027-01-01):
+#   0.289 -> 0.309, 0.006 -> 0.006, 1.156 -> 1.237.
+# Modalities: the catalog lists text and image input only (no video); image MIME types are taken from
+#   models/moonshotai/kimi-k3.2-flash.toml, matching providers/cortecs/models/kimi-k3.toml and sole
+#   upstream providers/nebius/models/moonshotai/Kimi-K3.2-Flash.toml.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (always-on thinking; no none or toggle).
+#   Moonshot documents five reasoning_effort levels for Kimi K3.2 Flash with default "max"
+#   (https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md and
+#   https://platform.kimi.ai/docs/api/models-overview.md; unlike Kimi K3's three-level low|high|max).
+#   Cortecs takes reasoning_effort none|minimal|low|medium|high|xhigh|max and maps unsupported levels to
+#   the next lower available level (https://docs.cortecs.ai/routing/reasoning, "Controlling reasoning"
+#   and "How Cortecs maps effort"). Matches sole upstream
+#   providers/nebius/models/moonshotai/Kimi-K3.2-Flash.toml (whose Chat Completions schema accepts all
+#   five values, https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion) and
+#   providers/moonshotai/models/kimi-k3.2-flash.toml. default is omitted because Cortecs notes it tries
+#   to apply a consistent default across providers when reasoning_effort is omitted, and no live probe
+#   was run (no CORTECS_API_KEY in this environment).
+# Reasoning field: reasoning_content, matching this host's Kimi siblings (kimi-k3.toml,
+#   kimi-k2.7-code.toml, kimi-k2.6.toml), Nebius-routed inkling-2-small.toml, sole upstream
+#   providers/nebius/models/moonshotai/Kimi-K3.2-Flash.toml, and Moonshot's Chat Completions API
+#   (https://platform.kimi.ai/docs/api/chat).
+# Cache: implicit. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed
+#   2027-01-01) does not yet list Nebius, but Cortecs handles caching transparently from upstream
+#   prompt_tokens_details and the live catalog reports cache_read_cost = 0.006 EUR and
+#   providers_details.nebius.metrics.cache_hit_rate = 0.96 for this model; sole upstream Nebius Token
+#   Factory documents automatic implicit prefix caching on Serverless
+#   (https://docs.tokenfactory.nebius.com/cached-tokens) and sets cache = { implicit = true } in
+#   providers/nebius/models/moonshotai/Kimi-K3.2-Flash.toml.
+# Sampling: temperature, top_p, and top_k are inherited as false from the lab file (Moonshot fixes
+#   temperature=1.0 and top_p=0.95), matching this host's Kimi K3 siblings (kimi-k3.toml and
+#   kimi-k3.1-pro.toml). (Sole upstream providers/nebius/models/moonshotai/Kimi-K3.2-Flash.toml sets all
+#   three to true after a live probe on Kimi-K3.1-Pro; Cortecs has not been live-probed here.)
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions;
+#   reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism.
+#   https://docs.cortecs.ai/api/chat-completions
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.309
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.237

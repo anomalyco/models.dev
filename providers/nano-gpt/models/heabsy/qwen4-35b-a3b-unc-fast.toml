@@ -1,0 +1,30 @@
+# Heabsy's NVFP4 uncensored build of Qwen4 35B A3B (heabsy/Qwen4-35B-A3B-Uncensored), hosted by Heabsy.
+# Name, description, limits, capabilities and prices: https://nano-gpt.com/api/v1/models?detailed=true (id heabsy/qwen4-35b-a3b-unc-fast, accessed 2026-12-15).
+# The catalog lists open_weights = false and no video input (video_input = false), unlike the lab model.
+# Effort: reasoning_effort = none|high (none turns reasoning off; off by default per the catalog description)
+# Modalities (image: NanoGPT Chat Completions accepts png, jpeg, webp): https://docs.nano-gpt.com/api-reference/endpoint/chat-completion#image-input
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B Uncensored Fast by Heabsy"
+description = "Heabsy's NVFP4 uncensored build of Qwen4 35B A3B (heabsy/Qwen4-35B-A3B-Uncensored), hosted in the US. Supports text and image input, tool calling, JSON output, optional toggleable reasoning (off by default), and a 1M-token context window with up to 131,072 output tokens. This named build is separate from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored TEE."
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.181
+cache = { read = 0.0181 }
+
+[cost.text.output]
+price = 1.0952

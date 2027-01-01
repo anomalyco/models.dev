@@ -3,6 +3,9 @@
 # levels low/high/max. Needle-validated to 512K context; the SGLang deployment
 # serves the model's native 1M context and Berget's API gateway now admits the
 # full 1M (1048576) context window.
+# Output: https://api.berget.ai/v1/openrouter/models lists max_output_length = 32768
+# (checked 2026-12-08); a max_tokens = 24000 request returned 24,000 completion tokens
+# (finish_reason "length").
 # https://api.berget.ai/openapi.json
 #
 # Berget bills in EUR: 0.25 EUR/M input, 0.5 EUR/M output.
@@ -25,7 +28,7 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 16_384
+output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

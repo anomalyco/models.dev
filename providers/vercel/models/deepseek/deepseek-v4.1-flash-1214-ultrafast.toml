@@ -1,0 +1,35 @@
+# Catalog & endpoints (accessed 2026-12-23): https://ai-gateway.vercel.sh/v1/models and https://ai-gateway.vercel.sh/v1/models/deepseek/deepseek-v4.1-flash-1214-ultrafast/endpoints
+# Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Reasoning: Vercel's live catalog (https://ai-gateway.vercel.sh/v1/models, accessed 2026-12-23) publishes reasoning_options [{type:"toggle"}, {type:"effort", values:["none","low","medium","high","max"]}, {type:"budget_tokens", min:1024}] and the endpoints API lists supported_efforts ["none","low","medium","high","max"] with supports_max_tokens: true; synced directly by vercel.ts (toggle omitted because effort includes "none").
+# Status beta: Vercel's catalog states "Available in public preview", and its sole upstream route (Fireworks) labels this endpoint "(Preview)" (https://docs.fireworks.ai/serverless/pricing).
+# Mid-conversation: system_updates on [api.chat-completions] (@ai-sdk/gateway): Vercel routes this model only to fireworks, matching predecessor deepseek/deepseek-v4.1-flash-1017-ultrafast on this host (live-tested on Fireworks Chat Completions). /v1/responses and /v1/messages are left out.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Ultrafast"
+status = "beta"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1_024 } }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.0075 }
+
+[cost.text.output]
+price = 1.5

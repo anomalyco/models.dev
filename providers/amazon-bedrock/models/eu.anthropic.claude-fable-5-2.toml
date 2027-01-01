@@ -1,0 +1,29 @@
+# Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-2.html
+# EU geographic cross-Region inference profile eu.anthropic.claude-fable-5-2, added 2026-12-23: https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html
+# Availability: model card lists 8 EU source Regions (eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3). Live GET /inference-profiles (2026-12-24) confirmed status ACTIVE in eu-central-1, eu-central-2, eu-north-1, eu-south-2, eu-west-1, eu-west-2, and eu-west-3 (eu-south-1 returned 403, not enabled for the test key).
+# Pricing (full 1M context, no long-context tier; 1.1x global, accessed 2026-12-24): https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-central-1/index.json (identical standard regional rows in eu-west-1 and eu-west-3):
+#   EUC1-MP:EUC1_input_tokens_standard-Units ($8.80/MTok), EUC1_output_tokens_standard-Units ($44/MTok), EUC1_cache_read_tokens_standard-Units ($0.22/MTok), EUC1_cache_write_tokens_standard-Units ($11/MTok, 5m), EUC1_cache_write_tokens_1h_standard-Units ($17.60/MTok, 1h).
+# Batch & service tiers: omitted. Model card states batch inference is not supported and only the Standard service tier is supported (Priority, Flex, Reserved: No); the price list has no batch or non-standard tier rows.
+# Reasoning: adaptive thinking is always on and cannot be disabled (no toggle or budget); effort = low|medium|high|xhigh|max (default: high) via additionalModelRequestFields.output_config.effort (Converse) per model card and https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html.
+# Cache: explicit cachePoint only (Implicit Prompt Caching: No), 512-token minimum, up to 4 checkpoints on system/messages/tools, 5m and 1h TTLs per model card and https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html.
+# Mid-conversation (Converse): role "system" messages (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html) on Opus 4.8 and the Claude 5 family (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html).
+# Per-turn effort, tools.updates, tools.search, tools.async: left out. This file uses Converse only; per-message output_config (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html), tool_addition/tool_removal, tool search (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-tool-search-tool), and async tools require InvokeModel or the Messages API.
+# tools.strict: Converse toolSpec.strict (https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs — Yes on bedrock-runtime.
+# tools.choice: auto only. Converse toolChoice has auto/any/tool and no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); the model card lists tool_choice types auto and none only.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+name = "Claude Fable 5.2 (EU)"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 8.8
+cache = { read = 0.22, write = { "5m" = 11, "1h" = 17.6 } }
+
+[cost.text.output]
+price = 44

@@ -3,7 +3,7 @@
 # Model: https://docs.mistral.ai/models/mistral-large-3-25-12 (API IDs mistral-large-2512, mistral-large-latest; $0.5 / $1.5).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
 # - Pricing: https://docs.mistral.ai/inference/pricing (cached input is billed at 10% of input).
-# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+# - Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic prefix
 #   cache in 64-token blocks, no write price, optional prompt_cache_key). Usage is reported when streaming.
 # - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
 #   function; function.strict). All five tool_choice forms worked live.

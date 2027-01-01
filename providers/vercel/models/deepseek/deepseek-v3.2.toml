@@ -1,10 +1,11 @@
 # Mid-conversation (@ai-sdk/gateway, live 2026-10-19): routed to Amazon Bedrock Converse, which rejects system-role messages for this model (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so the gateway cannot keep them in place. No per-turn effort or tool-change mechanism reaches this model on this API.
+# Reasoning: https://ai-gateway.vercel.sh/v1/models and https://ai-gateway.vercel.sh/v1/models/deepseek/deepseek-v3.2/endpoints (effort none|low|medium|high; off is effort=none, no separate toggle)
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 description = "DeepSeek chat model for instruction following, coding, and analysis"
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

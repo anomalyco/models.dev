@@ -8,11 +8,12 @@
 # Fast mode: pricing and the anthropic-beta header follow providers/anthropic/models/claude-opus-5.toml (Zen passes requests through).
 # No experimental modes for now: the tiers work through the API, but clients don't list them as separate models.
 # Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
+# tools.async (Zen /inference/anthropic/v1/messages passes wait_20261101 + tool_result.status = "running" through after https://github.com/anomalyco/opencode-console/pull/11640, verified live 2026-12-12 on 6 Zen Claude models; this model was disabled in the test workspace (403) and verified 200/200 direct on Anthropic). Mechanism: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools
 schema = 2
 base_model = "anthropic/claude-opus-5"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, updates = ["add", "remove", "replace"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, updates = ["add", "remove", "replace"], async = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 system_updates = true

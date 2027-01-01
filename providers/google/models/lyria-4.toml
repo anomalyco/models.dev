@@ -1,0 +1,20 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/lyria-4 (Interactions and generateContent on v1beta; context caching,
+#   structured outputs, Batch, Flex and Priority not supported)
+# - https://ai.google.dev/gemini-api/docs/pricing#lyria-4 (paid tier only)
+# - Billed $0.10 per song (each request, including every editing turn), not per token, so the file has no cost (no v1 or v2
+#   per-song unit yet).
+# Interactions API: https://ai.google.dev/gemini-api/docs/music-generation (examples use client.interactions.create). OpenCode's google/interactions reads text output only.
+schema = 2
+v2_only = true
+base_model = "google/lyria-4"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+cache = false
+
+[api.generate-content]
+
+[api.interactions]
+sdk = { opencodeai = "none" }

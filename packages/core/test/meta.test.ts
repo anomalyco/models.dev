@@ -155,11 +155,13 @@ test("updates only authoritative fields without expanding inherited metadata", (
   expect(authored.cost?.input).toBe(9);
 });
 
-test("unknown documented models are reported, never synthesized", () => {
+test("unknown documented models are reported by count only, never synthesized", () => {
   const model = parseMetaModels(source)[0]!;
   expect(meta.translateModel(model, { authored: () => undefined, existing: () => undefined })).toBeUndefined();
   expect(meta.sourceID(model)).toBe(model.id);
-  expect(meta.skippedNotice([model.id]).join(" ")).toContain(model.id);
+  const notice = meta.skippedNotice([model.id]).join(" ");
+  expect(notice).toContain("1");
+  expect(notice).not.toContain(model.id);
 });
 
 test("fetches only public docs without credentials and rejects HTTP failures", async () => {
@@ -443,7 +445,8 @@ output = 131072
     expect(await Bun.file(filename).text()).toBe(original);
     const first = await syncProvider(provider, { openIssues: false });
     expect(first).toMatchObject({ created: 0, updated: 1, deleted: 0, unchanged: 1 });
-    expect(first.notices.join(" ")).toContain("muse-spark-1.2-contributor");
+    expect(first.notices.join(" ")).toContain("2");
+    expect(first.notices.join(" ")).not.toContain("muse-spark-1.2-contributor");
     expect(await Bun.file(absent).text()).toBe(original);
     const text = await Bun.file(filename).text();
     expect(text).toStartWith("# Keep this authored source comment.");

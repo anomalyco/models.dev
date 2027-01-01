@@ -2,7 +2,6 @@
 # input/output set than the lab; listed media kinds use the lab's MIME types.
 schema = 2
 base_model = "openai/gpt-5.1-codex-mini"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
@@ -11,9 +10,6 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
-
-[limit]
-context = 272_000
 
 [cost.text.input]
 price = 0.25

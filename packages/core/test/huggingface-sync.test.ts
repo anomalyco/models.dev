@@ -8,6 +8,7 @@ import { syncProvider, type ExistingModel } from "../src/sync/index.js";
 import {
   aggregateProviders,
   buildHuggingFaceModel,
+  chatApis,
   huggingface,
   refreshHuggingFaceModel,
   syncedHeader,
@@ -220,6 +221,22 @@ test("the router's cache read price replaces the file's cache prices and its hea
   expect(setCache?.(undefined)).toEqual({ implicit: true });
   expect(setCache?.({ explicit: true })).toEqual({ explicit: true });
   expect(setCache?.(false)).toEqual({ implicit: true });
+});
+
+test("the API tables keep capabilities authored on the Responses table", () => {
+  const current = {
+    "chat-completions": { capabilities: { system_updates: true } },
+    responses: { sdk: { aisdk: "@ai-sdk/other" }, capabilities: { system_updates: true, tools: { updates: ["add"] } } },
+  };
+  expect(chatApis(current)).toEqual({
+    "chat-completions": { capabilities: { system_updates: true }, compatibility: { max_tokens_field: "max_tokens" } },
+    responses: {
+      sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" },
+      capabilities: { system_updates: true, tools: { updates: ["add"] } },
+    },
+  });
+  expect(chatApis(chatApis(current))).toEqual(chatApis(current));
+  expect((chatApis(undefined).responses as Record<string, unknown>).capabilities).toBeUndefined();
 });
 
 test("a new file with a router cache read price is marked as caching", () => {

@@ -3,8 +3,8 @@
 #   https://docs.litellm.ai/docs/providers/fireworks_ai#decisions-system-one
 # Live 2026-10-28: the same System One request as accounts/fireworks/models/rune answered noul and score questions,
 #   echoed model accounts/fireworks/routers/rune and reported usage.output_tokens = 0.
-# Pricing: Fireworks publishes no rate for the router, so no cost is recorded (Rune itself is $0.042 / $0.0084 / $0,
-#   https://docs.fireworks.ai/serverless/pricing).
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (usage_identifier = this ID, accessed 2026-12-22) and
+#   https://docs.fireworks.ai/serverless/pricing: $0.042 input / $0.0084 cached input / $0 output per 1M tokens.
 # Responses and Messages return 400 "This model only serves /v1/systemone." for Rune (live 2026-11-24), so only [api.systemone] is listed.
 schema = 2
 v2_only = true

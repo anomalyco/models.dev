@@ -1,3 +1,6 @@
+# Beta: Kimi K2.8 Preview is a self-serve preview on TokenHub with no announced shutdown (model list
+#   https://cloud.tencent.com/document/product/1823/130051 and notices https://cloud.tencent.com/document/product/1823/130758,
+#   checked 2026-12-16), so status = "beta", as on tencent-token-plan.
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 1, output 4, cache hit 0.25).
 #   China list: https://cloud.tencent.com/document/product/1823/130055
@@ -6,15 +9,18 @@
 #   https://intl.cloud.tencent.com/document/product/1300/78934). The lab file sets no output limit.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410
 # API: https://cloud.tencent.com/document/product/1823/132232
-# Effort: reasoning_effort = none|low|high|max (default max); none turns thinking off, so no separate
-#   toggle. Tencent's reasoning guide (https://cloud.tencent.com/document/product/1823/131208) doesn't
-#   list K2.8 Preview yet; controls follow the Kimi Code docs for this model
-#   (https://www.kimi.com/code/docs/en/kimi-code/models.html).
+# Effort: always-on thinking (仅思考（不可关闭）); top-level reasoning_effort = low|high|max,
+#   default max (https://cloud.tencent.com/document/product/1823/132232, updated 2026-12-29, accessed 2026-12-29).
+# Mid-conversation: system_updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
+status = "beta"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

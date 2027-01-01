@@ -1,0 +1,29 @@
+# Verified live against https://api.tokenlab.amd.com/v1 on 2026-12-16:
+# - GET /v1/models lists Qwen4-35B-A3B with context_length 1048576, input_modalities text, image, and
+#   supported_parameters temperature, max_tokens, top_p, stream, response_format, tools, tool_choice,
+#   reasoning_effort (no top_k).
+# - Effort levels follow the model's Thinking Control (off, low, high, xhigh); none returned 0 reasoning
+#   tokens. Reasoning comes back in a separate `reasoning` field.
+# - A strict json_schema response_format returned schema-valid JSON; a request with tools/tool_choice
+#   returned finish_reason "tool_calls"; an image_url (PNG) message was answered correctly ("blue").
+#   No video input is listed. max_tokens 262144 was accepted.
+# - Pricing: no per-token charge (listed as Free on https://notebooks.amd.com/tokenlab). Each key has a
+#   usage-point allowance; points aren't money, so every price is 0.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

@@ -1,7 +1,7 @@
 # Sources:
-# - https://docs.x.ai/developers/models/grok-voice-transcribe-2.0
-# - https://docs.x.ai/developers/model-capabilities/audio/speech-to-text (container formats: WAV, MP3, OGG, Opus, FLAC, AAC, MP4, M4A, MKV)
-# - https://docs.x.ai/developers/release-notes (2026-09-17: grok-voice-transcribe-2.0 available)
+# - https://docs.grok.com/developers/models/grok-voice-transcribe-2.0
+# - https://docs.grok.com/developers/model-capabilities/audio/speech-to-text (container formats: WAV, MP3, OGG, Opus, FLAC, AAC, MP4, M4A, MKV, WebM; AVI and MOV video containers omitted so video is not advertised as a visual input; raw formats: PCM, µ-law as audio/basic, A-law as audio/alaw; accessed 2026-12-19)
+# - https://docs.grok.com/developers/release-notes (2026-09-17: grok-voice-transcribe-2.0 available)
 # Transcription has no token context/output window; zero denotes not applicable.
 schema = 2
 type = "transcription"
@@ -12,7 +12,7 @@ open_weights = false
 release_date = "2026-09-17"
 
 [modalities]
-input = ["audio/wav", "audio/mpeg", "audio/ogg", "audio/flac", "audio/aac", "audio/mp4"]
+input = ["audio/wav", "audio/mpeg", "audio/ogg", "audio/opus", "audio/flac", "audio/aac", "audio/mp4", "audio/webm", "audio/x-matroska", "audio/pcm", "audio/basic", "audio/alaw"]
 output = ["text"]
 
 [capabilities]

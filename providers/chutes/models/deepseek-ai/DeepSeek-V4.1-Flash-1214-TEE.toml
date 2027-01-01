@@ -1,0 +1,28 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash-1214-TEE
+#   (chute https://api.chutes.ai/chutes/567d2b06-2bd7-5df8-9d45-a4164743116c, execution_backend hosted, TEE, vLLM 0.35.0):
+#   USD per 1M tokens input 0.2 / cached input 0.002 / output 1.05, context_length 1048576, max_output_length 393216.
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   From https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja (thinking alias,
+#   reasoning_effort low|high|max); same controls as this host's DeepSeek-V4.1-Flash-1017.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.65
+cache = { read = 0.0065 }
+
+[cost.text.output]
+price = 3.35

@@ -1,0 +1,26 @@
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+base_model = "amazon/nova-2-lite-v1"
+name = "Nova Lite 2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+top_k = false
+batch = true
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 3
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.65 }

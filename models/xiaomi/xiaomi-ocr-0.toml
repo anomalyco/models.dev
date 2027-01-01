@@ -1,0 +1,49 @@
+# Sources (accessed 2026-12-19):
+# - Model card: https://huggingface.co/xiaomi-research/Xiaomi-OCR-0 (0.8B, fine-tuned from Qwen/Qwen3.5-0.8B-Base,
+#   Apache-2.0; News: "2026-09-30: Technical report published and model weights released")
+# - Technical report: https://arxiv.org/abs/2609.36136
+# - Context: config.json text_config.max_position_embeddings 262144. No separate output cap is published, so output
+#   is bounded by the context.
+# - Reasoning off: the card's integrations use a "non-thinking prompt"; no tool calling is documented.
+# - Image formats aren't listed on the card, so the input stays generic `image`. Sampling: open weights, so
+#   temperature, top_p and top_k are runtime sampler settings on any host.
+# - Benchmarks: the card's results table (OmniDocBench v1.6 overall, Real5-OmniDocBench).
+schema = 2
+name = "Xiaomi-OCR-0"
+description = "Compact 0.8B vision-language model for document parsing, OCR-centric VQA and key information extraction"
+family = "xiaomi-ocr"
+open_weights = true
+release_date = "2026-09-30"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/xiaomi-research/Xiaomi-OCR-0"
+
+[[benchmarks]]
+name = "OmniDocBench"
+score = 96.83
+metric = "overall"
+version = "1.6"
+source = "https://huggingface.co/xiaomi-research/Xiaomi-OCR-0"
+
+[[benchmarks]]
+name = "Real5-OmniDocBench"
+score = 95.24
+metric = "overall"
+source = "https://huggingface.co/xiaomi-research/Xiaomi-OCR-0"

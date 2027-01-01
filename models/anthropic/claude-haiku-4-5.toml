@@ -27,3 +27,14 @@ score = 39.45
 metric = "resolve rate"
 dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 25.5
+metric = "pass@1"
+harness = "Claude Code"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-09-22"

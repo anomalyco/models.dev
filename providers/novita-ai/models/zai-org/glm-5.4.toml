@@ -1,0 +1,47 @@
+# https://novita.ai/models/model-detail/zai-org-glm-5.4
+# Catalog: GET https://api.novita.ai/openai/v1/models (2026-12-16) lists zai-org/glm-5.4: $1.40 input, $0.26 cache read,
+#   $4.40 output per 1M; context 1,048,576; max output 131,072; endpoints chat/completions, anthropic, responses;
+#   input ["text","image","video"].
+# Effort: reasoning_effort = low|high|max. Live 2026-12-16 (Chat Completions): low, high and max return 200 with reasoning;
+#   none, minimal, medium and xhigh return 400 "This model always thinks and does not support disabling thinking;
+#   please use reasoning_effort: low, high, or max."
+# Modalities: Novita lists ["text","image","video"]; exact types are the lab's (zhipuai/glm-5.4), without PDF.
+# Mid-conversation, live probes across all listed APIs:
+#   Chat Completions (2026-12-16): control -> late system message 17984/18003 -> 17984/18016, 18688/18703 -> 18688/18716,
+#   17984/18003 -> 17984/18016; obeyed 3/3.
+#   Anthropic Messages (2026-12-21): control 19,072/19,135 -> late role="system" 19,072/19,140 and 19,072/19,139 cached, obeyed 2/2.
+#   Responses (2026-12-21, fresh conversation): warm 0/18,234 -> control 18,176/18,235 -> late role="system" 18,176/18,241 and 18,176/18,239 cached, obeyed 2/2.
+# max_completion_tokens caps output on this route (live 2026-12-16, 30 tokens, finish_reason length), so no max_tokens_field.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+base_url = "https://api.novita.ai/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

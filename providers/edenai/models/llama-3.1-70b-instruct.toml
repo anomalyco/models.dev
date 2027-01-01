@@ -2,13 +2,10 @@ schema = 2
 base_model = "meta/llama-3.1-70b-instruct"
 
 [capabilities]
-structured_output = true
-
-[limit]
-context = 131_072
+structured_output = false
 
 [cost.text.input]
-price = 0.4
+price = 0.72
 
 [cost.text.output]
-price = 0.4
+price = 0.72

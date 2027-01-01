@@ -2,14 +2,33 @@
 #   in-Region only (no geo or global profile); structured outputs supported.
 # Price: AWS price list (AmazonBedrockFoundationModels, us-east-1, read 2026-11-22): USE1-writer.palmyra-vision-7b-input-tokens
 #   $0.00015 and -output-tokens $0.0006 per 1K tokens, i.e. $0.15 / $0.60 per 1M.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages").
+# Service tiers: priority|flex (Converse serviceTier.type; Mantle service_tier), per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-vision-7b.html and live 2026-12-19 (us-east-1, Converse flex/priority and Mantle flex all returned 200).
+#   Prices: AmazonBedrock us-east-1 price list (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json, accessed 2026-12-19): USE1-writer.palmyra-vision-7b-{input,output}-tokens-priority = $0.2625/$1.05 (1.75x) and -flex = $0.075/$0.30 (0.5x).
+# APIs: Bedrock Mantle (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-vision-7b.html) lists writer.palmyra-vision-7b in GET /v1/models and answered live on /v1/chat/completions in us-east-1 on 2026-12-19.
 schema = 2
 base_model = "writer/palmyra-vision-7b"
 
 [capabilities]
 structured_output = true
+service_tier = ["flex", "priority"]
+
+[api.converse]
+
+[api.chat-completions]
+base_url = "https://bedrock-mantle.${AWS_REGION}.api.aws/v1"
+sdk = { aisdk = "@ai-sdk/amazon-bedrock/mantle", opencodeai = "@opencode/ai/providers/amazon-bedrock/mantle/chat" }
 
 [cost.text.input]
 price = 0.15
 
 [cost.text.output]
 price = 0.6
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5

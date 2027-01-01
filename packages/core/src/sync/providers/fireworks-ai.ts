@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { mimeKind } from "../mime.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.fireworks.ai/v1/serverless/models";
@@ -11,6 +12,24 @@ const INVENTORY_ENDPOINT = "https://api.fireworks.ai/v1/accounts/fireworks/model
 // https://docs.fireworks.ai/updates/changelog (2026-09-12)
 const DEPRECATION_DATE_FALLBACK: Record<string, string> = {
   "accounts/fireworks/models/glm-5p2": "2026-09-25",
+};
+// Fireworks withdrew these deprecations on 2026-12-07 ("no longer being
+// deprecated and remain available on serverless"), but on 2026-12-14 List
+// Models still returns deprecationDate 2026-11-07 for both, so only that date
+// is ignored; any other date still marks them deprecated.
+// https://docs.fireworks.ai/updates/changelog (2026-11-25, updated 2026-12-07)
+const DEPRECATION_WITHDRAWN: Record<string, string> = {
+  "accounts/fireworks/models/nemotron-3-ultra-nvfp4": "2026-11-07",
+  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": "2026-11-07",
+};
+// Dated cached-input promotions that GET /v1/serverless/models reports directly
+// as the discounted rate without an expiry. While the UTC date is before `until`
+// and the API returns `promo`, keep `standard` as the base price; the model file
+// carries the dated [[cost.multipliers]] window.
+// https://docs.fireworks.ai/updates/changelog (2026-12-31)
+// https://docs.fireworks.ai/serverless/pricing
+const PROMO_CACHE_READ: Record<string, { promo: number; standard: number; until: string }> = {
+  "accounts/fireworks/routers/kimi-k3p2-flash-flex": { promo: 0, standard: 0.003, until: "2027-02-01" },
 };
 
 const FireworksPrice = z.object({
@@ -132,9 +151,13 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us",
   "accounts/fireworks/routers/glm-5p3-us",
   "accounts/fireworks/routers/glm-5p3-flash-us",
-  // Ultramarine 1 Flash (US), a fine-tune List Models flags supportsServerless=false:
+  // Spot: https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/routers/minimax-m3p1-flash-spot",
+  // Ultramarine 1 Flash and 1.5 Flash, PEFT fine-tunes List Models flags supportsServerless=false:
   // https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/models/ultramarine-1-flash",
   "accounts/fireworks/models/ultramarine-1-flash-us",
+  "accounts/fireworks/models/ultramarine-1p5-flash",
 ];
 
 export const fireworksAi = {
@@ -208,9 +231,14 @@ export const fireworksAi = {
       };
     }
     const retarget = aliasRetarget(model, existing, context);
+    const sourceId = retarget === undefined ? model.catalogId : model.id;
     return {
       id: model.catalogId,
-      model: buildFireworksModel(model, retarget?.existing ?? existing),
+      model: buildFireworksModel(
+        { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(sourceId)) },
+        retarget?.existing ?? existing,
+        retarget === undefined ? authored : context.authored(model.id),
+      ),
       v2Set: { api: chatApis },
       notices: retarget === undefined ? undefined : [retarget.notice],
     };
@@ -326,7 +354,10 @@ export function mergeFireworksModels(
   const available = inventory.filter((model) => model.supportsServerless);
   const deprecated = new Set(
     available
-      .filter((model) => model.deprecationDate != null || DEPRECATION_DATE_FALLBACK[model.name] !== undefined)
+      .filter((model) =>
+        (model.deprecationDate != null && DEPRECATION_WITHDRAWN[model.name] !== isoDate(model.deprecationDate)) ||
+        DEPRECATION_DATE_FALLBACK[model.name] !== undefined
+      )
       .map((model) => model.name),
   );
   // Pricing rows can outlive serverless deployments. Only expand modes and
@@ -369,8 +400,19 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const baseRow = defaultRow ?? flagModes[0];
     if (baseRow !== undefined) add(baseRow.id, baseRow, defaultRow === undefined ? [] : flagModes);
 
+    // A routed ID (US-only) can list a standard row and a Priority row under
+    // the same usage identifier: the standard row owns the ID and Priority
+    // becomes its flag mode, as on the base model.
     for (const model of rows) {
-      if (model.usage_identifier !== undefined) add(model.usage_identifier, model, []);
+      if (model.usage_identifier !== undefined) {
+        const routed = rows.filter((row) => row.usage_identifier === model.usage_identifier);
+        const routeDefault = routed.find((row) => row.service_tier === undefined);
+        add(
+          model.usage_identifier,
+          routeDefault ?? model,
+          routeDefault === undefined ? [] : routed.filter((row) => row.service_tier !== undefined),
+        );
+      }
       for (const alias of model.aliases ?? []) {
         add(alias, model, model === defaultRow ? flagModes : []);
       }
@@ -381,6 +423,10 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
   function add(catalogId: string, model: FireworksModel, flagModes: FireworksModel[]) {
     if (!expanded.has(catalogId)) expanded.set(catalogId, { ...model, catalogId, flagModes });
   }
+}
+
+function isoDate(date: { year: number; month: number; day: number }) {
+  return [date.year, date.month, date.day].map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
 }
 
 // A deprecation date in List Models marks the model deprecated until it is
@@ -405,9 +451,27 @@ function catalogModalities(values: string[], fallback: Modality[]): Modality[] {
   return modalities.length === 0 ? fallback : modalities;
 }
 
+// GET /v1/serverless/models under-lists some inputs (GLM 5.3 Flash and MiniMax
+// M3.1 Flash list text and image while Fireworks docs and live MP4 probes show
+// video works; MiniMax M3 lists text only while docs and live probes show image
+// and video work), so a kind a file adds by hand is kept. The catalog's kinds
+// are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
+}
+
 function pricing(
   model: Pick<FireworksModel, "id" | "pricing" | "serverless_mode">,
   existing?: NonNullable<SyncedFullModel["cost"]>,
+  catalogId?: string,
+  today = new Date().toISOString().slice(0, 10),
 ): NonNullable<SyncedFullModel["cost"]> {
   const bySku = new Map(model.pricing.map((price) => [price.sku, Number(price.amount)]));
   const input = bySku.get("LLM input tokens (uncached)") ?? existing?.input;
@@ -417,10 +481,15 @@ function pricing(
       `Fireworks AI model ${model.id} ${model.serverless_mode} mode has incomplete token pricing`,
     );
   }
+  const rawCacheRead = bySku.get("LLM input tokens (cached)");
+  const promo = catalogId === undefined ? undefined : PROMO_CACHE_READ[catalogId];
+  const cacheRead = promo !== undefined && today < promo.until && rawCacheRead === promo.promo
+    ? promo.standard
+    : rawCacheRead;
   return {
     ...existing,
     input,
-    cache_read: bySku.get("LLM input tokens (cached)") ?? existing?.cache_read,
+    cache_read: cacheRead ?? existing?.cache_read,
     output,
   };
 }
@@ -454,9 +523,11 @@ function experimental(
   existing: ExistingModel["experimental"],
 ): ExistingModel["experimental"] {
   const modes = { ...existing?.modes };
-  // Priority is currently the only Fireworks flag-based serverless mode. The
-  // endpoint is authoritative for its availability as well as its pricing.
-  delete modes.priority;
+  // Priority is currently the only Fireworks flag-based serverless mode. A
+  // Priority row in the endpoint sets the mode and its price. Without one, an
+  // authored mode is kept: the pricing page is the source of truth for Priority
+  // availability, and it lists Priority for some models the endpoint doesn't.
+  // https://docs.fireworks.ai/serverless/pricing
   for (const mode of model.flagModes) {
     modes[mode.serverless_mode] = {
       cost: pricing(mode, cost),
@@ -473,6 +544,8 @@ function experimental(
 export function buildFireworksModel(
   model: FireworksCatalogModel,
   existing: ExistingModel,
+  authored?: ExistingModel,
+  today = new Date().toISOString().slice(0, 10),
 ): SyncedModel {
   const name = existing.name;
   const description = existing.description;
@@ -501,7 +574,7 @@ export function buildFireworksModel(
     throw new Error(`Fireworks AI model ${model.catalogId} has incomplete local TOML metadata required for sync`);
   }
 
-  const modelCost = pricing(model, cost);
+  const modelCost = pricing(model, cost, model.catalogId, today);
   const input = catalogModalities(model.input_modalities, modalities.input);
   const outputModalities = catalogModalities(model.output_modalities, modalities.output);
   // Fireworks reports the advertised context window, while some deployments
@@ -544,5 +617,12 @@ export function buildFireworksModel(
   if (existing.base_model === undefined) return values;
   // Model facts belong to the lab file; a base_model file only carries host fields.
   const { family: _family, release_date: _release, last_updated: _updated, knowledge: _knowledge, open_weights: _open, ...host } = values;
-  return factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  const factored = factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  // A file that lists its own inputs keeps them even when its kinds match the lab's:
+  // the lab's exact list can name formats Fireworks rejects or hasn't documented,
+  // so dropping the table would widen the inputs.
+  if (authored?.modalities !== undefined && factored.modalities === undefined) {
+    return { ...factored, modalities: { input, output: outputModalities } };
+  }
+  return factored;
 }

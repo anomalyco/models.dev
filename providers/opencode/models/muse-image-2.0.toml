@@ -1,0 +1,16 @@
+# Model: https://dev.meta.ai/docs/muse-image
+# API: OpenAI Images through OpenCode's public inference endpoint: POST /images/generations and /images/edits on
+#   https://opencode.ai/inference/openai/v1, served from Meta's Model API. Zen only.
+# Pricing: Meta's list price, https://dev.meta.ai/docs/pricing-rate-limits (accessed 2026-12-16): $0.01 per generated
+#   image. Image price only: Meta reports token counts for reference, which a text price here would bill.
+schema = 2
+v2_only = true
+base_model = "meta/muse-image-2.0"
+
+[api.images]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.01

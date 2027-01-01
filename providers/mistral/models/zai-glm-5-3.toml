@@ -4,7 +4,7 @@
 # are low, high, and max"; none returns 400). GLM-5.3 native levels, served unmodified by Mistral. It reasons
 # when reasoning_effort is omitted (live).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
-# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+# - Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic prefix
 #   cache in 64-token blocks, no write price, optional prompt_cache_key). Usage is reported when streaming.
 # - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
 #   function; function.strict). All five tool_choice forms worked live.

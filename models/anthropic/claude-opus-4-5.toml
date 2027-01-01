@@ -20,3 +20,13 @@ top_k = true
 [limit]
 context = 200_000
 output = 64_000
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 23.44
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "private"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2026-01-12"

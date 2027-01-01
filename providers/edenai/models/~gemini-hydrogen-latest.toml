@@ -1,0 +1,20 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from gemini-4-carbon, this host's previous model in the family.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+name = "Gemini Hydrogen Latest (Gemini 4 Hydrogen)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { explicit = true }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
+reasoning = 7.5
+
+[cost.audio.input]
+price = 1.5

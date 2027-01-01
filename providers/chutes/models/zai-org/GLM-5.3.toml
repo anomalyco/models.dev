@@ -1,3 +1,12 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id zai-org/GLM-5.3
+#   (chute https://api.chutes.ai/chutes/1ebb4c96-21fb-5c6f-b5ab-d4aeaa869603, execution_backend external):
+#   USD per 1M tokens input 1.225 / cached input 0.245 / output 3.85, context_length 1048576, max_output_length 131072,
+#   input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max (always-on, no toggle; default max)
+#   From https://huggingface.co/zai-org/GLM-5.3/blob/main/chat_template.jinja, providers/zai/models/glm-5.3.toml, and
+#   https://chutes.ai/docs/inference/reasoning/; matches this host's zai-org/GLM-5.3-Prime and
+#   dealignai/GLM-5.3-Flash-UNCENSORED-TEE. reasoning_field matches this host's zai-org/GLM-5.1-TEE, GLM-5.2-TEE,
+#   GLM-5.2-Fast, and GLM-5.3-Prime. Not live-probed on Chutes (no key here).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3"
@@ -5,11 +14,15 @@ description = "Flagship GLM model for hybrid reasoning, coding, and agentic engi
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.225

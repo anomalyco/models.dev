@@ -1,8 +1,15 @@
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact a1f45766-f68a-446d-8bff-513173e8044f (Qwen/Qwen3.7-Max) lists
+# context_length=262144; its prices match the values below.
 schema = 2
 base_model = "alibaba/qwen3.7-max"
 
 [capabilities]
 reasoning = { supported = true }
+
+[limit]
+context = 262_144
 
 [cost.text.input]
 price = 2.5

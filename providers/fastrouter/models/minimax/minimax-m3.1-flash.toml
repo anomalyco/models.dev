@@ -1,0 +1,22 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Effort: reasoning.effort = low|medium|high|xhigh|max
+#   Live GET https://go.fastrouter.ai/api/v1/models (2026-12-21): supported_params_details.reasoning enum is exactly low|medium|high|xhigh|max (default max).
+#   Baseline: lab providers/minimax minimax-m3.1-flash = effort low|medium|high|xhigh|max (default max).
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Cache: implicit, as for the lab (providers/minimax minimax-m3.1-flash). The catalog lists only cache reads; no cache write price, so none is authored.
+# Structured output: not authored. The catalog lists response_format, but the lab (providers/minimax minimax-m3.1-flash) documents that MiniMax accepts output_format without enforcing the schema, and nothing shows FastRouter enforces it.
+# Web search: not authored. The catalog lists no web search price for this route.
+# Limit: not overridden. The catalog reports context_length 1000000 and max_completion_tokens 524288, the same as the lab.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6

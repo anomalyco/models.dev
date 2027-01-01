@@ -1,13 +1,19 @@
-# ling-3.2-air served by Ant Digital (蚂蚁数科) on Model Studio, China (Beijing) only. Sources (accessed 2026-12-10):
-# - Model page: https://help.aliyun.com/zh/model-studio/ling-3-2-air-by-antdigital (text and image in, text out, function
-#   calling, context cache, no structured output; context 1,048,576, max output 262,144 in both modes; list price ¥2 input,
-#   ¥6 output, ¥0.4 cache hit per 1M).
+# ling-3.2-air served by Ant Digital (蚂蚁数科) on Model Studio, China (Beijing) only. Sources (accessed 2026-12-10; pricing re-checked 2026-12-28):
+# - Model page: https://help.aliyun.com/zh/model-studio/ling-3-2-air-by-antdigital and
+#   https://platform.qianwenai.com/docs/models/ling-3-2-air-by-antdigital.md (text and image in, text out, function
+#   calling, context cache, no structured output; context 1,048,576, max output 262,144 in both modes). Under 模型价格,
+#   both state "本文仅展示模型调用原价，不包含限时优惠等活动信息" and list (华北2（北京）, 每百万 Token):
+#   "输入 | 0.5", "输出 | 1.5", "输入（缓存命中） | 0.1" (down from ¥2 / ¥6 / ¥0.4). By contrast,
+#   https://platform.qianwenai.com/docs/models/ling-3-1-flash-by-antdigital.md still lists "输入 | 2", "输出 | 6",
+#   "输入（缓存命中） | 0.4" under the same disclaimer.
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (last-modified 2026-12-28T22:23:21+08:00) and
+#   https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md: the exact row is
+#   "antdigital/ling-3.2-air | 0.5元 | 1.5元 | 无" (no 原价 prefix, no 限时 discount annotation, and no end date),
+#   immediately below "antdigital/Ling-3.1-flash | 原价2元（限时2.5折） | 原价6元（限时2.5折） | 无".
 # - API guide: https://help.aliyun.com/zh/model-studio/antdigital (OpenAI Chat Completions; enable_thinking true|false,
-#   default true, reasoning_content; stream_options.include_usage must be true).
+#   default true, reasoning_content; stream_options.include_usage must be true; implicit cache hits billed at 20% of input).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-12-10).
-# Price: list price (原价) from the model page. The price list (https://help.aliyun.com/zh/model-studio/model-pricing) only
-#   renders in a browser, so a limited-time discount like Ling-3.1-flash's couldn't be confirmed; the list price is recorded.
-# CNY→USD rate: 6.68555, 2026-12-10, source: https://open.er-api.com/v6/latest/USD
+# CNY→USD rate: 6.685703, 2026-12-28, source: https://open.er-api.com/v6/latest/USD
 # Toggle: enable_thinking = true|false (default true). No effort or budget control.
 # Model ID: Model Studio lists this model lowercase, antdigital/ling-3.2-air, on the model page, the API guide and the release
 #   list above, unlike the capitalized antdigital/Ling-3.1-flash, so the file name follows the host's lowercase ID.
@@ -34,8 +40,8 @@ output = 262_144
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.299153
-cache = { read = 0.059831 }
+price = 0.074786
+cache = { read = 0.014957 }
 
 [cost.text.output]
-price = 0.897458
+price = 0.224359

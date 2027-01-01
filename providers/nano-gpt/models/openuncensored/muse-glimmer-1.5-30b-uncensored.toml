@@ -1,0 +1,27 @@
+schema = 2
+name = "Muse Glimmer 1.5 30B Uncensored"
+description = "OpenUncensored's orthogonal uncensored build of Meta's Muse Glimmer 1.5 30B for text chat, always-on reasoning, tool calling, parallel tool calls, structured JSON output, and automatic prompt caching across a 256K-token context window."
+family = "muse-glimmer"
+open_weights = true
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.045 }
+
+[cost.text.output]
+price = 0.9

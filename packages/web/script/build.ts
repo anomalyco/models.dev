@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
 import { RenderedPages, Providers, Models, SearchIndexJson, renderDocument } from "../src/render";
+import { buildRssFeed } from "../src/rss";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
@@ -89,6 +90,8 @@ for (const [route, rendered] of RenderedPages) {
 }
 
 await Bun.write("./dist/search-index.json", SearchIndexJson);
+
+await Bun.write("./dist/_rss.xml", buildRssFeed(Models));
 
 const catalog = { models: Models, providers: Providers };
 const variants: Array<[suffix: string, filter: ModelTypeFilter]> = [

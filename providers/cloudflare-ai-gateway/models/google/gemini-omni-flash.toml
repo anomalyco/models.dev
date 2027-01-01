@@ -1,10 +1,12 @@
 # Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
 # Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
 # Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out.
+# Status: beta. Cloudflare's catalog tags it Preview and its page describes it as a preview video generation model (https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/), so the file sets status by hand.
 schema = 2
 v2_only = true
 base_model = "google/gemini-omni-flash-preview"
 name = "Gemini Omni Flash"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true }

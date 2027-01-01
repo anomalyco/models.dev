@@ -1,5 +1,6 @@
 # Catalog: https://ai-gateway.vercel.sh/v1/models (amazon/ergo-1.0, accessed 2026-12-01): Bedrock Global cross-Region
 # inference by default, reasoning_options effort low through max, implicit and explicit caching, temperature true; default (Global) prices.
+# Mid-conversation: system_updates left out. Bedrock is the default route (the catalog note above; also boundless, inference-net, morph, relace, wafer: https://ai-gateway.vercel.sh/v1/models/amazon/ergo-1.0/endpoints, 2026-12-18), and Bedrock Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place. Amazon Bedrock's own ergo-1.0 entries don't set it either.
 schema = 2
 base_model = "amazon/ergo-1.0"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"

@@ -1,0 +1,28 @@
+# Source: https://api.neuralwatt.com/v1/models (checked 2026-12-29)
+# Budget: thinking_token_budget (integer reasoning tokens), accepted in a live
+# check on 2026-12-29
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_560
+
+[api.chat-completions]
+legacy_interleaved = true
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

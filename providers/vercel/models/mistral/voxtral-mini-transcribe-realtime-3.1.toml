@@ -1,0 +1,14 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type transcription)
+# https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+# Price: $0.48/hr ($0.008/min) of streamed audio (https://vercel.com/ai-gateway/models/mistral/voxtral-mini-transcribe-realtime-3.1, accessed 2026-12-22)
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-mini-transcribe-realtime-3-1"
+
+[api.transcriptions]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.008

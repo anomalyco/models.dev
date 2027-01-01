@@ -1,0 +1,65 @@
+# Model card and benchmark results: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Release date, API capabilities, and pricing: https://api-docs.deepseek.com/updates/
+# https://api-docs.deepseek.com/quick_start/pricing/ (accessed 2026-12-14)
+# Knowledge cutoff follows the V4.1 Flash family; the 1214 model card does not restate it.
+# Benchmark harnesses are recorded only where the release explicitly specifies them.
+# Image formats (JPEG, PNG, GIF, WebP): https://api-docs.deepseek.com/guides/vision (accessed 2026-12-14)
+schema = 2
+name = "DeepSeek V4.1 Flash 1214"
+description = "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building"
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-12-14"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 384_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 61.1
+version = "4.1"
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "Terminal-Bench Science"
+score = 46.5
+version = "0.1"
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "SWE-sweep"
+score = 13.1
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "OSWorld"
+score = 83.3
+version = "2.1"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "THU-ResearchMath"
+score = 65.7
+dataset = "private 65-problem set"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"

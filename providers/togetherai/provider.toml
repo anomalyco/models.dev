@@ -23,7 +23,7 @@ opencodeai = "@opencode/ai/providers/togetherai"
 # https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api
 # Output: Together has no output cap below the context window. max_tokens = 10,000,000 fails with
 # "maximum context length is N tokens" (or is clamped), never with a separate output limit (live 2026-10-21).
-# Batch discount applies only to openai/whisper-large-v3; chat models bill standard rates in batch:
+# Batch discount (50% off) applies only to openai/whisper-large-v3 and nvidia/parakeet-tdt-0.6b-v3; chat models bill standard rates in batch:
 # https://docs.together.ai/docs/inference/batch/overview
 # Cache: automatic prefix cache on serverless, no parameter or write charge; `prompt_cache_key`
 # routes related requests; cached tokens bill at the cached-input price:
