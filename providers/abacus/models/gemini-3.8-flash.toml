@@ -7,9 +7,9 @@
 # RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1048576
 # RouteLLM max_completion_tokens: 65536
-# RouteLLM input_token_rate: 0.00000075
-# RouteLLM output_token_rate: 0.00000375
-# RouteLLM cached_input_token_rate: 0.000000075
+# RouteLLM input_token_rate: 0.0000015
+# RouteLLM output_token_rate: 0.0000075
+# RouteLLM cached_input_token_rate: 0.00000015
 # RouteLLM thinking: True
 # RouteLLM tools: True
 schema = 2
@@ -25,8 +25,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 3.75
+price = 7.5
