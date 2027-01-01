@@ -6,7 +6,10 @@
 #   GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "flex", inference_geo "global",
 #   usage_identifier = this ID, input_modalities ["text", "image"], output_modalities ["text"]), and
 #   https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash (serverlessModes/flex):
-#   $0.15 input / $0.003 cached input / $0.60 output per 1M tokens (50% of Standard $0.30 / $0.006 / $1.20), no Priority.
+#   standard $0.15 input / $0.003 cached input / $0.60 output per 1M tokens (50% of Standard $0.30 / $0.006 / $1.20),
+#   no Priority. Temporary promo (accessed 2027-01-01): cached input is free ($0.00/1M) from 2026-12-31 through
+#   2027-01-31, then returns to $0.003/1M (Flex only, not Standard or Spot); modeled as the dated multiplier below
+#   (https://docs.fireworks.ai/updates/changelog 2026-12-31, https://docs.fireworks.ai/serverless/pricing).
 #   Also listed in GET https://api.fireworks.ai/inference/v1/models (kind HF_BASE_MODEL, supports_image_input true,
 #   supports_tools true). Underlying model record GET https://api.fireworks.ai/v1/accounts/fireworks/models/kimi-k3p2-flash
 #   reports state READY, public true, supportsServerless true, deprecationDate null.
@@ -58,7 +61,11 @@ capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15
-cache = { read = 0 }
+cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.6
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-02-01" } }
+factor = { text = { input = { cache = { read = 0 } } } }
