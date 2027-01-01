@@ -1,0 +1,26 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Reasoning controls and wire behavior from https://inferway.ai/playground.
+# Adaptive reasoning has no caller control on this host.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+temperature = true
+top_p = true
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 2.17

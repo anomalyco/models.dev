@@ -1,0 +1,23 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Reasoning controls and wire behavior from https://inferway.ai/playground.
+# Graded reasoning wire field: reasoning_effort.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.16, write = { "5m" = 4, "1h" = 6.4 } }
+
+[cost.text.output]
+price = 6
