@@ -1,0 +1,30 @@
+# Sources (accessed 2027-01-01):
+# - Model ID and capabilities: https://docs.cartesia.ai/build-with-cartesia/tts-models/sonic-3-5.md (42 languages, sub-90ms latency).
+# - Snapshot and release date: https://docs.cartesia.ai/build-with-cartesia/tts-models/older-models.md
+#   (sonic-3.5-2026-05-04, released May 4, 2026, Stable); GA noted in https://docs.cartesia.ai/changelog/2026.md (May 2026).
+# - Output formats: raw PCM (pcm_s16le, pcm_f32le, pcm_mulaw, pcm_alaw), WAV and MP3 via output_format.container:
+#   https://docs.cartesia.ai/build-with-cartesia/capability-guides/tts-output-audio-format.md,
+#   https://docs.cartesia.ai/api-reference/tts/bytes.md
+schema = 2
+v2_only = true
+type = "speech"
+name = "Sonic 3.5"
+family = "sonic"
+description = "Real-time text-to-speech model in 42 languages with conversational delivery and context-aware pronunciation"
+open_weights = false
+release_date = "2026-05-04"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg", "audio/basic", "audio/alaw"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

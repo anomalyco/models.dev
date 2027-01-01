@@ -2,14 +2,14 @@ schema = 2
 base_model = "pipecat-ai/phonellm-mini-alpha-2"
 
 [capabilities]
-structured_output = false
+structured_output = true
 
 [limit]
 context = 262_140
 output = 262_140
 
 [cost.text.input]
-price = 0.0011
+price = 0.06
 
 [cost.text.output]
-price = 0.0011
+price = 0.24

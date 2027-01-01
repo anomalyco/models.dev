@@ -768,6 +768,7 @@ export const ModelFamilyValues = [
   "heygen-video",
   "heygen-voice",
   "heygen-voice-turbo",
+  "ink",
   "inworld-stt",
   "inworld-tts",
   "inworld-tts-flash",

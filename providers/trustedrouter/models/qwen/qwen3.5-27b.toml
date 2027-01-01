@@ -16,9 +16,6 @@ output = ["text"]
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
-[limit]
-output = 81_920
-
 [cost.text.input]
 price = 0.26375
 

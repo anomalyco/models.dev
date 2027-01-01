@@ -3,13 +3,14 @@
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-output = 131_072
 
 [cost.text.input]
 price = 2
