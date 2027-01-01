@@ -1,0 +1,20 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Toggle: thinking.type = adaptive|enabled|disabled
+# Effort: reasoning_effort = low|medium|high|max
+# Budget: thinking.budget_tokens (minimum 1024 tokens)
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
+top_k = false
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 3.66
+
+[cost.text.output]
+price = 18.3

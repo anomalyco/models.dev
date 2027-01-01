@@ -1,0 +1,21 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Virtual router: ProBro Code Smart routes simple steps and file reads to a fast economical model, escalating complex or failing work to a stronger model. Reasoning effort depends on the selected route.
+schema = 2
+name = "ProBro Code Smart"
+description = "A smart router under one ID for OpenCode and Cline: simple steps and file reads take a fast economical route, while complex tasks and repeated errors escalate to a strong model. It saves budget without manual model picking and keeps quality on hard parts."
+open_weights = false
+release_date = "2026-12-20"
+
+[modalities]
+input = ["text", "image", "application/pdf", "audio", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_000_000
+output = 8_192

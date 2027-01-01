@@ -1,0 +1,21 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget 0..262144 (not combinable with reasoning_effort)
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 8_192
+
+[cost.text.input]
+price = 0.183
+
+[cost.text.output]
+price = 0.854

@@ -1,0 +1,26 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+name = "ALIA 40B Instruct"
+description = "ALIA 40B Instruct is a chat model designed for quick text tasks and can call connected tools. It can draft emails and other documents, summarize text, and help automate routine workflow steps."
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 8_192
+
+[cost.text.input]
+price = 0.4392
+
+[cost.text.output]
+price = 0.8784

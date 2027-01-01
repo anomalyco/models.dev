@@ -1,0 +1,26 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+name = "Nipux Blitz-1"
+description = "Nipux Blitz-1 is a chat model designed for fast responses and efficient resource use in everyday tasks. It can analyze images, reason through multi-step problems, and call connected tools. It’s useful for reviewing screenshots, comparing options, and automating routine work."
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 262_144
+output = 8_192
+
+[cost.text.input]
+price = 0.12932
+
+[cost.text.output]
+price = 0.6466

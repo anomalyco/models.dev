@@ -1,0 +1,24 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+v2_only = true
+base_model = "alibaba/decision-model"
+type = "decision"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+path = "/decisions"
+compatibility = { media_input = "state" }
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.05124
+
+[cost.text.output]
+price = 0

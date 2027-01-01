@@ -1,0 +1,17 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+name = "GPT-6.1 Terra Pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 1.22
+
+[cost.text.output]
+price = 6.1

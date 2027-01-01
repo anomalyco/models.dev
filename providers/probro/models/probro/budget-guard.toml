@@ -1,0 +1,21 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Virtual router: ProBro Budget Guard steps requests down to more affordable models as an API key's spending limit is consumed and stops at 100%. Reasoning effort depends on the selected route.
+schema = 2
+name = "ProBro Budget Guard"
+description = "A smart router for API keys with a spending limit: as budget is used, requests step down to more affordable models, and the key's hard cap stops spending at 100%. Built for bots, scripts and background jobs that must not stop unexpectedly or overrun the budget."
+open_weights = false
+release_date = "2026-12-20"
+
+[modalities]
+input = ["text", "image", "application/pdf", "audio", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_000_000
+output = 8_192

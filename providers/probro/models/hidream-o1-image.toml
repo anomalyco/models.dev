@@ -1,0 +1,32 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Price: USD per generated image from the ProBro catalog.
+schema = 2
+v2_only = true
+type = "image"
+name = "HiDream O1 Image"
+description = "An uncensored image generation and editing model with references: up to three input images, high resolution and detailed prompt adherence. For complex art, illustrations and NSFW creative work."
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text", "image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0488

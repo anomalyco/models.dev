@@ -1,0 +1,11 @@
+# ProBro is an OpenAI-compatible multi-model gateway (relay).
+# API and base URL docs: https://probro.xyz/en/docs/ (accessed 2027-01-01)
+# Public active and uncensored routes, prices and model cards: https://probro.xyz/v1/catalog (accessed 2027-01-01)
+# OpenCode provider config with per-model input/output modalities, limits and capabilities: https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01)
+# Synced by packages/core/src/sync/providers/probro.ts; active chat, image, video, speech, transcription, embedding and decision routes are refreshed from the public feeds on every sync. The public catalog has no cache rates or lifecycle fields; chat and decision output is capped at 8,192 tokens by ProBro.
+name = "ProBro"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://probro.xyz/v1"
+env = ["PROBRO_API_KEY"]
+doc = "https://probro.xyz/en/docs/"
