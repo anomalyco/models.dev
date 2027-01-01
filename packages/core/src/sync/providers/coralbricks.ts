@@ -267,7 +267,7 @@ export function createCoralBricksModel(model: CoralBricksModel) {
   // shorter list is stated twice, as the v1 kinds here and as the v2 types in v2Set.
   const modalities = lab.modalities as { input: string[]; output: string[] };
   const input = labMimeInput(kinds, modalities.input) as string[] | undefined;
-  const cached = capabilities.prompt_caching && model.pricing.cached_input !== undefined;
+  const cached = capabilities.prompt_caching;
   return {
     id,
     model: buildCoralBricksModel(model, {
@@ -300,6 +300,11 @@ export function createCoralBricksModel(model: CoralBricksModel) {
       // A model the catalog keeps out of v1 is kept out on this host too.
       ...(lab.v2_only === true ? { v2_only: true } : {}),
     },
+    // Stated as off, so a new file does not take them from our previous model in the family.
+    unsupported: [
+      ...(cached ? [] : ["capabilities.cache"]),
+      ...(capabilities.structured_output ? [] : ["capabilities.structured_output"]),
+    ],
   };
 }
 
@@ -330,17 +335,21 @@ export function tierName(name: string, labName: string) {
 export function buildCoralBricksModel(model: CoralBricksModel, existing: ExistingModel): SyncedModel {
   const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
   const input = perMillion(model.pricing.input);
+  // A model that does not cache is still listed with "0.00" cache prices; they are not free cache reads.
+  const { cached_input: cachedInput, cache_write: cacheWrite } = statesNoCaching(model)
+    ? { cached_input: undefined, cache_write: undefined }
+    : model.pricing;
   const cost = {
     ...existing.cost,
     input,
     output: perMillion(model.pricing.output),
-    cache_read: model.pricing.cached_input === undefined ? undefined : perMillion(model.pricing.cached_input),
+    cache_read: cachedInput === undefined ? undefined : perMillion(cachedInput),
     // models.dev's cache write is the full price of a written token, so it is the
     // input price plus the list's surcharge.
     // A row with no cache pricing at all publishes no cache prices.
-    cache_write: model.pricing.cached_input === undefined && model.pricing.cache_write === undefined
+    cache_write: cachedInput === undefined && cacheWrite === undefined
       ? undefined
-      : round(input + perMillion(model.pricing.cache_write ?? "0")),
+      : round(input + perMillion(cacheWrite ?? "0")),
   };
   const limit = { ...existing.limit, context: model.context_length, output: model.max_output_tokens };
   // "active" clears a beta or deprecated mark; only a status we don't know keeps the file's.
@@ -361,6 +370,11 @@ function localID(model: CoralBricksModel) {
 // treated as absent and its file is removed.
 function isServed(model: CoralBricksModel) {
   return model.type === "chat" && model.lifecycle?.status !== "retired";
+}
+
+function statesNoCaching(model: CoralBricksModel) {
+  const capabilities = model.capabilities as { prompt_caching?: unknown } | null | undefined;
+  return capabilities?.prompt_caching === false;
 }
 
 // A model is never free here, so $0 is a price that has not been filled in. Cache reads can be $0.

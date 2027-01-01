@@ -185,6 +185,36 @@ test("a new model's status is the listed one, and an unknown status or a $0 pric
   expect(create(priced({ cached_input: "0" })).model.cost.cache_read).toBe(0);
 });
 
+test("caching follows what the row states, not its prices", () => {
+  const capabilities = { tools: true, structured_output: true, reasoning: true, prompt_caching: true };
+  const on = create(newModel());
+  expect(on.unsupported).toEqual([]);
+
+  // Caching with no listed price is still caching.
+  const { cached_input: _, cache_write: __, ...unpriced } = newModel().pricing;
+  const free = create(newModel({ pricing: unpriced }));
+  expect(free.v2Set["capabilities.cache"]).toEqual({ implicit: true });
+  expect(free.model.cost.cache_read).toBeUndefined();
+
+  // No caching: no claim, nothing taken from an earlier model, and "0.00" is not a free cache read.
+  const row = newModel({
+    capabilities: { ...capabilities, prompt_caching: false },
+    pricing: { ...newModel().pricing, cached_input: "0.00" },
+  });
+  const off = create(row);
+  expect(off.v2Set["capabilities.cache"]).toBeUndefined();
+  expect(off.unsupported).toEqual(["capabilities.cache"]);
+  expect(off.header).not.toContain("# Cache: implicit");
+  for (const cost of [off.model.cost, buildCoralBricksModel(row, authored()).cost]) {
+    expect(cost).toMatchObject({ input: 0.28, output: 0.88 });
+    expect(cost.cache_read).toBeUndefined();
+    expect(cost.cache_write).toBeUndefined();
+  }
+
+  expect(create(newModel({ capabilities: { ...capabilities, structured_output: false } })).unsupported)
+    .toEqual(["capabilities.structured_output"]);
+});
+
 test("inherits the lab's input when the model takes every kind the lab lists", () => {
   const created = create(newModel(
     { id: "coralbricks/qwen4-35b-a3b-fast", name: "Qwen4 35B A3B Fast", input_modalities: ["text", "image", "video"] },
