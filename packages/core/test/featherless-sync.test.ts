@@ -37,14 +37,14 @@ test("sync prices and limits, keep hand-authored capabilities", () => {
   const authored = {
     id: row.id,
     base_model: "alibaba/qwen4-35b-a3b",
-    reasoning_options: { effort: ["none", "low", "high", "xhigh"] },
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "xhigh"] }],
     cost: { input: 0.05, output: 0.3 },
   };
   const existing = { limit: { context: 1_048_576, output: 262_144 } };
   const out = featherless.translateModel(row, { authored: () => authored, existing: () => existing } as never)!;
   expect(out.model).toMatchObject({
     base_model: "alibaba/qwen4-35b-a3b",
-    reasoning_options: { effort: ["none", "low", "high", "xhigh"] },
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "xhigh"] }],
     limit: { output: 32_768 },
     cost: { input: 0.06, output: 0.36 },
   });
