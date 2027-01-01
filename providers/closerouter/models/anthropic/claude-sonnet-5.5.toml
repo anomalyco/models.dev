@@ -1,0 +1,34 @@
+# Prices and limits: synced from https://closerouter.dev/v1/public/models, for the default Auto: Cheap routing.
+# Not modeled: some routes have a small minimum charge per request.
+# Modalities and APIs: the same catalog (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/anthropic/models/claude-sonnet-5-5.toml.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads and writes per TTL; cache_control is passed through.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[limit]
+output = 32000
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.04512
+cache = { read = 0.002256, write = { "5m" = 0.0564, "1h" = 0.0564 } }
+
+[cost.text.output]
+price = 0.2256
