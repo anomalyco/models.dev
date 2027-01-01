@@ -1,0 +1,16 @@
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 163840
+output = 16000
+
+[cost.text.input]
+price = 0.2889
+cache = { read = 0.0749 }
+
+[cost.text.output]
+price = 1.177
