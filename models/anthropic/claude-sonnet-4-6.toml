@@ -1,4 +1,5 @@
 # Max output 128K tokens: https://platform.claude.com/docs/en/about-claude/models/overview (All models table); GET https://api.anthropic.com/v1/models reports max_tokens = 128000 (2026-11-24).
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Sonnet 4.6"
 description = "Claude workhorse for coding agents, careful analysis, and production cost control"
@@ -15,6 +16,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+citations = true
 temperature = true
 top_p = true
 top_k = true
