@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync eurouter` syncs only EUrouter.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -285,6 +286,23 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept. A new ID ending in `-preview` defaults to `beta`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
+
+## EUrouter Notes
+
+- Run with `bun models:sync eurouter`. Source: the public `https://api.eurouter.ai/v1/models` endpoint; no API key is required.
+- Every file points at a lab entry and states only what differs: price, limits, modalities, tools, reasoning levels and API tables. Limits are capped at the lab's, unless the lab's output limit is 0. Models that share a lab entry keep their own name.
+- `reasoning.supported_efforts` is authoritative. A model whose lab entry reasons is skipped and reported when the catalog is silent about its reasoning, has no levels for it or has levels this catalog can't state. It is never filled in from the lab or listed as non-reasoning. Models that always think need no levels.
+- Models with cache prices get a cache kind when their file has none: `explicit` for Claude (`cache_control` markers, 5 minutes, four per request), `implicit` for the rest. A kind the sync wrote goes when the cache price goes; authored details stay.
+- Decision models set `temperature`, `top_p` and `top_k` to false where the lab lists them: the decisions request has no such fields. Their output price is 0, because answers are free.
+- A chat model whose catalog row lists `temperature` gets `temperature = true` (and `top_p`) where the lab says false.
+- A document lab entry (output limit 0) served as a chat model gets the host's output limit, `v2_only = false` and `base_model_omit` for the lab's image and PDF limits.
+- GPT-5.6 and later take `max` on Responses only, so it sits on `[api.responses]`. Reasoning on Responses is `reasoning.effort`; on Messages it is `output_config.effort`, with `thinking.type = "disabled"` for off.
+- Notes in the module say what the catalog can't, such as hosts that answer a retired ID with a newer model. Retirement notes appear only while the catalog lists an `expiration_date`, and notes about a swapped host only while the catalog lists that host.
+- The sync owns name, description, limits, modalities, reasoning, `structured_output`, sampling, tool support, API tables and prices. It keeps every other field in a file, including its `base_model`, `base_model_omit` and `v2_only`.
+- A catalog `expiration_date` sets `status = "deprecated"` and puts the date in the header; `null` clears `deprecated` and keeps other statuses.
+- Per-request prices and image prices that vary by size or quality have no cost field. Those models are listed without a cost, and reported.
+- EUR prices convert to USD at the fixed ECB rate in `EUR_TO_USD`. The sync reports a rate over 90 days old.
+- Models without a lab entry or without a supported API are reported and keep their files. An empty, duplicate or cut-off catalog fails before writes.
 
 ## Keln Notes
 

@@ -46,6 +46,7 @@ import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
+import { eurouter } from "./providers/eurouter.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
@@ -268,6 +269,7 @@ export const providers: {
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
   entrim: SyncProvider<any>;
+  eurouter: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
   fortytwo: SyncProvider<any>;
   friendli: SyncProvider<any>;
@@ -349,6 +351,7 @@ export const providers: {
   empiriolabs,
   engy,
   entrim,
+  eurouter,
   "fireworks-ai": fireworksAi,
   fortytwo,
   friendli,
@@ -415,6 +418,7 @@ export const groups = {
     "crossmodel",
     "edenai",
     "empiriolabs",
+    "eurouter",
     "hostinger-router",
     "huggingface",
     "inceptron",
