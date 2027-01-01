@@ -30,48 +30,48 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai
 
 [cost.image.output]
 unit = "image"
-price = 0.015
-
-[[cost.image.output.overrides]]
-when = { resolution = { equals = "1536x1536" } }
-price = 0.021
-
-[[cost.image.output.overrides]]
-when = { resolution = { equals = "2048x2048" } }
 price = 0.03
 
 [[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1536" } }
+price = 0.042
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2048x2048" } }
+price = 0.06
+
+[[cost.image.output.overrides]]
 when = { resolution = { equals = "2560x2560" } }
-price = 0.065
+price = 0.13
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "3584x3584" } }
-price = 0.1015
+price = 0.203
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "4096x4096" } }
-price = 0.14
+price = 0.28
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "1024x1024" }, quality = { equals = "fast" } }
-price = 0.0075
+price = 0.015
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "1536x1536" }, quality = { equals = "fast" } }
-price = 0.012
+price = 0.024
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "2048x2048" }, quality = { equals = "fast" } }
-price = 0.02
+price = 0.04
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "2560x2560" }, quality = { equals = "fast" } }
-price = 0.033
+price = 0.066
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "3584x3584" }, quality = { equals = "fast" } }
-price = 0.0445
+price = 0.089
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "4096x4096" }, quality = { equals = "fast" } }
-price = 0.055
+price = 0.11

@@ -5,10 +5,10 @@
 # FX: USD 1 = CNY 6.679299, 2026-11-24, https://open.er-api.com/v6/latest/USD
 # Prepaid-credit equivalents, not extra pay-as-you-go fees.
 # Promotion: glm-5.4 is billed at 65% of the list rate (104/364/26 points input/output/cache-read) on the General Token Plan
-#   from 2026-12-21 12:00:00 until 2026-12-31 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动"
-#   (updated 2026-12-22): https://cloud.tencent.com/document/product/1823/140042 and
-#   https://cloud.tencent.com/document/product/1823/133811 (accessed 2026-12-22). Prices here are list rates
-#   with the promotion as a dated multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2026-12-31,
+#   from 2026-12-21 12:00:00 until 2027-01-08 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动"
+#   (优惠活动 3, updated 2026-12-31): https://cloud.tencent.com/document/product/1823/140042 and
+#   https://cloud.tencent.com/document/product/1823/133811 (accessed 2026-12-31). Prices here are list rates
+#   with the promotion as a dated multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2027-01-08,
 #   4 hours before the real end.
 # Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-11-25)
 # Input: the TokenHub model list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-02) lists
@@ -46,5 +46,5 @@ cache = { read = 0.299433 }
 price = 4.192057
 
 [[cost.multipliers]]
-when = { date = { lt = "2026-12-31" } }
+when = { date = { lt = "2027-01-08" } }
 factor = 0.65

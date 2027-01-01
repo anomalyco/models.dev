@@ -3,12 +3,14 @@
 # Pricing: https://elevenlabs.io/pricing/api (accessed 2026-11-08), billed in USD: Scribe v2 and Scribe v2 Medical $0.22 per
 #   audio hour = $0.0036667/minute; keyterm prompting adds $0.05/hour ($0.27/hour = $0.0045/minute).
 # Not modeled: transcript editing (+$0.07/hour) has no v2 cost condition.
+# SDK: @opencode/ai/providers/elevenlabs/transcriptions (https://github.com/anomalyco/opencode/blob/5c05d4ee4f4c4372c9b209c69f483fc756f0e4d6/packages/ai/src/providers/elevenlabs/transcriptions.ts).
 schema = 2
 v2_only = true
 base_model = "elevenlabs/scribe_v2"
 
 [api.transcriptions]
 base_url = "https://api.elevenlabs.io"
+sdk = { opencodeai = "@opencode/ai/providers/elevenlabs/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

@@ -943,6 +943,7 @@ price = 6.6
     inventory: [inventoryModel()],
   }).filter((model) => "documented" in model).map((model) => model.catalogId);
   expect(documented).toContain("accounts/fireworks/routers/glm-5p3-flash-us");
+  expect(documented).toContain("accounts/fireworks/models/ultramarine-1p5-flash");
 });
 
 test("keeps a base_url on existing Responses and Messages tables", () => {

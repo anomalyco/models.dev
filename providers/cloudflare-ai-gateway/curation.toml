@@ -62,7 +62,6 @@ skip = [
   "veed/fabric-1.0",
   "veed/fabric-1.0-fast",
   "pixverse/v5.6",
-  "pixverse/v6",
   "pruna/p-image",
   "pruna/p-image-try-on",
   "pruna/p-image-upscale",
@@ -548,7 +547,7 @@ base_model = "minimax/MiniMax-M4"
 note = [
   "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
   "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
-  "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+  "tool_choice: the catalog schema leaves it unconstrained; MiniMax-M4 supports auto|none|required|tool on global api.minimax.io (Messages: auto/any/tool/none; Chat Completions: auto/none/required/named function; https://platform.minimax.io/docs/guides/text-models-matrix, https://platform.minimax.io/docs/api-reference/text-chat-anthropic, https://platform.minimax.io/docs/api-reference/text-chat-openai; US hosting api-us.minimax.io stays auto-only, and Cloudflare lists standard global pricing). Not probed live on the gateway (unified billing returns 402).",
   "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m4/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M4.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
@@ -1157,3 +1156,9 @@ note = [
   "Route: REST POST /ai/run with { model, input }; decision model backed by Google AI Studio (https://developers.cloudflare.com/ai-gateway/usage/rest-api/).",
   "Sources: https://aistudio.google.com/docs/models/gemini-decision-2 ; https://aistudio.google.com/docs/pricing#gemini-decision-2 ; https://developers.cloudflare.com/ai-gateway/features/unified-billing/",
 ]
+
+[models."pixverse/v6"]
+base_model = "pixverse/pixverse-v6"
+
+[models."pixverse/v7"]
+base_model = "pixverse/pixverse-v7"

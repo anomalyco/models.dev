@@ -23,6 +23,9 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+output = 943_718
+
 [api.chat-completions]
 capabilities = { system_updates = true }
 
@@ -36,7 +39,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 0.3
-cache = { read = 0.006, write = 0.3 }
+cache = { read = 0.006 }
 
 [cost.text.output]
 price = 1.2

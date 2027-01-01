@@ -21,7 +21,7 @@ output = ["video/mp4"]
 
 [api.videos]
 base_url = "https://dashscope.aliyuncs.com"
-sdk = { aisdk = "none", opencodeai = "none" }
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/alibaba/videos" }
 
 [cost.video.output]
 unit = "second"

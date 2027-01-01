@@ -5006,6 +5006,28 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
 });
 
+test("W&B resolves thinkingmachines models to their lab base_model", () => {
+  const model: WandbModel = {
+    id: "thinkingmachines/Inkling-2-Small",
+    name: "Thinking Machines: Inkling 2 Small",
+    description: "Inkling 2 Small is a multimodal MoE model from Thinking Machines for agentic coding, vision, and knowledge work.",
+    attachment: true,
+    reasoning: true,
+    reasoning_options: [],
+    tool_call: true,
+    structured_output: true,
+    release_date: "2026-11-05",
+    last_updated: "2026-11-05",
+    open_weights: true,
+    limit: { context: 1_048_576, output: 1_048_576 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  };
+  const synced = buildWandbModel(model, undefined);
+  expect(synced).toMatchObject({ base_model: "thinkingmachines/inkling-2-small" });
+  expect(synced).not.toHaveProperty("family");
+  expect(synced).not.toHaveProperty("name");
+});
+
 test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
   const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
   expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
@@ -9715,8 +9737,34 @@ test("keeps the file's video cost when no OpenRouter video SKU can be read", () 
   expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
     "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
   ]);
-  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
-  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+  // Long-video rates (HeyGen Video's long_*) have no published threshold: reject when they differ
+  // from the base SKU or have no matching base SKU, and allow when priced identically to the base.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.03" })).toBeUndefined();
+  expect(videoCostOf({ long_duration_seconds_480p: "0.02" })).toBeUndefined();
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_768p: "0.02" })).toBeUndefined();
+  const equalLong = {
+    duration_seconds_480p: "0.02",
+    duration_seconds_768p: "0.035",
+    reference_input_images: "0.04",
+    reference_duration_seconds_480p: "0.025",
+    long_duration_seconds_480p: "0.02",
+    long_duration_seconds_768p: "0.0350",
+    long_reference_duration_seconds_480p: "0.025",
+  };
+  expect(videoCostOf(equalLong)).toEqual({
+    image: { input: { unit: "image", price: 0.04 } },
+    video: {
+      output: {
+        unit: "second",
+        price: 0.02,
+        overrides: [
+          { when: { resolution: { equals: "768p" } }, price: 0.035 },
+          { when: { resolution: { equals: "480p" }, mode: { equals: "reference-to-video" } }, price: 0.025 },
+        ],
+      },
+    },
+  });
+  expect(videoSkuNotices("heygen/heygen-video-1", equalLong)).toEqual([]);
 });
 
 test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
@@ -10824,6 +10872,34 @@ test("Kilo sync keeps the catalog display name on linked files", () => {
   // A linked file that inherits the lab's name keeps inheriting it.
   const unnamed = { base_model } as ExistingModel;
   expect(buildKiloModel(model!, unnamed, undefined, unnamed)).not.toHaveProperty("name");
+});
+
+test("Kilo sync overrides reasoning metadata for cohere/command-a-plus", () => {
+  const [model] = kilo.parseModels({
+    data: [{
+      id: "cohere/command-a-plus",
+      name: "Cohere: Command A+",
+      created: 1_790_102_896,
+      context_length: 192_000,
+      architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+      pricing: { prompt: "0.0000003", completion: "0.0000015", input_cache_read: "0.00000015" },
+      top_provider: { context_length: 192_000, max_completion_tokens: 64_000 },
+      supported_parameters: ["reasoning", "include_reasoning", "tools", "structured_outputs"],
+      inference_provider_ids: ["cohere"],
+      opencode: {
+        variants: {
+          instant: { reasoning: { enabled: false, effort: "none" } },
+          thinking: { reasoning: { enabled: true, effort: "high" } },
+        },
+      },
+    }],
+  });
+  const existing = {
+    base_model: "cohere/command-a-plus-05-2026",
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["none", "high"] }],
+  } as ExistingModel;
+  expect(buildKiloModel(model!, existing).reasoning_options).toEqual([]);
 });
 
 test("OpenRouter and Kilo syncs drop the lab's input when the served context is smaller", () => {

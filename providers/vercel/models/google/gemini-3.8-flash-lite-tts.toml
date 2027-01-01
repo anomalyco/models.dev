@@ -14,7 +14,7 @@ base_url = "https://ai-gateway.vercel.sh/v4/ai"
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
-price = 0.5
+price = 1
 
 [cost.audio.output]
-price = 6
+price = 12

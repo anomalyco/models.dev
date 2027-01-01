@@ -12,6 +12,7 @@
 #   tokens (https://docs.x.ai/developers/pricing), as on grok-4.6 here. Data zone "4.3 Inp / Cached Inp / Outp DZ" 0.001375 / 0.00022 / 0.00275
 #   (and "DZ L" 0.00275 / 0.00044 / 0.0055), the same in eastus2 (US) and swedencentral (EU), so US and EU data-zone deployments cost 1.1x:
 #   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
+# Cache: implicit (Azure bills cached input via "4.3 Cached Inp Glbl" at $0.0002/1K ($0.20/1M) in Azure Grok Models without documenting explicit cache markers): https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&$filter=productName%20eq%20%27Azure%20Grok%20Models%27 (accessed 2026-12-28).
 schema = 2
 base_model = "xai/grok-4.3"
 status = "beta"
@@ -22,6 +23,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
 
 [limit]
 context = 200_000
