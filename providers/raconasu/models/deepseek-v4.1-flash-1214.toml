@@ -1,0 +1,26 @@
+# https://ai.raconasu.com/ > Settings > API keys lists the model and base URL.
+# Provider implementation checked 2027-01-01 (openai-compat.mjs, buildUpstreamPayload):
+# POST /api/v1/chat/completions accepts reasoning_effort = none|low|high|max.
+# none sends reasoning.effort = none with exclude = true. No separate thinking.type
+# or standalone reasoning.enabled toggle is forwarded. Nested reasoning.effort is
+# also accepted. minimal and medium are accepted aliases, not extra native levels.
+# JSON and SSE preserve OpenRouter message.reasoning and delta.reasoning respectively.
+# As for other OpenRouter-compatible hosts, leave reasoning_field unset: the
+# validator translates it to v1 interleaved.field, which rejects "reasoning".
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Messages pass through unchanged. The upstream catalog lists text+image -> text:
+# https://openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214).
+# The gateway clamps max_tokens and max_completion_tokens to 65536 and does not
+# forward top_k. Billing is in prepaid points rather than a fixed USD rate.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
