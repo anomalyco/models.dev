@@ -1,0 +1,5 @@
+name = "AneyAI"
+env = ["ANEYAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+api = "https://api.aneyai.com/api/v1"
+doc = "https://aneyai.com/docs"
