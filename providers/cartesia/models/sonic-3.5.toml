@@ -13,6 +13,7 @@ base_model = "cartesia/sonic-3.5"
 
 [api.speech]
 base_url = "https://api.cartesia.ai"
+path = "/tts/bytes"
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
