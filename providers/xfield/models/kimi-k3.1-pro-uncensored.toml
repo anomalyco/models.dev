@@ -1,0 +1,43 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/kimi-k3.1-pro-uncensored (price, context, input, reasoning levels;
+#   release_date is the day it was first listed there).
+# Output limit: 200,000, the largest max_tokens always accepted in live checks (2026-12-27).
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Images only, no video or PDF: https://brutal.ai/en/models/docs/models
+# Effort: reasoning_effort = low|high|max (no off switch)
+# Reasoning is always on (live checks 2026-12-27), as in the lab file.
+# Video works only as a base64 video_url part on Chat Completions, so it is left out of the modalities.
+# Sampling flags are inherited (false): the lab documents fixed sampling.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Uncensored"
+description = "Uncensored build of Kimi K3.1 Pro hosted by XField."
+open_weights = false
+release_date = "2026-11-06"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 200_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 20

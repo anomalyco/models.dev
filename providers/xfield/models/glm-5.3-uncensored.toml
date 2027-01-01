@@ -1,0 +1,36 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/glm-5.3-uncensored (price, context, input, reasoning levels;
+#   release_date is the day it was first listed there).
+# Output limit: https://brutal.ai/en/models/docs/limits-and-errors
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Effort: reasoning_effort = none|low|high|max (none is off)
+# Cached input is billed at the full input price (/models input_cache_read equals prompt).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "Uncensored build of GLM 5.3 hosted by XField."
+open_weights = false
+release_date = "2026-11-04"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.6
+cache = { read = 2.6 }
+
+[cost.text.output]
+price = 5.2

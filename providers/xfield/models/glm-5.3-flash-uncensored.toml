@@ -1,0 +1,41 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/glm-5.3-flash-uncensored (price, context, input, reasoning levels;
+#   release_date is the day it was first listed there).
+# Output limit: https://brutal.ai/en/models/docs/limits-and-errors
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Images only, no video or PDF: https://brutal.ai/en/models/docs/models
+# Effort: reasoning_effort = none|low|high|max (none is off)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Uncensored"
+description = "Uncensored build of GLM 5.3 Flash hosted by XField."
+open_weights = false
+release_date = "2026-11-04"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.32
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 1.3

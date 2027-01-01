@@ -1,0 +1,34 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/ergo-1.0-uncensored (price, context, input, reasoning levels;
+#   release_date is the day it was first listed there).
+# Output limit: the lab file's 131,072, the largest max_tokens always accepted in live checks (2026-12-27).
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Effort: reasoning_effort = high (no off switch)
+# Reasoning is always on at one level (live checks 2026-12-27).
+# Sampling flags are inherited (false): acceptance alone does not show that they reach the model.
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 Uncensored"
+description = "Uncensored build of Ergo 1.0 hosted by XField."
+open_weights = false
+release_date = "2026-12-06"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.3
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 3.9

@@ -1,0 +1,41 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-3.8-27b-uncensored (price, context, input, reasoning levels;
+#   release_date is the day it was first listed there).
+# Output limit: https://brutal.ai/en/models/docs/limits-and-errors
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Images only, no video or PDF: https://brutal.ai/en/models/docs/models
+# Toggle: reasoning_effort = none|high, off by default
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B Uncensored"
+description = "Uncensored build of Qwen 3.8 27B hosted by XField."
+open_weights = false
+release_date = "2026-10-15"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 3.5
