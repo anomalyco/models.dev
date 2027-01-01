@@ -1,0 +1,14 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id mistralai/Mistral-Nemo-Instruct-2407
+#   USD per 1M tokens input 0.2175 / output 0.2475, context_length 32768, features tool_use.
+schema = 2
+base_model = "mistral/mistral-nemo"
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.2175
+
+[cost.text.output]
+price = 0.2475

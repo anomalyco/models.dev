@@ -1,0 +1,17 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id unsloth/gemma-3-12b-it
+#   USD per 1M tokens input 0.2 / output 0.6, context_length 32768, features image_input.
+schema = 2
+base_model = "google/gemma-3-12b-it"
+
+[capabilities]
+tools = { supported = false }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.6

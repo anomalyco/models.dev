@@ -1,0 +1,17 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/QwQ-32B
+#   USD per 1M tokens input 2.72 / output 4.8, context_length 32768, features tool_use.
+# Reasoning: no documented caller control on Featherless (always reasons; chat-template-kwargs lists no toggle for this family).
+schema = 2
+base_model = "alibaba/qwq-32b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 2.72
+
+[cost.text.output]
+price = 4.8

@@ -1,0 +1,17 @@
+# OpenAI-compatible API (accessed 2027-01-01):
+# POST https://api.featherless.ai/v1/chat/completions, auth Bearer FEATHERLESS_API_KEY.
+# https://featherless.ai/docs/api-overview-and-common-options
+# https://featherless.ai/docs/completions
+# Reasoning toggle: chat_template_kwargs.enable_thinking = true|false. Featherless
+# normalizes enable_thinking, thinking and do_reasoning as synonyms on every request;
+# per-family defaults and always-on families are documented in
+# https://featherless.ai/docs/chat-template-kwargs
+# Tools: OpenAI-compatible function calling, https://featherless.ai/docs/tool-calling
+# Catalog (context_length, max_completion_tokens, USD per 1M tokens, features):
+# https://api.featherless.ai/v1/models?page=N
+name = "Featherless"
+env = ["FEATHERLESS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.featherless.ai/v1"
+doc = "https://featherless.ai/models"

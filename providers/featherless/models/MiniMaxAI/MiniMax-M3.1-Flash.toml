@@ -1,0 +1,21 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id MiniMaxAI/MiniMax-M3.1-Flash
+#   USD per 1M tokens input 0.15 / output 0.6, context_length 1048576, max_completion_tokens 131072, features tool_use, image_input.
+# Reasoning: always on. Live 2027-01-01: enable_thinking=false is ignored (reasoning_content still returned).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.6

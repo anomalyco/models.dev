@@ -1,0 +1,13 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id mistralai/Mistral-Small-24B-Instruct-2501
+#   USD per 1M tokens input 0.175 / output 0.29, context_length 32768, features tool_use.
+schema = 2
+base_model = "mistral/mistral-small-24b-instruct-2501"
+
+[capabilities]
+tools = { supported = true }
+
+[cost.text.input]
+price = 0.175
+
+[cost.text.output]
+price = 0.29

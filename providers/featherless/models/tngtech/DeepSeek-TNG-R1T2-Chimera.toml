@@ -1,0 +1,18 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id tngtech/DeepSeek-TNG-R1T2-Chimera
+#   USD per 1M tokens input 1 / output 2.625, context_length 131072, max_completion_tokens 32768, features tool_use.
+# Reasoning: no documented caller control on Featherless (always reasons; chat-template-kwargs lists no toggle for this family).
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+output = 32_768
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 2.625

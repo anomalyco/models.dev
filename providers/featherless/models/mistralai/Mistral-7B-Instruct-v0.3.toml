@@ -1,0 +1,14 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id mistralai/Mistral-7B-Instruct-v0.3
+#   USD per 1M tokens input 0.4 / output 0.8, context_length 4096, max_completion_tokens 4096, features tool_use.
+schema = 2
+base_model = "mistral/mistral-7b-instruct-v0.3"
+
+[limit]
+context = 4096
+output = 4096
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 0.8

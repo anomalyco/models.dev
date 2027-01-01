@@ -1,0 +1,23 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Qwen/Qwen3.5-9B
+#   USD per 1M tokens input 0.17 / output 0.25, context_length 32768, max_completion_tokens 32768, features tool_use, image_input.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning)
+#   https://featherless.ai/docs/chat-template-kwargs
+schema = 2
+base_model = "alibaba/qwen3.5-9b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.17
+
+[cost.text.output]
+price = 0.25

@@ -1,0 +1,17 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id TheDrummer/Cydonia-24B-v4.1
+#   USD per 1M tokens input 0.175 / output 0.29, context_length 32768, features tool_use.
+schema = 2
+base_model = "thedrummer/cydonia-24b-v4.1"
+
+[capabilities]
+tools = { supported = true }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.175
+
+[cost.text.output]
+price = 0.29

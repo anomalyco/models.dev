@@ -1,0 +1,19 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id moonshotai/Kimi-K2.6
+#   USD per 1M tokens input 0.8 / output 3.4, context_length 262144, features tool_use, image_input.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning)
+#   https://featherless.ai/docs/chat-template-kwargs
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[cost.text.input]
+price = 0.8
+
+[cost.text.output]
+price = 3.4

@@ -1,0 +1,20 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-V4-Pro-0813
+#   USD per 1M tokens input 1.45 / output 4, context_length 262144, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning)
+#   https://featherless.ai/docs/chat-template-kwargs
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 1.45
+
+[cost.text.output]
+price = 4

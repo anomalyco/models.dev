@@ -1,0 +1,20 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash-1214
+#   USD per 1M tokens input 0.1 / output 0.6, context_length 1048576, max_completion_tokens 32768, features none.
+# Tools: catalog omits tool_use, but a live request returned a valid tool_calls entry (2027-01-01).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning) (DeepSeek V4 row)
+#   https://featherless.ai/docs/chat-template-kwargs
+# Images: catalog omits image_input, but a live image_url request was answered correctly (2027-01-01).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.6

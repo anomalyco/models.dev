@@ -1,0 +1,16 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id openai/gpt-oss-20b
+#   USD per 1M tokens input 0.04 / output 0.15, context_length 131072, features none.
+# Tools: catalog omits tool_use; a live request with tools returned 400 invalid_request_error (2027-01-01).
+# Effort: reasoning_effort = low|medium|high, accepted on POST /v1/chat/completions (live 2027-01-01: gpt-oss-120b reasoning 26 chars at low vs 156 at high)
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.15

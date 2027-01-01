@@ -1,0 +1,17 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id deepseek-ai/DeepSeek-R1-0528
+#   USD per 1M tokens input 1 / output 2.625, context_length 131072, max_completion_tokens 32768, features tool_use.
+# Reasoning: no documented caller control on Featherless (always reasons; chat-template-kwargs lists no toggle for this family).
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 2.625

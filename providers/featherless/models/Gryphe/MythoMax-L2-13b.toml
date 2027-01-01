@@ -1,0 +1,10 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id Gryphe/MythoMax-L2-13b
+#   USD per 1M tokens input 0.375 / output 0.525, context_length 4096, max_completion_tokens 4096, features none.
+schema = 2
+base_model = "gryphe/mythomax-l2-13b"
+
+[cost.text.input]
+price = 0.375
+
+[cost.text.output]
+price = 0.525

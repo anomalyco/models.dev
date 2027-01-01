@@ -1,0 +1,16 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id dphn/Dolphin-Mistral-24B-Venice-Edition
+#   USD per 1M tokens input 0.7 / output 1.16, context_length 32768, features tool_use.
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+
+[capabilities]
+tools = { supported = true }
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 0.7
+
+[cost.text.output]
+price = 1.16

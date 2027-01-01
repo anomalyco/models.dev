@@ -1,0 +1,23 @@
+# Featherless catalog (accessed 2027-01-01): https://api.featherless.ai/v1/models, id MiniMaxAI/MiniMax-M3
+#   USD per 1M tokens input 0.55 / output 2.2, context_length 262144, features tool_use, image_input.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (synonyms thinking, do_reasoning), https://featherless.ai/docs/chat-template-kwargs
+#   Verified live 2027-01-01: reasoning_content present when true, absent when false.
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.55
+
+[cost.text.output]
+price = 2.2
