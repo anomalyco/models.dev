@@ -1,0 +1,26 @@
+# https://api.tokenlane.de/v1/models (2026-12-24 UTC) — z-ai/glm-5.3
+# supported_parameters includes top_k and structured_outputs (e.g. grunden).
+# https://api.tokenlane.de/v1/models/z-ai/glm-5.3/endpoints
+# Prices use pricing.original in USD per million tokens.
+# Effort: reasoning_effort = none|low|medium|high|max (default low).
+# Tokenlane publishes reasoning.supported_efforts and default_effort per model.
+# reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
+# https://tokenlane.de/docs/guides/reasoning
+# Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 2

@@ -1,0 +1,33 @@
+# https://api.tokenlane.de/v1/models (2026-12-24 UTC) — z-ai/glm-5.3-flash
+# supported_parameters includes top_k and structured_outputs (e.g. grunden).
+# https://api.tokenlane.de/v1/models/z-ai/glm-5.3-flash/endpoints
+# EUR prices × 1.0678 USD/EUR (catalog ECB rate, 2026-12-23), per million tokens.
+# The catalog lists text, images and video, no PDF. GLM accepts one MP4 per request.
+# https://tokenlane.de/docs/guides/video
+# https://tokenlane.de/docs/guides/images lists JPEG and PNG across routes.
+# Effort: reasoning_effort = low|high|max (default low).
+# Tokenlane publishes reasoning.supported_efforts and default_effort per model.
+# reasoning.mandatory is true, so there is no off setting.
+# https://tokenlane.de/docs/guides/reasoning
+# Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.10678
+cache = { read = 0.026695 }
+
+[cost.text.output]
+price = 0.42712
