@@ -8,6 +8,8 @@
 # Effort: top-level reasoning_effort = low|medium|high, as on the plan entry. The model always reasons; `none` is
 #   refused with 400.
 # Cache: automatic, no request field.
+# Structured output: response_format json_schema, tested on this host 2026-12-31 (whole and streamed answers followed the
+#   schema, a strict nested one with an enum included).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -17,6 +19,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = true }
 

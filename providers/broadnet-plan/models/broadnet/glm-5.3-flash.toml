@@ -7,6 +7,8 @@
 # Context: 1,048,576 (context_length in https://inference.broadnet.ai/pricing.json, same model on the same endpoint).
 # Cache: automatic, no request field, as on the pay-as-you-go entry (https://inference.broadnet.ai/docs, "Reasoning and
 #   cached tokens").
+# Structured output: response_format json_schema, tested on this host 2026-12-31 (whole and streamed answers followed the
+#   schema, a strict nested one with an enum included).
 # Plan subscribers are not metered per token, so cost is 0.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
@@ -17,6 +19,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = true }
 
