@@ -4,6 +4,8 @@
 # Effort: top-level reasoning_effort = none|low|medium|high, the list the docs give for plan keys
 #   (https://inference.broadnet.ai/docs#reasoning-effort). `none` turns thinking off, so no separate toggle; a value outside the
 #   list gets 400 unsupported_reasoning_effort.
+# Cache: automatic, no request field (https://inference.broadnet.ai/docs, "Reasoning and cached tokens"); checked on plan
+#   keys 2027-01-01 (cached_tokens in usage).
 # Plan subscribers are not metered per token, so cost is 0.
 schema = 2
 base_model = "nvidia/nemotron-3.5-lightning"
@@ -11,6 +13,7 @@ base_model = "nvidia/nemotron-3.5-lightning"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 stream_usage = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0

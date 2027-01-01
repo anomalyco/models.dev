@@ -5,6 +5,8 @@
 # Effort: top-level reasoning_effort = none|low|high|xhigh, the list the docs give for plan keys
 #   (https://inference.broadnet.ai/docs#reasoning-effort). `none` turns thinking off, so no separate toggle; a value outside the
 #   list gets 400 unsupported_reasoning_effort.
+# Cache: automatic, no request field (https://inference.broadnet.ai/docs, "Reasoning and cached tokens"); checked on plan
+#   keys 2027-01-01 (cached_tokens in usage).
 # Plan subscribers are not metered per token, so cost is 0.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -16,6 +18,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 stream_usage = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0
