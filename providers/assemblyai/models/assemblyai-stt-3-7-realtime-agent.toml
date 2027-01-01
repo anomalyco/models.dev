@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+#   Status (GA): https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
+#   API: wss://streaming.assemblyai.com/v3/ws with speech_model=assemblyai-stt-3-7-realtime-agent
+#     (EU: wss://streaming.eu.assemblyai.com/v3/ws, same price): https://www.assemblyai.com/docs/streaming/select-the-speech-model
+#   Pricing: https://www.assemblyai.com/pricing — $0.45/hr of WebSocket session duration = $0.0075/min (USD).
+#     Keyterms prompting included. Optional additive add-ons not modeled: Voice Focus +$0.10/hr,
+#     streaming diarization +$0.12/hr, general prompting (beta) +$0.05/hr, Medical Mode +$0.15/hr.
+#   sdk.opencodeai = "none" pending @opencode/ai/providers/assemblyai/transcriptions.
+schema = 2
+v2_only = true
+base_model = "assemblyai/assemblyai-stt-3-7-realtime-agent"
+
+[api.transcriptions]
+base_url = "wss://streaming.assemblyai.com"
+path = "/v3/ws"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0075
