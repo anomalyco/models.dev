@@ -17,6 +17,7 @@
 schema = 2
 base_model = "zhipuai/glm-5.4"
 name = "GLM-5.4 Abliterated Value"
+family = "glm-abliterated"
 description = "Abliterated variant of GLM-5.4 with refusal behavior removed"
 
 [modalities]
