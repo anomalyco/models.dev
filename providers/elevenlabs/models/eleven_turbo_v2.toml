@@ -2,6 +2,7 @@
 # API: POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id} (https://elevenlabs.io/docs/api-reference/text-to-speech/convert).
 # Pricing: https://elevenlabs.io/pricing/api (accessed 2026-11-08): $0.04 per 1K characters, billed in USD = $40 per 1M characters.
 # Deprecated: listed under "Deprecated models" (replacement eleven_flash_v2) on https://elevenlabs.io/docs/overview/models; no removal date.
+# SDK: @opencode/ai/providers/elevenlabs/speech (https://github.com/anomalyco/opencode/blob/5c05d4ee4f4c4372c9b209c69f483fc756f0e4d6/packages/ai/src/providers/elevenlabs/speech.ts).
 schema = 2
 v2_only = true
 base_model = "elevenlabs/eleven_turbo_v2"
@@ -9,6 +10,7 @@ status = "deprecated"
 
 [api.speech]
 base_url = "https://api.elevenlabs.io"
+sdk = { opencodeai = "@opencode/ai/providers/elevenlabs/speech" }
 
 [cost.text.input]
 unit = "character"
