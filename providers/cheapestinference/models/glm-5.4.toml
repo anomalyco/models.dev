@@ -1,0 +1,29 @@
+# Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/glm-5-4/
+#   Context 1M, max output 131,072, input text and image (no video or PDF on this host). Reasoning is an
+#   on/off switch here: when on, the model reasons at its default depth.
+# Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
+#   https://cheapestinference.com/docs/api/reasoning/
+# Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.cheapestinference.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,32 @@
+# Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/minimax-m3/
+#   Context 1M: GET /v1/models returns context_length 1000000 for this id (the lab card says 1,048,576).
+#   The host documents no image input for this model, and none of audio or video on the API.
+# Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
+#   https://cheapestinference.com/docs/api/reasoning/
+# Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.cheapestinference.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
