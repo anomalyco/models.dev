@@ -5,8 +5,8 @@ base_model = "amazon/nova-micro"
 structured_output = true
 
 [cost.text.input]
-price = 0.035
-cache = { read = 0.00875 }
+price = 0.04
+cache = { read = 0.01 }
 
 [cost.text.output]
-price = 0.14
+price = 0.16

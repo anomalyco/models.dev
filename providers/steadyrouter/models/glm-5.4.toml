@@ -1,0 +1,10 @@
+# Effort: reasoning_effort = low|high|max
+# Reasoning controls from the zhipuai host entry, matching this host's glm-5.3-flash (probed 2026-11-06); not probed live.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

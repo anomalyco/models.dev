@@ -1,8 +1,15 @@
-# Deprecated: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then Token Plan requests to
-#   hy3 are auto-switched to hy4-flash (notice dated 2026-11-30): https://cloud.tencent.com/announce/detail/2602
-# hy3-preview: on the Hy Token Plan only, the hy3-preview id is still accepted and routed to Hy3,
-#   billed like hy3 (https://cloud.tencent.com/document/product/1823/130060). This is the plan, not
-#   TokenHub pay-as-you-go, which retired hy3-preview (https://cloud.tencent.com/announce/detail/2391).
+# Deprecated (checked 2026-12-31): Hy3 (hy3) went offline on 2026-12-30 00:00:00 Beijing time
+#   (notice dated 2026-11-30: https://cloud.tencent.com/announce/detail/2602). Hy3 (hy3,
+#   hy3-preview, hy3-202608) has been removed from the CN Token Plan model list
+#   (https://cloud.tencent.com/document/product/1823/130060, updated 2026-12-31 16:58:30), though
+#   the pre-cutoff credit deduction rules still list it
+#   (https://cloud.tencent.com/document/product/1823/133811, updated 2026-12-24 21:08:01).
+#   Kept as deprecated rather than removed because announce/detail/2602 explicitly states that
+#   Token Plan (Personal Edition) API Key calls to hy3 auto-switch to hy4-flash (billed at
+#   hy4-flash rates).
+# hy3-preview: previously accepted on the Hy Token Plan and routed to Hy3 (retired on TokenHub
+#   pay-as-you-go per https://cloud.tencent.com/announce/detail/2391); removed from 1823/130060
+#   with Hy3 on 2026-12-31.
 # Pricing: hy3 (and the plan's hy3-preview alias) is billed at one tier-dependent rate for input, output
 #   and cached input: Lite / Standard / Pro / Max = 16 / 15.6 / 14.875 / 14.4 points per million
 #   tokens (20 points = CNY 1), checked 2026-11-24.
@@ -13,6 +20,10 @@
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
 #   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
 schema = 2
 base_model = "tencent/hy3"
 status = "deprecated"

@@ -5,6 +5,9 @@
 # endpoint (doubao-seed-evolving, see provider.toml for the n=4-6 measurements);
 # not re-measured here. The pay-as-you-go host (providers/volcengine) exposes
 # the full 7-level set for this model on /api/v3.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
 schema = 2
 base_model = "bytedance-seed/seed-2.1-pro"
 

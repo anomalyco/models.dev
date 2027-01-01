@@ -1,0 +1,33 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Web search: catalog web_search = $0.005 per request, so [cost.web_search] price = 5 per 1,000 (providers/xai grok-4.5 also lists 5).
+# Effort: reasoning_effort = low|medium|high (default high)
+#   FastRouter's reasoning docs (https://docs.fastrouter.ai/explore-features/reasoning-tokens, accessed 2026-12-21) list Grok 4.5 as reasoning_effort low|medium|high (default), with xhigh only on Grok 4.6 and later (an xhigh request on Grok 4.5 is sent as high). The route's catalog entry lists no reasoning parameter, so the docs are the source.
+#   Baseline: lab providers/xai grok-4.5 = effort low|medium|high|xhigh (default high); xhigh is dropped for this host per the docs.
+# Cache: implicit, as for the lab (providers/xai grok-4.5) and FastRouter's prompt-caching doc (Grok caches automatically).
+# Limit: not overridden. The catalog reports context_length 500000 and max_completion_tokens 0 (no output cap published); the lab output (500_000) equals the context.
+schema = 2
+base_model = "xai/grok-4.5"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.3 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 4
+cache = { read = 0.6 }
+
+[cost.text.output]
+price = 6
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 12
+
+[cost.web_search]
+price = 5

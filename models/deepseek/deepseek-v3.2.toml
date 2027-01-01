@@ -27,3 +27,21 @@ output = 64_000
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/deepseek-ai/DeepSeek-V3.2"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 0.6
+metric = "pass@1"
+variant = "Mercor APEX"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 15.56
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "public"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2026-01-27"

@@ -1,0 +1,19 @@
+# Free-tier row of Solar Mini 4.5, linked to the lab file models/upstage/solar-mini-4-5.toml.
+# Name, description, reasoning efforts, structured_output and $0 prices from Kilo's catalog
+# (https://api.kilo.ai/api/gateway/models, checked 2026-12-14).
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+name = "Upstage: Solar Mini 4.5 (free)"
+description = "Solar Mini 4.5 is Upstage's compact mixture-of-experts language model (34B total, 3B active parameters) with a 524K context window, provided free of charge by Upstage."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
+reasoning = 0

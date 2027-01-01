@@ -2,6 +2,8 @@
 # (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-chat-reasoning). Live (2026-10-23, Chat Completions) a system message between turns
 # is accepted but followed only 1 of 4 times (the reply stays English reasoning), and Azure returns no usage, so it can't be confirmed; system_updates stays false.
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
+# Data zone (Azure Retail Prices API, Azure Deepseek Models product, accessed 2026-12-15): "V3.2 SP Inp DZ" 0.00064 / "V3.2 SP Outp DZ" 0.00185 per 1K vs "V3.2 SP Inp glbl" 0.00058 / "V3.2 SP Outp glbl" 0.00168 (1.1x, rounded); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
 schema = 2
 name = "DeepSeek-V3.2-Speciale"
 description = "DeepSeek chat model for instruction following, coding, and analysis"
@@ -31,3 +33,7 @@ price = 0.58
 
 [cost.text.output]
 price = 1.68
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

@@ -1,7 +1,7 @@
 # Sources:
 # - https://platform.minimax.io/docs/faq/models ("Generates images from a text prompt and a reference image")
-# - https://platform.minimaxi.com/docs/api-reference/image-generation-t2i and
-#   https://platform.minimaxi.com/docs/api-reference/image-generation-i2i (model enum includes image-01-live;
+# - https://platform.minimax.cn/docs/api-reference/image-generation-t2i and
+#   https://platform.minimax.cn/docs/api-reference/image-generation-i2i (model enum includes image-01-live;
 #   width/height and the 21:9 preset are image-01 only; `style` is image-01-live only)
 # - https://platform.minimax.io/docs/api-reference/image-generation-i2i (reference image: JPG, JPEG, PNG)
 # Release date: MiniMax publishes no separate date for image-01-live; image-01's (2025-02-15) is used.

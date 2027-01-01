@@ -1,0 +1,25 @@
+# Sources (accessed 2026-12-21):
+# - Ofox model page: https://ofox.ai/models/alibaba/happywan
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (id alibaba/happywan,
+#   mode video_generation, provider_type aliyun, is_override false, endpoint /v1/videos, default_resolution 1080p,
+#   resolutions 480p/720p/1080p, 2-45 s, supports_audio true; per-second output video pricing: 480p $0.05/s,
+#   720p $0.10/s, 1080p $0.20/s).
+# API: no AI SDK or @opencode/ai package targets Ofox's /v1/videos task API, so both are "none" (as on bytedance/seedance-2.5-flash).
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.2
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.05
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1

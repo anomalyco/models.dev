@@ -1,5 +1,6 @@
 # Lab metadata carried over from providers/openrouter/models/google/gemma-2-27b-it.toml (curated catalogue data already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
+# License (Gemma Terms of Use): https://huggingface.co/google/gemma-2-27b-it
 schema = 2
 name = "Gemma 2 27B"
 description = "Open Gemma instruction model for efficient chat and self-hosted deployments"
@@ -7,6 +8,7 @@ family = "gemma"
 open_weights = true
 knowledge = "2024-06-30"
 release_date = "2024-07-13"
+license = "Gemma Terms of Use"
 
 [modalities]
 input = ["text"]
@@ -26,3 +28,11 @@ output = 2_048
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/google/gemma-2-27b-it"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 36.49
+metric = "accuracy"
+variant = "Epoch AI; gemma-2-27b-it"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

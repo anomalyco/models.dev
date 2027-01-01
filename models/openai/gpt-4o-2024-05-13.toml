@@ -35,3 +35,11 @@ score = 30.9
 metric = "percent correct"
 source = "https://openrouter.ai/openai/gpt-4o-2024-05-13/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 48.9
+metric = "accuracy"
+variant = "Epoch AI; gpt-4o-2024-05-13"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

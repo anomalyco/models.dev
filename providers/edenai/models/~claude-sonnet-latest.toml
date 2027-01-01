@@ -2,8 +2,8 @@
 # 5-minute ephemeral boundaries; your own cache_control markers replace them
 # (https://www.edenai.co/docs/v3/llms/prompt-caching).
 schema = 2
-base_model = "anthropic/claude-sonnet-5-5"
-name = "Claude Sonnet Latest (Claude Sonnet 5.5)"
+base_model = "anthropic/claude-sonnet-5-6"
+name = "Claude Sonnet Latest (Claude Sonnet 5.6)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

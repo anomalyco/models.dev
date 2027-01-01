@@ -27,3 +27,19 @@ price = 0.4304
 [[cost.video.output.overrides]]
 when = { all = [{ resolution = { equals = "720p" } }, { input_video = { equals = true } }] }
 price = 0.9676
+
+[[cost.video.output.overrides]]
+when = { all = [{ resolution = { equals = "1080p" } }, { input_video = { equals = false } }] }
+price = 0.5686
+
+[[cost.video.output.overrides]]
+when = { all = [{ resolution = { equals = "4k" } }, { input_video = { equals = false } }] }
+price = 0.9136
+
+[[cost.video.output.overrides]]
+when = { all = [{ resolution = { equals = "1080p" } }, { input_video = { equals = true } }] }
+price = 2.3814
+
+[[cost.video.output.overrides]]
+when = { all = [{ resolution = { equals = "4k" } }, { input_video = { equals = true } }] }
+price = 3.9464

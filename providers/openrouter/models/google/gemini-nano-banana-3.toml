@@ -9,7 +9,7 @@ output = ["text", "image"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "high"] }
-structured_output = true
+structured_output = false
 temperature = true
 
 [api.chat-completions]

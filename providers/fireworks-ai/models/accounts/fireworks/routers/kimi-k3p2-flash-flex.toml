@@ -1,0 +1,64 @@
+# Flex serving mode for Kimi K3.2 Flash (accounts/fireworks/routers/kimi-k3p2-flash-flex), accessed 2026-12-31:
+#   same model at 50% off Standard, for workloads that can tolerate slower response speeds, selected by model ID
+#   (https://docs.fireworks.ai/serverless/serverless-modes#flex lists accounts/fireworks/routers/kimi-k3p2-flash-flex;
+#   not labeled Preview). Chat Completions echoes the underlying accounts/fireworks/models/kimi-k3p2-flash.
+# - Pricing and catalog: https://docs.fireworks.ai/serverless/pricing ("Kimi K3.2 Flash Flex" row, not labeled Preview),
+#   GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "flex", inference_geo "global",
+#   usage_identifier = this ID, input_modalities ["text", "image"], output_modalities ["text"]), and
+#   https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash (serverlessModes/flex):
+#   $0.15 input / $0.003 cached input / $0.60 output per 1M tokens (50% of Standard $0.30 / $0.006 / $1.20), no Priority.
+#   Also listed in GET https://api.fireworks.ai/inference/v1/models (kind HF_BASE_MODEL, supports_image_input true,
+#   supports_tools true). Underlying model record GET https://api.fireworks.ai/v1/accounts/fireworks/models/kimi-k3p2-flash
+#   reports state READY, public true, supportsServerless true, deprecationDate null.
+# - Live probes (2026-12-31) on https://api.fireworks.ai/inference/v1: Chat Completions returned HTTP 200 with
+#   reasoning_effort = "none" (max_completion_tokens = 1, 0 reasoning tokens) and with default reasoning
+#   (max_completion_tokens = 1, 1 reasoning token in reasoning_content), echoing accounts/fireworks/models/kimi-k3p2-flash;
+#   Responses (POST /inference/v1/responses, reasoning.effort = "none") and Anthropic Messages
+#   (POST /inference/v1/messages, thinking.type = "disabled") both returned HTTP 200.
+# - Effort: reasoning_effort = none|low|high|max (default high; off is effort "none", so no separate toggle).
+#   Wire reference: https://docs.fireworks.ai/api-reference/post-chatcompletions.
+# - Reasoning controls, limits (1_048_573 enforced context/output cap; /v1/serverless/models and /inference/v1/models
+#   currently omit context_length and the model record reports contextLength 0 while describing a 1-million-token window),
+#   modalities, structured output, cache, API layout, and mid-conversation flags (system_updates = true on
+#   [api.chat-completions] only; no tools.updates) follow the Standard sibling accounts/fireworks/models/kimi-k3p2-flash
+#   (live-tested there 2026-12-30; same model, host, and APIs).
+# - Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
+#   (https://docs.fireworks.ai/guides/prompt-caching).
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+name = "Kimi K3.2 Flash Flex"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+output = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0.6

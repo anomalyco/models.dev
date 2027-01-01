@@ -1,0 +1,57 @@
+# Toggle: thinking.type = disabled (Messages); reasoning_effort = "none" or false (Chat Completions)
+# Effort: output_config.effort (Messages) / reasoning_effort (Chat Completions) = low|high|max
+# Reasoning effort (Features table, https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#reasoning-effort):
+#   DeepSeek-V4.1-Flash-1017 takes "low", "high", "max" (default "high"); turn reasoning off: "Yes".
+# Input: text only. Features: "Inkling 2 Small and Inkling 2 Mini accept image input. The other serving models return a 400
+#   error." (https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#images)
+# Tinker Serving (Beta): "Tinker Serving is open to all Tinker customers for serverless production traffic."
+#   https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/#serving-beta (accessed 2026-12-15)
+# Tinker serverless.json https://tinker-docs.thinkingmachines.ai/tinker/serverless.json (accessed 2026-12-15): deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving, input $0.35,
+#   cached input $0.035, output $1.40 per 1M tokens, context 256K.
+# Base URLs (https://tinker-docs.thinkingmachines.ai/tinker/serving/quickstart/#base-urls, accessed 2026-12-15):
+#   OpenAI-compatible https://serving.thinkingmachines.dev/prod/oai/api/v1 (POST /chat/completions, /completions);
+#   Anthropic-compatible https://serving.thinkingmachines.dev/prod/anthropic/api (POST /v1/messages). "A serving model ID works
+#   only on serving.thinkingmachines.dev"; "To sample a base model instead, set model to the serving model ID on its own."
+#   Responses is "Not available" (https://tinker-docs.thinkingmachines.ai/tinker/reference/openai/overview/).
+# Chat Completions (https://tinker-docs.thinkingmachines.ai/tinker/reference/openai/chat-completions/): reasoning in
+#   reasoning_content; reasoning_effort takes the model's levels; tool_choice none, auto, required or a named function;
+#   max_completion_tokens accepted.
+# Messages (https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/): output_config.effort takes the model's levels;
+#   thinking.type = disabled "asks for the level \"none\""; thinking.budget_tokens is ignored; tool_choice auto, any, tool, none;
+#   cache_control is ignored ("Tinker caches prompt prefixes automatically"); "A system message is a Tinker extension: it stays
+#   at its place in the conversation".
+# Structured output: "Tinker Serving does not support structured output at this time"
+#   (https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#structured-output).
+# Controls, tool choice, input formats and output limit follow the same host's DeepSeek-V4.1-Flash-1017:peft:262144; the 256K context is serverless.json's.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "required", "tool", "none"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 1.4
+
+[api.messages]
+base_url = "https://serving.thinkingmachines.dev/prod/anthropic/api/v1"
+capabilities = { system_updates = true }
+
+[api.chat-completions]
+base_url = "https://serving.thinkingmachines.dev/prod/oai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+compatibility = { reasoning_field = "reasoning_content" }

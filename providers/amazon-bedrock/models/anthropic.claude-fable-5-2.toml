@@ -7,7 +7,9 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html) (the Fable 5.1 model card lists Structured outputs on bedrock-runtime)
 # tools.choice: auto only. Converse toolChoice has auto/any/tool and no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); this model rejects any/tool (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-forced-tool-use and the Fable 5.1 model card).
 # tools.search: left out. Bedrock offers the tool search tool through InvokeModel only, not Converse: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-tool-search-tool
+# v1_only (live 2026-12-21): absent from GET /foundation-models?byInferenceType=ON_DEMAND across 21 commercial AWS regions and not listed on Bedrock Mantle; use the inference-profile entries instead.
 schema = 2
+v1_only = true
 base_model = "anthropic/claude-fable-5-2"
 
 [capabilities]

@@ -1,3 +1,4 @@
+# effort_updates left out: NanoGPT documents in-history effort updates (configuration_update / output_config) only for GPT-6 Astra and Claude Fable 5.1, and rejects other models; this model isn't listed, so it doesn't take its predecessor's effort_updates (https://docs.nano-gpt.com/api-reference/miscellaneous/inline-reasoning-effort, accessed 2026-12-15)
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 

@@ -1,5 +1,7 @@
-# Toggle: reasoning.enabled = true|false
-# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Reasoning: always on. OpenRouter's /api/v1/models still lists `mandatory: false`, but the sole
+#   endpoint is Cohere (`cohere/command-a-plus-05-2026`, https://openrouter.ai/api/v1/models/cohere/command-a-plus/endpoints)
+#   and Cohere's POST https://api.cohere.com/v2/chat rejects `thinking.type = "disabled"` with HTTP 400
+#   ("thinking must be enabled for this model.", live 2026-12-27). The sync overrides OpenRouter's metadata.
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: live probes showed no cache signal, so placement is unknown
 # effort_updates = false: no per-turn effort control
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
@@ -10,7 +12,7 @@ description = "Cohere command model for multilingual enterprise agents, tools, a
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 structured_output = true
 
 [limit]

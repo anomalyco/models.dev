@@ -1,11 +1,16 @@
 # Created by the Hugging Face sync.
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Output 2,048: sole live provider parasail reports max_completion_tokens 2048
+#   (https://router.huggingface.co/v1/models, accessed 2026-12-30).
 schema = 2
 base_model = "bytedance-seed/ui-tars-1.5-7b"
 
 [capabilities]
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+output = 2_048
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

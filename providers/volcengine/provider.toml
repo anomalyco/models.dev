@@ -10,7 +10,10 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # but each model family maps some values onto others, so each file declares only the
 # distinct levels (兼容映射 table, https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md,
 # accessed 2026-11-24):
-#   doubao-seed 2.x / evolving / character -> none|low|medium|high (none = minimal = off; xhigh/max -> high)
+#   doubao-seed 2.0 / 2.1 / character      -> none|low|medium|high (none = minimal = off; xhigh/max -> high)
+#   doubao-seed 2.2-turbo / evolving       -> none|low|high|max (none = minimal = off; medium -> high;
+#                                             xhigh/ultra -> max; accessed 2026-12-15)
+#   deepseek-v4-1-flash (all versions)     -> none|low|high|max (minimal -> low; medium/xhigh -> high)
 #   glm-5-2                                -> none|high|max (low/medium -> high; xhigh -> max)
 #   glm-5-3-flash                          -> low|high|max (always thinks)
 #   glm-5-4                                -> low|high|max (always thinks)
@@ -27,5 +30,18 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # https://www.volcengine.com/docs/82379/1298459
 # https://www.volcengine.com/docs/82379/1330310
 # https://www.volcengine.com/docs/82379/2636748
+# Mid-conversation flags (system_updates, effort_updates, tools.updates) are left out on every model here
+# (reviewed 2026-12-17 from Ark's docs; no Ark key, so nothing was probed):
+# - system_updates: the Chat API reference (https://ark.volcengine.com/region:cn-beijing/docs/chat-api) documents the
+#   system message without saying where one sent after the first turn goes or whether the cached prefix before it
+#   survives, and Ark's agent guide (https://ark.volcengine.com/region:cn-beijing/docs/agent-model-invocation-practice,
+#   推荐使用方式) says any mid-session change to the System Prompt resets the context cache.
+# - effort_updates: no in-history effort message is documented; the same guide says changing thinking or
+#   reasoning_effort mid-session resets the cache.
+# - tools.updates: no in-history tool message is documented; the same guide says changing tool definitions resets the cache.
+# - DeepSeek, GLM and Kimi run on Ark's own serving stack, which departs from the labs' APIs (the DeepSeek-V4.1-Flash
+#   page's Ark-vs-DeepSeek table: video input, developer role, required tool_choice in thinking mode,
+#   https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash), so the labs' own API behavior isn't
+#   evidence for Ark, and Ark doesn't document rendering requests through the open-weights chat templates.
 doc = "https://www.volcengine.com/docs/82379/1330310"
 api = "https://ark.cn-beijing.volces.com/api/v3"

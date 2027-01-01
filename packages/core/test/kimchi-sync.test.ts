@@ -198,3 +198,12 @@ test("top_k = false is set for DeepSeek and GLM with a source, other rows inheri
   expect("top_k" in kimi.v2.capabilities).toBe(false);
   expect(kimi.header).not.toContain("top_k");
 });
+
+test("DeepSeek V4.1 Flash 1214 maps to its lab file with the 1017 controls and a sourced header", () => {
+  const result = kimchi.translateModel(model({ model: "deepseek-v4.1-flash-1214", displayName: "DeepSeek-V4.1-Flash-1214" }), { existing: () => undefined, authored: () => undefined });
+  if (!result || !("v2" in result)) throw new Error("missing result");
+  expect(result.v2.base_model).toBe("deepseek/deepseek-v4.1-flash-1214");
+  expect(result.v2.capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
+  expect(result.header).toContain("same as this host's deepseek-v4.1-flash-1017");
+  expect(result.header).not.toContain("verified 2026-11-25");
+});

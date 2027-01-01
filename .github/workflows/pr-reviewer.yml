@@ -175,7 +175,7 @@ jobs:
           parse-json-secrets: false
 
       - name: Install opencode
-        run: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.4
+        run: npm install -g @opencode/cli@2.6.3
 
       - name: Prepare pull request context
         env:
@@ -208,7 +208,7 @@ jobs:
       - name: Run pull request reviewer
         env:
           OPENCODE_API_KEY: ${{ env.OPENCODE_API_KEY }}
-          OPENCODE_PERMISSION: '{"*":"deny","read":"allow","glob":"allow","grep":"allow","mark-pr-ready":"allow","external_directory":"deny"}'
+          OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"mark-pr-ready","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}'
         run: |
           set -euo pipefail
           EVENTS_FILE="$RUNNER_TEMP/pr-reviewer-events.jsonl"
@@ -216,7 +216,7 @@ jobs:
           export PR_REVIEW_READY_FILE="$RUNNER_TEMP/pr-reviewer-ready"
           rm -f "$PR_REVIEW_READY_FILE"
 
-          opencode run --agent pr-reviewer -m opencode/glm-5.3 --variant max --format json <<'EOF' | tee "$EVENTS_FILE"
+          opencode run --standalone --agent pr-reviewer -m opencode/glm-5.3#max --format json <<'EOF' | tee "$EVENTS_FILE"
           Review this pull request using the trusted reviewer instructions. Start with `.pr-review/pull-request.json`, `.pr-review/diff.patch`, `AGENTS.md`, and the contributing guidance in `README.md`. Read `sync.md`, the reasoning-options audit guide, schema code, and nearby default-branch files when relevant to the changed files. Use only the read, glob, grep, and mark-pr-ready tools. Return only the final review comment in the agent's required output format. Never include progress narration or passed-check summaries.
           EOF
 

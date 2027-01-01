@@ -5,6 +5,7 @@ name = "Tidepool Alpha Free"
 description = "Stealth reasoning model, free for a limited time"
 open_weights = false
 release_date = "2026-11-18"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

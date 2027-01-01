@@ -1,0 +1,6 @@
+# Reasoning controls from the google host entry for gemini-4-hydrogen; not probed live through this host.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }

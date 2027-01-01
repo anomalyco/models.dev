@@ -1,0 +1,36 @@
+# Endpoint (OpenAI Speech): POST https://opencode.ai/inference/openai/v1/audio/speech, OpenAI's JSON body, served through
+#   Zen's Gemini speech endpoint (POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent
+#   with the AUDIO modality). voice is a Gemini voice name such as Kore, language its languageCode, and instructions
+#   are asked for in the text. Formats: pcm (16-bit, 24 kHz) and wav, the raw PCM Gemini streams; the audio streams back
+#   as bytes or, with stream_format sse, OpenAI's speech.audio.* events. speed isn't taken.
+# Pricing: Google's Standard price, $0.50 per 1M text input tokens and $9 per 1M audio output tokens through 2026-12-31,
+#   doubling from 2027-01-01, billed by the tokens Gemini reports, without a markup
+#   (https://ai.google.dev/gemini-api/docs/pricing, accessed 2026-12-13).
+# Modalities: the modalities table is replaced whole, so input repeats the lab's to override output.
+# Capabilities: Zen's OpenAI request has no sampling fields it forwards to Gemini, so temperature, top_p and top_k are off.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.8-flash-tts"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav"]
+
+[api.speech]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[capabilities]
+temperature = false
+top_p = false
+top_k = false
+
+[cost.text.input]
+price = 0.5
+
+[cost.audio.output]
+price = 9
+
+[[cost.multipliers]]
+when = { date = { gte = "2027-01-01" } }
+factor = 2

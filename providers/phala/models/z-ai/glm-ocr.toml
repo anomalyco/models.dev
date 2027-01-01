@@ -1,0 +1,35 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/z-ai/glm-ocr
+# Served on /v1/chat/completions from the upstream weights (catalog supported_endpoints and description).
+# The lab file is v2-only because Z.ai serves GLM-OCR only on its layout_parsing API; Phala serves the open weights as a
+#   chat model (text prompts such as "Text Recognition:" plus an image), so this entry is published in v1 (v2_only = false).
+# Modalities: catalog input_modalities text,image; the lab's JPEG/PNG list (no PDF on chat completions).
+# The lab's PDF and image byte caps are Z.ai layout_parsing limits, so they are omitted here (Phala documents none).
+# Sampling: catalog supported_parameters list temperature and top_p (no top_k).
+# Limits: catalog context_length 8192, max_output_length 8192.
+# Structured output: catalog supported_features json_mode, structured_outputs.
+# Cache: catalog pricing.input_cache_read. No reasoning or tools in the catalog's supported_parameters.
+schema = 2
+base_model = "zhipuai/glm-ocr"
+base_model_omit = ["limit.pdf", "limit.image"]
+v2_only = false
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+temperature = true
+top_p = true
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 8_192
+output = 8_192
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.03

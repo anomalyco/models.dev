@@ -59,3 +59,66 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 77.9
+metric = "resolve rate"
+harness = "mini-swe-agent"
+version = "1.1"
+source = "https://deepmind.google/models/model-cards/gemini-4-argon/"
+date = "2026-10-13"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 57.4
+metric = "success rate"
+version = "4.0"
+source = "https://deepmind.google/models/model-cards/gemini-4-argon/"
+date = "2026-10-13"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 99.22
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "high effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-14"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 92.16
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "high effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-14"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.6
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.4
+metric = "accuracy"
+variant = "high effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 55.45
+metric = "resolution rate"
+harness = "Antigravity CLI"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-30"

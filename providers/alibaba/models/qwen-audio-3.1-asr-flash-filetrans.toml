@@ -1,0 +1,23 @@
+# Pricing (Singapore, International, USD per 1M tokens, accessed 2026-12-09): $0.15 input, $0.47 output, from the Model Studio
+#   catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, asr_input_token 0.15 and asr_output_token 0.47, read 2026-12-09).
+#   Model page: https://docs.qwencloud.com/models/qwen-audio-3-1-asr-flash-filetrans.md (audio in, text out; no function calling,
+#   structured output or cache).
+# The single input rate covers every input token (audio and any context text), so it is listed for both, as on qwen-audio-3.1-asr-flash.
+# Async file recognition (one public file URL per task): https://docs.qwencloud.com/developer-guides/speech/asr.md
+# API layout follows providers/alibaba/models/qwen-audio-3.1-asr-flash.toml. v2_only, as for the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-3.1-asr-flash-filetrans"
+
+[api.transcriptions]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.15
+
+[cost.audio.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.47

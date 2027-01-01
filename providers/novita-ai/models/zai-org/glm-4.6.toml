@@ -1,6 +1,10 @@
 # https://novita.ai/models/model-detail/zai-org-glm-4.6
 # Toggle: thinking.type = enabled|disabled
-# system_updates = false: the turn after a mid-conversation system message missed the cache in two trials while control turns hit (live 2026-10-20).
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 7168/7185 -> 7168/7223, 4352/4437 -> 4352/4475; obeyed 4 of 4.
+#   The 2026-10-20 probe saw cache misses after the late system message; the cache now survives in 2 of 2 trials, and GLM's template
+#   renders a later system message in place (as GLM-4.5's does: https://huggingface.co/zai-org/GLM-4.5-Air/blob/main/chat_template.jinja lines 96-97).
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 # max_tokens_field: this route ignores max_completion_tokens while max_tokens caps output (live probe 2026-10-24)
 schema = 2
 base_model = "zhipuai/glm-4.6"
@@ -16,6 +20,7 @@ context = 204_800
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

@@ -1,12 +1,14 @@
 # Limits: context from https://huggingface.co/openai/gpt-oss-safeguard-120b/blob/main/config.json (max_position_embeddings 131,072), the same as the 20B file.
 # Output is the configured decoder-context ceiling, not a published hosted-API output maximum; prompt, reasoning and final output share the 131,072-token budget.
 # No separate fixed output cap: https://huggingface.co/openai/gpt-oss-safeguard-120b/blob/main/generation_config.json
+# License: Apache-2.0 (Hugging Face model card: https://huggingface.co/openai/gpt-oss-safeguard-120b, checked 2026-12-19).
 schema = 2
 name = "GPT OSS Safeguard 120B"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "gpt-oss-safeguard"
 open_weights = true
 release_date = "2025-10-29"
+license = "Apache-2.0"
 
 [modalities]
 input = ["text"]

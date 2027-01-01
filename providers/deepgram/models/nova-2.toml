@@ -1,0 +1,21 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/models-languages-overview
+# - https://deepgram.com/blog/nova-2-speech-to-text-api ($0.0043/min pre-recorded)
+# - https://deepgram.com/pricing (FAQ: Nova-2 remains available at unchanged rates; streaming $0.35/hr = $0.0058333/min)
+# API: POST https://api.deepgram.com/v1/listen (pre-recorded) and wss://api.deepgram.com/v1/listen (streaming).
+#   Both @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions append /v1/listen to base_url.
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-2"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com"
+sdk = { opencodeai = "@opencode/ai/providers/deepgram/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0043
+
+[[cost.audio.input.overrides]]
+when = { websocket = { equals = true } }
+price = 0.0058333

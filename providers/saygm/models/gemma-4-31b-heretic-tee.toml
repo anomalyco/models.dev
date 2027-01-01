@@ -1,0 +1,33 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-22).
+# Confidential (TEE) Heretic decensored build; follows the coder3101/gemma-4-31B-it-heretic-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (context_length 131,072, max_output_length 65,536, input text and image), like
+# SayGM's other TEE entries; SayGM's list gives the same context and max_completion_tokens 65,536.
+# Weights: https://huggingface.co/coder3101/gemma-4-31B-it-heretic (built on google/gemma-4-31B-it), served as
+#   https://huggingface.co/cxmplex/gemma-4-31B-it-heretic-NVFP4.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, as on this host's gemma-4-31b-turbo-tee and
+#   providers/chutes' coder3101/gemma-4-31B-it-heretic-TEE (served template
+#   https://huggingface.co/cxmplex/gemma-4-31B-it-heretic-NVFP4/blob/main/chat_template.jinja reads enable_thinking).
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Heretic TEE"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 1.2

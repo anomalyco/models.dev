@@ -1,11 +1,13 @@
 # Sampling: top_p defaults to 0.9 on M2.x and top_k is ignored
 # (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
+# License: MiniMax Model License (https://huggingface.co/MiniMaxAI/MiniMax-M2.5/blob/main/LICENSE-MODEL, dated 2026-02-13, accessed 2026-12-21).
 schema = 2
 name = "MiniMax-M2.5"
 description = "Prior MiniMax coding model for agent workflows, office edits, and automation"
 family = "minimax-m"
 open_weights = true
 release_date = "2026-02-12"
+license = "MiniMax Model License"
 
 [modalities]
 input = ["text"]

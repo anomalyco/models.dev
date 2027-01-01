@@ -1,11 +1,15 @@
 # Image MIME types: served on the Gemini API (https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api).
 # Gemini API image formats: https://ai.google.dev/gemini-api/docs/image-understanding (Supported image formats: image/png, image/jpeg, image/webp, image/heic, image/heif)
+# License (Apache-2.0): https://huggingface.co/google/gemma-4-26B-A4B-it and https://ai.google.dev/gemma/docs/gemma_4_license
+# Knowledge cutoff: January 2025 ("cutoff date of January 2025", Training Dataset, https://huggingface.co/google/gemma-4-26B-A4B-it, accessed 2026-12-21).
 schema = 2
 name = "Gemma 4 26B A4B IT"
 description = "Open Gemma instruction model for efficient chat and self-hosted deployments"
 family = "gemma"
 open_weights = true
+knowledge = "2025-01"
 release_date = "2026-04-02"
+license = "Apache-2.0"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
@@ -25,3 +29,11 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/google/gemma-4-26B-A4B-it"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 73.23
+metric = "accuracy"
+variant = "Epoch AI; gemma-4-26b-a4b-it_minimal"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"

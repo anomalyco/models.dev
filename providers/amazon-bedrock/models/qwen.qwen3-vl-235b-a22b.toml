@@ -4,6 +4,7 @@
 # Service tiers: priority|flex (Converse serviceTier.type; Mantle service_tier), per model card + live 2026-10-19. Prices: AmazonBedrock us-east-1 price list (1.75x/0.5x; exact SKU prices where AWS rounds).
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists image input.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists qwen.qwen3-vl-235b-a22b for single-Region batch in us-east-1; USE1-Qwen3-VL-235B-A22B-{input,output}-tokens-batch = $0.26/$1.33 per MTok (AWS rounds input from $0.265) vs on-demand $0.53/$2.66 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json, accessed 2026-12-19).
 schema = 2
 base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
 last_updated = "2025-11-25"
@@ -16,6 +17,7 @@ output = ["text"]
 tools = { supported = true }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 262_144
@@ -32,6 +34,10 @@ price = 0.93
 when = { service_tier = { equals = "flex" } }
 price = 0.26
 
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.26
+
 [cost.text.output]
 price = 2.66
 
@@ -41,4 +47,8 @@ price = 4.66
 
 [[cost.text.output.overrides]]
 when = { service_tier = { equals = "flex" } }
+price = 1.33
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
 price = 1.33

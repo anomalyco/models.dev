@@ -1,0 +1,11 @@
+schema = 2
+base_model = "baidu/unlimited-svg"
+
+[capabilities]
+structured_output = false
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2

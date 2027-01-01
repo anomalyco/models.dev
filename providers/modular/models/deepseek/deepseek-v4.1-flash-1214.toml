@@ -1,0 +1,31 @@
+# Cache: implicit (Modular publishes a cached_input rate with no cache_control marker on this API,
+#   matching zai-org/glm-5.3.toml, qwen/qwen3.8-27b.toml, meta-models/Muse-Glimmer-30B.toml, and
+#   nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B.toml; deepseek-v4.1-flash-1017.toml predates this).
+# context: 1_048_576, inherited from Modular's 1017 checkpoint on the same host
+# (providers/modular/models/deepseek/deepseek-v4.1-flash-1017.toml).
+# Prices: https://console.modular.com/api/v1/docs/models (pricing published again;
+#   accessed 2026-12-30; input $0.30 / cached input $0.006 / output $1.20 per million tokens).
+# Reasoning is returned in message.reasoning (inherited from the 1017 checkpoint).
+# reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only
+#   allows reasoning_content|reasoning_details, so it is left unset.
+# Reasoning controls: inherited from Modular's 1017 checkpoint on the same host;
+# wire fields reasoning.enabled and reasoning.effort = low|high|max are unchanged
+# for this checkpoint and were not re-probed.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning.effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

@@ -1,0 +1,28 @@
+# https://longcat.ai/platform/docs/change-log (2026-12-18: LongCat-2.6-Flash-Preview now available)
+# https://longcat.ai/platform/docs/ (1M context window, 256K max output; no Hugging Face weights published)
+# https://longcat.ai/platform/docs/api/model-params (context 1,048,576 total, max_tokens 262,144; temperature fixed at
+#   1.0 with thinking on and 0.7 with thinking off, other values overridden; top_p (0, 1] and top_k [-1, 100] accepted)
+# Modalities: https://longcat.ai/platform/docs/image-video-understanding lists PNG, JPG/JPEG, WebP and GIF images (SVG,
+# HEIC/HEIF not supported) for LongCat-2.6-Flash-Preview. Video URLs are also accepted, but no video formats are
+# documented, so video stays out, as in longcat-2.5.
+schema = 2
+name = "LongCat-2.6-Flash-Preview"
+description = "Meituan's fast multimodal reasoning model preview for agentic coding, with visual understanding and a 1M-token context window"
+family = "longcat-flash"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 262_144

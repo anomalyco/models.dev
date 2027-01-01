@@ -1,0 +1,14 @@
+schema = 2
+base_model = "relace/relace-search"
+
+[capabilities]
+structured_output = true
+
+[limit]
+input = 256_000
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 3

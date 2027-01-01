@@ -1,16 +1,21 @@
 # Pricing, context, output and cache:
-# https://tokenharbor.ai/models/claude-haiku-5.5 (accessed 2026-11-28)
+# https://tokenharbor.ai/models/claude-haiku-5.5 (accessed 2026-12-28)
 # Cache: explicit cache_control (catalog supports_prompt_cache; the model page
 # lists cache-hit and cache-write prices). The 512-token minimum, 5-minute TTL and
 # four-breakpoint limit follow the underlying model's Anthropic host entry
 # (providers/anthropic/models), not a Token Harbor doc.
-# Effort: reasoning_effort = none|low|medium|high|xhigh|max, default medium;
-# "none" disables thinking. Token Harbor's public model pages do not enumerate
-# per-model effort levels, so the levels follow the underlying lab entry
-# (providers/anthropic/models/claude-haiku-5-5.toml: low|medium|high|xhigh|max,
-# default medium) and the same-surface relay peer
-# (providers/openrouter/models/anthropic/claude-haiku-5.5.toml:
-# none|low|medium|high|xhigh|max); "none" is this host's off switch.
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh, none (off)
+# (model page and authenticated /v1/models catalog, accessed 2026-12-28;
+# catalog can_disable = true and default_effort = medium for this id, i.e.
+# reasoning_effort = "none" turns reasoning off per
+# https://tokenharbor.ai/docs/api/models, so no separate toggle is claimed).
+# "max" is retained only from the lab/peer baseline (the Anthropic
+# first-party entry, the OpenRouter peer entry, and this host's
+# claude-sonnet-5.5 sibling all publish it): TH's catalog omission means
+# unconfirmed, not rejected, consistent with the DeepSeek entries in this
+# PR. TH docs describe no Anthropic output_config mapping; effort is
+# published only as reasoning_effort passthrough. Default = "medium" also
+# follows providers/anthropic/models/claude-haiku-5-5.toml.
 # Token Harbor auto-marks prefixes over ~1,200 tokens, while client
 # cache_control works from the model's 512-token minimum. Marked entries live
 # 5 minutes with at most four marks. Implicit cache: Token Harbor adds a mark of
@@ -20,21 +25,24 @@
 # (https://tokenharbor.ai/docs/api/prompt-caching).
 # Over 100K tokens: the catalog lists $0.50 in / $2.50 out for that band, with
 # cache read 0.05 and 5m cache write 0.625.
+# 1-hour cache writes (model page, accessed 2026-12-28): $0.20 base and $1.00
+# over 100K. Whether "1h" is an accepted client cache_control TTL on TH is not
+# stated on the pages checked; the ttl list below follows the published prices.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
 price = 0.1
-cache = { read = 0.01, write = { "5m" = 0.125 } }
+cache = { read = 0.01, write = { "5m" = 0.125, "1h" = 0.2 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
 price = 0.5
-cache = { read = 0.05, write = { "5m" = 0.625 } }
+cache = { read = 0.05, write = { "5m" = 0.625, "1h" = 1 } }
 
 [cost.text.output]
 price = 0.5

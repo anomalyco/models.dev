@@ -1,0 +1,26 @@
+# Serves Kimi K3.1 Pro on OpenCode's own B300 "Fast" capacity (with standard Zen Kimi K3.1 Pro fallback).
+# Pricing: 2x standard Zen kimi-k3.1-pro (input 4, cache read 0.4, cache write 4, output 20 per 1M; set 2026-12-19).
+# Endpoint (Chat Completions): https://opencode.ai/inference/openai/v1
+# Capabilities follow providers/opencode/models/kimi-k3.1-pro.toml.
+# status: Zen answers kimi-k3.1-pro-fast with 410 ModelDeprecated ("Model kimi-k3.1-pro-fast has been deprecated.") on Chat Completions (/openai/v1/chat/completions), checked 2026-12-30; short-term fast B300 capacity pulled with no fast backup.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+status = "deprecated"
+release_date = "2026-12-19"
+name = "Kimi K3.1 Pro Fast"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4, write = 4 }
+
+[cost.text.output]
+price = 20

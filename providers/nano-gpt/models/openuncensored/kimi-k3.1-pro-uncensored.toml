@@ -1,0 +1,27 @@
+schema = 2
+name = "Kimi K3.1 Pro Uncensored (OpenUncensored)"
+description = "OpenUncensored's uncensored build of Moonshot AI's Kimi K3.1 Pro with text and image input, tool calling, parallel tool calls, structured JSON output, automatic prompt caching, and toggleable reasoning across a 1M-token context window. Separate from other Kimi K3.1 Pro uncensored variants."
+family = "kimi-pro"
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 3.375
+cache = { read = 0.3375 }
+
+[cost.text.output]
+price = 6.75

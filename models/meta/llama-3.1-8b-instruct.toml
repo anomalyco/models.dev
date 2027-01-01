@@ -1,3 +1,4 @@
+# License (Llama 3.1 Community License): https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct
 schema = 2
 name = "Llama-3.1-8B-Instruct"
 description = "Compact open Llama model for lightweight chat, drafting, and self-hosting"
@@ -5,6 +6,7 @@ family = "llama"
 open_weights = true
 knowledge = "2023-12"
 release_date = "2024-07-23"
+license = "Llama 3.1 Community License"
 
 [modalities]
 input = ["text"]
@@ -24,3 +26,11 @@ output = 4_096
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 26.96
+metric = "accuracy"
+variant = "Epoch AI; Llama-3.1-8B-Instruct"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-27"

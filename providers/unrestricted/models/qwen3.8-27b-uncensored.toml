@@ -1,6 +1,17 @@
-# Sources (accessed 2026-11-05):
+# Status: deprecated. Retired 2026-12-06 (the provider's own date) and replaced by
+#   qwen4-35b-a3b-uncensored. The id is still accepted and served as the successor: a live
+#   /v1/chat/completions request with this id returned model "qwen4-35b-a3b-uncensored"
+#   (2026-12-20). It is no longer in https://api.unrestricted.sh/v1/models or on
+#   https://unrestricted.sh/pricing, and https://unrestricted.sh/models/qwen3.8-27b-uncensored
+#   answers 308 to the successor's page (all accessed 2026-12-20).
+# Prices: requests are served as the successor, so they take its prices from /v1/models
+#   (0.05 input, 0.01 cached input, 0.16 output; accessed 2026-12-20). The sync keeps them
+#   equal to the successor's row (RETIRED_ALIASES in packages/core/src/sync/providers/unrestricted.ts).
+# Everything else below describes Qwen3.8 27B Abliterated as last verified and is left
+#   unchanged; the successor's entry has the current limits, effort levels and image input.
+# Sources (accessed 2026-11-05; display name and description re-checked 2026-11-16):
 # - Model id, name, 262,144 context, 32,768 max output, text-only input and USD prices per
-#   1M tokens (input 0.50, cached input 0.05, output 1.00): https://api.unrestricted.sh/v1/models
+#   1M tokens: https://api.unrestricted.sh/v1/models
 # - Prices, context, text input, reasoning in reasoning_content, tool calls:
 #   https://unrestricted.sh/models/qwen3.8-27b-uncensored and https://unrestricted.sh/pricing
 # - Base URL, endpoints, reasoning levels, reasoning in reasoning_content: https://unrestricted.sh/reference
@@ -8,7 +19,8 @@
 # - Cache: cached-input prices apply when a tool resends the start of a conversation
 #   (https://unrestricted.sh/pricing); no cache markers are documented, so caching is implicit.
 # - release_date: the day the current model went live on this API;
-#   last_updated: the day the prices above were updated in this entry.
+#   last_updated: the day this entry was last checked by hand against the live API
+#   (prices are owned by the sync and do not move this date).
 # Standalone entry, not base_model: the model is uncensored and served text-only,
 # like the other uncensored entries here.
 # Effort: reasoning_effort = none|low|medium|xhigh (none = thinking off, so no separate
@@ -20,12 +32,13 @@
 # reasoning_content replayed on an assistant tool-call turn is read back,
 # and effort none returns no reasoning.
 schema = 2
-name = "Qwen3.8 27B Uncensored"
-description = "Uncensored model for coding and security research"
+name = "Qwen3.8 27B Abliterated"
+description = "Abliterated model for coding and security research"
 family = "qwen"
 open_weights = true
 release_date = "2026-09-15"
-last_updated = "2026-11-05"
+last_updated = "2026-12-20"
+status = "deprecated"
 
 [modalities]
 input = ["text"]
@@ -46,8 +59,8 @@ output = 32_768
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.5
-cache = { read = 0.05 }
+price = 0.05
+cache = { read = 0.01 }
 
 [cost.text.output]
-price = 1
+price = 0.16

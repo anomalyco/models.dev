@@ -1,0 +1,22 @@
+# Endpoint (OpenAI Speech): POST https://opencode.ai/inference/openai/v1/audio/speech, OpenAI's JSON body, served through
+#   Zen's Together speech endpoint (POST https://api.together.ai/v1/audio/speech, model cartesia/sonic-3). voice is a
+#   Cartesia voice name for Together, such as "laidback woman"; Together lists them at GET /v1/voices?model=cartesia/sonic-3.
+#   Formats: mp3 and wav, the two Together serves without streaming (its raw PCM is left out:
+#   https://docs.together.ai/reference/audio-speech.md, accessed 2026-12-13).
+# Pricing: Together's price, $65.00 per 1M characters, billed by the characters of input, without a markup
+#   (https://www.together.ai/pricing, accessed 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "cartesia/sonic-3"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/wav"]
+
+[api.speech]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 65

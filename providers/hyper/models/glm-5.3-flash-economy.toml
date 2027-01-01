@@ -1,0 +1,25 @@
+schema = 2
+name = "GLM 5.3 Flash (Economy)"
+description = "GLM vision model for visual reasoning, documents, and multimodal agents"
+open_weights = false
+release_date = "1970-01-01"
+last_updated = "2026-12-11"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.0125 }
+
+[cost.text.output]
+price = 0.21

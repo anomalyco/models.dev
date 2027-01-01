@@ -8,11 +8,13 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # tools: ANY with allowedFunctionNames, VALIDATED and NONE also verified live on this model 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Knowledge cutoff: January 2025 ("cutoff date of January 2025", Training Dataset, https://huggingface.co/google/gemma-4-31b-it), matching models/google/gemma-4-31b-it.toml.
 schema = 2
 name = "Gemma 4 31B IT"
 description = "Largest Gemma 4 instruction model for open, self-hosted chat and reasoning"
 family = "gemma"
 open_weights = true
+knowledge = "2025-01"
 release_date = "2026-04-02"
 recommended_api = "interactions"
 

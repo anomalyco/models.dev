@@ -1,0 +1,13 @@
+schema = 2
+base_model = "mistral/mistral-5-nano"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.042
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.12

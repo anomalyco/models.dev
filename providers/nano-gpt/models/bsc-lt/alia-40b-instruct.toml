@@ -1,0 +1,25 @@
+schema = 2
+name = "ALIA 40B Instruct"
+description = "A 40B multilingual instruction-tuned model from the Barcelona Supercomputing Center (BSC-LT) trained across European languages including Spanish, Catalan, Basque, Galician, and English. Supports tool calling and structured JSON output with a 64K context window."
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 65_536
+input = 65_536
+output = 65_536
+
+[cost.text.input]
+price = 0.36
+
+[cost.text.output]
+price = 0.72

@@ -1,3 +1,4 @@
+# Deprecated: GET /api/v1/models lists expiration_date 2027-01-08
 schema = 2
 type = "decision"
 name = "Decider V1.3 (free)"
@@ -5,6 +6,7 @@ description = "Decision model for typed evaluation of shared state"
 family = "pplx-decider"
 open_weights = false
 release_date = "2026-11-12"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image"]

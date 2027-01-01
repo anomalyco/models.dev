@@ -1,0 +1,24 @@
+# Pricing (Singapore, International scope, USD, accessed 2026-12-30): $0.00003 per second of input audio
+#   (full duration including silence; output not billed). Only the International deployment scope is
+#   listed for Singapore (no separate Global scope row); Germany (Frankfurt, EU scope) is also $0.00003/s.
+#   https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md#25d297a26d5f0
+#   https://docs.qwencloud.com/models/qwen-audio-4-asr.md
+#   Confirmed in GET https://dashscope-intl.aliyuncs.com/api/v1/models (content_duration 0.00003 per
+#   second, read 2026-12-30).
+# Released 2026-12-30: https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+# Native route is DashScope sync POST /api/v1/services/aigc/multimodal-generation/generation with
+#   input_audio (not OpenAI /audio/transcriptions or chat completions):
+#   https://docs.qwencloud.com/api-reference/speech-recognition/qwen-audio-asr/http-api.md
+# Live check on dashscope-intl 2026-12-30: 0.25 s silent WAV returned HTTP 400 ASR_RESPONSE_HAVE_NO_WORDS.
+# API layout follows providers/alibaba/models/qwen-audio-3.1-asr-flash.toml. v2_only, as for the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-4-asr"
+
+[api.transcriptions]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.00003

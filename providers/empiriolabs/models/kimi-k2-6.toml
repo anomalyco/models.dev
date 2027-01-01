@@ -13,6 +13,7 @@ base_model = "moonshotai/kimi-k2.6"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1, max = 81_920 } }
 structured_output = true
 cache = { implicit = true }
+top_k = false
 
 [limit]
 output = 16_000

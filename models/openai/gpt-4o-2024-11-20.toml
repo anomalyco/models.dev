@@ -49,3 +49,18 @@ score = 8.3
 metric = "success rate"
 source = "https://openrouter.ai/openai/gpt-4o-2024-11-20/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 47.89
+metric = "accuracy"
+variant = "Epoch AI; gpt-4o-2024-11-20"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-02-05"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 2.72
+metric = "accuracy"
+variant = "Scale SEAL; GPT-4o (November 2024)"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

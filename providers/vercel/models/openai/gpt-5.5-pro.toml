@@ -45,7 +45,7 @@ when = { context = { gt = 272_000 } }
 price = 270
 
 [cost.web_search]
-price = 14
+price = 10
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }

@@ -9,9 +9,12 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 tools = { supported = true }
 structured_output = true
 
+[limit]
+context = 262_144
+
 [cost.text.input]
-price = 0.2
-cache = { read = 0.11 }
+price = 0.21
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 0.88
+price = 1.9
