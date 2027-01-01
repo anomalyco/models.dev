@@ -5,6 +5,7 @@
 # The TTS endpoints take no model parameter; xAI's model catalog lists the model as grok-tts (version 1.0).
 # Not listed by the models endpoints, so xAI sync keeps this file as authored.
 # API: POST https://api.x.ai/v1/tts (https://docs.x.ai/developers/rest-api-reference/inference/voice.md).
+# SDK: @opencode/ai/providers/xai/speech implements xAI's POST /v1/tts body (no model field): https://github.com/anomalyco/opencode/blob/6e08d4f18c139d45ab9c8eb57cb625f2c1b79f7f/packages/ai/src/providers/xai/speech.ts and https://github.com/anomalyco/opencode/blob/6e08d4f18c139d45ab9c8eb57cb625f2c1b79f7f/packages/ai/src/protocols/xai-speech.ts (exported at packages/ai/package.json#L192).
 schema = 2
 v2_only = true
 base_model = "xai/grok-tts"
