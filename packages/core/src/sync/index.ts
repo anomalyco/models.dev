@@ -46,6 +46,7 @@ import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
+import { teapotRouter } from "./providers/teapot-router.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
@@ -310,6 +311,7 @@ export const providers: {
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
   sparrowcodes: SyncProvider<any>;
+  "teapot-router": SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   munito: SyncProvider<any>;
@@ -392,6 +394,7 @@ export const providers: {
   sambanova: sambaNova,
   saygm,
   sparrowcodes,
+  "teapot-router": teapotRouter,
   morph,
   moonshotai,
   munito,
@@ -440,6 +443,7 @@ export const groups = {
     "sparrowcodes",
     "trustedrouter",
     "vercel",
+    "teapot-router",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
   direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
