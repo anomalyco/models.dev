@@ -16,7 +16,7 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], 
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true } }
+capabilities = { effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
