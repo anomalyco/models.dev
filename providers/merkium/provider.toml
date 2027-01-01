@@ -1,0 +1,6 @@
+name = "Merkium"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["MERKIUM_API_KEY"]
+api = "https://chat.merkium.nl/api/v1"
+doc = "https://www.merkium.nl/docs"
