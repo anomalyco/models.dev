@@ -4,7 +4,7 @@
 # Effort: output_config.effort = low|medium|high|xhigh|max on /v1/messages.
 # Live probes against https://cchhss.com (2027-01-01):
 #   /v1/messages: strict=true tool + output_config.effort="low" returned HTTP 200 tool_use; thinking.type="adaptive" and thinking.type="disabled" both returned HTTP 200.
-#   /v1/chat/completions: thinking.type="adaptive" and thinking.type="disabled" both returned HTTP 200 (matching providers/anthropic/models/claude-haiku-5-5.toml).
+#   /v1/chat/completions: thinking.type="adaptive" and thinking.type="disabled" both returned HTTP 200 on this relay ("disabled" matches providers/anthropic/models/claude-haiku-5-5.toml; "adaptive" is accepted by this relay but rejected by Anthropic's own compatibility endpoint).
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
