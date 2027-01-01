@@ -5,6 +5,7 @@
 #   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "microsoft/phi-4"
+status = "deprecated"
 
 [capabilities]
 structured_output = true

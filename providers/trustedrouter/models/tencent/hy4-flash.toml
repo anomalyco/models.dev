@@ -7,6 +7,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "tencent/hy4-flash"
+base_model_omit = ["limit.input"]
 description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
 
 [capabilities]
@@ -15,7 +16,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-output = 471_859
+context = 524_288
 
 [cost.text.input]
 price = 0.0422

@@ -9,6 +9,10 @@ base_model = "nvidia/nemotron-3.5-lightning"
 name = "Nemotron 3.5 Lightning (Free)"
 family = "nemotron-lightning-free"
 
+[modalities]
+input = ["application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 

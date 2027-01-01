@@ -3,10 +3,10 @@ env = ["INFERALL_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 # OpenAI-compatible gateway: one key for open models and relayed paid models.
-# Catalog: GET https://api.inferall.ai/v1/models. Models below list Chat Completions only.
-# Pricing: https://inferall.ai/pricing (accessed 2026-10-22). The open models listed here are
+# Catalog: GET https://api.inferall.ai/v1/models. Claude models are listed on Messages (/v1/messages), all others on Chat Completions.
+# Pricing: https://inferall.ai/pricing (accessed 2026-12-30). The NVIDIA open models listed here are
 # $0 per input and output token. New accounts get 25 free calls, then 25 a day; a one-time
 # $5 activation raises that to 50 chat calls a day and becomes account balance.
-# Only open models are listed for now: relayed paid model prices follow the upstream lab.
+# Paid models draw on account balance at the lab's list price plus 30%.
 doc = "https://inferall.ai/docs"
 api = "https://api.inferall.ai/v1"

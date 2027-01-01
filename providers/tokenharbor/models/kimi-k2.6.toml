@@ -4,7 +4,8 @@
 # The catalog's efforts and can_disable are null for this id, which Token Harbor
 # documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models),
 # so absent data is not evidence of no control. The first-party Moonshot entry
-# (providers/moonshotai/models/kimi-k2.6.toml) models a thinking.type on/off
+# (providers/moonshotai/models/kimi-k2.6.toml, retired and removed 2026-12-31;
+# preserved in git history) modeled a thinking.type on/off
 # toggle with no graded levels, and same-surface relays expose the same on/off
 # control; that binary toggle and wire path are copied here.
 # Modalities: the host page labels modalities only "text, vision"; that label is
@@ -19,8 +20,9 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
-# top_k: false follows the first-party Moonshot entry, which records top_k as ignored
-# (providers/moonshotai/models/kimi-k2.6.toml:13,42); Token Harbor's rate-limit docs are
+# top_k: false follows the former first-party Moonshot entry (providers/moonshotai/models/kimi-k2.6.toml,
+# retired and removed 2026-12-31; preserved in git history), whose 2026-10-19 live check on api.moonshot.ai
+# recorded top_k as ignored and set top_k = false; Token Harbor's rate-limit docs are
 # silent on top_k, so this is a model-level choice.
 schema = 2
 base_model = "moonshotai/kimi-k2.6"

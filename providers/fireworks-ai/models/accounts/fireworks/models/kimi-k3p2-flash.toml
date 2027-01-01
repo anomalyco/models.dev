@@ -1,0 +1,96 @@
+# Fireworks Kimi K3.2 Flash (accounts/fireworks/models/kimi-k3p2-flash), accessed 2026-12-30:
+# - Pricing and catalog: GET https://api.fireworks.ai/v1/serverless/models,
+#   https://docs.fireworks.ai/serverless/pricing, and https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash
+#   (not yet mentioned in https://docs.fireworks.ai/updates/changelog): Standard $0.30 input / $0.006 cached input /
+#   $1.20 output per 1M tokens; Priority (service_tier = "priority") $0.45 / $0.009 / $1.80 (1.5x Standard; live probe
+#   returned HTTP 200 echoing service_tier = "priority"). No Spot, Flex, Fast, Ultra-fast, or US-only routes are listed
+#   in /v1/serverless/models, /inference/v1/models, https://docs.fireworks.ai/serverless/serverless-modes,
+#   https://docs.fireworks.ai/guides/spot-serverless, or https://docs.fireworks.ai/serverless/us-only-serverless.
+# - Model record: GET https://api.fireworks.ai/v1/accounts/fireworks/models/kimi-k3p2-flash (displayName
+#   "Kimi K3.2 Flash", state READY, public true, kind HF_BASE_MODEL, supportsServerless true, supportsImageInput true,
+#   supportsTools true, contextLength 1048576, deprecationDate null, modelType "kimi_k32_flash", moe true,
+#   parameterCount 335414454720, huggingFaceUrl https://huggingface.co/moonshotai/Kimi-K3.2-Flash,
+#   createTime 2026-12-22T04:17:54Z, updateTime 2026-12-30T07:09:50Z). Also listed in
+#   GET https://api.fireworks.ai/inference/v1/models (supports_image_input true, supports_tools true,
+#   context_length 1048576). Model page shows status badge "Ready" (no preview/beta badge).
+# - Serving limits: GET /v1/serverless/models, GET /v1/accounts/fireworks/models/kimi-k3p2-flash, and
+#   GET /inference/v1/models all report context_length 1_048_576. A live over-limit Chat Completions probe
+#   (2026-12-30, 1_150_027 prompt tokens) returned HTTP 400 "The prompt is too long: 1150027, model maximum context
+#   length: 1048573" — the enforced cap, recorded here (matching glm-5p4 and qwen4-max). Output is capped to
+#   1_048_573 because the lab's limit.output is 1_048_576 and Fireworks documents no lower output cap (the model page's
+#   usage-guide example sets max_tokens 131072, matching Kimi's K3-series default; a live probe with max_tokens 2000000
+#   returned HTTP 200).
+# - Effort: reasoning_effort = none|low|high|max (default high). Wire reference:
+#   https://docs.fireworks.ai/api-reference/post-chatcompletions. Live Chat Completions probes with raw_output = true
+#   (2026-12-30): "none" and thinking.type = "disabled" omit the thinking-effort preamble, open the response channel
+#   directly, and return 0 reasoning tokens; "minimal" and "low" render thinking_effort=50; omitted, "medium", "high",
+#   "xhigh", and thinking.type = "enabled" all render thinking_effort=75; "max" renders thinking_effort=100.
+#   Off is effort "none", so no separate toggle (matching hy4p1-flash and qwen4-max; Responses with
+#   reasoning.effort = "none" and Messages with thinking.type = "disabled" also returned HTTP 200 without thinking).
+#   No budget: thinking.budget_tokens = 1023 returns HTTP 400 ("thinking.budget_tokens must be >= 1024"), while 1024
+#   renders thinking_effort=75 and is not enforced (a live factoring probe with max_tokens = 1600 hit 1600 reasoning
+#   tokens with finish_reason = "length" and empty content, matching kimi-k3 and kimi-k3p1-pro); integer
+#   reasoning_effort (20, 50) also renders thinking_effort=75.
+# - Modalities: GET /v1/serverless/models lists input_modalities ["text", "image"] and output_modalities ["text"]
+#   (description: "accepts text and image inputs"); not listed on https://docs.fireworks.ai/guides/video-audio-inputs.
+#   Image types follow Fireworks' Kimi K3 and Kimi K3.1 Pro entries (Fireworks documents .png, .jpg/.jpeg, .gif, .bmp,
+#   .tiff, and .ppm at https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations, and webp
+#   decoded in live tests on this host; live PNG probe on this model returned HTTP 200 on 2026-12-30).
+# - Structured output: response_format json_schema is supported
+#   (https://docs.fireworks.ai/structured-responses/structured-response-formatting) and returned schema-shaped JSON in
+#   a live probe (2026-12-30).
+# - Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user`
+#   or `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# - Reasoning field & APIs: returns reasoning in reasoning_content and accepts max_completion_tokens (confirmed live
+#   2026-12-30). Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) both
+#   returned HTTP 200 in live probes (2026-12-30).
+#   https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# - Mid-conversation: system_updates = true on [api.chat-completions] only (matching kimi-k3 and kimi-k3p1-pro).
+#   A live raw_output probe (2026-12-30) rendered a second system message after the assistant turn in place
+#   (SYS1, U1, A1, SYS2, U2). Responses and Messages were not tested for mid-conversation system messages.
+#   No tools.updates: Kimi's tool-carrying system message ({role: "system", tools: [...]}) returned HTTP 400
+#   ("system message content is required") without content, and with content "" rendered an empty system message with
+#   no tools in raw_output (2026-12-30).
+# - Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+output = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.5
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

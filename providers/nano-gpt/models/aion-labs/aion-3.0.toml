@@ -5,7 +5,7 @@ base_model = "aion-labs/aion-3.0"
 name = "AionLabs: Aion 3.0"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 structured_output = false
 tools = { supported = true }
 

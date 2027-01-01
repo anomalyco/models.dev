@@ -1,0 +1,25 @@
+schema = 2
+name = "SOV-Omni 1 Mini"
+description = "Salesforce's open-weight, audio-native 31B model for voice agents. Processes speech directly alongside text and answers with text or tool calls across a 32,768-token context window."
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text", "audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 32_768
+input = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.4

@@ -277,6 +277,7 @@ export const ModelFamilyValues = [
   "hy-flash",
   "hy",
   "hy-image",
+  "hy-decision",
 
   // Yi
   "yi",
@@ -329,6 +330,7 @@ export const ModelFamilyValues = [
   "veo-lite",
   "runway",
   "dream-machine",
+  "pixverse",
 
   // Audio/Speech
   "whisper",
@@ -766,6 +768,7 @@ export const ModelFamilyValues = [
   "heygen-video",
   "heygen-voice",
   "heygen-voice-turbo",
+  "ink",
   "inworld-stt",
   "inworld-tts",
   "inworld-tts-flash",
@@ -898,6 +901,7 @@ export const ModelFamilyValues = [
   "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
+  "sov-omni-mini",
   "span",
   "subq-savant",
   "subq-snap",

@@ -1,4 +1,5 @@
 # India geographic cross-Region profile: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5.html
+# Structured outputs & tools.strict: model card lists Structured outputs — Yes (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5.html; https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html). Live Converse probes in ap-south-1 (2026-12-28): outputConfig.textFormat (json_schema) returned HTTP 200 with {"ok": true}, and toolSpec.strict = true (maxTokens 256) returned HTTP 200 with stopReason "tool_use" and input {"ok":true}.
 # Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/ap-south-1/index.json
 # ap-south-1 standard regional USD/MTok; cache_write is the 5-minute rate.
 # Toggle: additionalModelRequestFields.thinking.type = adaptive|disabled (Converse); thinking.type (InvokeModel).
@@ -15,9 +16,9 @@ base_model = "anthropic/claude-sonnet-5"
 name = "Claude Sonnet 5 (India)"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "required", "tool"] }
+tools = { supported = true, strict = true, choice = ["auto", "required", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 system_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 

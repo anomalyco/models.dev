@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/tts-models-languages-overview
+# - https://developers.deepgram.com/docs/tts-models
+# - https://ai-sdk.dev/providers/ai-sdk-providers/deepgram
+# - https://deepgram.com/pricing
+# Model ID: `aura-2` is the @ai-sdk/deepgram voice-family ID; @ai-sdk/deepgram composes the upstream
+#   /v1/speak model string as aura-2-{voice}-{language} (default aura-2-thalia-en).
+# API: POST https://api.deepgram.com/v1/speak. No @opencode/ai/providers/deepgram/speech entrypoint yet.
+# Pricing (USD, pay-as-you-go): Aura-2 $0.030 / 1k input characters = $30 / 1M characters.
+schema = 2
+v2_only = true
+base_model = "deepgram/aura-2"
+
+[api.speech]
+base_url = "https://api.deepgram.com"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 30
