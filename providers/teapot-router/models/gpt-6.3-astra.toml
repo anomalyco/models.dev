@@ -13,9 +13,11 @@
 # gpt-6-astra and gpt-6.1-sol: requests carrying freeform custom tools were accepted but not executed or enforced,
 # so freeform is omitted here as on those sibling files; no per-model probe has been run.
 # Input: text, image and PDF only — audio input is Responses-API-only (400 on Chat Completions per
-# providers/openai/models/gpt-6.3-astra.toml), so the lab's audio MIME types are dropped here.
+# providers/openai/models/gpt-6.3-astra.toml), so the lab's audio MIME types are dropped here and
+# description is overridden to drop the lab's audio clause (as the Azure entry does).
 schema = 2
 base_model = "openai/gpt-6.3-astra"
+description = "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work."
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
