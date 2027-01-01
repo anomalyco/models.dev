@@ -2,7 +2,7 @@
 # IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
 # Effort: reasoning_effort, or reasoning.effort in the reasoning object, passed through (https://iranrouter.com/en/docs/reasoning)
 schema = 2
-base_model = "google/gemini-3.1-flash-lite-preview"
+base_model = "perceptron/perceptron-mk1.5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
