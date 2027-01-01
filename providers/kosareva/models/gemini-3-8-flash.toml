@@ -1,0 +1,34 @@
+# Prices, RUB per 1M tokens (the billing currency): input 81, output 405, cache read 8.1.
+# Sources: https://kosareva.cloud/prices/gemini-3-8-flash/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# The price list shows the introductory price, valid until 2027-01-01. From that date on the price is x2 (input 162, output 810, cache read 16.2 RUB), because the lab's own 50% introductory discount ends on that date (providers/google).
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Effort: reasoning_effort = low|medium|high, passed on to the model (accepted live 2026-12-28); minimal and none are sent as low, xhigh and max as high.
+# On two short prompts low and high gave similar reasoning-token counts here, so expect a small effect on easy tasks.
+# Modalities: the model page lists text, image, video, file, audio input (https://kosareva.cloud/prices/gemini-3-8-flash/), so the lab list is kept in full.
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[cost.text.input]
+price = 1.978
+cache = { read = 0.1978 }
+
+[cost.text.output]
+price = 9.89
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

@@ -1,0 +1,41 @@
+# Prices, RUB per 1M tokens (the billing currency): input 32.4, output 129.6, cache read 0.648.
+# Sources: https://kosareva.cloud/prices/deepseek-v4-1-flash/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# kosareva.cloud bills one rate around the clock, based on DeepSeek's peak-hour price (providers/deepseek lists the off-peak rate, x2 at peak).
+# base_model is the undated V4.1 Flash entry: the 2026-12-14 update has its own ID on this host (deepseek-v4-1-flash-1214) and is not listed here.
+# Input is capped at 900,000 tokens on this host.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/).
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Toggle: thinking.type = enabled|disabled (disabled is sent on as effort none)
+# Effort: reasoning_effort = low|high|max; none also turns thinking off
+# Other values are mapped to the nearest supported level instead of returning a 400.
+# structured_output: response_format (json_schema) is passed on unchanged; support follows providers/deepseek
+# Modalities: the model page lists text, image input (https://kosareva.cloud/prices/deepseek-v4-1-flash/), so the lab list is kept in full.
+# Limits: max_input_tokens reported by GET https://api.kosareva.cloud/v1/models (needs a key), read 2026-12-28; lower than the lab limit, so it is narrowed here.
+# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/deepseek).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[limit]
+input = 900_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.3956
+cache = { read = 0.007912 }
+
+[cost.text.output]
+price = 1.582
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

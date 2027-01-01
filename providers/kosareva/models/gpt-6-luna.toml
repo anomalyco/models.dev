@@ -1,0 +1,50 @@
+# Prices, RUB per 1M tokens (the billing currency): input 10.8, output 54, cache read 1.08, cache write 13.5.
+# Sources: https://kosareva.cloud/prices/gpt-6-luna/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# Long context: a prompt over 272,000 tokens is billed entirely at the higher tier (input x2, output x1.5, cache x2), following the vendor's long-context price.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
+# Cache: automatic prefix caching. Cache writes are billed at the listed write price when the upstream response reports cache-write tokens.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
+# Effort: reasoning.effort (Responses) = none|low|medium|high|xhigh|max, reasoning_effort (Chat Completions) = none|low|medium|high|xhigh, as in providers/openai.
+# On Chat Completions other values are mapped to the nearest supported level instead of returning a 400.
+# Custom tools (Responses only): text, lark and regex definitions are passed on unchanged (gateway code path checked with a local stub, 2026-12-28), and Codex clients use this endpoint in production.
+# Formats as in providers/openai; grammar enforcement was not re-probed.
+# Not declared on Chat Completions: the gateway forwards the definitions there too, but no request with a custom tool has been made on that endpoint, so whether the upstream route accepts them is unknown.
+# Modalities: the model page lists text, image, file input (https://kosareva.cloud/prices/gpt-6-luna/), so the lab list is kept in full.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[api.responses]
+base_url = "https://api.kosareva.cloud/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
+
+[cost.text.input]
+price = 0.1319
+cache = { read = 0.01319, write = 0.1648 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.2637
+cache = { read = 0.02637, write = 0.3297 }
+
+[cost.text.output]
+price = 0.6593
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.989
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

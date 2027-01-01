@@ -1,0 +1,25 @@
+# Prices, RUB per 1M tokens (the billing currency): input 216, output 1,080, cache read 21.6.
+# Sources: https://kosareva.cloud/prices/kimi-k3-1-pro/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Effort: reasoning_effort = low|high|max (always thinks)
+# Other values are mapped to the nearest supported level instead of returning a 400.
+# Modalities: the model page lists text, image, video input (https://kosareva.cloud/prices/kimi-k3-1-pro/), so the lab list is kept in full.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.637
+cache = { read = 0.2637 }
+
+[cost.text.output]
+price = 13.19

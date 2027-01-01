@@ -1,0 +1,33 @@
+# Prices, RUB per 1M tokens (the billing currency): input 864, output 4,320, cache read 21.6, cache write (5 min) 1,080.
+# Sources: https://kosareva.cloud/prices/claude-fable-5-2/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
+# API: Anthropic Messages, POST https://api.kosareva.cloud/v1/messages, x-api-key or Bearer auth
+# (https://kosareva.cloud/docs/tekst-i-kod/, https://kosareva.cloud/docs/oshibki/). cache_control markers are passed upstream, at most 4 per request.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Mid-conversation updates (system_updates, effort_updates, tools.updates) are not declared: they need beta headers, and forwarding of those has not been checked on this host.
+# Effort: output_config.effort = low|medium|high|xhigh|max (adaptive thinking is always on)
+# Modalities: the model page lists text, image, file input (https://kosareva.cloud/prices/claude-fable-5-2/), so the lab list is kept in full.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
+batch = true
+
+[api.messages]
+base_url = "https://api.kosareva.cloud/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 10.55
+cache = { read = 0.2637, write = { "5m" = 13.19 } }
+
+[cost.text.output]
+price = 52.75
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

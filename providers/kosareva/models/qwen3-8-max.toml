@@ -1,0 +1,32 @@
+# Prices, RUB per 1M tokens (the billing currency): input 216, output 648, cache read 21.6.
+# Sources: https://kosareva.cloud/prices/qwen3-8-max/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Cache: automatic prefix caching; a cache write costs the same as input, so no write price is listed.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Other values are mapped to the nearest supported level instead of returning a 400.
+# Budget: thinking_budget, not combinable with reasoning_effort (bounds as in providers/alibaba)
+# Modalities: this host accepts text for this model (https://kosareva.cloud/prices/qwen3-8-max/), so the lab list is narrowed.
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.637
+cache = { read = 0.2637 }
+
+[cost.text.output]
+price = 7.912

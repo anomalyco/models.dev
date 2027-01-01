@@ -1,0 +1,54 @@
+# Prices, RUB per 1M tokens (the billing currency): input 216, output 1,080, cache read 10.8, cache write 270.
+# Sources: https://kosareva.cloud/prices/gpt-6-2-sol/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# Long context: a prompt over 272,000 tokens is billed entirely at the higher tier (input x2, output x1.5, cache x2), as the model page says.
+# Batch API: half price for input, output and cache reads (batch prices are in the public price list; https://kosareva.cloud/docs/paketnaya-obrabotka/). Cache writes are left at the regular price: the price list has no batch price for them.
+# Cache: automatic prefix caching. Cache writes are billed at the listed write price when the upstream response reports cache-write tokens.
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# APIs: Responses first (POST https://api.kosareva.cloud/v1/responses, "models from OpenAI": https://kosareva.cloud/docs/tekst-i-kod/#responses), then Chat Completions.
+# Effort: reasoning.effort (Responses) = low|medium|high|xhigh|max, reasoning_effort (Chat Completions) = low|medium|high|xhigh, as in providers/openai.
+# On Chat Completions other values are mapped to the nearest supported level instead of returning a 400.
+# Custom tools (Responses only): text, lark and regex definitions are passed on unchanged (gateway code path checked with a local stub, 2026-12-28), and Codex clients use this endpoint in production.
+# Formats as in providers/openai; grammar enforcement was not re-probed.
+# Not declared on Chat Completions: the gateway forwards the definitions there too, but no request with a custom tool has been made on that endpoint, so whether the upstream route accepts them is unknown.
+# Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/gpt-6-2-sol/), so the lab list is narrowed.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[api.responses]
+base_url = "https://api.kosareva.cloud/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[cost.text.input]
+price = 2.637
+cache = { read = 0.1319, write = 3.297 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.275
+cache = { read = 0.2637, write = 6.593 }
+
+[cost.text.output]
+price = 13.19
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 19.78
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

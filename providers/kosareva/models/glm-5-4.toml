@@ -1,0 +1,31 @@
+# Prices, RUB per 1M tokens (the billing currency): input 151.2, output 475.2, cache read 28.08.
+# Sources: https://kosareva.cloud/prices/glm-5-4/ and the public price list https://kosareva.cloud/panel/api/price-catalog (no key), read 2026-12-28.
+# USD = RUB / 81.9 (2026-12-26): Bank of Russia official rate.
+# The RUB list price is kosareva.cloud's own; this is the internationally hosted GLM, compare providers/zai rather than the CNY list in providers/zhipuai.
+# API: OpenAI-compatible Chat Completions, POST https://api.kosareva.cloud/v1/chat/completions (provider default).
+# Reasoning controls follow the lab's own entry in providers/ (relay policy in AGENTS.md); the fields below reach the model (checked 2026-12-28).
+# Effort: reasoning_effort = low|high|max (always thinks)
+# Other values are mapped to the nearest supported level instead of returning a 400.
+# Modalities: this host accepts text, image for this model (https://kosareva.cloud/prices/glm-5-4/), so the lab list is narrowed.
+# Output cap: max_tokens. The gateway forwards max_tokens and max_completion_tokens unchanged (checked with a local stub, 2026-12-28), and the lab documents only max_tokens (providers/zai).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.846
+cache = { read = 0.3429 }
+
+[cost.text.output]
+price = 5.802
