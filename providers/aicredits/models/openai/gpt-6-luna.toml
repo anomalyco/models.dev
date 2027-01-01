@@ -1,0 +1,22 @@
+# Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[cost.text.input]
+price = 0.1155
+cache = { read = 0.01155 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.231
+cache = { read = 0.0231 }
+
+[cost.text.output]
+price = 0.5775
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.8663
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
