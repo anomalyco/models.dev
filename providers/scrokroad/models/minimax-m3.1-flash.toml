@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-26): https://scrokroad.com/models/minimax-m3.1-flash and https://scrokroad.com/pricing
+#   context 1,048,576 tokens; max output 512,000 tokens (reasoning included);
+#   USD per 1M tokens: input 0.045, cached input 0.0045, output 0.19; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
+# Lineage: page title "MiniMax M3.1 Flash" by MiniMax, "Original vendor weights, unmodified".
+# Reasoning levels on the model page: low, high, max. reasoning_effort on Chat Completions, reasoning returned as
+#   reasoning_content (https://scrokroad.com/docs/tools).
+# The lab also documents medium and xhigh. Scrokroad doesn't serve them as separate levels for this model: the API accepts
+#   both and applies the next level up (medium runs as high, xhigh as max), so they aren't declared.
+# Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[modalities]
+input = ["text", "image/png"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 512_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.045
+cache = { read = 0.0045 }
+
+[cost.text.output]
+price = 0.19

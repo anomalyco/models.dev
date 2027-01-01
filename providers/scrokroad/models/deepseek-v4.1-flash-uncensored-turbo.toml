@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-26): https://scrokroad.com/models/deepseek-v4.1-flash-uncensored-turbo and https://scrokroad.com/pricing
+#   context 1,048,576 tokens; max output 131,072 tokens (reasoning included);
+#   USD per 1M tokens: input 0.25, cached input 0.051, output 0.93; APIs: OpenAI chat, OpenAI Responses, Anthropic messages.
+# Lineage: page "DeepSeek V4.1 Flash 1214 Uncensored Turbo by DeepSeek": "refusal behaviour removed from the weights. Results can differ from the original model."
+# Reasoning levels on the model page: off, low, high, max. reasoning_effort on Chat Completions, reasoning returned as
+#   reasoning_content (https://scrokroad.com/docs/tools).
+#   Off: reasoning_effort "none" on Chat Completions; Anthropic Messages thinking {type: "disabled"} maps to it.
+# Input: text and images. Images must be sent as base64 data URLs (data:image/...); remote http(s) image URLs are rejected by the API.
+#   Only image/png is declared: it is the one format we have tested through this API. Other image types may work but
+#   aren't tested. The API takes no video or PDF input.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored Turbo"
+description = "DeepSeek V4.1 Flash 1214 with refusal behaviour removed from the weights, served by Scrokroad; results can differ from the original model"
+
+[modalities]
+input = ["text", "image/png"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.051 }
+
+[cost.text.output]
+price = 0.93
