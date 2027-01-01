@@ -1,0 +1,27 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
+schema = 2
+base_model = "alibaba/qwen3.6-27b"
+name = "Qwen3.6 40B Uncensored"
+description = "Uncensored 40B version of Qwen3.6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.196
+cache = { read = 0.0196 }
+
+[cost.text.output]
+price = 2.94

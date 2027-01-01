@@ -79,6 +79,14 @@ const baseModels: Record<string, string> = {
   "p-image-2": "pruna/p-image-2",
   "qwen3-tts": "alibaba/qwen3-tts",
   "wan2.7-image-edit": "alibaba/wan2.7-image",
+  "agent-venus-35ba3b-57b": "inclusionai/agent-venus-35ba3b",
+  "qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
+  "qwen3.6-40b-uncensor": "alibaba/qwen3.6-27b",
+  "qwen3-embedding-0.6b": "alibaba/qwen3-embedding-0.6b",
+  "flux.2-klein-4b": "black-forest-labs/flux-2-klein-4b",
+  "flux.2-klein-9b": "black-forest-labs/flux-2-klein-9b",
+  "qwen-image-edit-2511-20b": "alibaba/qwen-image-edit-2511",
+  "z-image-turbo-6.2b": "alibaba/z-image-turbo",
 };
 
 // IDs that are a variant or an alias of the lab file's model, under their own names.
@@ -98,6 +106,10 @@ const ownNames: Record<string, { name: string; description: string }> = {
   "huihui-qwen3.8-27b-abliterated": {
     name: "Huihui Qwen3.8 27B abliterated",
     description: "Abliterated version of Qwen3.8 27B",
+  },
+  "qwen3.6-40b-uncensor": {
+    name: "Qwen3.6 40B Uncensored",
+    description: "Uncensored 40B version of Qwen3.6",
   },
 };
 
@@ -203,7 +215,8 @@ function serves(model: CatalogModel, task: string) {
 }
 
 function listed(model: CatalogModel) {
-  return model.status === "live"
+  // A preview is callable like a live model.
+  return (model.status === "live" || model.status === "preview")
     && (model.type === "language" || MEDIA_TASKS.some((task) => serves(model, task)));
 }
 

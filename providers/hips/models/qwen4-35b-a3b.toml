@@ -1,0 +1,26 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Effort: top-level reasoning_effort=none|low|high|xhigh; side channel: reasoning_content.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.02352
+cache = { read = 0.002352 }
+
+[cost.text.output]
+price = 0.14112

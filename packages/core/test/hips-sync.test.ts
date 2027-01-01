@@ -7,10 +7,10 @@ import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
 import { hips, hipsModelIDs, parseHipsModels } from "../src/sync/providers/hips.js";
 
 function catalog(models: Array<Record<string, unknown>>) {
-  // The rest of the catalog, as previews, which the sync leaves alone.
+  // The rest of the catalog, as drafts, which the sync leaves alone.
   const filler = hipsModelIDs
     .filter((id) => !models.some((model) => model.id === id))
-    .map((id) => ({ id, type: "language", status: "preview" }));
+    .map((id) => ({ id, type: "language", status: "draft" }));
   const price = (kind: string, amount_micros: number) => ({ model: "qwen3.6-35b-a3b", kind, pool: "certified", plan: null, batch: false, scheduled: false, amount_micros });
   return {
     data: {
@@ -144,10 +144,12 @@ test("HIPS sync names a variant and reports a model with no lab file", () => {
   expect(hips.missingModelID(unmapped!)).toBe("no-lab-file");
 });
 
-test("HIPS sync skips preview models and rejects a truncated catalog", () => {
-  const [parsed] = parseHipsModels(catalog([{ ...model, status: "preview" }]));
-  expect(hips.translateModel(parsed!, context)).toBeUndefined();
-  expect(hips.missingModelID(parsed!)).toBeUndefined();
+test("HIPS sync lists a preview model, skips a draft one and rejects a truncated catalog", () => {
+  const [preview] = parseHipsModels(catalog([{ ...model, status: "preview" }]));
+  expect(hips.translateModel(preview!, context)!.v2.base_model).toBe("alibaba/qwen3.6-35b-a3b");
+  const [draft] = parseHipsModels(catalog([{ ...model, status: "draft" }]));
+  expect(hips.translateModel(draft!, context)).toBeUndefined();
+  expect(hips.missingModelID(draft!)).toBeUndefined();
   const { models, prices } = catalog([]).data;
   const without = (missing: number) => () => parseHipsModels({ data: { models: models.slice(missing), prices } });
   const allowed = Math.floor(hipsModelIDs.length / 10);

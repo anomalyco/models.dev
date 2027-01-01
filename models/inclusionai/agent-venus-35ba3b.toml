@@ -1,0 +1,34 @@
+# https://huggingface.co/inclusionAI/Agent-Venus-35BA3B (model card and config.json, accessed 2027-01-01): 35B total,
+#   3B active MoE agent post-trained from Qwen/Qwen4-35B-A3B, Apache-2.0, pipeline image-text-to-text.
+# release_date: https://github.com/inclusionAI/Agent-Venus (News, 2026-12-23: checkpoints released on Hugging Face).
+# Context: config.json max_position_embeddings 1,048,576; the card's vLLM example serves 262,144.
+# Modalities: text and the image and video inputs of the base model; config.json ships its vision config with image and
+#   video token ids.
+# Output: no documented model max; follows the base model (models/alibaba/qwen4-35b-a3b.toml).
+# Sampling: the card recommends temperature 1.0, top_p 0.95 and top_k 20.
+schema = 2
+name = "Agent Venus 35BA3B"
+description = "Small MoE agent model (35B total, 3B active) for tools, files, browsers and desktop applications"
+family = "qwen"
+open_weights = true
+license = "Apache-2.0"
+release_date = "2026-12-23"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"

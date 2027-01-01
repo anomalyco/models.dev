@@ -1,0 +1,19 @@
+# Sync: https://hips.com/api/models; prices are USD per image.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-klein-9b"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.006165
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1024x1536" } }
+price = 0.009248
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1024" } }
+price = 0.009248
