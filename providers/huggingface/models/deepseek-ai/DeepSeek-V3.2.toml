@@ -3,7 +3,11 @@
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 # Structured output: live provider(s) (deepinfra, featherless-ai) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
-# Output 32,768: sole live provider featherless-ai reports max_completion_tokens 32768 (https://router.huggingface.co/v1/models and https://huggingface.co/api/models/deepseek-ai/DeepSeek-V3.2?expand[]=inferenceProviderMapping, accessed 2026-12-28).
+# Output: inherits lab 64,000 (models/deepseek/deepseek-v3.2.toml); 3 live providers on
+#   https://router.huggingface.co/v1/models (accessed 2027-01-01): deepinfra (context_length 163840,
+#   max_completion_tokens 147456; https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V3.2 reports
+#   max_output_tokens 163840), inworld (context_length 163840, max_completion_tokens 147456), and
+#   featherless-ai (context_length 131072, max_completion_tokens 32768).
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 name = "DeepSeek-V3.2"
@@ -17,7 +21,6 @@ cache = { implicit = true }
 
 [limit]
 context = 163_840
-output = 32_768
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
