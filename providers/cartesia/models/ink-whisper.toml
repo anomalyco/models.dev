@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+# - Model ID: https://docs.cartesia.ai/build-with-cartesia/stt/older-models.md (ink-whisper, Stable; snapshot ink-whisper-2025-06-04).
+# - API: POST https://api.cartesia.ai/stt (batch file upload) and wss://api.cartesia.ai/stt/websocket (streaming raw PCM):
+#   https://docs.cartesia.ai/api-reference/stt/transcribe.md, https://docs.cartesia.ai/use-the-api/stt/compare-endpoints.md
+# - Pricing: https://docs.cartesia.ai/pricing.md (batch /stt: 1 credit per 2 seconds of audio = 30 credits/minute;
+#   silence included) and https://cartesia.ai/pricing (Pro plan overage rate: $65 per 1M credits = $0.000065/credit
+#   -> 30 * $0.000065 = $0.00195/minute, $0.117/hour). Streaming /stt/websocket is 1 credit/second (60 credits/minute
+#   = $0.0039/minute at Pro overage), not modeled separately. Lower effective rates apply to included plan credits
+#   and higher tiers (Pro included $50/1M; Startup $45/1M overage; Scale $38/1M overage).
+schema = 2
+v2_only = true
+base_model = "cartesia/ink-whisper"
+
+[api.transcriptions]
+base_url = "https://api.cartesia.ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.00195

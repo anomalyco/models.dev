@@ -1,0 +1,31 @@
+# Sources (accessed 2027-01-01):
+# - Model ID, release date, status, and languages: https://docs.cartesia.ai/build-with-cartesia/stt/latest.md
+#   (ink-2, Stable, Release Date October 13, 2026; 5 languages: en, fr, hi, ja, es; built-in semantic turn detection).
+#   Earlier English-only release appears under May 2026 in https://docs.cartesia.ai/changelog/2026.md (blog post
+#   https://www.cartesia.ai/blog/ink-2 dated July 9, 2026; multilingual update September 17, 2026); using the
+#   official model table's October 13, 2026 date.
+# - Input formats: realtime STT accepts raw headerless audio only (pcm_s16le, pcm_s32le, pcm_f16le, pcm_f32le,
+#   pcm_mulaw, pcm_alaw): https://docs.cartesia.ai/build-with-cartesia/stt/audio-input.md
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Ink 2"
+family = "ink"
+description = "Multilingual streaming speech-to-text model in 5 languages with built-in semantic turn detection"
+open_weights = false
+release_date = "2026-10-13"
+
+[modalities]
+input = ["audio/pcm", "audio/basic", "audio/alaw"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

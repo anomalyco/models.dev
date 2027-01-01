@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+# - Model ID: https://docs.cartesia.ai/build-with-cartesia/tts-models/sonic-3-5.md and
+#   https://docs.cartesia.ai/build-with-cartesia/tts-models/api-changes.md (sonic-3.5, Stable; snapshot sonic-3.5-2026-05-04).
+# - API: POST https://api.cartesia.ai/tts/bytes (also /tts/sse and wss://api.cartesia.ai/tts/websocket for raw PCM):
+#   https://docs.cartesia.ai/api-reference/tts/bytes.md
+# - Pricing: https://docs.cartesia.ai/pricing.md (~1 credit per character across all TTS endpoints) and
+#   https://cartesia.ai/pricing (Pro plan overage rate: $65 per 1M credits = $65 per 1M characters).
+#   Lower effective rates apply to included plan credits and higher tiers (Pro included $50/1M; Startup $39.20/1M
+#   included, $45/1M overage; Scale $37.375/1M included, $38/1M overage).
+schema = 2
+v2_only = true
+base_model = "cartesia/sonic-3.5"
+
+[api.speech]
+base_url = "https://api.cartesia.ai"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 65
