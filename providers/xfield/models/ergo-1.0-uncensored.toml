@@ -1,6 +1,5 @@
 # Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/ergo-1.0-uncensored (price, context, input types;
-#   reasoning.supported_efforts and reasoning.default_effort = high;
-#   release_date is the day it was first listed there).
+#   reasoning.supported_efforts and reasoning.default_effort = high).
 # Output limit: the lab file's 131,072, the largest max_tokens always accepted in live checks (2026-12-27).
 # Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
 # Effort: reasoning_effort = high (no off switch)
@@ -10,8 +9,6 @@ schema = 2
 base_model = "amazon/ergo-1.0"
 name = "Ergo 1.0 Uncensored"
 description = "Uncensored build of Ergo 1.0 hosted by XField."
-open_weights = false
-release_date = "2026-12-06"
 
 [capabilities]
 reasoning = { supported = true, effort = ["high"], default = { type = "effort", value = "high" } }

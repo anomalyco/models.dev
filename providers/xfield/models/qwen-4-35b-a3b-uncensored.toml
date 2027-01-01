@@ -1,6 +1,5 @@
 # Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-4-35b-a3b-uncensored (price, context, input types;
-#   reasoning.supported_efforts and reasoning.default_effort = high;
-#   release_date is the day it was first listed there).
+#   reasoning.supported_efforts and reasoning.default_effort = high).
 # Output limit: https://brutal.ai/en/models/docs/limits-and-errors
 # Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
 # Text input only on this host.
@@ -9,8 +8,6 @@ schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen 4 35B A3B Uncensored"
 description = "Uncensored build of Qwen 4 35B A3B hosted by XField."
-open_weights = false
-release_date = "2026-12-05"
 
 [modalities]
 input = ["text"]

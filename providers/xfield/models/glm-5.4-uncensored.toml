@@ -1,6 +1,5 @@
 # Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/glm-5.4-uncensored (price, context, input types;
-#   reasoning.supported_efforts and reasoning.default_effort = high;
-#   release_date is the day it was first listed there).
+#   reasoning.supported_efforts and reasoning.default_effort = high).
 # Output limit: https://brutal.ai/en/models/docs/limits-and-errors
 # Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
 # Images only, no video or PDF: https://brutal.ai/en/models/docs/models
@@ -9,8 +8,6 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 name = "GLM 5.4 Uncensored"
 description = "Uncensored build of GLM 5.4 hosted by XField."
-open_weights = false
-release_date = "2026-12-23"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]

@@ -1,6 +1,5 @@
 # Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-3.8-27b-uncensored (price, context, input types;
-#   reasoning.supported_efforts and reasoning.default_effort = none;
-#   release_date is the day it was first listed there).
+#   reasoning.supported_efforts and reasoning.default_effort = none).
 # Output limit: https://brutal.ai/en/models/docs/limits-and-errors
 # Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
 # Images only, no video or PDF: https://brutal.ai/en/models/docs/models
@@ -9,8 +8,6 @@ schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen 3.8 27B Uncensored"
 description = "Uncensored build of Qwen 3.8 27B hosted by XField."
-open_weights = false
-release_date = "2026-10-15"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
