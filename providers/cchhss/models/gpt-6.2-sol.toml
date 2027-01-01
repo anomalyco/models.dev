@@ -11,12 +11,11 @@ base_model = "openai/gpt-6.2-sol"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-system_updates = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] } }
+capabilities = { system_updates = true, effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
 capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }

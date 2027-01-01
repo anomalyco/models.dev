@@ -6,6 +6,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 system_updates = true

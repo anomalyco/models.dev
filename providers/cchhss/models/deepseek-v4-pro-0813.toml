@@ -10,6 +10,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
 cache = { implicit = true }
