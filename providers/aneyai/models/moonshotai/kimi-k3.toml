@@ -1,0 +1,21 @@
+# reasoning.effort low/medium/high per https://aneyai.com/docs/reasoning-tokens (accessed 2027-01-01); not live-tested
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[limit]
+output = 943718
+
+[cost.text.input]
+price = 3.0495
+cache = { read = 0.30495 }
+
+[cost.text.output]
+price = 15.2475
