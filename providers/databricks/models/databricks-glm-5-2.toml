@@ -15,7 +15,7 @@ base_model = "zhipuai/glm-5.2"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }
 service_tier = ["priority"]
