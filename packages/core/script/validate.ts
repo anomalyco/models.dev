@@ -107,6 +107,28 @@ try {
     console.error("Missing [provider] api:", missing.join(", "));
     process.exit(1);
   }
+  const decisionApis = new Set(["systemone", "decisions", "gemini-decisions", "workers-ai-run"]);
+  const badDecisionSdk = Object.entries(v2).flatMap(([providerID, provider]) =>
+    Object.values(provider.models)
+      .filter((model) => model.type === "decision")
+      .flatMap((model) =>
+        Object.entries(model.api ?? {})
+          .filter(
+            ([protocol, entry]) =>
+              decisionApis.has(protocol) &&
+              entry.sdk?.opencodeai !== undefined &&
+              !entry.sdk.opencodeai.endsWith("/decisions"),
+          )
+          .map(([protocol, entry]) => `${providerID}/${model.id} [api.${protocol}]: ${entry.sdk?.opencodeai}`),
+      ),
+  );
+  if (badDecisionSdk.length > 0) {
+    console.error(
+      "Decision APIs must set sdk.opencodeai to a /decisions entrypoint or \"none\" (not a bare provider package):\n" +
+        badDecisionSdk.map((item) => `  ${item}`).join("\n"),
+    );
+    process.exit(1);
+  }
   console.log(JSON.stringify(result, null, 2));
 } catch (e: any) {
   if (e instanceof ZodError) {
