@@ -1,4 +1,6 @@
-# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Effort: reasoning_effort = none|low|high, following the relay peer and Tencent's Hy3 docs; not live-tested on InferencePort.
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/trustedrouter/models/tencent/hy3.toml
+# Docs: https://cloud.tencent.com/document/product/1823/131208
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2

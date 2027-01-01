@@ -1,4 +1,5 @@
-# Toggle: reasoning.enabled = true|false (OpenRouter peer; host not live-tested).
+# Reasoning: always on, no caller control. Cohere rejects thinking.type = "disabled".
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/cohere/command-a-plus.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,7 +10,7 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 
 structured_output = true
 

@@ -1,6 +1,5 @@
-# Structured output and caller-defined tools are not advertised by the matching OpenRouter Chat Completions peer; inherit lab tool support.
-# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/perplexity/sonar-reasoning-pro.toml
-# Toggle: reasoning.enabled = true|false (relay peer; not live-tested on InferencePort).
+# Effort: reasoning_effort = minimal|low|medium|high, as on the lab entry; not live-tested on InferencePort.
+# Source: https://github.com/anomalyco/models.dev/blob/dev/providers/perplexity/models/sonar-reasoning-pro.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -11,7 +10,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 
 [cost.text.input]
 price = 3.75
