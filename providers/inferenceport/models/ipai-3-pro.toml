@@ -4,6 +4,7 @@
 # https://inferenceport.ai/ipai-3.html (October 2026 evaluations and public API documentation)
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # Release month uses October 2026, when the family was first developed and evaluated; exact public release day is not documented.
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 name = "IPAI-3 Pro"
 description = "InferencePort Helix adaptive inference system, Pro compute profile"

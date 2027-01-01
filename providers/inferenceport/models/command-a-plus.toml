@@ -2,6 +2,7 @@
 # Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/cohere/command-a-plus.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "cohere/command-a-plus-05-2026"
 

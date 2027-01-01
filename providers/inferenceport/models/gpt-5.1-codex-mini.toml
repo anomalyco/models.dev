@@ -2,6 +2,7 @@
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "openai/gpt-5.1-codex-mini"
 

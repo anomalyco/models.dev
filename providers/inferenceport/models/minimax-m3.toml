@@ -1,6 +1,7 @@
 # Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "minimax/MiniMax-M3"
 

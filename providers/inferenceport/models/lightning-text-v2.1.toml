@@ -3,6 +3,7 @@
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # The v2.1 catalog entry was introduced 2026-10-01; v2 exact release day is not documented.
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 name = "InferencePort AI Lightning-Text v2.1 (Router)"
 description = "InferencePort AI Lightning-Text v2.1 is an adaptive text and vision router built for everyday assistant tasks, code generation, and tool-driven applications. It selects a suitable model for each request, balancing response quality, latency, and cost without requiring developers to manage a model shortlist."

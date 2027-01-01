@@ -1,6 +1,7 @@
 # Effort: reasoning_effort; option set follows the corresponding relay peer.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "xai/grok-4.3"
 

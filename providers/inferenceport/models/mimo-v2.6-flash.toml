@@ -2,6 +2,7 @@
 # Toggle: reasoning.enabled = true|false on the referenced relay; not live-tested on this host.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
 

@@ -2,6 +2,7 @@
 # Peers: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/qwen/qwen3.8-max-0902.toml ; https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/qwen/qwen3.8-max-prime.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 

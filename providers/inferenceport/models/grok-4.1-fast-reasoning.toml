@@ -1,5 +1,8 @@
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Reasoning: always on, no caller control.
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/jiekou/models/grok-4-1-fast-reasoning.toml
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "xai/grok-4.1-fast-reasoning"
 

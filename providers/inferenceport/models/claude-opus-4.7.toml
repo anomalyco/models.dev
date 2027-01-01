@@ -3,6 +3,7 @@
 # Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 

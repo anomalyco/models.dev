@@ -1,10 +1,14 @@
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+# Reasoning: always on, no caller control.
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/azure/models/phi-4-mini-reasoning.toml
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "microsoft/phi-4-mini-reasoning"
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 
 [limit]
 context = 128000

@@ -2,6 +2,7 @@
 # Source: https://github.com/anomalyco/models.dev/blob/dev/providers/perplexity/models/sonar-reasoning-pro.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "perplexity/sonar-reasoning-pro"
 
@@ -11,6 +12,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
 
 [cost.text.input]
 price = 3.75

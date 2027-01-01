@@ -2,6 +2,7 @@
 # Chat Completions reasoning_effort; the option set is sourced from the matching relay, not a live host probe.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
