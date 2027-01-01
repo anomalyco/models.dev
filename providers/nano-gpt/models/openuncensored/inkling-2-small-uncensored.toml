@@ -1,0 +1,26 @@
+schema = 2
+name = "Inkling 2 Small Uncensored"
+description = "OpenUncensored's orthogonal uncensored MXFP8 build of Thinking Machines Lab's Inkling 2 Small (594B total, 17B active parameters) with text and image input, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 256K-token context window."
+family = "inkling"
+open_weights = true
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 0.9
+
+[cost.text.output]
+price = 3.6

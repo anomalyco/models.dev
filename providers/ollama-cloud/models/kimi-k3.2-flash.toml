@@ -1,0 +1,44 @@
+# Kimi K3.2 Flash on Ollama Cloud (model ID `kimi-k3.2-flash`).
+# Sources (accessed 2026-12-31):
+# - https://ollama.com/v1/models and https://ollama.com/api/tags (lists `kimi-k3.2-flash`, owned_by `ollama`)
+# - https://ollama.com/pricing (kimi-k3.2-flash: $0.30 input, $0.006 cached input, $1.20 output per 1M tokens)
+# - https://ollama.com/api/show (2026-12-31: capabilities vision, thinking, completion, tools;
+#   kimi-k3.context_length 1048576; thinking.values [false, low, medium, high, max], default medium)
+# Toggle: native POST /api/chat and /api/generate `think` = true|false. OpenAI POST /v1/chat/completions
+#   maps `reasoning_effort` / `reasoning.effort` = none to off (https://docs.ollama.com/capabilities/thinking,
+#   https://docs.ollama.com/api/openai-compatibility).
+#   Live 2026-12-31: POST /v1/chat/completions with `reasoning_effort=none` returned content with no `reasoning` field.
+# Effort: named levels from thinking.values are low|medium|high|max, default medium. `false` is the off switch.
+# Modalities: Ollama Chat Completions supports text and image (no video); image types match peer Ollama Cloud Kimi entries.
+# Structured output: false. "Ollama's cloud currently does not support structured outputs"
+#   (https://docs.ollama.com/capabilities/structured-outputs).
+# Cache: implicit. Ollama prices cached input (https://ollama.com/pricing) and reports cached token usage;
+#   there is no request field and Anthropic `cache_control` is unsupported (https://docs.ollama.com/api/anthropic-compatibility).
+# max_tokens_field: Ollama's OpenAI-compatible Chat API uses `max_tokens`, matching all peer ollama-cloud entries.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, toggle = true, effort = ["low", "medium", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

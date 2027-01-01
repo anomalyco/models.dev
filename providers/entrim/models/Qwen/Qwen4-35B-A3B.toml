@@ -1,0 +1,64 @@
+# Sources (accessed 2026-12-29):
+# - GET https://api.entrim.ai/v1/models: prices, status and limits, kept current by the Entrim
+#   sync. Context (1,048,576) matches the lab file and is inherited; max_output_tokens is 131,072
+#   (below the lab's 262,144). Also published on https://entrim.ai/pricing/.
+# - Model page and precision: https://entrim.ai/ai-models/qwen/qwen4-35b-a3b-api (self-serve
+#   public beta; Turbo NVFP4 serving mode: routed-expert weights in NVFP4, n-gram embedding table
+#   in FP8, attention, shared experts and vision tower in BF16; /v1/models reports quantization
+#   "fp4").
+# - Modalities: the model page lists Text, Image and Video input (so the lab's image and video MIME
+#   types are kept, matching zai-org/GLM-5.3-Flash where /v1/models also omits "video"), and
+#   /v1/models lists "pdf" in input_modalities with capabilities.pdf_input = true, so
+#   application/pdf is added.
+# - Effort: reasoning_effort = none|low|high|xhigh, default high. /v1/models reports
+#   supported_efforts = ["low", "high", "xhigh"], default_effort = "high", can_disable = true; the
+#   model page states reasoning_effort takes xhigh, high, low or none (on by default at high). Off
+#   is effort none, so no separate toggle. No budget: on this host's retired Qwen/Qwen3.8-27B
+#   predecessor, enable_thinking and thinking_budget were ignored live (2026-11-08).
+# - Tools, structured output, cache and API: /v1/models reports tools, json_mode and json_schema
+#   true plus an input_cache_read price; the model page notes strict function calling and
+#   structured output; https://docs.entrim.ai/model-api/api-reference/chat-completions documents
+#   reasoning_content and max_completion_tokens. tool_choice (auto, required), strict, implicit
+#   KV-cache and reasoning_content carry over from this host's retired Qwen/Qwen3.8-27B and
+#   current chat models. Not probed live (no ENTRIM_API_KEY available).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+status = "beta"
+
+[modalities]
+input = [
+  "text",
+  "image/bmp",
+  "image/jpeg",
+  "image/png",
+  "image/tiff",
+  "image/webp",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/x-matroska",
+  "video/quicktime",
+  "video/x-flv",
+  "video/x-ms-wmv",
+  "application/pdf",
+]
+output = ["text"]
+
+[limit]
+output = 131_072
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.25

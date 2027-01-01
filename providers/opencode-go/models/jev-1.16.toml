@@ -18,3 +18,8 @@ price = 0.021
 
 [cost.text.output]
 price = 0
+
+# Intro pricing is $0.021 per 1M input tokens through 2026-12-31; the multiplier applies the $0.042 list price from 2027-01-01.
+[[cost.multipliers]]
+when = { date = { gte = "2027-01-01" } }
+factor = 2

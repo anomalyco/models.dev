@@ -1,0 +1,45 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/muse-ember-1.1 (accessed 2026-12-28)
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh, cannot disable
+# (model page and authenticated /v1/models catalog, accessed 2026-12-28;
+# catalog can_disable = false, checked 2026-12-29). "minimal" is retained
+# from the Meta lab baseline (first-party entry: minimal|low|medium|high|
+# xhigh|max, live-verified on Meta's API): TH's catalog omission means
+# unconfirmed, not rejected, and a live probe on this host (2026-12-29)
+# returned HTTP 200 with no reasoning_content at
+# reasoning_effort = "minimal" (vs. present at "low"). "max" is omitted,
+# unlike the DeepSeek/Haiku entries in this PR: the same probe showed TH
+# clamping reasoning_effort = "max" to "xhigh"
+# (x-reasoning-effort-applied: xhigh), i.e. affirmative host evidence it
+# is not honored as max on this id. No default is claimed (catalog
+# default_effort = null; the Meta lab default "max" is therefore not
+# copied).
+# Tools: tool_choice "auto" only on Chat Completions, following the
+# first-party Meta entry (providers/meta/models/muse-ember-1.1.toml,
+# live-verified there: "required" returns 400) and this host's muse-ember
+# predecessor; the TH model page publishes no tool_choice note.
+# Token Harbor lists text, image and file input, so the lab's video and audio
+# modalities are dropped here.
+# Cache: automatic prefix caching (a cache-hit price on the model page); no per-host
+# minimum or TTL is published on the public page, so none is claimed.
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35

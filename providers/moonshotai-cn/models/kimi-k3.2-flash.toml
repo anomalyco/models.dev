@@ -1,0 +1,53 @@
+# China platform (api.moonshot.cn). Sources accessed 2026-12-28 (public self-serve GA; requires only an available balance, min ¥10 top-up):
+# - Models & guide: https://platform.kimi.com/docs/models and https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart
+# - Parameters & protocols: https://platform.kimi.com/docs/api/models-overview and https://platform.kimi.com/docs/api/overview (Chat Completions, Responses, Anthropic Messages)
+# - CNY pricing: https://platform.kimi.com/docs/pricing/chat (flat across 1M context: input ¥2.00, cache hit ¥0.04, cache write ¥2.00 (5m) / ¥4.00 (1h), output ¥8.00 per MTok)
+# - CNY→USD rate: 6.685703, updated 2026-12-28, source: https://open.er-api.com/v6/latest/USD (rounded to 4 decimal places; ¥0.04 / 6.685703 = 0.005983 → 0.006)
+# - Batch: omitted; https://platform.kimi.com/docs/pricing/batch lists only kimi-k3.1-pro, kimi-k3, kimi-k2.7-code, and kimi-k2.6 (not kimi-k3.2-flash).
+# - Request capabilities: https://platform.kimi.com/docs/api/chat (reasoning_content, stream_options.include_usage, prompt_cache_key, prompt_cache_options.ttl = "5m" | "1h")
+# Always thinks: reasoning_effort = "low" | "medium" | "high" | "xhigh" | "max" (default "max"); there is no off toggle.
+#   Confirmed on Chat Completions, Responses (https://platform.kimi.com/docs/api/responses), and Messages (https://platform.kimi.com/docs/api/messages).
+# Mid-conversation flags: not tested live on api.moonshot.cn; inherited from this host's K3-series entries (kimi-k3.1-pro.toml,
+#   kimi-k3.toml) and CN docs. A `developer` message on Responses is handled as a system instruction (https://platform.kimi.com/docs/api/responses);
+#   tools are added (add only) through a system message with `tools` on Chat Completions (https://platform.kimi.com/docs/guide/use-dynamic-tool-loading
+#   and the K3.2 Flash quickstart) and through the `additional_tools` input item on Responses (ResponsesAdditionalToolsItem in
+#   https://platform.kimi.com/docs/openapi.json). system_updates holds on every API; tools.updates is not set on Messages (no documented tool addition).
+# Tools (https://platform.kimi.com/docs/api/models-overview; inherited from kimi-k3.1-pro.toml): Chat Completions and Messages take auto, none
+#   and required (Messages `any`); a named tool is incompatible with always-on thinking. Responses accepts only auto
+#   (https://platform.kimi.com/docs/api/responses), so [api.responses] overrides choice. strict matches kimi-k3.1-pro.toml
+#   (https://platform.kimi.com/docs/api/chat, https://platform.kimi.com/docs/api/messages).
+# Web search: Responses API server-side web_search tool bills ¥0.03/call (¥30 per 1,000 searches, $4.4872 at the 6.685703 CNY→USD rate above):
+#   https://platform.kimi.com/docs/pricing/websearch and https://platform.kimi.com/docs/api/responses.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { tools = { updates = ["add"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
+capabilities = { tools = { choice = ["auto"], updates = ["add"] } }
+
+[api.messages]
+base_url = "https://api.moonshot.cn/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/moonshot/messages" }
+
+[cost.text.input]
+price = 0.2991
+cache = { read = 0.006, write = { "5m" = 0.2991, "1h" = 0.5983 } }
+
+[cost.text.output]
+price = 1.1966
+
+[cost.web_search]
+price = 4.4872

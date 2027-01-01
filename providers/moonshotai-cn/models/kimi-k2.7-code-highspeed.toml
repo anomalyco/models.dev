@@ -1,13 +1,19 @@
 # China platform (api.moonshot.cn). Prices are published in CNY at https://platform.kimi.com/docs/pricing/chat
 # (accessed 2026-10-19): input ¥13.00, cache hit ¥2.60, output ¥54.00.
 # CNY→USD rate: 6.693661, 2026-10-20, source: https://open.er-api.com/v6/latest/USD
-# Capabilities match the global platform (same docs at https://platform.kimi.com/docs); see
-# providers/moonshotai/models/kimi-k2.7-code-highspeed.toml for the live checks.
-# Mid-conversation flags (2026-10-27): not tested live on api.moonshot.cn (our key returns 401 there). They mirror
-#   providers/moonshotai/models/kimi-k2.7-code-highspeed.toml, where they were checked live on all three APIs, because the CN docs are the
-#   same: a `developer` message on Responses is handled as a system instruction (https://platform.kimi.com/docs/api/responses).
-#   system_updates holds on every API. No tools.updates: dynamic tool loading is K3 family only
-#   (https://platform.kimi.com/docs/guide/use-dynamic-tool-loading); on the global platform both forms return 400 for this model.
+# Same model and parameters as kimi-k2.7-code with faster output (~180 tokens/s); reasoning is always on
+# (thinking.type only accepts "enabled", returned in reasoning_content).
+# Capabilities match the global platform (same docs at https://platform.kimi.com/docs; automatic prefix cache with no
+# cache-write charge for K2.x). The global entry providers/moonshotai/models/kimi-k2.7-code-highspeed.toml was retired
+# and removed on 2026-12-31 (full record in git history); its live checks on api.moonshot.ai are summarized here:
+# - Mid-conversation flags (live 2026-10-27 on api.moonshot.ai; not tested live on api.moonshot.cn because our key
+#   returns 401 there, mirrored because the CN docs match: https://platform.kimi.com/docs/api/responses):
+#   system_updates holds on every API — a late system message (Chat Completions, Messages) or developer message
+#   (Responses) stays in place with the block-aligned cached prefix intact [cached/prompt tokens, control -> test:
+#   Chat Completions 8118/8118 -> 7936/8130; Responses 8118/8118 -> 7936/8130; Messages 8118/8118 -> 8130/8130;
+#   Messages accepts role "system" inside messages]. No tools.updates: dynamic tool system message (Chat Completions)
+#   and `additional_tools` (Responses) both returned 400 "tokenization failed" (K3 only per
+#   https://platform.kimi.com/docs/guide/use-dynamic-tool-loading).
 # Tools (live 2026-10-26; https://platform.kimi.ai/docs/guide/use-tool-choice): Chat Completions and Messages take auto and
 #   none. required (Messages `any`) and a named tool return 400 "incompatible with thinking enabled", and thinking can't
 #   be turned off (https://platform.kimi.ai/docs/api/models-overview).

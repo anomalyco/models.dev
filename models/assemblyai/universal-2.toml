@@ -1,0 +1,28 @@
+# Released 2024-10-30: https://www.assemblyai.com/research/universal-2 (accessed 2027-01-01)
+# Model ID universal-2, 99 languages: https://www.assemblyai.com/docs/getting-started/models and
+#   https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model
+# Input formats: common audio types from https://www.assemblyai.com/docs/faq/what-audio-and-video-file-types-are-supported-by-your-api
+#   (video containers such as MP4, WebM, and MOV are also accepted; audio is extracted before transcription).
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Universal-2"
+family = "assemblyai-universal"
+description = "Multilingual pre-recorded speech-to-text model supporting 99 languages with code switching and keyterms prompting"
+open_weights = false
+release_date = "2024-10-30"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/opus", "audio/webm", "audio/aac"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

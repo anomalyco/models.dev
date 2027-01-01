@@ -1,0 +1,53 @@
+# Sources (accessed 2026-12-30):
+# - Model card (31.4B BF16 UltravoxModel: Whisper large-v3-turbo audio encoder +
+#   SwiGLU projector + Gemma 4 31B, 32k context, vLLM --max-model-len 32768,
+#   English 16 kHz speech + text in, text / tool calls out, optional binary
+#   reasoning via enable_thinking, Apache-2.0 license):
+#   https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini
+# - Release date (2026-12-03, datePublished 2026-12-03T16:34:16.159Z; HF repo
+#   created 2026-11-30, last modified 2026-12-02):
+#   https://huggingface.co/blog/salesforce-sovereign-intelligence/sov-omni-1-mini
+# - Config & sampling (temperature 1.0, top_p 0.95, top_k 64; note
+#   text_config.max_position_embeddings is 262,144 from the Gemma 4 31B
+#   backbone, while the model card documents a 32,768-token context window and
+#   no separate output cap, so output matches the 32,768 window):
+#   https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini/blob/main/config.json
+#   https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini/blob/main/generation_config.json
+# - Modalities: the model card specifies 16 kHz speech input without a fixed
+#   list of container MIME types, so generic "audio" is used here.
+schema = 2
+name = "SOV-Omni-1-Mini"
+description = "Salesforce's open-weight 31.4B audio-native language model for English voice agents, pairing a Whisper large-v3-turbo audio encoder with Gemma 4 31B for direct speech input and text or tool-call output"
+family = "sov-omni-mini"
+open_weights = true
+release_date = "2026-12-03"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
+type = "model_card"
+
+[[links]]
+label = "Launch blog"
+url = "https://huggingface.co/blog/salesforce-sovereign-intelligence/sov-omni-1-mini"
+type = "blog"

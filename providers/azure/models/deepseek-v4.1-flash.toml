@@ -8,8 +8,13 @@
 # Azure catalog lists context 1000k (same as the base model) and output 128k (base is 384k).
 #   Azure's DeepSeek table lists "Output: text (384,000 tokens)" instead; the catalog's 128k is kept as the lower documented cap:
 #   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-12-15)
-# Modalities: text only. The same Azure table lists "Input: text" for DeepSeek-V4.1-Flash (the lab file adds images), as for
-#   DeepSeek-V4.1-Flash-1017 on this host.
+# Modalities: inherited from the base model (text and JPEG/PNG/GIF/WebP images). The Direct from Azure card's Quick facts
+#   still read "Input type: text", while its body says "The model natively processes images and text, and generates text
+#   autoregressively" (https://ai.azure.com/catalog/models/DeepSeek-V4.1-Flash); the launch post says "supports text and
+#   image inputs": https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/deepseek-v4-1-flash-is-coming-to-microsoft-foundry/4556431 (accessed 2026-12-28).
+# Launch post updated 2026-11-09. In #18261, @stevensms reports live Direct-from-Azure deployments
+# (Global Standard, eastus/eastus2, 2026-12-28) returned HTTP 200 and read inline base64 images via
+# POST .../openai/v1/chat/completions.
 # Direct endpoint: POST /models/chat/completions?api-version=2024-05-01-preview.
 # Effort: reasoning_effort = none|low|high|max. Off when omitted or none; the model then
 # returns its chain of thought in `reasoning_content` (live 2026-10-24 on a Foundry resource).
@@ -24,18 +29,16 @@
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#deepseek (accessed 2026-12-15)
 # Data zone (Azure Retail Prices API, Azure Deepseek Models product, accessed 2026-12-13): "V4.1 Flash Input / cached / Output DZ" US 0.33 / 0.0066 / 1.32 per 1M (1.1x the Glbl 0.3 / 0.006 / 1.2) in 9 US regions; EU 0.36 / 0.0072 / 1.44 (1.2x) in 13 EU regions.
 #   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
+# Cache: implicit (Azure bills cached input via "V4.1 Flash cached Glbl" at $0.006/1M in Azure Deepseek Models without documenting explicit cache markers): https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&$filter=productName%20eq%20%27Azure%20Deepseek%20Models%27 (accessed 2026-12-28).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek-V4.1-Flash"
 status = "beta"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 128_000

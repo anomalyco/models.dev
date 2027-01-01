@@ -1,0 +1,19 @@
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+name = "DeepSeek: DeepSeek V3.2 (TEE)"
+description = "DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and agentic tool-use performance. It introduces DeepSeek Sparse Attention (DSA), a fine-grained sparse attention mechanism..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 163_840
+output = 65_536
+
+[cost.text.input]
+price = 1.42
+cache = { read = 0.2982 }
+
+[cost.text.output]
+price = 4.7

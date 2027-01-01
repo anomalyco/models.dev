@@ -10,7 +10,7 @@ temperature = true
 
 [cost.text.input]
 price = 0.3
-cache = { read = 0.006, write = 0.3 }
+cache = { read = 0.006 }
 
 [cost.text.output]
 price = 1.2

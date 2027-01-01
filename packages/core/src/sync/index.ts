@@ -35,6 +35,7 @@ import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
 import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
+import { coralbricks } from "./providers/coralbricks.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
 import { deepinfra } from "./providers/deepinfra.js";
@@ -257,6 +258,7 @@ export const providers: {
   "cloudflare-workers-ai": SyncProvider<any>;
   commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
+  coralbricks: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
   deepinfra: SyncProvider<any>;
@@ -337,6 +339,7 @@ export const providers: {
   "cloudflare-workers-ai": cloudflareWorkersAi,
   commandcode,
   concentrate,
+  coralbricks,
   cortecs,
   crossmodel,
   deepinfra,
@@ -435,7 +438,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -794,16 +797,18 @@ export async function syncProvider<SourceModel>(
     ...listNotices,
   ];
 
-  const issueModels = [...new Set([
-    ...missingRemote.values(),
-    ...(provider.skipCreates === true ? skippedRemote : []),
-    ...missingReasoning.keys(),
-  ])];
-  if (
-    provider.trackMissingModels !== false
-    && issueModels.length > 0
-    && options.openIssues === true
-  ) {
+  const issueModels = [...new Set(
+    provider.trackMissingModels === false
+      // Existing local files are already public, so reasoning-control drift on
+      // them still opens an issue when remote-only model tracking is disabled.
+      ? [...missingReasoning.keys()].filter((id) => existing.has(`${id}.toml`))
+      : [
+          ...missingRemote.values(),
+          ...(provider.skipCreates === true ? skippedRemote : []),
+          ...missingReasoning.keys(),
+        ],
+  )];
+  if (issueModels.length > 0 && options.openIssues === true) {
     try {
       notices.push(
         ...await openMissingModelIssues(

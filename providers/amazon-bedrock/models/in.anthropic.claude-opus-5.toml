@@ -1,5 +1,5 @@
 # India geographic cross-Region profile: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html
-# Live in. probe, 2026-10-20: outputConfig.textFormat rejected (output_config.format: Extra inputs are not permitted).
+# Structured outputs & tools.strict: model card lists Structured outputs — Yes (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html; https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html). Live Converse probes in ap-south-1 (2026-12-28): outputConfig.textFormat (json_schema) returned HTTP 200 with {"ok":true} (previously rejected 2026-10-20), and toolSpec.strict = true returned HTTP 200 with a valid toolUse call.
 # Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/ap-south-1/index.json
 # ap-south-1 standard regional USD/MTok; cache_write is the 5-minute rate.
 # Toggle: additionalModelRequestFields.thinking.type = adaptive|disabled (Converse); thinking.type (InvokeModel).
@@ -16,9 +16,9 @@ base_model = "anthropic/claude-opus-5"
 name = "Claude Opus 5 (India)"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "required", "tool"] }
+tools = { supported = true, strict = true, choice = ["auto", "required", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 system_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 batch = true

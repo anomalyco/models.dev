@@ -7,7 +7,7 @@ structured_output = true
 
 [cost.text.input]
 price = 30
-cache = { read = 3, write = 30 }
+cache = { read = 30, write = 30 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }

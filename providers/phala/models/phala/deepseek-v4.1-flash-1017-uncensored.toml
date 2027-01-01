@@ -1,7 +1,10 @@
 # Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/deepseek-v4.1-flash-1017-uncensored
 # Phala's uncensored LoRA for DeepSeek V4.1 Flash 1017: https://huggingface.co/PhalaCloud/DeepSeek-V4.1-Flash-1017-Uncensored-LoRA
-# Phala announces deprecation on 2026-12-30 (catalog deprecation_date 2026-12-30T12:00:00Z, model page "This model will be
-#   deprecated on Dec 30, 2026"); still active until then.
+# Deprecated (checked 2026-12-30T15:32Z): Phala's catalog deprecation_date was 2026-12-30T12:00:00Z (model page previously
+#   stated "This model will be deprecated on Dec 30, 2026, 12:00 PM UTC."). Absent from https://inference.phala.com/v1/models;
+#   https://inference.phala.com/v1/models/phala/deepseek-v4.1-flash-1017-uncensored/endpoints and
+#   https://phala.com/models/phala/deepseek-v4.1-flash-1017-uncensored both return HTTP 404. Retained as deprecated (not deleted)
+#   because Phala sync uses deleteMissing: false and no API key was available to probe POST /v1/chat/completions for shutdown.
 # Toggle: reasoning.enabled = true|false (catalog reasoning.mandatory false, default_enabled true; same gateway control as
 #   providers/phala/models/deepseek/deepseek-v4.1-flash-1017.toml)
 # Effort: reasoning_effort = low|high|max (catalog supported_parameters lists reasoning_effort; levels as on 1017)
@@ -11,6 +14,7 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Uncensored"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
