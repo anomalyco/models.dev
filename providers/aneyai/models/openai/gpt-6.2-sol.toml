@@ -1,0 +1,14 @@
+# reasoning.effort low/medium/high per https://aneyai.com/docs/reasoning-tokens (accessed 2027-01-01); not live-tested
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 2.14
+cache = { read = 0.107 }
+
+[cost.text.output]
+price = 10.7
