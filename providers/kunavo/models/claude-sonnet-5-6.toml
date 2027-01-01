@@ -1,0 +1,31 @@
+# Host ID, limits and USD/MTok including cache rates, checked 2027-01-01:
+# https://kunavo.com/pricing.json and https://kunavo.com/models/claude-sonnet-5-6
+# https://kunavo.com/docs/messages lists the native ID. Adaptive thinking
+# is always on. Messages uses output_config.effort with the Anthropic
+# 5.6 levels and medium default. Chat drops reasoning_effort for Claude
+# (https://kunavo.com/docs/chat#reasoning), so it has no effort selector.
+# The public host feed lists vision. Avoid promising unverified PDF input.
+# New host entry for the v2 catalog. Keep existing v1 views stable.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-sonnet-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.07, write = 1.75 }
+
+[cost.text.output]
+price = 7

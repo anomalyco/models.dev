@@ -1,0 +1,40 @@
+# Host ID, limits and USD/MTok including cache rates, checked 2027-01-01:
+# https://kunavo.com/pricing.json and https://kunavo.com/models/gpt-6-3-astra
+# Only text input is advertised for this gateway route. Kunavo sends
+# reasoning_effort as reasoning.effort (https://kunavo.com/docs/chat#reasoning).
+# Responses: https://kunavo.com/docs/integrations/codex-cli. Efforts follow
+# OpenAI's 6.3 Astra entry and the previous Kunavo Astra relay. No extra toggle.
+# Above 272k input tokens the higher rates apply to the complete request.
+# New host entry for the v2 catalog. Keep existing v1 views stable.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 3.2
+cache = { read = 0.16, write = 4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 6.4
+cache = { read = 0.32, write = 8 }
+
+[cost.text.output]
+price = 16
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 24
