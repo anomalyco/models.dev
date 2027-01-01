@@ -156,7 +156,7 @@ export const neuralwatt = {
 
     const translated = buildNeuralwattModel(model, existing, authored);
     const input = translated.modalities?.input;
-    let v2Set: { "modalities.input": string[] } | undefined;
+    const v2Set: Record<string, unknown> = {};
     if (base !== undefined && input !== undefined && authored?.modalities?.input === undefined) {
       const lab = labModalities(base);
       const kinds = [...new Set(lab.input.map(toV1Modality))];
@@ -168,13 +168,19 @@ export const neuralwatt = {
       ) {
         delete translated.modalities;
       } else {
-        v2Set = { "modalities.input": inputFormats(lab.input, input) };
+        v2Set["modalities.input"] = inputFormats(lab.input, input);
       }
+    }
+    // Prompt caching is automatic wherever the API lists a cached input price.
+    // https://docs.neuralwatt.com/guides/flex-tier#prompt-caching-and-model-names
+    if (model.metadata.pricing.cached_input_per_million != null) {
+      v2Set["capabilities.cache"] = (current: unknown) =>
+        current !== null && typeof current === "object" ? current : { implicit: true };
     }
     return {
       id: model.id,
       model: translated,
-      v2Set,
+      v2Set: Object.keys(v2Set).length > 0 ? v2Set : undefined,
       notices: movedFrom === undefined ? undefined : [
         `\`${model.id}\` moved from \`${movedFrom}\` to \`${base}\`. Check its header comments and budget control.`,
       ],

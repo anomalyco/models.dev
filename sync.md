@@ -570,6 +570,7 @@ Neuralwatt is implemented in `packages/core/src/sync/providers/neuralwatt.ts`.
 - `base_model` comes from the Hugging Face checkpoint, with quantization suffixes removed. If that checkpoint has no lab file, the model is skipped, its existing file is left alone and a missing-model issue is opened the first time. When the API names no checkpoint, the authored `base_model` is kept, or a new entry tries its model ID.
 - Tracking aliases such as `nw-small` can move to a new lab model. The sync then keeps only the display name from the old file and reports the move, because the header comments and `budget` need a check by hand.
 - `deleteMissing: false`: a retired ID can keep working as an alias of its successor. Missing files are kept and reported.
+- Prompt caching is automatic, so a model with a `cached_input_per_million` price gets `cache = { implicit = true }`. Authored cache details are kept.
 - Models with a `capabilities.task` (decision and embedding models) are not synced.
 
 ## Obscurify.ai Notes

@@ -8,6 +8,7 @@ name = "Gemma 4 31B (flex)"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_128

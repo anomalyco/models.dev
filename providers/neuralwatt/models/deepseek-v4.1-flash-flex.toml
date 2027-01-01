@@ -20,6 +20,7 @@ name = "DeepSeek V4.1 Flash Flex"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "high", "xhigh", "max"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_560

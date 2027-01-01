@@ -243,7 +243,7 @@ test("new models retain lab MIME types for advertised inputs", () => {
     capabilities: { tools: true, json_mode: true, reasoning: true },
   }, ["text", "image"]);
   const model = neuralwatt.translateModel(source, context());
-  const input = model?.v2Set?.["modalities.input"];
+  const input = model?.v2Set?.["modalities.input"] as string[] | undefined;
   expect(input).toContain("image/jpeg");
   expect(input).not.toContain("image");
   expect(input?.some((format) => format.startsWith("video/"))).toBe(false);
@@ -259,7 +259,7 @@ test("existing vision models keep inherited lab modalities", () => {
   const result = neuralwatt.translateModel(source, context(existing, authored));
 
   expect(result?.model.modalities).toBeUndefined();
-  expect(result?.v2Set).toBeUndefined();
+  expect(result?.v2Set).not.toHaveProperty(["modalities.input"]);
 });
 
 test("new vision models omit modalities identical to the lab", () => {
@@ -270,7 +270,7 @@ test("new vision models omit modalities identical to the lab", () => {
   const result = neuralwatt.translateModel(source, context());
 
   expect(result?.model.modalities).toBeUndefined();
-  expect(result?.v2Set).toBeUndefined();
+  expect(result?.v2Set).not.toHaveProperty(["modalities.input"]);
 });
 
 test("existing models without input overrides use lab MIME types for a subset", () => {
@@ -279,7 +279,7 @@ test("existing models without input overrides use lab MIME types for a subset", 
   }, ["text", "image"]);
   const authored = { base_model: "moonshotai/kimi-k3.1-pro" };
   const result = neuralwatt.translateModel(source, context(authored));
-  const input = result?.v2Set?.["modalities.input"];
+  const input = result?.v2Set?.["modalities.input"] as string[] | undefined;
 
   expect(input).toContain("image/jpeg");
   expect(input).not.toContain("image");
@@ -297,7 +297,7 @@ test("existing model input overrides are left to the MIME-preserving patcher", (
   const result = neuralwatt.translateModel(source, context(authored));
 
   expect(result?.model.modalities?.input).toEqual(["text", "image"]);
-  expect(result?.v2Set).toBeUndefined();
+  expect(result?.v2Set).not.toHaveProperty(["modalities.input"]);
 });
 
 test("inherits context when the API omits it", () => {
@@ -383,6 +383,20 @@ test.each([
   const existing = { cost: { input: 1.45, output: 4.5 } };
 
   expect(buildNeuralwattModel(source, existing, undefined).cost).toEqual({ input: 1.45, output: 4.5 });
+});
+
+test("declares automatic caching when the API prices cached input", () => {
+  const cache = neuralwatt.translateModel(sourceModel("glm-5.2"), context())?.v2Set?.["capabilities.cache"] as (current: unknown) => unknown;
+  const explicit = { explicit: { ttl: ["5m"] } };
+
+  expect(cache(undefined)).toEqual({ implicit: true });
+  expect(cache(explicit)).toBe(explicit);
+});
+
+test("leaves caching out when the API lists no cached input price", () => {
+  const source = sourceModel("glm-5.2", { pricing: { input_per_million: 1.45, output_per_million: 4.5 } });
+
+  expect(neuralwatt.translateModel(source, context())?.v2Set).toBeUndefined();
 });
 
 test("marks deprecated models", () => {
