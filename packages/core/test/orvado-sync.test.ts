@@ -174,4 +174,26 @@ test("updates text, image, and video pricing while preserving hand-authored cont
   // Second dry-run must be completely clean (idempotent).
   const second = await syncProvider(provider, { dryRun: true });
   expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 4 });
+
+  // Dropping cache prices removes bare `{ implicit = true }` but preserves hand-authored explicit cache details.
+  const noCacheFeed: OrvadoModel[] = padFeed([
+    {
+      id: "claude-opus-5-5",
+      modality: "text",
+      capabilities: ["tools", "structured_outputs", "reasoning"],
+      pricing: { unit: "per_1m_tokens", input_per_1m_usd: 1, output_per_1m_usd: 5 },
+    },
+    {
+      id: "gpt-6-astra",
+      modality: "text",
+      capabilities: ["tools", "structured_outputs", "reasoning"],
+      pricing: { unit: "per_1m_tokens", input_per_1m_usd: 1.5, output_per_1m_usd: 7.5 },
+    },
+  ]);
+  const noCacheProvider = { ...orvado, modelsDir, fetchModels: async () => ({ data: noCacheFeed }) };
+  await syncProvider(noCacheProvider, { dryRun: false, openIssues: false });
+  const claudeAfter = await readFile(path.join(modelsDir, "claude-opus-5-5.toml"), "utf8");
+  expect(claudeAfter).toContain('cache = { explicit = { ttl = ["5m", "1h"] } }');
+  const gptAfter = await readFile(path.join(modelsDir, "gpt-6-astra.toml"), "utf8");
+  expect(gptAfter).not.toContain("cache = { implicit = true }");
 });

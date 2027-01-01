@@ -308,7 +308,7 @@ Orvado is implemented in `packages/core/src/sync/providers/orvado.ts`.
 
 - Run with `bun models:sync orvado`. Source endpoint is the public `https://orvado.dev/v1/pricing` catalog (no API key or workflow secret required).
 - Update-only (`skipCreates: true`, `deleteMissing: false`) for curated existing TOMLs across text (`per_1m_tokens` including cache read/write TTLs and `input_token_threshold` context tiers), image (`per_image`), and video (`per_second` with per-resolution overrides and `+vin` video-input overrides mapped to `input_video = { equals = true }`).
-- Feed-owned fields (`[cost.*]`, explicit `capabilities.structured_output` when present in `capabilities`, and default `capabilities.cache`) are refreshed in place while preserving hand-authored `base_model`, reasoning controls, `[api.*]` tables, `status`, and leading header comments.
+- Feed-owned fields (`[cost.*]`, explicit `capabilities.structured_output` when present in `capabilities`, and bare `{ implicit = true }` `capabilities.cache` when no hand-authored cache details exist) are refreshed in place while preserving hand-authored `base_model`, reasoning controls, explicit/detailed `capabilities.cache`, `[api.*]` tables, `status`, and leading header comments.
 - Dated/prefixed catalog aliases (`dreamina-seedance-*`, `gemini-nano-banana-*`, `gemini-3*-image`) are skipped via `ALIAS_IDS` without opening missing-model issues; other remote-only models are tracked via `trackMissingModels: true`. Truncated (`< 10` models) or duplicate-ID responses fail before touching any file.
 
 ## Infer Notes

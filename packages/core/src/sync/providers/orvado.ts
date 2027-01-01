@@ -75,6 +75,12 @@ export const OrvadoResponse = z
 
 export type OrvadoModel = z.infer<typeof OrvadoModel>;
 
+function isBareImplicitCache(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length === 1 && keys[0] === "implicit" && (value as Record<string, unknown>).implicit === true;
+}
+
 function buildCachePricing(entry: {
   cache_read_per_1m_usd?: number;
   cache_write_5m_per_1m_usd?: number;
@@ -145,7 +151,7 @@ function syncTextModel(model: OrvadoModel, previous: Record<string, any>): Recor
         ? { explicit: { ttl: ["5m", "1h"] } }
         : { implicit: true };
     }
-  } else {
+  } else if (isBareImplicitCache(prevCaps.cache)) {
     delete capabilities.cache;
   }
 
