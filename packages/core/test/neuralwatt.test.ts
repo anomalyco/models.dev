@@ -512,3 +512,27 @@ price = 3.2
     await rm(root, { recursive: true, force: true });
   }
 }
+
+test("fails closed on empty or unrecognized supported_efforts and drops toggle when none is listed", () => {
+  const unknown = sourceModel("kimi-k3.1-pro", { reasoning: { supported_efforts: ["ultra"] } });
+  expect(() => buildNeuralwattModel(unknown, undefined, undefined)).toThrow("no recognized effort levels");
+
+  const authored = { reasoning_options: [{ type: "effort" as const, values: ["low" as const, "high" as const] }, { type: "toggle" as const }] };
+  expect(buildNeuralwattModel(unknown, authored, authored).reasoning_options).toEqual(authored.reasoning_options);
+
+  const empty = sourceModel("kimi-k3.1-pro", { reasoning: { supported_efforts: [] } });
+  expect(buildNeuralwattModel(empty, authored, authored).reasoning_options).toEqual(authored.reasoning_options);
+
+  const withNone = sourceModel("kimi-k3.1-pro", { reasoning: { supported_efforts: ["none", "high"] } });
+  expect(buildNeuralwattModel(withNone, authored, authored).reasoning_options).toEqual([
+    { type: "effort", values: ["none", "high"] },
+  ]);
+});
+
+test.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])("treats invalid max_output_tokens (%s) as missing", (bad) => {
+  const source = sourceModel("kimi-k3.1-pro", {
+    limits: { max_context_length: 131_072, max_output_tokens: bad },
+  });
+  const existing = { limit: { context: 131_072, output: 32_768 } };
+  expect(buildNeuralwattModel(source, existing, existing).limit).toMatchObject({ context: 131_072, output: 32_768 });
+});

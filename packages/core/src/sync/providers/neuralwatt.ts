@@ -223,10 +223,13 @@ export function buildNeuralwattModel(
     context,
     input: existing?.limit?.input,
     // Null means no separate cap: the prompt and output share the context.
+    // Non-finite or <= 0 values count as missing and keep the fallback limit.
     output: Math.min(
       limits.max_output_tokens === null
         ? context
-        : limits.max_output_tokens ?? existing?.limit?.output ?? baseLimit?.output ?? context,
+        : (limits.max_output_tokens !== undefined && Number.isFinite(limits.max_output_tokens) && limits.max_output_tokens > 0
+          ? limits.max_output_tokens
+          : existing?.limit?.output ?? baseLimit?.output ?? context),
       context,
     ),
   };
@@ -341,8 +344,15 @@ function reasoningOptions(
   if (efforts === undefined) return authoredOptions;
 
   const values = EFFORT_VALUES.filter((effort) => efforts.includes(effort));
-  const kept = authoredOptions.filter((option) => option.type !== "effort");
-  return values.length > 0 ? [{ type: "effort", values }, ...kept] : kept;
+  // Fail closed when the ladder maps to no known values: keep authored controls
+  // rather than silently publishing "no caller control", or throw on creates.
+  if (values.length === 0) {
+    if (authored?.reasoning_options !== undefined) return authoredOptions;
+    throw new MissingReasoningOptionsError(model.id, "the API lists no recognized effort levels; author reasoning_options first");
+  }
+  const hasNone = values.includes("none");
+  const kept = authoredOptions.filter((option) => option.type !== "effort" && !(hasNone && option.type === "toggle"));
+  return [{ type: "effort", values }, ...kept];
 }
 
 // The API is authoritative for pricing, but a partial, zero or invalid price
