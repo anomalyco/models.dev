@@ -1,12 +1,14 @@
-# https://github.com/iskradevs/iskra-integrations#provider-reference
-# Host-specific routing preset. Date and limits refer to the coding client profile.
-# Iskra meters usage in MT. No fixed USD prices are published for this route.
+# Host-specific route, no fixed lab model. Dates refer to the published coding profile.
+# https://github.com/iskradevs/iskra-integrations/tree/ca482ecc16a0c38a92ab0cbd114078a8de4f9608#provider-reference
+# OpenCode budgets and max_tokens: https://github.com/iskradevs/iskra-integrations/blob/ca482ecc16a0c38a92ab0cbd114078a8de4f9608/opencode/opencode.json
+# Context is nominal. Input is the recommended client budget. Iskra bills in MT with no fixed USD token price.
 schema = 2
 v2_only = true
 name = "Iskra Fast"
 description = "Iskra's fast route for text chat and client-side tool calls. The underlying model can change with the deployment."
 open_weights = false
 release_date = "2026-12-12"
+last_updated = "2026-12-22"
 
 [modalities]
 input = ["text"]
@@ -15,10 +17,15 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = false }
+structured_output = false
 temperature = true
 top_p = true
 top_k = false
 
 [limit]
-context = 32_768
-output = 4_096
+context = 1_000_000
+input = 32_768
+output = 16_384
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
