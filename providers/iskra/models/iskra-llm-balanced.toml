@@ -1,7 +1,12 @@
-# Host-specific route, no fixed lab model. Dates refer to the published coding profile.
-# https://github.com/iskradevs/iskra-integrations/tree/ca482ecc16a0c38a92ab0cbd114078a8de4f9608#provider-reference
-# OpenCode budgets and max_tokens: https://github.com/iskradevs/iskra-integrations/blob/ca482ecc16a0c38a92ab0cbd114078a8de4f9608/opencode/opencode.json
-# Context is nominal. Input is the recommended client budget. Iskra bills in MT with no fixed USD token price.
+# Iskra routes can switch backends. These are parallel choices, so no shared family or base_model.
+# Dates refer to the coding profiles. Iskra charges in MT without a fixed USD token price.
+# Cap context at the route's documented OpenCode input budget. Output shares that window.
+# The same reference specifies max_tokens and offers no route-wide reasoning controls.
+# https://github.com/iskradevs/iskra-integrations/blob/ca482ecc16a0c38a92ab0cbd114078a8de4f9608/README.md#L70-L86
+# Larger prompts were accepted on all three cloud routes in these tests:
+# https://github.com/sanioka/iskra-integrations/blob/b0f47540867f065bf913d888dd903dd69a3cdb23/opencode/202612-opencode-integration-improvements/report/opencode-iskra-report.md#L83-L92
+# Raw Chat Completions supports json_object but rejects json_schema (structured_output).
+# https://iskrabot.ru/help/api-keys/ (OpenAI raw)
 schema = 2
 v2_only = true
 name = "Iskra Balanced"
@@ -23,7 +28,7 @@ top_p = true
 top_k = false
 
 [limit]
-context = 1_000_000
+context = 32_768
 input = 32_768
 output = 16_384
 
