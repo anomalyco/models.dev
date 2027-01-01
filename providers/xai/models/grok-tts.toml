@@ -10,7 +10,7 @@ v2_only = true
 base_model = "xai/grok-tts"
 
 [api.speech]
-sdk = { opencodeai = "none" }
+sdk = { opencodeai = "@opencode/ai/providers/xai/speech" }
 
 [cost.text.input]
 unit = "character"
