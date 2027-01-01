@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-22): https://api.openkodo.dev/api/public/models
+# (limits, prices, catalog capabilities) and https://openkodo.dev/docs/api.
+# Reasoning: the catalog lists reasoning_effort low|medium|high|xhigh|max for this model and the
+# API reference's prose says low|medium|high only. The first-party entry for this ID accepts none
+# too (live-checked 2026-11-13 on 6.1 Terra), and Responses requests are forwarded to OpenAI
+# unchanged, so none is published as well. Chat Completions is narrowed to the levels
+# the upstream accepts there (providers/openai, live 2026-12-21: max returns 400 on Chat Completions).
+# Custom tools: OpenKodo forwards Responses requests to the upstream Responses API, whose first-party provider file (providers/openai) accepts text/lark/regex freeform tools. Chat Completions custom tools are not documented, so freeform is set on Responses only.
+# Limits match the lab file (1,050,000 / 128,000), so no [limit] table is written.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5
