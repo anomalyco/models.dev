@@ -7,7 +7,7 @@
 # https://therouter.ai/docs/guides/features/tool-calling/).
 schema = 2
 base_model = "openai/gpt-5.5"
-base_model_omit = ["limit.input"]
+base_model_omit = ["limit.input", "capabilities.tools.freeform"]
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
