@@ -41,6 +41,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
+- `bun models:sync scrokroad` syncs Scrokroad prices and context for existing models.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync wafer.ai` syncs Wafer list prices and limits for existing models.
@@ -709,6 +710,16 @@ SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
 - `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
 - `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
 - A `price_range` in another currency fails the run.
+
+## Scrokroad Notes
+
+Scrokroad is implemented in `packages/core/src/sync/providers/scrokroad.ts`.
+
+- Source: the public price list `https://scrokroad.com/pricing.json`. No API key or workflow secret is required.
+- The list owns input, output and cached input prices (`pricing`, USD per token) and context (`context_length`). The prices are the ones charged now, so a launch price that ends changes on the next sync.
+- Everything else is hand-authored: max output, names, descriptions, reasoning levels, cache kind, modalities, API tables and header comments. The list has no max output or reasoning levels.
+- New models are not created (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`).
+- `deleteMissing` is `false`: a model in maintenance is left out of the list until it is back. A file the list leaves out is kept and reported.
 
 ## Standalone Generators
 
