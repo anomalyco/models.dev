@@ -11,7 +11,7 @@ schema = 2
 base_model = "openai/gpt-oss-20b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
 structured_output = true
 
 [limit]

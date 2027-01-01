@@ -1,0 +1,30 @@
+# Sources (accessed 2027-01-01):
+# - Model ID, snapshot, release date, and languages: https://docs.cartesia.ai/build-with-cartesia/stt/older-models.md
+#   (ink-whisper-2025-06-04, released June 4, 2025, Stable; 100 languages).
+# - Input formats: batch POST /stt accepts flac, m4a, mp3, mp4, mpeg, mpga, oga, ogg, wav, webm, plus raw PCM
+#   (pcm_s16le, pcm_s32le, pcm_f16le, pcm_f32le, pcm_mulaw, pcm_alaw) on /stt and /stt/websocket:
+#   https://docs.cartesia.ai/api-reference/stt/transcribe.md,
+#   https://docs.cartesia.ai/build-with-cartesia/stt/audio-input.md
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Ink Whisper"
+family = "ink"
+description = "Low-latency speech-to-text model supporting 100 languages for batch and streaming transcription with word timestamps"
+open_weights = false
+release_date = "2025-06-04"
+
+[modalities]
+input = ["audio/flac", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/wav", "audio/webm", "audio/pcm", "audio/basic", "audio/alaw"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

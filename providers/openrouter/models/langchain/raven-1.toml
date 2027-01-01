@@ -1,0 +1,11 @@
+schema = 2
+base_model = "langchain/raven-1"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+
+[cost.text.input]
+price = 0.001875
+
+[cost.text.output]
+price = 0

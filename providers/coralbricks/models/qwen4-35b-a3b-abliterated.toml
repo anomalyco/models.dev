@@ -1,0 +1,34 @@
+# Sources (verified 2027-01-01):
+# - https://www.coralbricks.ai/api/public/models (slug qwen4-35b-a3b-abliterated:
+#   baseModel Qwen/Qwen4-35B-A3B; docsUrl https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated;
+#   input $0.04, cache read $0.005, output $0.15 per 1M tokens, no cache-write surcharge;
+#   reasoning supported_efforts low|high|max, default_effort high, mandatory false,
+#   disable { reasoning_effort: "none" }, reasoning_field reasoning_content)
+# - https://inference.coralbricks.ai/v1/models (id coralbricks/qwen4-35b-a3b-abliterated, active,
+#   context_length 1,048,576, max_output_tokens 131,072, text, image and video input, tools,
+#   structured_output, reasoning, prompt_caching, endpoints ["chat/completions"])
+# Cache write is the total written-token price (input rate, no surcharge).
+# Effort: reasoning_effort = none|low|high|max (default high); none turns reasoning off.
+# Reasoning is returned in reasoning_content and accepted back between turns.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B with refusal behavior removed"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.005, write = 0.04 }
+
+[cost.text.output]
+price = 0.15

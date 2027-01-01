@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+#   Status (GA): https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
+#   API: POST https://tts.us.assemblyai.com/v1/speech with model_id: "assemblyai-tts-1" (matches @ai-sdk/assemblyai;
+#     EU: https://tts.eu.assemblyai.com, same price; OpenAI-compatible route also at /v1/openai/audio/speech):
+#     https://www.assemblyai.com/docs/tts/getting-started/select-the-model and
+#     https://www.assemblyai.com/docs/tts/api-reference/http-api/overview
+#   Pricing: https://www.assemblyai.com/pricing — $15 per 1M input characters (USD).
+#   sdk.opencodeai = "none" pending @opencode/ai/providers/assemblyai/speech.
+schema = 2
+v2_only = true
+base_model = "assemblyai/assemblyai-tts-1"
+
+[api.speech]
+base_url = "https://tts.us.assemblyai.com"
+path = "/v1/speech"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 15

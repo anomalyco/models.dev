@@ -1,0 +1,15 @@
+# Deepgram API: https://developers.deepgram.com/docs/models-languages-overview
+# Auth: Authorization: Token <DEEPGRAM_API_KEY>.
+# Both @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions take
+# the host root https://api.deepgram.com and append the versioned path
+# (/v1/listen, /v2/listen, /v1/speak, /v2/speak) themselves, so each model's
+# [api.*] table sets base_url = "https://api.deepgram.com".
+# Provider-level opencodeai is "none" because @opencode/ai only ships
+# @opencode/ai/providers/deepgram/transcriptions (set on REST /v1/listen
+# models); speech and /v2/listen WebSocket-only models have no entrypoint yet.
+# Pricing: https://deepgram.com/pricing (accessed 2027-01-01).
+name = "Deepgram"
+npm = "@ai-sdk/deepgram"
+opencodeai = "none"
+env = ["DEEPGRAM_API_KEY"]
+doc = "https://developers.deepgram.com/docs/models-languages-overview"

@@ -21,6 +21,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_128

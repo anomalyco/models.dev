@@ -1,0 +1,18 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Cache: upstream prompt caching is automatic (no markers); cache reads are reported in
+# usage.prompt_tokens_details.cached_tokens and billed at the cache read price below. Cache writes carry no extra charge.
+schema = 2
+base_model = "mistral/ministral-14b-2512"
+
+[capabilities]
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 0.21

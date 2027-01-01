@@ -381,13 +381,15 @@ function labReasoning(baseModel: string): boolean | undefined {
 
 /**
  * Ids whose lab entry is not discoverable from the feed: `deepseek-v4-1-flash` is served by
- * DeepSeek-V4.1-Flash, whose first-party entry carries the legacy name `deepseek-flash`, and
- * `glm-4.7-flash` has no zhipuai host entry at all, so its control comes from the relay that
- * documents it.
+ * DeepSeek-V4.1-Flash, whose first-party entry carries the legacy name `deepseek-flash`;
+ * `glm-4.7-flash` has no zhipuai host entry at all; and `kimi-k2.7-code` was retired from
+ * `providers/moonshotai/` (2026-12-31), where `relayVotes` skips empty always-on `[]` sets, so
+ * both take their controls from the OpenRouter relay entry that documents them.
  */
 const REASONING_SOURCE: Record<string, string> = {
   "deepseek-v4-1-flash": "deepseek/deepseek-flash",
   "glm-4-7-flash:free": "openrouter/z-ai/glm-4.7-flash",
+  "kimi-k2-7-code": "openrouter/moonshotai/kimi-k2.7-code",
 };
 
 function sortControls(options: CatalogReasoningOption[]): CatalogReasoningOption[] {

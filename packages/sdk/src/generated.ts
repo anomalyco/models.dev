@@ -251,6 +251,7 @@ export type ModelFamily =
   | "ideogram"
   | "imagen"
   | "indictrans"
+  | "ink"
   | "inkling"
   | "inkling-mini"
   | "inkling-mini-base"

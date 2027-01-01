@@ -14,7 +14,7 @@ sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/open
 compatibility = { media_input = "state" }
 
 [cost.text.input]
-price = 0.021
+price = 0.042
 
 [cost.text.output]
 price = 0

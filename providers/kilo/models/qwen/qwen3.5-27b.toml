@@ -11,7 +11,7 @@ reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 
 [cost.text.input]
-price = 0.26
+price = 0.195
 
 [cost.text.output]
-price = 2.6
+price = 1.56

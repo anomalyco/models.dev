@@ -1,0 +1,14 @@
+# AssemblyAI API docs (accessed 2027-01-01): https://www.assemblyai.com/docs/getting-started/models
+# Authentication uses the raw API key in the Authorization header (no Bearer scheme):
+#   https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model
+# @ai-sdk/assemblyai (v3.0.103) serves pre-recorded STT (https://api.assemblyai.com), streaming STT
+#   (wss://streaming.assemblyai.com/v3/ws), and TTS (https://tts.us.assemblyai.com); each model's
+#   [api.*] table sets its own base_url and path.
+# opencodeai = "none": only the pre-recorded REST STT models set sdk.opencodeai =
+#   "@opencode/ai/providers/assemblyai/transcriptions"; @opencode/ai has no streaming WebSocket STT or
+#   /speech entrypoint yet, and the media-only root @opencode/ai/providers/assemblyai is not a builtin model package.
+name = "AssemblyAI"
+npm = "@ai-sdk/assemblyai"
+opencodeai = "none"
+env = ["ASSEMBLYAI_API_KEY"]
+doc = "https://www.assemblyai.com/docs/getting-started/models"
