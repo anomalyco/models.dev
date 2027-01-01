@@ -12,7 +12,7 @@ cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]
 price = 0.5
-cache = { read = 0.025, write = { "5m" = 0.625, "1h" = 1 } }
+cache = { read = 0.05, write = { "5m" = 0.625, "1h" = 1 } }
 
 [cost.text.output]
 price = 2.5

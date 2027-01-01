@@ -12,6 +12,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync orvado` syncs only Orvado.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
@@ -298,6 +299,15 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 - A new non-reasoning model is created as a `base_model` overlay (with `v2_only` when its lab file has it).
 - New OrcaRouter IDs ending in `-preview` are not created (a scoped decision from the #15001 review, not a catalog-wide rule); they are listed in the notices. Preview files already authored for OrcaRouter keep syncing.
 - A new reasoning model is created from the catalog's per-model `reasoning` object, OrcaRouter's statement of what its Chat Completions endpoint does: `mandatory` (nothing turns thinking off), `supported_efforts` (`reasoning_effort` values that change something; `none` turns thinking off), `toggle_field` (the request field that turns thinking on and off when `none` doesn't; written to the header as the toggle's wire path) and `reasoning_field` (`reasoning_content` or `reasoning_details`). A switchable model with neither `none` nor a `toggle_field`, or a model without the object, is not created and opens a missing-model issue for researched controls: `supported_parameters` lists `reasoning_effort` on every reasoner, and the host's earlier model in a family often takes other levels. Existing files keep their authored controls.
+
+## Orvado Notes
+
+Orvado is implemented in `packages/core/src/sync/providers/orvado.ts`.
+
+- Run with `bun models:sync orvado`. Source endpoint is the public `https://orvado.dev/v1/pricing` catalog (no API key or workflow secret required).
+- Update-only (`skipCreates: true`, `deleteMissing: false`) for curated existing TOMLs across text (`per_1m_tokens` including cache read/write TTLs and `input_token_threshold` context tiers), image (`per_image`), and video (`per_second` with per-resolution overrides, skipping `+vin` video-input modifier keys).
+- Feed-owned fields (`[cost.*]`, explicit `capabilities.structured_output` when present in `capabilities`, and default `capabilities.cache`) are refreshed in place while preserving hand-authored `base_model`, reasoning controls, `[api.*]` tables, `status`, and leading header comments.
+- Dated/prefixed catalog aliases (`dreamina-seedance-*`, `gemini-nano-banana-*`, `gemini-3*-image`) are skipped via `ALIAS_IDS` without opening missing-model issues; other remote-only models are tracked via `trackMissingModels: true`. Truncated (`< 10` models) or duplicate-ID responses fail before touching any file.
 - The object is checked per model: a missing, partial or differently shaped object (an unknown effort value, no `mandatory`) leaves that model to the missing-model path and never fails the run. `orcarouter` is not in the reasoning auto-merge allowlist, so a sync PR that creates reasoning models waits for review.
 - Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
 

@@ -75,6 +75,7 @@ import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
 import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
+import { orvado } from "./providers/orvado.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
@@ -296,6 +297,7 @@ export const providers: {
   openai: SyncProvider<any>;
   orcarouter: SyncProvider<any>;
   openrouter: SyncProvider<any>;
+  orvado: SyncProvider<any>;
   ovhcloud: SyncProvider<any>;
   phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
@@ -375,6 +377,7 @@ export const providers: {
   openai,
   orcarouter,
   openrouter,
+  orvado,
   ovhcloud,
   phala,
   pioneer,
@@ -426,6 +429,7 @@ export const groups = {
     "requesty",
     "orcarouter",
     "openrouter",
+    "orvado",
     "prime",
     "respan",
     "trustedrouter",
