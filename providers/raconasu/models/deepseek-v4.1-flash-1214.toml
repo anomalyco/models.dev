@@ -1,0 +1,18 @@
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+# https://ai.raconasu.com/ > Settings > API keys lists the model and base URL.
+# Provider implementation: Chat Completions clamps max_tokens and
+# max_completion_tokens to 65536. Billing is in prepaid points, not USD.
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
