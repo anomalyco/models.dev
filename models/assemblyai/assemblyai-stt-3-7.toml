@@ -1,0 +1,30 @@
+# Released 2026-11-18: https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7 and https://www.assemblyai.com/changelog (accessed 2027-01-01)
+# Model ID assemblyai-stt-3-7, 32 languages, native code-switching, contextual prompting:
+#   https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model
+# Input formats: common audio types from https://www.assemblyai.com/docs/faq/what-audio-and-video-file-types-are-supported-by-your-api
+#   (video containers such as MP4, WebM, and MOV are also accepted; audio is extracted before transcription).
+# temperature: "only takes effect on the AssemblyAI-STT-3.7 model":
+#   https://www.assemblyai.com/docs/pre-recorded-audio/api-reference/transcripts/submit
+schema = 2
+v2_only = true
+type = "transcription"
+name = "AssemblyAI-STT-3.7"
+family = "assemblyai-universal"
+description = "Pre-recorded speech-to-text model in 32 languages with native code switching, contextual prompting, and speaker diarization"
+open_weights = false
+release_date = "2026-11-18"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/opus", "audio/webm", "audio/aac"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
