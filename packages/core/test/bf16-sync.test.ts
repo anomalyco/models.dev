@@ -97,6 +97,50 @@ test("router aliases and inactive entries are excluded by sourceID", () => {
   expect(bf16.sourceID(router[2]!)).toBe("moonshotai/kimi-k3.1-pro-uncensored");
 });
 
+test("bf16/auto and bf16/auto:* entries are silently skipped even without router metadata markers", () => {
+  const existingModel = {
+    name: "Kimi K3.1 Pro (Uncensored)",
+    base_model: "moonshotai/kimi-k3.1-pro",
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low" as const, "high" as const, "max" as const] }],
+    tool_call: true,
+    structured_output: true,
+    cost: { input: 1.95, output: 6.9, cache_read: 0.28 },
+    limit: { context: 1_048_576, output: 131_072 },
+  };
+  const context = {
+    existing: () => existingModel,
+    authored: () => existingModel,
+  };
+
+  const baseMeta = {
+    ...sampleModel().bf16,
+    family: undefined,
+    modification_method: undefined,
+  };
+
+  const entries = BF16Response.parse({
+    object: "list",
+    data: [
+      sampleModel({ id: "bf16/auto", bf16: baseMeta }),
+      sampleModel({ id: "bf16/auto:fast", bf16: baseMeta }),
+      sampleModel({ id: "bf16/auto:coding", bf16: baseMeta }),
+      sampleModel({ id: "bf16/auto:reasoning", bf16: baseMeta }),
+      { id: "bf16/auto:custom", object: "model", context_window: 1_048_576 },
+      sampleModel({ id: "bf16/autoreg-preview", bf16: baseMeta }),
+    ],
+  }).data;
+
+  for (const router of entries.slice(0, 5)) {
+    expect(bf16.sourceID(router)).toBeUndefined();
+    expect(bf16.missingModelID(router)).toBeUndefined();
+    expect(bf16.translateModel(router, context)).toBeUndefined();
+  }
+
+  expect(bf16.sourceID(entries[5]!)).toBe("bf16/autoreg-preview");
+  expect(bf16.missingModelID(entries[5]!)).toBe("bf16/autoreg-preview");
+});
+
 test("buildBF16Model updates pricing and limits while preserving hand-authored reasoning_options", () => {
   const [parsed] = BF16Response.parse({ object: "list", data: [sampleModel()] }).data;
   const synced = buildBF16Model(parsed!, {

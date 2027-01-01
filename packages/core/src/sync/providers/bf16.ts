@@ -107,6 +107,7 @@ export async function fetchBF16Models(fetcher: typeof fetch = fetch) {
 }
 
 function isRouterAlias(model: BF16Model): boolean {
+  if (model.id === "bf16/auto" || model.id.startsWith("bf16/auto:")) return true;
   const meta = model.bf16;
   return meta?.family === "router" || meta?.modification_method === "smart_router";
 }
