@@ -1,0 +1,20 @@
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, minimax route
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 512_000
+output = 512_000
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2

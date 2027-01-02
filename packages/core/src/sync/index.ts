@@ -42,6 +42,7 @@ import { deepinfra } from "./providers/deepinfra.js";
 import { deepseek } from "./providers/deepseek.js";
 import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
+import { edgee } from "./providers/edgee.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
@@ -268,6 +269,7 @@ export const providers: {
   deepseek: SyncProvider<any>;
   digitalocean: SyncProvider<any>;
   edenai: SyncProvider<any>;
+  edgee: SyncProvider<any>;
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
   entrim: SyncProvider<any>;
@@ -352,6 +354,7 @@ export const providers: {
   deepseek,
   digitalocean,
   edenai,
+  edgee,
   empiriolabs,
   engy,
   entrim,
@@ -423,6 +426,7 @@ export const groups = {
     "concentrate",
     "crossmodel",
     "edenai",
+    "edgee",
     "empiriolabs",
     "hostinger-router",
     "huggingface",
