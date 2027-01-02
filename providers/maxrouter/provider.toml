@@ -1,0 +1,8 @@
+# OpenAI-compatible Chat Completions: https://www.maxrouter.ai/docs
+# The public slugs at https://www.maxrouter.ai/api/v1/models are request model IDs.
+name = "MaxRouter"
+env = ["MAXROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.maxrouter.ai/v1"
+doc = "https://www.maxrouter.ai/docs"
