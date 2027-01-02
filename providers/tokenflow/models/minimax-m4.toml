@@ -1,0 +1,16 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "minimax-m4".
+# Chat Completions controls follow providers/minimax-cn/models/MiniMax-M4.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

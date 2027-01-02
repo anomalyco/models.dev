@@ -1,0 +1,25 @@
+# Sand.ai's 480B release on 2026-11-24: https://sand.ai/blog/magi-2/
+# The public 114B weights belong to the earlier preview: https://huggingface.co/sand-ai/MAGI-2-preview
+# Accepted references, MP4 output and synchronized audio: https://sandai.cn/resource/magi-2-prompt-guide/
+schema = 2
+v2_only = true
+type = "video"
+name = "MAGI-2"
+description = "Generates up to 30 seconds of 1080p video with synchronized audio from text and optional image, video and audio references"
+open_weights = false
+release_date = "2026-11-24"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

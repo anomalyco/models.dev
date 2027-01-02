@@ -1,0 +1,10 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "qwen3.7-plus".
+# Chat Completions controls follow providers/alibaba-cn/models/qwen3.7-plus.toml via the TokenFlow relay.
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (reasoning tokens).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.7-plus"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { max = 262_144 } }

@@ -1,0 +1,13 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "zbs-nemotron-3.5-lightning".
+# Chat Completions controls follow providers/nvidia/models/nvidia/nemotron-3.5-lightning-30b-a3b.toml via the TokenFlow relay.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+output = 65_536

@@ -1,0 +1,16 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "kimi-k2.7-code".
+# Chat Completions controls follow providers/moonshotai-cn/models/kimi-k2.7-code.toml via the TokenFlow relay.
+# Thinking is always on. No caller control is shared across the active routes.
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 235_929
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

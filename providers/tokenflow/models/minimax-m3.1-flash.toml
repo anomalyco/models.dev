@@ -1,0 +1,15 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "minimax-m3.1-flash".
+# Chat Completions controls follow providers/minimax-cn/models/MiniMax-M3.1-Flash.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Thinking is required. Effort changes the level without disabling it.
+# Context caching listed in the TokenFlow model capabilities.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

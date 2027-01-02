@@ -1,0 +1,13 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "glm-5.2".
+# Chat Completions controls follow providers/zhipuai/models/glm-5.2.toml via the TokenFlow relay.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
