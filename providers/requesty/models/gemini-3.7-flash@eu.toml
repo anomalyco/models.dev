@@ -14,8 +14,8 @@ system_updates = true
 output = 65_535
 
 [cost.text.input]
-price = 0.825
-cache = { read = 0.0825 }
+price = 1.65
+cache = { read = 0.165 }
 
 [cost.text.output]
-price = 4.125
+price = 8.25
