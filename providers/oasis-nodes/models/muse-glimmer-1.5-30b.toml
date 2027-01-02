@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-20):
+# - Host model metadata: https://inference.oasis-nodes.com/models (id muse-glimmer-1.5-30b, NVFP4,
+#   262,144-token context, 32,768 max output; text-only deployment).
+# - Host price list: https://www.oasis-nodes.com/pricing and AI Exchange offer
+#   (input $0.28, cache read $0.25, output $1.10 per 1M tokens).
+# - Hosted on 1x RTX 5090 32GB in EU-Central (Czechia) with vLLM 0.36 (OpenAI-compatible
+#   Chat Completions, reasoning_effort low|medium|high|xhigh, default xhigh, always on).
+# - Vision input is disabled on this deployment (text-only), so modalities.input is ["text"].
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262144
+output = 32768
+
+[cost.text.input]
+price = 0.28
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 1.1

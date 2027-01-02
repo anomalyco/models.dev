@@ -1,0 +1,6 @@
+name = "Oasis Nodes"
+env = ["OASIS_NODES_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.oasis-nodes.com/v1"
+doc = "https://www.oasis-nodes.com/models"
