@@ -9,9 +9,6 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 
-[limit]
-context = 262_144
-
 [api.chat-completions]
 
 [api.responses]

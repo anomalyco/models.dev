@@ -6,6 +6,7 @@ base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
 structured_output = false
 
 [limit]
+context = 131_072
 input = 131_072
 
 [cost.text.input]

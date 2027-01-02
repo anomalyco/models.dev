@@ -6,6 +6,8 @@
 # - https://huggingface.co/RekaAI/reka-flash-3 (Apache-2.0 weights)
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host;
 #   generation_config.json sets temperature 0.6, top_p 0.95, top_k 1024.
+# Context: "32k context length" (https://reka.ai/news/introducing-reka-flash); config.json max_position_embeddings is 32,768.
+#   No separate output cap is published, so output = context.
 schema = 2
 name = "Reka Flash 3"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"
@@ -26,8 +28,8 @@ top_p = true
 top_k = true
 
 [limit]
-context = 65_536
-output = 58_982
+context = 32_768
+output = 32_768
 
 [[weights]]
 label = "Hugging Face"

@@ -8,8 +8,9 @@ reasoning = { supported = true }
 structured_output = true
 
 [limit]
-input = 65_536
+context = 65_536
 output = 65_536
+input = 65_536
 
 [cost.text.input]
 price = 0.105

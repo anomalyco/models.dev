@@ -9,9 +9,6 @@ description = "Efficient Mistral model for fast chat, extraction, and production
 tools = { supported = true }
 structured_output = true
 
-[limit]
-context = 128_000
-
 [cost.text.input]
 price = 0.075
 

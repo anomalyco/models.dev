@@ -7,6 +7,7 @@ tools = { supported = false }
 structured_output = false
 
 [limit]
+context = 131_072
 output = 131_072
 
 [cost.text.input]

@@ -1,5 +1,5 @@
 # Sources (accessed 2026-10-22):
-# - https://huggingface.co/baselabs/elephant-1 (MIT; created 2026-10-19; post-trained from Qwen3.5-9B, text only,
+# - https://huggingface.co/baselabs/elephant-1 (MIT for Baseten's changes, Apache-2.0 for the Qwen base; created 2026-10-19; post-trained from Qwen3.5-9B, text only,
 #   max sequence length 16,384 tokens; returns a calibrated probability for every option, no generated text)
 # - https://docs.baseten.co/inference/model-apis/decision-models (POST /v1/systemone with a state and typed questions)
 # Images: GET https://inference.baseten.co/v1/models lists input_modalities ["text", "image"]; System One takes
@@ -14,7 +14,7 @@ family = "elephant"
 description = "Base Labs' 9B open-weight decision model on Qwen3.5-9B that returns calibrated probabilities for typed choice, score and yes/no questions about text and images"
 open_weights = true
 release_date = "2026-10-19"
-license = "MIT"
+license = "MIT AND Apache-2.0"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp"]

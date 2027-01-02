@@ -13,6 +13,9 @@ structured_output = true
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
+[limit]
+context = 131_072
+
 [cost.text.input]
 price = 0.98
 

@@ -6,9 +6,6 @@ name = "Small 3.2 24B"
 structured_output = true
 tools = { supported = true }
 
-[limit]
-context = 128_000
-
 [cost.text.input]
 price = 0.07935
 

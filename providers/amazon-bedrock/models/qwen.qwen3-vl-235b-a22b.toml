@@ -20,7 +20,6 @@ service_tier = ["flex", "priority"]
 batch = true
 
 [limit]
-context = 262_144
 output = 262_000
 
 [cost.text.input]

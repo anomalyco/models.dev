@@ -12,8 +12,9 @@ tools = { supported = false }
 structured_output = false
 
 [limit]
-input = 131_072
+context = 131_072
 output = 32_768
+input = 131_072
 
 [cost.text.input]
 price = 0.1

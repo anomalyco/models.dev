@@ -9,9 +9,6 @@ cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex", "priority"]
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.2
 cache = { read = 0.11 }

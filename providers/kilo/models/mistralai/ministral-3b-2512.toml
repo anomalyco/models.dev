@@ -9,6 +9,9 @@ description = "Compact Mistral model for edge, latency-sensitive, and cost-effic
 tools = { supported = true }
 structured_output = true
 
+[limit]
+context = 131_072
+
 [cost.text.input]
 price = 0.1
 cache = { read = 0.01 }
