@@ -1,0 +1,34 @@
+# Reasoning: off on this host, with no caller control. Chat requests are rendered with the model's non-thinking
+# chat template (enable_thinking false), and the API forwards no reasoning control field: reasoning_effort,
+# enable_thinking, thinking_budget and chat_template_kwargs are accepted and ignored. Responses carry no reasoning content.
+# Sources (accessed 2026-12-18):
+# https://idemcore.net/llms.txt (hosted model IDs, prices in USD per 1M tokens, prompt and output limits)
+# https://idemcore.net/docs (OpenAI-compatible chat completions, tool calling, temperature 0)
+# Limits: a prompt of up to 2,048 tokens and output of up to 2,048 tokens, so context is their sum.
+# Sampling: decoding is greedy; temperature 0 or none is accepted and other values are rejected.
+# top_p and top_k are accepted and ignored (the API does not forward them), so both are set to false.
+# Input is text messages (string content). Tool calling: https://idemcore.net/docs#tool-calling
+# Price: $0.40 input, $0.80 output per 1M tokens (Qwen models).
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 4_096
+input = 2_048
+output = 2_048
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 0.8
