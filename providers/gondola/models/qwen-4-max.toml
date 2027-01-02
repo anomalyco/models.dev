@@ -1,0 +1,25 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels are copied from providers/venice. Venice serves these requests.
+# Cache: /v1/models lists a cached input price for this model.
+# Input formats: the lab's image list. PDF and video input is left out: /v1/models doesn't list it.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 1.49175
+cache = { read = 0.074588 }
+
+[cost.text.output]
+price = 4.47525

@@ -1,0 +1,21 @@
+# Prices: synced from https://api.gondola-ai.com/v1/models. Limits are from there too.
+# Reasoning levels are copied from providers/venice. Venice serves these requests.
+# Cache: /v1/models lists a cached input price for this model.
+schema = 2
+base_model = "mistral/mistral-5-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 0.068544
+cache = { read = 0.00816 }
+
+[cost.text.output]
+price = 0.19584
