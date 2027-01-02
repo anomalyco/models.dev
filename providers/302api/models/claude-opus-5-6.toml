@@ -1,0 +1,20 @@
+# Messages and customer prices in USD per million tokens: https://302api.com/models/claude-opus-5-6
+# https://302api.com/api/public/models (customer_* prices, 2026-12-26). Cache writes are priced by TTL.
+# Native Messages effort levels follow https://platform.claude.com/docs/en/build-with-claude/effort
+# The native route forwards output_config.format. See https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+
+[cost.text.input]
+price = 3.8
+cache = { read = 0.19, write = { "5m" = 4.75, "1h" = 7.6 } }
+
+[cost.text.output]
+price = 19
