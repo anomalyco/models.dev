@@ -1,0 +1,22 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Off is reasoning_effort = none (CLōD OpenAPI names Qwen 3.5 as a model where none turns thinking off).
+# Effort: reasoning_effort = none|low|medium|high, as OVHcloud's entry for this model; CLōD's only documented reasoning control is reasoning_effort = none|minimal|low|medium|high|xhigh|max (https://api.clod.io/openapi.json).
+# Free-tier model, prices 0: free text models get 50 requests and 200K tokens a day; at the daily limit the API returns an error
+# (429 free_requests_exhausted), never a paid response, and free models are never billed (https://clod.io/pricing,
+# https://clod.io/llms-full.txt, https://api.clod.io/llms.txt). The catalog prices are list rates, not what free requests cost.
+schema = 2
+base_model = "alibaba/qwen3.5-9b"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

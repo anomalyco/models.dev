@@ -1,0 +1,26 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Always-on reasoning, no caller control: Trinity Mini's chat template always opens the assistant turn with <think> and has no
+# thinking switch (https://huggingface.co/arcee-ai/Trinity-Mini/blob/main/chat_template.jinja), and neither CLōD's OpenAPI (https://api.clod.io/openapi.json)
+# nor its catalog documents any reasoning control for this model, so no effort levels or toggle are authored.
+# Free-tier model, prices 0: free text models get 50 requests and 200K tokens a day; at the daily limit the API returns an error
+# (429 free_requests_exhausted), never a paid response, and free models are never billed (https://clod.io/pricing,
+# https://clod.io/llms-full.txt, https://api.clod.io/llms.txt). The catalog prices are list rates, not what free requests cost.
+schema = 2
+base_model = "arcee-ai/trinity-mini"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

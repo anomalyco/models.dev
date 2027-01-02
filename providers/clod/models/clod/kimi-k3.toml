@@ -1,0 +1,18 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Effort levels as the first-party Moonshot entry; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 15
