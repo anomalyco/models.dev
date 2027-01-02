@@ -1,0 +1,26 @@
+# Sources (accessed 2026-12-28):
+# - Model card and hosted specifications: https://abliteratedai.io/models/deepseek-v4.1-flash-abliterated
+# - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
+# - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
+# - Reasoning effort and image input with a personal API key: https://abliteratedai.io/docs
+# - Structured outputs (Chat Completions response_format json_object/json_schema):
+#   https://abliteratedai.io/docs
+# Abliteration edits the served weights; this derivative is not published by us,
+# so open_weights = false. We inherit the upstream lab release date and base specs.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Abliterated"
+description = "Abliterated DeepSeek V4.1 Flash 1214 for coding agents, terminal tasks and security reviews"
+open_weights = false
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.039 }
+
+[cost.text.output]
+price = 0.6

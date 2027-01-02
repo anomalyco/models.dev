@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-28):
+# - Model card and hosted specifications: https://abliteratedai.io/models/Qwen4-35b-abliterated
+# - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
+# - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
+# - Reasoning effort on Chat Completions: the host gateway accepts
+#   none|low|high|xhigh for Qwen4 35B. low/high/xhigh pass through, none is
+#   normalized to the supplier's "off"/"none" spelling to disable reasoning,
+#   and minimal->low, medium->high, max->xhigh are canonicalized for the
+#   upstream. Host per-model request routing on the reasoning_effort field
+#   documented at https://abliteratedai.io/docs.
+# - Structured outputs (Chat Completions response_format json_object/json_schema):
+#   https://abliteratedai.io/docs
+# - Image input with a personal API key: https://abliteratedai.io/docs
+# Abliteration edits the served weights; this derivative is not published by us,
+# so open_weights = false. We inherit the upstream lab release date and base specs.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Abliterated"
+description = "Abliterated Qwen4 35B-A3B for bilingual data extraction and sensitive-text analysis"
+open_weights = false
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.285

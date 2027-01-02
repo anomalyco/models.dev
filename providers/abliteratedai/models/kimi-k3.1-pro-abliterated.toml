@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-28):
+# - Model card and hosted specifications: https://abliteratedai.io/models/kimi-k3.1-pro-abliterated
+# - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
+# - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
+# - Reasoning effort and image input with a personal API key: https://abliteratedai.io/docs
+# - Structured outputs (Chat Completions response_format json_object/json_schema):
+#   https://abliteratedai.io/docs
+# The lab entry allows output up to its 1,048,576-token context; AbliteratedAI
+# documents a 1,000,000-token context window, so cap output at that window.
+# Abliteration edits the served weights; this derivative is not published by us,
+# so open_weights = false. We inherit the upstream lab release date and base specs.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Abliterated Kimi K3.1 Pro for long-context reasoning and security research"
+open_weights = false
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+
+[cost.text.input]
+price = 2.1
+cache = { read = 0.21 }
+
+[cost.text.output]
+price = 4.2

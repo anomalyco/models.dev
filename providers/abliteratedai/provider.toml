@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-28):
+# - API base, OpenAI-compatible Chat Completions, and ABLITERATED_API_KEY:
+#   https://abliteratedai.io/docs
+# - Public catalog with model IDs, USD per 1M token rates and context window:
+#   https://abliteratedai.io/models and https://api.abliteratedai.io/v1/models
+# - Reasoning effort on Chat Completions uses reasoning_effort. The docs list
+#   low|high|max for always-on GLM 5.4, and none to disable thinking for
+#   DeepSeek V4.1 Flash: https://abliteratedai.io/docs
+# - The host gateway normalizes reasoning_effort per model. For Qwen4 35B it
+#   accepts none|low|high|xhigh: none disables reasoning (normalized to the
+#   supplier's "off"/"none" spelling), low/high/xhigh pass through, and
+#   minimal->low, medium->high, max->xhigh are canonicalized for the upstream.
+# - Structured outputs via Chat Completions response_format json_object or
+#   json_schema: https://abliteratedai.io/docs
+name = "AbliteratedAI"
+env = ["ABLITERATED_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.abliteratedai.io/v1"
+doc = "https://abliteratedai.io/docs"

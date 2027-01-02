@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-28):
+# - Model card and hosted specifications: https://abliteratedai.io/models/glm-5.3-flash-abliterated
+# - Catalog rates (USD per 1M tokens, input / cached input / output): https://abliteratedai.io/models
+# - Public API metadata (context_length 1000000, modalities text|image, tools): https://api.abliteratedai.io/v1/models
+# - Reasoning effort and image input with a personal API key: https://abliteratedai.io/docs
+# - Structured outputs (Chat Completions response_format json_object/json_schema):
+#   https://abliteratedai.io/docs
+# Abliteration edits the served weights; this derivative is not published by us,
+# so open_weights = false. We inherit the upstream lab release date and base specs.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Abliterated"
+description = "Abliterated GLM-5.3-Flash for high-volume alert triage and record labeling"
+open_weights = false
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.09 }
+
+[cost.text.output]
+price = 0.68
