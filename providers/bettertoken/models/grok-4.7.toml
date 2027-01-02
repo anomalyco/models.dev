@@ -1,0 +1,30 @@
+# Prices from https://bettertoken.ai/api/pricing, checked 2027-01-02. USD per 1M tokens.
+# OpenAI-compatible Chat Completions: POST https://bettertoken.ai/v1/chat/completions
+# Reasoning follows providers/xai/models/grok-4.7.toml.
+# Image and PDF input and structured output are unverified on BetterToken, so they are left out.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.36
+cache = { read = 0.34 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 2.72
+cache = { read = 0.68 }
+
+[cost.text.output]
+price = 4.08
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 8.16
