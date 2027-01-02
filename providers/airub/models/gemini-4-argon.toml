@@ -1,0 +1,21 @@
+# airub.ru: gemini-4-argon. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
+# Lifecycle: Google deprecated gemini-4-argon on 2026-12-01 and routes it to gemini-4-carbon from 2026-12-15,
+# so this entry is marked deprecated as on the lab's own entry.
+schema = 2
+base_model = "google/gemini-4-argon"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.897
+cache = { read = 0.09484 }
+
+[cost.text.output]
+price = 9.484

@@ -1,0 +1,22 @@
+# airub.ru: claude-opus-5-5. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+structured_output = true
+
+[api.messages]
+base_url = "https://api.airub.ru/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2.358
+cache = { read = 0.1179, write = { "5m" = 2.948, "1h" = 4.717 } }
+
+[cost.text.output]
+price = 11.79
