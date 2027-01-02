@@ -1,0 +1,23 @@
+# Price and limits: https://gutsverse.com/models/kimi-k3.1-pro (accessed 2026-12-22)
+# reasoning_effort = "max" is served as "high" on this host, so "max" is left out.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 2.4
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
