@@ -5,11 +5,14 @@
 #   or EEA can route to a dearer endpoint.
 # Limits: context_window 131,072 in the same response; max_output_tokens is unset there, so the lab's limit is inherited.
 # structured_output: capabilities.structured_output = true in the same response (Stav's own capability probe).
+# top_k: Stav refuses it with a 400 on OpenAI-compatible and Mistral endpoints, which serve this model.
+#   https://stav.ai/docs/api/chat/create-chat-completion (2027-01-01)
 schema = 2
 base_model = "mistral/mistral-small-2506"
 
 [capabilities]
 structured_output = true
+top_k = false
 
 [limit]
 context = 131_072
