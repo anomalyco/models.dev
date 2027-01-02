@@ -1,0 +1,10 @@
+# YQI AI: OpenAI-compatible gateway, one key for 64 models (Claude, GPT, Gemini,
+# DeepSeek, Grok, Qwen). Pricing is a multiplier on official list starting at x0.67;
+# model costs below are shown at the x0.67 multiplier. For users outside mainland China.
+# Disclosure: submitted by the operator. Site: https://api.yqiai.ai (accessed 2026-12-21)
+name = "YQI AI"
+env = ["YQIAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://api.yqiai.ai"
+api = "https://api.yqiai.ai/v1"
