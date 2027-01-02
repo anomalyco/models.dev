@@ -1,0 +1,20 @@
+# Price: https://getmegabrain.com/pricing.json, model "openai/gpt-6.1-sol" (read 2026-12-03): input $0.72, output $3.6, cache read $0.036 per 1M tokens.
+# Probed 2026-12-03 with a live key: Chat Completions with reasoning_effort "low" answered; a function tool returned a tool call on Chat Completions (tool_choice auto); OpenAI Responses answered at /api/gateway/v1/responses; a PNG image was read (re-probed after a gateway fix).
+# Effort: reasoning_effort (Chat Completions) is passed through; levels as on providers/openai.
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.72
+cache = { read = 0.036 }
+
+[cost.text.output]
+price = 3.6

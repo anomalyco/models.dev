@@ -1,0 +1,21 @@
+# Price: https://getmegabrain.com/pricing.json, model "anthropic/claude-opus-5.5" (read 2026-12-03): input $1.92, output $9.6, cache read $0.192, cache write $2.4 per 1M tokens.
+# Probed 2026-12-03 with a live key: Chat Completions with reasoning_effort "low" answered; a function tool returned a tool call on Chat Completions (tool_choice auto); Anthropic Messages answered at /api/anthropic/v1/messages; a PNG image was read.
+# Effort: reasoning_effort (Chat Completions) is passed through; levels as on providers/anthropic.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+
+[api.messages]
+base_url = "https://getmegabrain.com/api/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.92
+cache = { read = 0.192, write = { "5m" = 2.4 } }
+
+[cost.text.output]
+price = 9.6

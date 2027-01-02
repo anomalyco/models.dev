@@ -1,0 +1,21 @@
+# Price: https://getmegabrain.com/pricing.json, model "anthropic/claude-haiku-4.5" (read 2026-12-03): input $0.33, output $1.71, cache read $0.033, cache write $0.4125 per 1M tokens.
+# Probed 2026-12-03 with a live key: Chat Completions with reasoning_effort "low" answered; a function tool returned a tool call on Chat Completions (tool_choice auto); Anthropic Messages answered at /api/anthropic/v1/messages; a PNG image was read.
+# Effort: reasoning_effort (Chat Completions) is passed through; levels as on providers/anthropic.
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+
+[api.messages]
+base_url = "https://getmegabrain.com/api/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.033, write = { "5m" = 0.4125 } }
+
+[cost.text.output]
+price = 1.71
