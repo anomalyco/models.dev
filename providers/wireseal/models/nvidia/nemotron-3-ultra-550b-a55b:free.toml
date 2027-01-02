@@ -1,0 +1,22 @@
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="nvidia/nemotron-3-ultra-550b-a55b:free" (access_mode="openrouter-free") routed strictly over recurring $0 zero-card free tiers (openrouter, requesty, nvidia-nim, kilo-gateway); model page https://wireseal.dev/models/nvidia/nemotron-3-ultra-550b-a55b-free shows $0.00 / 1M input & output.
+# Reasoning budget: forwards upstream reasoning_budget / reasoning.max_tokens controls
+# Catalog entry: https://wireseal.dev/models/nvidia/nemotron-3-ultra-550b-a55b-free (accessed 2026-12-24)
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium", "high"], budget = {} }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

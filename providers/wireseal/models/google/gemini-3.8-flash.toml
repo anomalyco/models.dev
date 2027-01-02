@@ -1,0 +1,21 @@
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="google/gemini-3.8-flash" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (google-ai-studio); model page https://wireseal.dev/models/google/gemini-3.8-flash shows $0.00 / 1M input & output.
+# Catalog entry: https://wireseal.dev/models/google/gemini-3.8-flash (accessed 2026-12-24)
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,21 @@
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="deepseek/deepseek-v4.1-flash-1214" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (munito, tokenrouter, orcarouter, dl-new); model page https://wireseal.dev/models/deepseek/deepseek-v4.1-flash-1214 shows $0.00 / 1M input & output.
+# Catalog entry: https://wireseal.dev/models/deepseek/deepseek-v4.1-flash-1214 (accessed 2026-12-24)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
