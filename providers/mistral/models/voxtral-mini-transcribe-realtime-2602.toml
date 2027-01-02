@@ -13,6 +13,7 @@ schema = 2
 v2_only = true
 base_model = "mistral/voxtral-mini-transcribe-realtime-2602"
 status = "deprecated"
+deprecation_date = "2027-04-30"
 
 [api.realtime]
 sdk = { aisdk = "none", opencodeai = "none" }

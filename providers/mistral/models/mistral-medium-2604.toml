@@ -33,6 +33,7 @@ family = "mistral-medium"
 open_weights = true
 release_date = "2026-04-28"
 status = "deprecated"
+deprecation_date = "2027-04-30"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
