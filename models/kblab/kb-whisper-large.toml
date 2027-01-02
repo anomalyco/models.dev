@@ -1,0 +1,32 @@
+# https://huggingface.co/KBLab/kb-whisper-large (paper: https://arxiv.org/abs/2505.17538)
+# createdAt 2025-02-14 (Hugging Face API); strict Stage 2 revision added 2025-05-13.
+# The model card publishes no audio-format list, so modalities stay generic.
+# evroc serves the strict Stage 2 revision as KBLab/kb-whisper-large-strict (see providers/evroc).
+schema = 2
+v2_only = true
+type = "transcription"
+name = "KB Whisper Large"
+description = "Whisper-based Swedish transcription model trained by KBLab for high-quality captioning"
+family = "kb-whisper"
+open_weights = true
+release_date = "2025-02-14"
+license = "Apache-2.0"
+
+[modalities]
+input = ["audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/KBLab/kb-whisper-large"
