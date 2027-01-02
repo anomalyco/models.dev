@@ -1,0 +1,13 @@
+# Structured output: response_format json_schema live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions (returned valid JSON).
+# Pricing from https://neurorouters.com/models/deepseek/deepseek-chat-v3-0324 (accessed 2026-12-09).
+schema = 2
+base_model = "deepseek/deepseek-chat-v3-0324"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.25
+
+[cost.text.output]
+price = 1.0
