@@ -23,11 +23,11 @@
 # - Caching is automatic: a request that repeats an earlier prefix is billed at the cache read rate with no request
 #   field (usage.prompt_tokens_details.cached_tokens was 30464 of 31301 prompt tokens on a repeat, trial key,
 #   2026-10-26), and the rate card prices cache reads and writes, so cache = { implicit = true }.
-# - limit.output = 131072 is the per-request output ceiling superbot sets for these ids (the lab's own figure is
-#   384000; this host's ceiling is lower). No public page or API field prints it and a response cannot show it:
-#   GET /v1/models carries no output ceiling, and a request naming a larger max_tokens is accepted and answered. The
-#   figure comes from the operator's configuration, read for the derivative checkpoint both ids run (disclosure:
-#   the author works on superbot).
+# - limit.output = 393216 is the per-request output ceiling superbot sets for these ids (the lab's own figure is
+#   384000; this host's ceiling is higher). GET /v1/models states it on each house row as max_output_tokens and as
+#   top_provider.max_completion_tokens, documented at https://superbot.gg/developers/gateway/listModels ("the
+#   largest max_tokens a turn is served"). Read 2026-12-03 with a caller key (disclosure: the author works on
+#   superbot).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "superbot"
@@ -40,7 +40,7 @@ cache = { implicit = true }
 service_tier = ["priority", "fast"]
 
 [limit]
-output = 131_072
+output = 393_216
 
 [cost.text.input]
 price = 1
