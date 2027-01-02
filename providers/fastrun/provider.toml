@@ -1,0 +1,6 @@
+name = "fastrun"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["FASTRUN_API_KEY"]
+doc = "https://docs.fastrun.si/models"
+api = "https://api.fastrun.si/v1"
