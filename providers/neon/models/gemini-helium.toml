@@ -1,0 +1,29 @@
+# Modalities and limits: Neon lists text, image and PDF input, a 1,000,000-token context and an 8,192-token
+# output cap (https://neon.com/models.json gemini-helium, accessed 2026-12-25).
+# Reasoning: always on. Chat completions is its only endpoint and rejects reasoning_effort and temperature
+# (https://neon.com/docs/ai-gateway/models#which-endpoint-to-use and
+# https://neon.com/docs/ai-gateway/chat-completions, accessed 2026-12-25).
+# Cost: https://neon.com/models.json gemini-helium (USD / 1M tokens, accessed 2026-12-25).
+# Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
+schema = 2
+base_model = "google/gemini-helium"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 8_192
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5

@@ -1,0 +1,28 @@
+# Effort: {"reasoning_effort": <v>} (none|minimal|low|medium|high|max); off is effort = none, no separate toggle.
+# Modalities: Neon lists text and image input, no video (https://neon.com/models.json kimi-k3-1-pro, accessed 2026-12-25).
+# The Neon gateway caps output below the upstream entry: 65,536 tokens.
+# Cost: https://neon.com/models.json kimi-k3-1-pro (USD / 1M tokens, accessed 2026-12-25).
+# Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
+# Chat completions only (https://neon.com/docs/ai-gateway/models#which-endpoint-to-use).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

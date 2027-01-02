@@ -1,0 +1,35 @@
+# Chat Completions `reasoning_effort` is rejected (`Extra inputs are not permitted`); effort is the Anthropic
+# Messages control: thinking.type adaptive + output_config.effort. No toggle, same as claude-sonnet-5-5 and
+# claude-opus-5-5.
+# Modalities: Neon's catalog lists text and image input, no PDF (the lab file adds PDF), matching the
+# Databricks host entry for this model.
+# json_schema on /v1/chat/completions is translated via forced tool use; this family rejects it
+# (INVALID_PARAMETER_VALUE), and Neon's catalog lists structured_output = false.
+# Catalog and cost: https://neon.com/models.json claude-opus-5-6 (free, USD / 1M tokens, accessed 2026-12-25).
+# Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged; breakpoints, targets and
+# min_tokens follow providers/anthropic. Only 5m is listed because Neon publishes a single cache_write price.
+# Effort: {"thinking": {"type": "adaptive"}, "output_config": {"effort": <v>}}
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

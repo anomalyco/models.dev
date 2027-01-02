@@ -1,0 +1,46 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max (Neon catalog reasoning_options).
+# Modalities: Neon lists text and image input, no PDF or audio (https://neon.com/models.json gpt-6-2-sol,
+# accessed 2026-12-25).
+# Cost: https://neon.com/models.json gpt-6-2-sol (USD / 1M tokens, accessed 2026-12-25).
+# Cache: implicit. Neon publishes cache_read and cache_write prices and none of Neon's routes for it take a
+# cache-control field.
+# APIs: Responses, Chat Completions and Anthropic Messages, per
+# https://neon.com/docs/ai-gateway/models#which-endpoint-to-use (accessed 2026-12-25).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+legacy_shape = "responses"
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15

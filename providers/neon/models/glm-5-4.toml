@@ -1,0 +1,28 @@
+# Modalities and limits: Neon lists text and image input with a 1,048,576-token context and 262,144-token output
+# (https://neon.com/models.json glm-5-4, accessed 2026-12-25); chat completions only
+# (https://neon.com/docs/ai-gateway/models#which-endpoint-to-use).
+# Effort: reasoning_effort = low|high|max (Neon catalog reasoning_options).
+# Cost: https://neon.com/models.json glm-5-4 (USD / 1M tokens, accessed 2026-12-25).
+# Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
