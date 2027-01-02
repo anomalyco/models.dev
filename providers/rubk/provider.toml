@@ -1,0 +1,13 @@
+# Rubk is an OpenAI-, Anthropic-, and Gemini-compatible multi-model API gateway.
+# Docs: https://rubk.ai/docs (accessed 2026-12-07)
+# Pricing: https://rubk.ai/pricing and https://api.rubk.ai/api/pricing (accessed 2026-12-07)
+# Public model list: https://api.rubk.ai/v1/models (accessed 2026-12-07)
+# Hand-authored, no sync module: GET https://api.rubk.ai/v1/models returns model IDs
+# without context limits, output caps, modalities, or reasoning metadata, so the
+# catalog is curated by hand against the public pricing API and lab model entries.
+name = "Rubk"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.rubk.ai/v1"
+env = ["RUBK_API_KEY"]
+doc = "https://rubk.ai/docs"

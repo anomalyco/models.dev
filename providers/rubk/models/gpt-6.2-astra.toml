@@ -1,0 +1,17 @@
+# Pricing & availability: https://rubk.ai/pricing and https://api.rubk.ai/api/pricing (accessed 2026-12-07)
+# Freeform: checked https://rubk.ai/docs (accessed 2026-12-07); no documentation of custom
+# (free-form text, lark, or regex) tools, so freeform is intentionally omitted.
+# Effort: reasoning_effort = low|medium|high|xhigh|max; follows the first-party OpenAI host
+# entry (providers/openai/models/gpt-6.2-astra.toml), which rejects "none".
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 10
+
+[cost.text.output]
+price = 50
