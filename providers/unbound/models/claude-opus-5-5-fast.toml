@@ -1,0 +1,24 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/models
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-opus-5-5"
+name = "Claude Opus 5.5 Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 8.928571429
+cache = { read = 0.446428573 }
+
+[cost.text.output]
+price = 44.642857144

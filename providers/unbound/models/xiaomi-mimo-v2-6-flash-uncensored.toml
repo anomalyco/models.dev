@@ -1,0 +1,30 @@
+# https://useunbound.ai/models/xiaomi-mimo-v2-6-flash-uncensored and https://useunbound.ai/opencode/models.json
+# Toggle: reasoning_effort = none | high (https://useunbound.ai/docs/api/create-chat-completion)
+schema = 2
+v2_only = true
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash Uncensored"
+description = "Uncensored text-only variant of MiMo V2.6 Flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.675
+cache = { read = 0.269325 }
+
+[cost.text.output]
+price = 2.03

@@ -1,0 +1,32 @@
+# https://useunbound.ai/models and https://useunbound.ai/opencode/models.json
+# https://docs.abliteration.ai/models
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "Abliterated Large Flash v2"
+description = "Multimodal fine-tune of DeepSeek V4.1 Flash 1214 from Abliteration AI"
+open_weights = false
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.1875
+cache = { read = 0.11875 }
+
+[cost.text.output]
+price = 2.375

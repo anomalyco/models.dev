@@ -1,0 +1,29 @@
+# https://useunbound.ai/models/gemma-4-31b-gembrain-uncensored and https://useunbound.ai/opencode/models.json
+# https://huggingface.co/google/gemma-4-31B-it/blob/main/chat_template.jinja
+# Toggle: reasoning_effort = none | high (https://useunbound.ai/docs/api/create-chat-completion)
+schema = 2
+v2_only = true
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Gembrain Uncensored"
+description = "Gemma 4 31B variant for roleplay and creative writing with image input"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+stream_usage = true
+
+[limit]
+output = 235_929
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.255
+
+[cost.text.output]
+price = 0.255

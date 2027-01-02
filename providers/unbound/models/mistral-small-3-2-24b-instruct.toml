@@ -1,0 +1,26 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "mistral/mistral-small-3.2-24b-instruct"
+name = "Mistral Small 3.2 24B Instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 128_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.07425
+cache = { read = 0.07425 }
+
+[cost.text.output]
+price = 0.198

@@ -1,0 +1,30 @@
+# https://useunbound.ai/models and https://useunbound.ai/opencode/models.json
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast Abliterated FP8"
+description = "Fast FP8 variant of DeepSeek V4.1 Flash 1214 with image input"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.162
+cache = { read = 0.03375 }
+
+[cost.text.output]
+price = 0.6075

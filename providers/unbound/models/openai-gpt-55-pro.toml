@@ -1,0 +1,25 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "openai/gpt-5.5-pro"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
+stream_usage = true
+
+[limit]
+context = 264_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 33.147321429
+
+[cost.text.output]
+price = 198.883928573

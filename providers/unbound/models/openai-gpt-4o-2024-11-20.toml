@@ -1,0 +1,22 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "openai/gpt-4o-2024-11-20"
+name = "GPT-4o"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2.375
+cache = { read = 1.1875 }
+
+[cost.text.output]
+price = 9.5

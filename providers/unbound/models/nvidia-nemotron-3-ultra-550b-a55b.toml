@@ -1,0 +1,27 @@
+# https://useunbound.ai/models/nvidia-nemotron-3-ultra-550b-a55b and https://useunbound.ai/opencode/models.json
+# https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4/blob/main/chat_template.jinja
+# Toggle: reasoning_effort = none | high (https://useunbound.ai/docs/api/create-chat-completion)
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "NVIDIA Nemotron 3 Ultra"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 202_800
+output = 182_520
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.475
+cache = { read = 0.095 }
+
+[cost.text.output]
+price = 2.157844

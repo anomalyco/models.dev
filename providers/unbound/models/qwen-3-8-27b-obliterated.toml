@@ -1,0 +1,30 @@
+# https://useunbound.ai/models and https://useunbound.ai/opencode/models.json
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B Obliterated"
+description = "Text-only variant of Qwen 3.8 27B with modified weights"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.28
+cache = { read = 0.25515 }
+
+[cost.text.output]
+price = 1.98
