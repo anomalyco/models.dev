@@ -1,22 +1,12 @@
+# Catalog & endpoints (accessed 2026-12-23): https://ai-gateway.vercel.sh/v1/models/upstage/solar-mini-4.5/endpoints
+# Lab docs & pricing: https://console.upstage.ai/docs/models/solar-mini-4-5 and https://www.upstage.ai/pricing/api
 schema = 2
-name = "Solar Mini 4.5"
-description = "Efficient model for low-latency assistance, extraction, and routine automation"
-family = "solar-mini"
-open_weights = false
-release_date = "2026-12-03"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "upstage/solar-mini-4-5"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
-
-[limit]
-context = 524_288
-output = 131_072
 
 [api.chat-completions]
 

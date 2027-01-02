@@ -1,3 +1,5 @@
+# Image input price: $0.04 per 1M image tokens from pricing.image_token on https://openrouter.ai/api/v1/models
+# (cross-checked against https://docs.subq.ai/using-the-api/models/, accessed 2026-12-23).
 schema = 2
 base_model = "subquadratic/subq-snap-1.3"
 
@@ -11,3 +13,6 @@ cache = { read = 0.02 }
 
 [cost.text.output]
 price = 0
+
+[cost.image.input]
+price = 0.04

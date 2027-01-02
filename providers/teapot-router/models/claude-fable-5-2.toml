@@ -1,0 +1,26 @@
+# Prices: kept in step with the public pricing endpoint https://teapotrouter.com/api/pricing by
+# `bun models:sync teapot-router` (USD per million tokens of the claudecode standard account group).
+# Prompt-cache reads are billed at the endpoint's cache_ratio. Cache writes bill as regular input: the endpoint
+# lists no write price for a model billed by ratios, so the write price stays hand-authored.
+# Cache: explicit Anthropic-style caching — cache_control markers pass through on /v1/messages;
+# upstream-reported cached tokens bill at the published cache_ratio (see pricing header above).
+# Reasoning: passthrough of the upstream Anthropic Messages controls on the /v1/messages
+# surface declared below; chat-completions (provider default) does not expose them.
+# Effort: $.output_config.effort = "low"|"medium"|"high"|"xhigh"|"max" on /v1/messages.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[api.messages]
+base_url = "https://api.teapotrouter.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.72
+cache = { read = 0.068 }
+
+[cost.text.output]
+price = 13.6

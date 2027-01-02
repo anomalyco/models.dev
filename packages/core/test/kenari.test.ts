@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveBaseModel, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { buildControlIndex, isRetired, kenari, resolveBaseModel, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -126,6 +129,8 @@ test("maps mistralai owned_by to the mistral lab directory", () => {
 test("reads v2 capabilities.reasoning controls from first-party lab entries", () => {
   expect(resolveReasoningOptions("kimi-k3-1-pro", "moonshotai/kimi-k3.1-pro", ["low", "medium", "high", "max"], true, false))
     .toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
+  expect(resolveReasoningOptions("grok-4-20-0309-reasoning", "xai/grok-4.20-0309-reasoning", [], true, false)).toEqual([]);
+  // Retired from providers/moonshotai/ on 2026-12-31; keeps always-on [] via REASONING_SOURCE.
   expect(resolveReasoningOptions("kimi-k2-7-code", "moonshotai/kimi-k2.7-code", [], true, false)).toEqual([]);
 });
 
@@ -186,4 +191,61 @@ test("preserves existing authored reasoning controls without churning curated fi
   expect(result?.model).toMatchObject({
     reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
   });
+});
+
+test("prefers first-party lab entry by base_model and folds toggle into effort none when host lists none", () => {
+  // providers/deepseek/models/deepseek-v4-pro.toml serves deepseek/deepseek-v4-pro-0813 and must
+  // beat alphabetically earlier third-party relays with narrower controls (e.g. above's [high, max]).
+  expect(
+    resolveReasoningOptions("deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro-0813", ["low", "high", "max"], true, false),
+  ).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }]);
+  expect(
+    resolveReasoningOptions("deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro-0813", ["none", "low", "high", "max"], true, false),
+  ).toEqual([{ type: "effort", values: ["none", "low", "high", "max"] }]);
+  // Still narrows out levels the lab does not declare.
+  expect(
+    resolveReasoningOptions("deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro-0813", ["none", "low", "medium", "high", "max"], true, false),
+  ).toEqual([{ type: "effort", values: ["none", "low", "high", "max"] }]);
+  // Does not add `none` when the lab entry has no toggle.
+  expect(
+    resolveReasoningOptions("kimi-k3-1-pro", "moonshotai/kimi-k3.1-pro", ["none", "low", "medium", "high", "max"], true, false),
+  ).toEqual([{ type: "effort", values: ["low", "high", "max"] }]);
+});
+
+test("indexes first-party base_model separately and picks relay consensus over alphabetical outliers", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "kenari-controls-"));
+  const write = (rel: string, content: string) => {
+    const full = path.join(dir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+  try {
+    // First-party alias (different filename, matching base_model) beats earlier relay `aaa`.
+    write("aaa/models/m.toml", `schema = 2\nbase_model = "lab/m-0813"\n[capabilities]\nreasoning = { supported = true, toggle = true, effort = ["high", "max"] }\n`);
+    write("lab/models/m.toml", `schema = 2\nbase_model = "lab/m-0813"\n[capabilities]\nreasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }\n`);
+    // Direct filename match stays in byKey and is not shadowed by a first-party alias.
+    write("lab/models/direct.toml", `schema = 2\nbase_model = "lab/direct"\n[capabilities]\nreasoning = { supported = true, effort = ["low", "high"] }\n`);
+    write("lab/models/global.direct.toml", `schema = 2\nbase_model = "lab/direct"\n[capabilities]\nreasoning = { supported = true, effort = ["high"] }\n`);
+    // Relay-only model: two distinct relays agreeing beat a single alphabetically earlier outlier
+    // even when that outlier carries multiple alias files for the same base_model; kenari is excluded.
+    write("aaa/models/r.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["high"] }\n`);
+    write("aaa/models/r-alias.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["high"] }\n`);
+    write("aaa/models/r-fast.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["high"] }\n`);
+    write("bbb/models/r.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["none", "low", "high"] }\n`);
+    write("ccc/models/r.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["none", "low", "high"] }\n`);
+    write("kenari/models/r.toml", `schema = 2\nbase_model = "other/r"\n[capabilities]\nreasoning = { supported = true, effort = ["high"] }\n`);
+
+    const index = buildControlIndex(dir);
+    expect(index.byKey.get("lab/m-0813")).toBeUndefined();
+    expect(index.byLabBaseModel.get("lab/m-0813")?.options).toEqual([
+      { type: "toggle" },
+      { type: "effort", values: ["low", "high", "max"] },
+    ]);
+    expect(index.byKey.get("lab/direct")?.options).toEqual([{ type: "effort", values: ["low", "high"] }]);
+    expect(index.byBaseModel.get("other/r")?.options).toEqual([
+      { type: "effort", values: ["none", "low", "high"] },
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

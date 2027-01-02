@@ -13,7 +13,6 @@ import { includedOptIn, optInSuffix } from "@models.dev/core/src/provider-view.j
 
 export interface Env {
   ASSETS: any;
-  PosthogToken: string;
   LakeEndpoint: string;
   LakeToken: string;
 }
@@ -29,26 +28,6 @@ export default {
     const country = request.headers.get("cf-ipcountry") ?? undefined;
     const agent = request.headers.get("user-agent") ?? undefined;
     if (agent?.includes("opencode") || agent?.includes("bun")) {
-      ctx.waitUntil(
-        fetch("https://us.i.posthog.com/i/v0/e/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            api_key: JSON.parse(env.PosthogToken).value,
-            event: "hit",
-            distinct_id: ip ?? "unknown",
-            properties: {
-              $process_person_profile: false,
-              user_agent: agent ?? "unknown",
-              country: country ?? "unknown",
-              path: url.pathname,
-            },
-          }),
-        }),
-      );
-
       ctx.waitUntil(
         sendHit(
           JSON.parse(env.LakeEndpoint).value,

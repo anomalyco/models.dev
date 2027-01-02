@@ -9,7 +9,8 @@
 # SubQ lists Savant 1.5 as Early access.
 # Pricing: standard $0.10 input / $0.01 cached / $0.50 output per 1M tokens
 # (https://subq.ai/subq-savant-1-5, accessed 2026-12-22; https://docs.subq.ai/using-the-api/models/).
-# Launch promotion: 50% off through 2026-12-27 11:59 PM PST, the 0.5 text multiplier below.
+# Launch promotion: 50% off until 2027-01-03 5 PM PST (2027-01-04 01:00 UTC).
+# https://subq.ai/pricing (accessed 2026-12-31)
 # The Kilo/OpenRouter/Vercel entries publish the promotional $0.05/$0.25 rates their catalogs report.
 schema = 2
 base_model = "subquadratic/subq-savant-1.5"
@@ -29,7 +30,7 @@ cache = { read = 0.01 }
 price = 0.50
 
 [[cost.multipliers]]
-when = { date = { lte = "2026-12-27" } }
+when = { any = [{ date = { lt = "2027-01-04" } }, { date = { equals = "2027-01-04" }, utc_hours = { lt = "01:00" } }] }
 factor = { text = 0.5 }
 
 [api.responses]

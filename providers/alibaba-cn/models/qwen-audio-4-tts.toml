@@ -1,0 +1,24 @@
+# Pricing (China North 2 / Beijing, USD, accessed 2026-12-30): $0.197866 per 10,000 input characters
+#   (= $19.7866 per 1M characters; output not billed). This is Alibaba's own published USD figure for
+#   the Beijing region (not a conversion made here), matching providers/alibaba-cn/models/qwen-image-3.5.toml.
+#   Published CNY list price is ¥1.4 per 10,000 characters.
+#   https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md#qattintl002h3
+#   https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md#qattcn002h3
+#   https://platform.qianwenai.com/docs/models/qwen-audio-4-tts.md
+# Released 2026-12-30: https://help.aliyun.com/zh/model-studio/newly-released-models
+# Native route is DashScope POST /api/v1/services/audio/tts/SpeechSynthesizer (not OpenAI /audio/speech;
+#   input.format mp3, pcm, wav or opus; billed by character):
+#   https://docs.qwencloud.com/api-reference/speech-synthesis/qwen-audio-tts/http-api.md
+# API layout follows providers/alibaba/models/qwen-audio-4-tts.toml. v2_only, as for the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-4-tts"
+
+[api.speech]
+base_url = "https://dashscope.aliyuncs.com/api/v1"
+path = "/services/audio/tts/SpeechSynthesizer"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 19.7866

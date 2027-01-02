@@ -7,6 +7,10 @@
 schema = 2
 base_model = "tencent/hy4"
 
+[modalities]
+input = ["image", "application/pdf", "text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 

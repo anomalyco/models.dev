@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-29):
+# - Model list: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29):
+#   Hy Decision Flash (hy-decision-v0.1-flash), Tencent Hunyuan structured decision model supporting
+#   choice, noul (yes/no), and score questions, returning options, scores, probabilities, and confidence;
+#   256k context (262,144 tokens, 256 * 1,024; the docs write "256k" without an exact integer).
+# - API guide: https://cloud.tencent.com/document/product/1823/143067 (updated 2026-12-29):
+#   System One format; 1-64 questions per request (choice, noul, score; box returns 400).
+#   Inputs are text and static PNG, JPEG, or WebP images (<=10 MB each, <=999 images).
+#   Top-level request accepts only model, state, questions, and assets (other fields return 400),
+#   so tools, reasoning, and sampling controls are unsupported. Output is structured decision answers
+#   (usage.output_tokens is typically 1 per question; no generated text, so output = 0).
+#   Hosted only; no open weights published on Hugging Face.
+schema = 2
+v2_only = true
+type = "decision"
+name = "Hy Decision Flash"
+description = "Tencent Hunyuan decision model that returns probabilities and confidence for typed choice, yes/no, and score questions over text and images"
+family = "hy-decision"
+open_weights = false
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 0
+
+[[links]]
+label = "Documentation"
+url = "https://cloud.tencent.com/document/product/1823/143067"
+type = "docs"

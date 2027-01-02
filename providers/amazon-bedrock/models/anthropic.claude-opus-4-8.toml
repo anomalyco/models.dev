@@ -1,7 +1,7 @@
 # Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-8.html
 # https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting
-# Toggle: additionalModelRequestFields.thinking.type = adaptive|disabled (Converse); thinking.type (InvokeModel).
-# Effort: additionalModelRequestFields.output_config.effort (Converse); output_config.effort (InvokeModel).
+# Toggle: thinking.type = adaptive|disabled (Mantle Messages /anthropic/v1/messages & InvokeModel; per providers/anthropic/models/claude-opus-4-8.toml and https://platform.claude.com/docs/en/models/opus-4-8/overview); additionalModelRequestFields.thinking.type = adaptive|disabled (Converse, v1_only).
+# Effort: output_config.effort (Mantle Messages /anthropic/v1/messages & InvokeModel); additionalModelRequestFields.output_config.effort (Converse, v1_only).
 # v2 cache: cachePoint (ttl "1h" where listed) per https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html; 1h write = 2x input (AmazonBedrockFoundationModels price list). No implicit hits seen live (2026-10-19).
 # Mid-conversation (Converse): role "system" messages (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html) on Opus 4.8 and the Claude 5 family (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html);
 # toolAddition/toolRemoval by reference with anthropic_beta mid-conversation-tool-changes-2026-07-01 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html).

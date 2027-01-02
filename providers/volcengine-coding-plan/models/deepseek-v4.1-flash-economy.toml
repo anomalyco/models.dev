@@ -7,8 +7,10 @@
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md),
 # and Ark only ships 261017 and 261214 economy snapshots (never a 260910 economy
 # snapshot, https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md).
-# Unlike deepseek-v4.1-flash, the plan overview does not state that
-# deepseek-v4.1-flash-economy moved to 1214, so this points at the 1017 lab model.
+# Model version: the Coding Plan overview's 支持模型 table now explicitly notes
+# "已更新至1214版本" (updated to the 1214 version) under deepseek-v4.1-flash-economy
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models,
+# accessed 2026-12-23), so this points at the 1214 lab model (was deepseek/deepseek-v4.1-flash-1017).
 # Toggle: thinking.type = enabled|disabled, POST /api/coding/v3/chat/completions.
 # Effort: reasoning_effort = low|high|max.
 # Same baseline as deepseek-v4.1-flash: first-party DeepSeek V4 lab entries
@@ -33,7 +35,7 @@
 #   (https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md, accessed 2026-12-21) do not
 #   expose top_k, so top_k is overridden to false here.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [modalities]
 input = [

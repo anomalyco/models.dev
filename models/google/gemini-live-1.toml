@@ -4,6 +4,7 @@
 # - https://ai.google.dev/gemini-api/docs/changelog (December 16, 2026: generally available)
 # - https://ai.google.dev/gemini-api/docs/live-api#choose-a-model (thinking_level minimal to high)
 # - https://generativelanguage.googleapis.com/v1beta/models (limits, temperature/topP/topK)
+# - https://deepmind.google/models/model-cards/gemini-live-1/ (knowledge cutoff January 2025; accessed 2026-12-23)
 # `video` stays generic as on gemini-4-live: the Live API takes video as a stream of image/jpeg or image/png frames
 # (https://ai.google.dev/gemini-api/docs/live-api/capabilities, "Sending video"), with no container format.
 schema = 2
@@ -13,6 +14,7 @@ name = "Gemini Live 1"
 description = "Production real-time conversational audio and video model with configurable background reasoning"
 family = "gemini-live"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-12-16"
 
 [modalities]

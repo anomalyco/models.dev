@@ -1,17 +1,17 @@
 # Pricing, context, output and cache:
-# https://tokenharbor.ai/models/mimo-v2.6-flash:free (accessed 2026-11-28)
-# Toggle: thinking.type = enabled|disabled
-# The catalog reports this id can disable reasoning but lists no graded effort
-# levels; the path follows the first-party Xiaomi host entry
-# (providers/xiaomi/models/mimo-v2.6-flash.toml) and Xiaomi's Chat Completions
-# docs. Token Harbor lists text and image input, so the lab's audio and video
-# modalities are dropped here.
-# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
-# price on the model page); no per-host minimum or TTL is published, so none is
-# claimed.
-# Free tier: input, output, cache reads and cache writes are billed at $0 (the
-# catalog reports cache_write_usd_per_1m = 0 for this id, like the other free
-# routes; the model page shows no cache-write line).
+# https://tokenharbor.ai/models/mimo-v2.6-flash:free (accessed 2026-12-28)
+# Toggle: reasoning_effort = none (off)
+# The authenticated /v1/models catalog reports efforts = [] and
+# can_disable = true for this id and for mimo-v2.6-flash (checked
+# 2026-12-28): no graded level can be set, and reasoning_effort = "none"
+# turns reasoning off per https://tokenharbor.ai/docs/api/models (a :free
+# id has the same reasoning as its paid id). thinking.type is not a Token
+# Harbor supported parameter for this id, so it is not claimed as the
+# toggle wire path. TH lists text and image input, so the lab's audio
+# and video modalities are dropped here.
+# Free tier: the TH page shows $0.00 input and $0.00 output and states the id
+# "uses the free allowance and is never billed"; its cache-hit line is "-",
+# so no cache-read or cache-write price is claimed.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
 name = "MiMo V2.6 Flash (Free)"
@@ -29,7 +29,6 @@ output = 128_000
 
 [cost.text.input]
 price = 0
-cache = { read = 0, write = 0 }
 
 [cost.text.output]
 price = 0

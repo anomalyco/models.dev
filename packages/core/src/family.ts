@@ -165,6 +165,9 @@ export const ModelFamilyValues = [
   "deepseek-r",
   "deepseek-flash-think",
 
+  // Fortytwo
+  "laser-blue",
+
   // Microsoft Phi
   "phi",
 
@@ -274,6 +277,7 @@ export const ModelFamilyValues = [
   "hy-flash",
   "hy",
   "hy-image",
+  "hy-decision",
 
   // Yi
   "yi",
@@ -327,6 +331,7 @@ export const ModelFamilyValues = [
   "runway",
   "dream-machine",
   "wand-vega-video-lite",
+  "pixverse",
 
   // Audio/Speech
   "whisper",
@@ -764,6 +769,7 @@ export const ModelFamilyValues = [
   "heygen-video",
   "heygen-voice",
   "heygen-voice-turbo",
+  "ink",
   "inworld-stt",
   "inworld-tts",
   "inworld-tts-flash",
@@ -857,6 +863,7 @@ export const ModelFamilyValues = [
   "orpheus",
   "ovis-ocr",
   "p-image-edit",
+  "p-image-ideogram",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -895,6 +902,7 @@ export const ModelFamilyValues = [
   "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
+  "sov-omni-mini",
   "span",
   "subq-savant",
   "subq-snap",

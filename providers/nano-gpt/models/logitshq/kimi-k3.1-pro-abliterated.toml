@@ -1,0 +1,27 @@
+schema = 2
+name = "Kimi K3.1 Pro Abliterated (Logits)"
+description = "Logits' open-weight abliterated version of Moonshot AI's Kimi K3.1 Pro with a 1,048,576-token context window, adjustable reasoning (none to max effort, default max), image input, tool calling, parallel tool calls, and structured output."
+family = "kimi-pro"
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 15

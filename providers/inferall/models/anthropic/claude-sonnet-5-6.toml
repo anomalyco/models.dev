@@ -1,0 +1,24 @@
+# Live 2026-12-30 on /v1/messages: effort low|medium|high|xhigh|max, streamed tool use and the tool result turn, json_schema output, image and PDF input
+# all return 200; a cache_control prefix is written on the first call and read on the second.
+# thinking.type = disabled returns 400 (adaptive thinking required), so no toggle.
+# Price: GET https://api.inferall.ai/v1/models and https://inferall.ai/pricing (the lab's list price plus 30%), read 2026-12-30.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.6
+cache = { read = 0.13, write = { "5m" = 3.25, "1h" = 5.2 } }
+
+[cost.text.output]
+price = 13
+
+[cost.web_search]
+price = 13

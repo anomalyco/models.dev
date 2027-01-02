@@ -2,8 +2,14 @@
 # sources accessed 2026-10-19:
 # - https://docs.cohere.com/docs/compatibility-api ("Supported parameters": temperature, top_p, response_format,
 #   tools with `strict`, reasoning_effort "none"|"high" only; top_k is not listed)
-# Effort: reasoning_effort = "none" | "high" ("low"/"medium" return 422 live); omitting it reasons (live
-#   reasoning_tokens > 0), so the default is high. Token-budget control is not documented on this surface.
+# Effort ([api.chat-completions]): reasoning_effort = "none" | "high" ("low"/"medium" return 422 live);
+#   omitting it reasons (live reasoning_tokens > 0), so the default is high. Token-budget control is not
+#   documented on this surface.
+# Toggle ([api.cohere-chat]): thinking.type = "enabled" (default) | "disabled" on native POST /v2/chat
+#   (https://docs.cohere.com/docs/reasoning, https://docs.cohere.com/reference/chat).
+# Budget ([api.cohere-chat]): thinking.token_budget (positive integer). Live probes (2026-12-27):
+#   thinking.type = "disabled" returned 200 and token_budget = 1 returned 200 and capped thinking on both
+#   north-mini-code-1.0 and north-mini-code-1-0 (token_budget = 0 returned 400; omitting thinking reasoned).
 # Live probes (2026-10-19):
 # - top_k returns 422 "top_k is not supported".
 # - response_format (json_schema and json_object) returns 400 "response_format is not supported with the
@@ -32,7 +38,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 compatibility = { reasoning_field = "reasoning_content" }
 
 [api.cohere-chat]
-capabilities = { system_updates = true }
+capabilities = { system_updates = true, reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 1 } } }
 
 [cost.text.input]
 price = 0

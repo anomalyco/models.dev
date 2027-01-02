@@ -1,3 +1,10 @@
+# Catalog: live GET https://openrouter.ai/api/v1/models row id "openrouter/pareto-code" (accessed 2026-12-23):
+# top-level endpoints ["/api/v1/chat/completions", "/api/v1/completions", "/api/v1/messages", "/api/v1/responses"]
+# (live API field stripped by OpenRouterModelFields; [api.*] tables also match TEXT_APIS / openrouter/free.toml);
+# supported_parameters includes tools, tool_choice, reasoning, reasoning_effort, structured_outputs, temperature.
+# Reasoning: both GET https://openrouter.ai/api/v1/models and GET https://openrouter.ai/api/v1/model/openrouter/pareto-code
+# omit the `reasoning` metadata object (`mandatory`/`supported_efforts`/`supports_max_tokens`), identical to openrouter/auto
+# and openrouter/free (which also list `reasoning` and `reasoning_effort` in `supported_parameters`), so no effort/toggle/budget controls are published.
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: a router, so placement depends on the model it picks
 # effort_updates = false: no per-turn effort control
 schema = 2
@@ -11,11 +18,19 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-structured_output = false
-temperature = false
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
 
 [limit]
 context = 2_000_000
 output = 200_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

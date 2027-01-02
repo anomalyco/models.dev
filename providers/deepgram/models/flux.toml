@@ -1,0 +1,29 @@
+# Sources (accessed 2027-01-01):
+# - https://developers.deepgram.com/docs/tts-models-languages-overview
+# - https://developers.deepgram.com/docs/flux-tts/batch
+# - https://ai-sdk.dev/providers/ai-sdk-providers/deepgram
+# - https://deepgram.com/pricing
+# Model ID: `flux` is the @ai-sdk/deepgram voice-family ID for Flux TTS; @ai-sdk/deepgram composes the
+#   upstream /v2/speak model string as flux-{voice}-{language} (default flux-alexis-en). Passing
+#   `flux-tts` bypasses voice composition and is rejected by /v2/speak.
+# API: POST https://api.deepgram.com/v2/speak (batch REST) and wss://api.deepgram.com/v2/speak (streaming).
+#   No @opencode/ai/providers/deepgram/speech entrypoint yet.
+# Output encodings on POST /v2/speak: mp3, opus, flac, aac, and linear16 (wav or raw), mulaw, alaw
+#   (overrides the narrower lab list inherited from OpenRouter's speech docs).
+# Pricing (USD, pay-as-you-go): Flux TTS $0.0450 / 1k input characters = $45 / 1M characters.
+schema = 2
+v2_only = true
+base_model = "deepgram/flux-tts"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav", "audio/pcm", "audio/basic", "audio/alaw", "audio/mpeg", "audio/opus", "audio/flac", "audio/aac"]
+
+[api.speech]
+base_url = "https://api.deepgram.com"
+path = "/v2/speak"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 45

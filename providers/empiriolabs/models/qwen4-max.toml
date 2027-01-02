@@ -4,10 +4,6 @@
 schema = 2
 base_model = "alibaba/qwen4-max"
 
-[modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true

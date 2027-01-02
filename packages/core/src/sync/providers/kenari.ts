@@ -154,6 +154,8 @@ interface LabControl {
 interface ControlIndex {
   /** Keyed by the id form a `base_model` uses, plus each entry's own path form. */
   byKey: Map<string, LabControl>;
+  /** Keyed by `base_model` for first-party lab entries whose filename differs from the stem. */
+  byLabBaseModel: Map<string, LabControl>;
   /** Keyed by `base_model`, so a lab served only through relays still resolves. */
   byBaseModel: Map<string, LabControl>;
 }
@@ -249,17 +251,17 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
  * their own at all and are only reachable through the relays that carry them, so every entry
  * is also indexed by the `base_model` it serves.
  */
-function labControls(): ControlIndex {
-  if (controlIndex) return controlIndex;
+export function buildControlIndex(providersDir: string): ControlIndex {
   const byKey = new Map<string, LabControl>();
-  const byBaseModel = new Map<string, LabControl>();
-  const providers = readdirSync(PROVIDERS_DIR, { withFileTypes: true }).sort((a, b) =>
+  const byLabBaseModel = new Map<string, LabControl>();
+  const relayVotes = new Map<string, Map<string, { control: LabControl; providers: Set<string> }>>();
+  const providers = readdirSync(providersDir, { withFileTypes: true }).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
   for (const provider of providers) {
     if (!provider.isDirectory()) continue;
     const pending: Array<{ dir: string; prefix: string }> = [
-      { dir: path.join(PROVIDERS_DIR, provider.name, "models"), prefix: "" },
+      { dir: path.join(providersDir, provider.name, "models"), prefix: "" },
     ];
     while (pending.length > 0) {
       const current = pending.pop();
@@ -290,19 +292,46 @@ function labControls(): ControlIndex {
         const baseModel = typeof entry?.base_model === "string" ? entry.base_model : undefined;
         if (baseModel !== undefined) {
           const lab = baseModel.slice(0, baseModel.indexOf("/"));
-          // A first-party provider with a different directory name (e.g. amazon-bedrock for amazon)
-          // is authoritative for that lab's models, including explicit always-on no-control (`[]`).
-          if (PROVIDER_LAB[provider.name] === lab && control.options !== null) {
-            if (!byKey.has(baseModel) || rest.startsWith("global.")) byKey.set(baseModel, control);
+          // A first-party provider (including mapped directories like amazon-bedrock -> amazon)
+          // is authoritative for that lab's models even when its filename differs from the
+          // `base_model` stem (e.g. `deepseek-v4-pro.toml` serving `deepseek/deepseek-v4-pro-0813`),
+          // including explicit always-on no-control (`[]`).
+          if ((provider.name === lab || PROVIDER_LAB[provider.name] === lab) && control.options !== null) {
+            if (!byLabBaseModel.has(baseModel) || rest.startsWith("global.")) {
+              byLabBaseModel.set(baseModel, control);
+            }
           }
           if (provider.name !== "kenari" && (control.options?.length ?? 0) > 0) {
-            if (!byBaseModel.has(baseModel)) byBaseModel.set(baseModel, control);
+            const key = JSON.stringify(control.options);
+            let votes = relayVotes.get(baseModel);
+            if (votes === undefined) {
+              votes = new Map();
+              relayVotes.set(baseModel, votes);
+            }
+            const existing = votes.get(key);
+            if (existing === undefined) votes.set(key, { control, providers: new Set([provider.name]) });
+            else existing.providers.add(provider.name);
           }
         }
       }
     }
   }
-  controlIndex = { byKey, byBaseModel };
+  // When no first-party entry exists, pick the control set published by the most distinct relays
+  // (deduplicated per provider for each option-set key, so multiple alias files on one host only
+  // count once and counts do not depend on alias filename order); ties stay alphabetical.
+  const byBaseModel = new Map<string, LabControl>();
+  for (const [baseModel, votes] of relayVotes) {
+    let best: { control: LabControl; providers: Set<string> } | undefined;
+    for (const candidate of votes.values()) {
+      if (best === undefined || candidate.providers.size > best.providers.size) best = candidate;
+    }
+    if (best !== undefined) byBaseModel.set(baseModel, best.control);
+  }
+  return { byKey, byLabBaseModel, byBaseModel };
+}
+
+function labControls(): ControlIndex {
+  controlIndex ??= buildControlIndex(PROVIDERS_DIR);
   return controlIndex;
 }
 
@@ -314,9 +343,7 @@ function labControls(): ControlIndex {
  */
 function controlFor(source: string): LabControl | null {
   const index = labControls();
-  const direct = index.byKey.get(source);
-  if (direct !== undefined) return direct;
-  return index.byBaseModel.get(source) ?? null;
+  return index.byKey.get(source) ?? index.byLabBaseModel.get(source) ?? index.byBaseModel.get(source) ?? null;
 }
 
 /** Candidate lab stems for a kenari id: verbatim, dotted, dashed, without the free lane. */
@@ -354,13 +381,15 @@ function labReasoning(baseModel: string): boolean | undefined {
 
 /**
  * Ids whose lab entry is not discoverable from the feed: `deepseek-v4-1-flash` is served by
- * DeepSeek-V4.1-Flash, whose first-party entry carries the legacy name `deepseek-flash`, and
- * `glm-4.7-flash` has no zhipuai host entry at all, so its control comes from the relay that
- * documents it.
+ * DeepSeek-V4.1-Flash, whose first-party entry carries the legacy name `deepseek-flash`;
+ * `glm-4.7-flash` has no zhipuai host entry at all; and `kimi-k2.7-code` was retired from
+ * `providers/moonshotai/` (2026-12-31), where `relayVotes` skips empty always-on `[]` sets, so
+ * both take their controls from the OpenRouter relay entry that documents them.
  */
 const REASONING_SOURCE: Record<string, string> = {
   "deepseek-v4-1-flash": "deepseek/deepseek-flash",
   "glm-4-7-flash:free": "openrouter/z-ai/glm-4.7-flash",
+  "kimi-k2-7-code": "openrouter/moonshotai/kimi-k2.7-code",
 };
 
 function sortControls(options: CatalogReasoningOption[]): CatalogReasoningOption[] {
@@ -406,15 +435,26 @@ export function resolveReasoningOptions(
 
   if (base?.options != null) {
     if (base.options.length === 0) return [];
-    return sortControls(withToggle(
-      base.options.map((option) => {
-        if (option.type !== "effort" || hostLevels.length === 0) return option;
-        const kept = option.values.filter((value) => value !== null && hostLevels.includes(value));
-        // A disjoint list is not evidence that the model lost a level, so the lab's own set
-        // stands rather than the entry claiming "no caller control".
-        return kept.length === 0 ? option : { type: "effort", values: kept };
-      }),
-    ));
+    const hasBaseToggle = base.options.some((option) => option.type === "toggle");
+    const hostHasNone = hostLevels.includes("none");
+    let foldedNone = false;
+    const mapped = base.options.map((option) => {
+      if (option.type !== "effort" || hostLevels.length === 0) return option;
+      const kept = option.values.filter((value) => value !== null && hostLevels.includes(value));
+      // A disjoint list is not evidence that the model lost a level, so the lab's own set
+      // stands rather than the entry claiming "no caller control".
+      if (kept.length === 0) return option;
+      // When the lab allows turning reasoning off via `toggle` and kenari exposes that off
+      // switch as `reasoning_effort = "none"`, AGENTS.md authors `none` in `effort` with no
+      // separate `toggle`.
+      if (hasBaseToggle && hostHasNone && !kept.includes("none")) {
+        foldedNone = true;
+        return { type: "effort" as const, values: ["none" as EffortLevel, ...kept] };
+      }
+      return { type: "effort" as const, values: kept };
+    });
+    const next = foldedNone ? mapped.filter((option) => option.type !== "toggle") : mapped;
+    return sortControls(withToggle(next));
   }
 
   // No lab entry to start from: kenari's list is then the only evidence there is.

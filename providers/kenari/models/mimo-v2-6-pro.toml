@@ -7,6 +7,10 @@
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 
+[modalities]
+input = ["audio", "image", "application/pdf", "text", "video"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 

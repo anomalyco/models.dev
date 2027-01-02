@@ -29,11 +29,11 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 3.75
+price = 7.5
 
 [cost.web_search]
 price = 14
@@ -44,7 +44,7 @@ factor = { text = 1.8 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = { text = { input = { price = 0.5, cache = { read = 0.5333333333 } }, output = { price = 0.5 } } }
+factor = { text = 0.5 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

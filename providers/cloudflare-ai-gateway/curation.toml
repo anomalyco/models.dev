@@ -54,7 +54,6 @@ skip = [
   # release date and the upstream API's formats before it can be synced.
   "black-forest-labs/flux-2-pro-preview",
   "alibaba/wan-2.6-image",
-  "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
   "lightricks/ltx-2-3-fast",
   "openai/decisions",
@@ -63,7 +62,6 @@ skip = [
   "veed/fabric-1.0",
   "veed/fabric-1.0-fast",
   "pixverse/v5.6",
-  "pixverse/v6",
   "pruna/p-image",
   "pruna/p-image-try-on",
   "pruna/p-image-upscale",
@@ -106,6 +104,7 @@ skip = [
   "v2 capabilities and cache follow OpenAI's own API (providers/openai). Live via the gateway 2026-10-19: mid-conversation developer messages and additional_tools keep the cached prefix (gpt-4.1-nano, gpt-5-nano, gpt-5.4-nano), configuration_update is accepted on gpt-6-luna and gpt-5.6-luna, json_schema output is enforced.",
   "Per-API flags: additional_tools and configuration_update exist only on the Responses API (the /openai passthrough), so tools.updates and effort_updates sit on [api.responses] for models that also list the REST chat-completions route. Developer messages are documented on both OpenAI APIs, so system_updates stays top-level.",
   "Tools: each API takes providers/openai's tool fields for the same protocol, so tools.search sits on [api.responses]. The REST chat-completions route forwards custom tools (text, lark and regex) and strict function tools and rejects tool_search, like OpenAI's own Chat Completions (openai/gpt-5.4-nano, live 2026-10-26).",
+  "12h cache writes (GPT-5.6 and GPT-6): unified billing passes provider prices through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/), i.e. OpenAI's 2.5x input rate (https://developers.openai.com/api/docs/guides/prompt-caching).",
 ]
 "anthropic/" = [
   "Route: provider-native passthrough /anthropic (Messages body and anthropic-beta headers forwarded): https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic/",
@@ -181,8 +180,6 @@ skip = [
 # https://developers.cloudflare.com/ai/models/typesafe/jev/), so it is Jev 1.13, not the moving alias.
 [models."typesafe/jev"]
 base_model = "typesafe/jev-1.13.0"
-modalities = { input = ["text"], output = ["decision"] }
-note = ["Modalities: text only, Cloudflare's typesafe/jev input schema has no assets field and its page shows no image input, unlike typesafe/jev-1.14.0 (https://developers.cloudflare.com/ai/models/typesafe/jev/)"]
 
 # Muse Spark 1.x / Muse Wonder: the catalog schema's reasoning.effort enum (none..max) is the generic
 # Responses schema, not what the model accepts. Cloudflare's own validation error lists the values:
@@ -400,6 +397,9 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 note = ["Effort: reasoning.effort = low|medium|high|xhigh|max, OpenAI's own list for gpt-6.2-astra (providers/openai/models/gpt-6.2-astra.toml; https://developers.openai.com/api/docs/guides/latest-model). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway."]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
+[models."openai/gpt-6.3-astra"]
+note = ["Live 2026-12-23: POST /openai/responses and POST /compat/responses returned 200 and echoed reasoning.effort = \"disabled\"."]
+
 [models."openai/gpt-5.1"]
 structured_output = true
 reasoning_options = [{ type = "effort", values = ["none", "low", "medium", "high"] }]
@@ -422,8 +422,6 @@ reasoning_options = [{ type = "effort", values = ["medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5"]
 structured_output = true
-cache_read = 0.5
-note = ["Cache read ($0.50/1M): Cloudflare's catalog omits input_cached_tokens for openai/gpt-5.5 (checked 2026-12-21); unified billing passes OpenAI's list rates through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/ ; https://developers.openai.com/api/docs/models/gpt-5.5)."]
 reasoning_options = [{ type = "effort", values = ["none", "low", "medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5-pro"]
@@ -458,17 +456,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
 # expose (native-format providers). Values mirror models.dev's merge-gateway provider, which
 # proxies the same upstreams. Google uses thinkingConfig.thinkingBudget / thinking_level.
 #
-# Cloudflare serves this DeepSeek V4 Pro route via Fireworks. Fireworks' V4 renderer
-# accepts reasoning_effort=none to disable thinking and low|high|max for graded effort;
-# off is an effort value, not a separate thinking.type toggle.
-# https://docs.fireworks.ai/api-reference/post-chatcompletions
-[models."deepseek/deepseek-v4-pro"]
-note = [
-  "Off: reasoning_effort = none; effort: low|high|max (POST /ai/v1/chat/completions, Fireworks route; not verified live: every request returned 500, code 2002, on 2026-10-19).",
-  "Source: https://docs.fireworks.ai/api-reference/post-chatcompletions",
-]
-reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
-
 # Muse Spark Open always reasons; native ladder is low|medium|high|xhigh (default xhigh).
 # Reasoning cannot be disabled: none is rejected. Cloudflare serves this route via
 # Fireworks and preserves reasoning_effort on POST /ai/v1/chat/completions. Live 2026-10-19:
@@ -560,7 +547,7 @@ base_model = "minimax/MiniMax-M4"
 note = [
   "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
   "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
-  "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+  "tool_choice: the catalog schema leaves it unconstrained; MiniMax-M4 supports auto|none|required|tool on global api.minimax.io (Messages: auto/any/tool/none; Chat Completions: auto/none/required/named function; https://platform.minimax.io/docs/guides/text-models-matrix, https://platform.minimax.io/docs/api-reference/text-chat-anthropic, https://platform.minimax.io/docs/api-reference/text-chat-openai; US hosting api-us.minimax.io stays auto-only, and Cloudflare lists standard global pricing). Not probed live on the gateway (unified billing returns 402).",
   "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m4/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M4.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
@@ -568,7 +555,7 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 # Ember-1 is Fireworks' Kimi K3 derivative, served on the Fireworks route. The catalog
 # schema advertises a generic none|low|medium|high|xhigh|max enum, but Fireworks' K3 tiers
 # promote medium -> high and xhigh -> max, so the distinct levels are none|low|high|max
-# (same as providers/kilo/models/fireworks/ember-1.toml and the deepseek-v4-pro route above).
+# (same as providers/kilo/models/fireworks/ember-1.toml).
 # Live CF chat-completions accepts all six and returns reasoning_content (2026-10-16).
 # Live 2026-10-19: none -> 0 reasoning tokens; low 50 / high 103 / max 151.
 [models."fireworks/ember-1"]
@@ -795,6 +782,9 @@ base_model = "minimax/MiniMax-H3-Lite"
 [models."minimax/h3-max"]
 base_model = "minimax/MiniMax-H3-Max"
 
+[models."minimax/hailuo-02"]
+base_model = "minimax/MiniMax-Hailuo-02"
+
 [models."minimax/hailuo-2.3"]
 base_model = "minimax/MiniMax-Hailuo-2.3"
 
@@ -812,6 +802,9 @@ base_model = "bytedance-seed/seedance-2.5"
 
 [models."bytedance/seedance-2.6"]
 base_model = "bytedance-seed/seedance-2.6"
+
+[models."bytedance/seedream-4.0"]
+base_model = "bytedance-seed/seedream-4.0"
 
 [models."bytedance/seedream-4.5"]
 base_model = "bytedance-seed/seedream-4.5"
@@ -1163,3 +1156,9 @@ note = [
   "Route: REST POST /ai/run with { model, input }; decision model backed by Google AI Studio (https://developers.cloudflare.com/ai-gateway/usage/rest-api/).",
   "Sources: https://aistudio.google.com/docs/models/gemini-decision-2 ; https://aistudio.google.com/docs/pricing#gemini-decision-2 ; https://developers.cloudflare.com/ai-gateway/features/unified-billing/",
 ]
+
+[models."pixverse/v6"]
+base_model = "pixverse/pixverse-v6"
+
+[models."pixverse/v7"]
+base_model = "pixverse/pixverse-v7"

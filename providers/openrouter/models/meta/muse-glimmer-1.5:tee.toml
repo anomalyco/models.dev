@@ -1,0 +1,27 @@
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5 (TEE)"
+description = "Open Llama multimodal model for image understanding and text reasoning"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.039 }
+
+[cost.text.output]
+price = 1.2
