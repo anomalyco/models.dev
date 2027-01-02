@@ -1,0 +1,10 @@
+# First-party host of Arka, BuildItOmi's model.
+# Endpoint: POST https://api.builditomi.com/v1/chat/completions (Chat Completions only, no Responses API).
+# https://arka.builditomi.com/docs (accessed 2026-12-26)
+# https://arka.builditomi.com/limits (accessed 2026-12-26)
+name = "BuildItOmi"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.builditomi.com/v1"
+env = ["ARKA_API_KEY"]
+doc = "https://arka.builditomi.com/docs"
