@@ -1,0 +1,41 @@
+# Served by OpenUncensored. Price as listed on https://openuncensored.com/models/hy4-uncensored
+# and in https://api.openuncensored.com/v1/models (USD per token there, per million here; 2026-12-21). The cached input
+# price is on the model's page, not in the list.
+# Standalone (no base_model): an abliterated build of Hy4 (models/tencent/hy4.toml) served by a single
+# upstream host that has not published its weights, so there is no lab file to point to. Family, tools and limits
+# follow the base model's lab file; the release date is the day this build went live on this API.
+# Accepts image input: the router passes images through for this model.
+# Effort: none, low and high, as on the hosts of the base model (providers/venice/models/hy4.toml,
+# providers/nano-gpt/models/tencent/hy4.toml). none turns reasoning off, so no toggle.
+# Sampling: the router forwards temperature, top_p and top_k unchanged (supported_parameters in
+# https://api.openuncensored.com/v1/openrouter/models).
+schema = 2
+name = "HY4 Uncensored"
+description = "Abliterated build of Tencent's Hy4, a 770B multimodal MoE reasoning model (49B active) for agentic and coding work, with fewer refusals"
+family = "hy"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+input = 983_040
+output = 65_536
+
+[cost.text.input]
+price = 1.35
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 3.75

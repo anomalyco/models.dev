@@ -1,0 +1,32 @@
+# Lab metadata for OpenUncensored's own uncensored build of DeepSeek V4.1 Flash 1214 (OpenUncensored made these weights).
+# Source: https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored (accessed 2026-12-21): MIT, published
+#   2026-12-14, base model deepseek-ai/DeepSeek-V4.1-Flash-1214, refusals removed by abliteration.
+# Architecture, modalities, capabilities and limits are unchanged from the base model's lab,
+#   models/deepseek/deepseek-v4.1-flash-1214.toml.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "OpenUncensored's uncensored build of DeepSeek V4.1 Flash 1214, a multimodal MoE reasoning model with a 1M-token context for long-horizon agentic coding, computer use, and tool calling"
+family = "deepseek-flash"
+open_weights = true
+release_date = "2026-12-14"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 384_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored"

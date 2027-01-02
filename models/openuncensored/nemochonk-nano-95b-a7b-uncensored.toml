@@ -1,0 +1,32 @@
+# Lab metadata for OpenUncensored's own uncensored build of Mistral 5 Nano (OpenUncensored made these weights).
+# Source: https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored (accessed 2026-12-21): Mistral 5 Ecosystem Open-Weight License, published
+#   2026-12-17, base model mistralai/NemoChonk-Nano-95B-A7B-Preview, refusals removed by directional ablation.
+# Architecture, modalities, capabilities and limits are unchanged from the base model's lab,
+#   models/mistral/mistral-5-nano.toml.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "NemoChonk Nano 95B A7B Uncensored"
+description = "OpenUncensored's uncensored build of Mistral 5 Nano (NemoChonk Nano), a multimodal MoE reasoning model (95B total, 7B active)"
+family = "mistral-nano"
+open_weights = true
+release_date = "2026-12-17"
+license = "Mistral 5 Ecosystem Open-Weight License"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored"
