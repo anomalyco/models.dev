@@ -47,6 +47,7 @@ import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
+import { teapotRouter } from "./providers/teapot-router.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
@@ -69,6 +70,7 @@ import { mistral } from "./providers/mistral.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
+import { neuralwatt } from "./providers/neuralwatt.js";
 import { nodecode } from "./providers/nodecode.js";
 import { novitaAi } from "./providers/novita-ai.js";
 import { nvidia } from "./providers/nvidia.js";
@@ -85,6 +87,7 @@ import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
+import { sparrowcodes } from "./providers/sparrowcodes.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
 import { munito, munitoEu } from "./providers/munito.js";
@@ -293,6 +296,7 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  neuralwatt: SyncProvider<any>;
   nodecode: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
@@ -310,6 +314,8 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  sparrowcodes: SyncProvider<any>;
+  "teapot-router": SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   munito: SyncProvider<any>;
@@ -375,6 +381,7 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  neuralwatt,
   nodecode,
   "novita-ai": novitaAi,
   nvidia,
@@ -392,6 +399,8 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  sparrowcodes,
+  "teapot-router": teapotRouter,
   morph,
   moonshotai,
   munito,
@@ -437,11 +446,13 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "sparrowcodes",
     "trustedrouter",
     "vercel",
+    "teapot-router",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "bf16", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "bf16", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "neuralwatt", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;

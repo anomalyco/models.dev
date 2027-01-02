@@ -1,0 +1,18 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Limits: context is inherited from the lab entry (the gateway's context_length listing rounds up past the lab's documented window).
+# Cache: no discount on this host. Cached prompt tokens are billed at the input price.
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.105
+cache = { read = 0.105 }
+
+[cost.text.output]
+price = 0.336

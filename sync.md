@@ -18,6 +18,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync sparrowcodes` syncs SparrowCodes prices and removes retired models.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
@@ -25,6 +26,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
+- `bun models:sync teapot-router` syncs Teapot Router token prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -40,6 +42,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync coralbricks` syncs only CoralBricks.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync neuralwatt` syncs only Neuralwatt.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
@@ -216,6 +219,14 @@ New paid IDs go through the missing-model issue workflow so reviewers can verify
 - Update-only for text token prices: input, output, cache read and cache write, plus context tiers. Prices are the billed `rates`, so open-ended deals (no `expires`, such as MiniMax-M3's 50% off) stay in the price. A deal with an `expires` date is a temporary promo: on IDs that don't end in `:free` the sync writes the standard `listRates` and reports the deal and its expiry so a human can add the dated `cost.multipliers` entry (a dated deal without `listRates` fails the sync); `:free` IDs keep their billed $0. Tier labels (`≤ 256K`, `> 256K`) are decimal (256K is `gt = 256_000`, as in the lab files); a tier with the same rates as the band below it, or one starting at or past the model's context window, is left out. Limits, capabilities and reasoning controls stay hand-authored.
 - Time-of-day models list off-peak rates; the peak factor stays in the file's `cost.multipliers`. The report flags a model whose peak/off-peak ratio no longer matches its multiplier, or that has time-of-day prices but no multiplier. Future `scheduledChange` prices are reported, never applied early.
 - Only IDs the API serves are synced: priced IDs the API doesn't list are ignored, and served IDs without a price are named in the report. New remote IDs are listed in the report instead of opening missing-model issues, since their reasoning controls need research. Nothing is deleted when a model drops out of the API; the report names it for review.
+
+## SparrowCodes Notes
+
+- Implemented in `packages/core/src/sync/providers/sparrowcodes.ts`. Source endpoint: the public `https://api.sparrowcodes.com/v1/models`, no authentication required. Fewer than 50 models or duplicate IDs fail the sync before any file is touched.
+- Owns the text input, output and cache read prices (`pricing_usd`, USD per 1M tokens) and the input and output prices of every long-prompt band in `long_context` and `longer_tiers` (`from_prompt_tokens` is inclusive, so the tier size is one below). If the API omits a cache read price, the file's is kept and reported. A $0 input or output price is treated as an API mistake: the file's prices are kept and reported.
+- The API has no cache write prices and no long-prompt cache prices. Those stay hand-authored; the report flags a file whose prices or band boundaries changed so they can be checked.
+- Limits, modalities and reasoning controls stay hand-authored: `context_length` and `max_output_tokens` can exceed the lab's documented limits, and the API has no reasoning controls.
+- A model that leaves the list is removed (`deleteMissing: true`); one listed with `available: false` is kept and reported. New IDs open missing-model issues, except test, unavailable and $0 models. `sparrow/free` is ignored because API keys can't call it, and `sparrow/auto` has no price of its own.
 
 ## Concentrate Notes
 
@@ -569,6 +580,20 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
 
+## Neuralwatt Notes
+
+Neuralwatt is implemented in `packages/core/src/sync/providers/neuralwatt.ts`.
+
+- Source endpoint: the public `https://api.neuralwatt.com/v1/models` ([documentation](https://docs.neuralwatt.com/api/models)). The sync sends no credentials and requires `scope = "public"`, because a keyed response can include models granted to one account.
+- The API is authoritative for prices, context, output limit, input modalities, tool calling, JSON mode, reasoning and its effort levels, and deprecation. Flex prices are already discounted. A null output limit means the whole context.
+- `thinking_token_budget` support varies by serving build and the API doesn't state it. An authored `budget` is kept and never added.
+- Kimi K3.1 Pro returns reasoning in `reasoning_content`; the others checked on 2026-12-30 use `reasoning`. The API doesn't state this, so an authored value is kept and new entries use `REASONING_CONTENT_MODELS`.
+- `base_model` comes from the Hugging Face checkpoint, with quantization suffixes removed. If that checkpoint has no lab file, the model is skipped, its existing file is left alone and a missing-model issue is opened the first time. When the API names no checkpoint, the authored `base_model` is kept, or a new entry tries its model ID.
+- Tracking aliases such as `nw-small` can move to a new lab model. The sync then keeps only the display name from the old file and reports the move, because the header comments and `budget` need a check by hand.
+- `deleteMissing: false`: a retired ID can keep working as an alias of its successor. Missing files are kept and reported.
+- Prompt caching is automatic, so a model with a `cached_input_per_million` price gets `cache = { implicit = true }`. Authored cache details are kept.
+- Models with a `capabilities.task` (decision and embedding models) are not synced.
+
 ## Obscurify.ai Notes
 
 - Obscurify.ai is implemented in `packages/core/src/sync/providers/obscurify.ts`.
@@ -641,6 +666,7 @@ Fireworks AI is implemented in `packages/core/src/sync/providers/fireworks-ai.ts
 - Standard rows update base-model IDs. Fast and other alternate-resource rows update the model or router named by `usage_identifier`; their aliases are tracked as additional invocation IDs. Standard-path aliases inherit the base model's flag modes. Flag-only modes such as Priority become priced `experimental.modes` with the required request-body `service_tier` instead of duplicate catalog IDs. A priority-only model remains discoverable with that service-tier recipe on its base ID.
 - New text/vision invocation IDs are reported but not created automatically because the endpoint does not yet provide output limits, reasoning controls, tool support, or open-weight status. Embedding/reranking rows are ignored because the catalog provider entries describe generation models.
 - Pricing and modalities come from the matching serverless serving mode; complete API pricing can seed an existing model whose authored TOML has no cost. Existing exact context caps smaller than the advertised API value are preserved, while a lower API ceiling is applied. Authored output limits, reasoning options, tool support, and other metadata not exposed by the endpoint are preserved.
+- Dated cached-input promotions that the endpoint reports directly as the discounted rate without an expiry are listed in `PROMO_CACHE_READ` (currently `accounts/fireworks/routers/kimi-k3p2-flash-flex`, `$0` through `2027-01-31`, standard `$0.003`) so sync keeps the standard base price before `until` while preserving the file's dated `[[cost.multipliers]]` window; open-ended `$0` cached-input rates (such as `deepseek-v4p1-flash-1214-flex`) sync as `0`.
 - Models absent from the serverless response are retained for manual lifecycle review.
 
 ## DigitalOcean Notes
@@ -805,3 +831,15 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## Teapot Router Notes
+
+Teapot Router is implemented in `packages/core/src/sync/providers/teapot-router.ts`.
+
+- Run it with `bun models:sync teapot-router`. The source is public; no API key or workflow secret is needed.
+- Source endpoint: `https://teapotrouter.com/api/pricing`, no auth required. It lists every served model with the billing ratios of the standard account group that serves it (`standard_group` with `standard_group_ratio`: `claudecode` for Claude, `codex` for GPT) and `quotaPerUnit`. The catalog's prices are what a standard account pays, in USD per million tokens.
+- A model bills per token in one of two ways, and both are read. By ratios: input is `model_ratio x (1,000,000 / quotaPerUnit) x standard_group_ratio`, output is input x `completion_ratio` and a cache read is input x `cache_ratio`. By expression (`billing_mode = "tiered_expr"`, the GPT models): `len <= N ? tier("standard", p * a + c * b + cr * c + cc * d + cc12h * e) : tier("long_context", ...)`, where a price is the variable's coefficient x `standard_group_ratio` and the long-context band applies to requests with more than `N` input tokens (written as `gt`). The expression's input, output and cache-read prices must equal what the ratios give; a disagreement, an unknown billing mode or any other expression shape fails the sync before a file is touched.
+- The sync owns every token price the list states on files already in `providers/teapot-router/models`: input, output and cache read and, for a model billed by expression, the 30-minute cache write price and the long-context tier. A price or tier the list no longer states is removed. The ratios give no cache write price for Claude, so a Claude file's write price stays hand-authored. Only the 30-minute write is written, because these files catalog Chat Completions, where the 12-hour lifetime can't be selected; a file with an `[api.responses]` table gets the 12-hour write price too. Prices are rounded to 6 decimals.
+- Everything else is hand-authored and preserved: limits, capabilities, reasoning controls, API tables, descriptions and headers. Models missing from the list are kept and reported for review (`deleteMissing: false`).
+- New models are not created (`skipCreates`): their reasoning controls need research, so new remote IDs are listed in the notices instead of opening issues (`trackMissingModels: false`). A model the list doesn't price per token (a per-request price, or a $0 price) is skipped and named in the report.
+- An empty, short (fewer than 10 rows) or duplicate list, or one with `configured` false, fails before any writes.

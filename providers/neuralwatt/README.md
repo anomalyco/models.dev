@@ -39,5 +39,6 @@ Reasoning Controls
 Notes
 
 - Neuralwatt reports real-time energy consumption (Joules/kWh) per request.
-- A null max_output_tokens does not establish the host's output cap.
-  Sync keeps the existing output limit or uses the lab limit as a fallback.
+- A null max_output_tokens means no separate output cap: prompt and output
+  share max_context_length (https://docs.neuralwatt.com/api/models, checked
+  2027-01-01). Sync sets limit.output to the served context on null.

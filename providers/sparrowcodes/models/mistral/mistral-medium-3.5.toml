@@ -1,0 +1,27 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Modalities: input_modalities lists text and image for this model on this host.
+# Gateway validation: reasoning_effort must be minimal, low, medium or high (anything else, e.g. max or none, is a 400).
+# reasoning_effort is forwarded unchanged; high is the value both this gateway and the model accept.
+# Cache: no discount on this host. Cached prompt tokens are billed at the input price.
+schema = 2
+base_model = "mistral/mistral-medium-3-5"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+
+[limit]
+output = 209_715
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.575
+cache = { read = 1.575 }
+
+[cost.text.output]
+price = 7.875

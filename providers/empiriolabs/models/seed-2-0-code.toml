@@ -21,7 +21,6 @@ top_p = false
 
 [limit]
 context = 229_096
-output = 128_000
 
 [cost.text.input]
 price = 0.55
