@@ -1,0 +1,8 @@
+# Setup: https://unleashedapi.com/opencode-setup.html
+# Available models and credit rates: https://api.unleashedapi.com/v1/pricing
+name = "UnleashedAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["UNLEASHED_API_KEY"]
+api = "https://api.unleashedapi.com/v1"
+doc = "https://unleashedapi.com/get-started.html"
