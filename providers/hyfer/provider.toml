@@ -1,0 +1,7 @@
+# OpenAI-compatible Chat Completions, OpenAI Responses, and Anthropic Messages: https://gethyfer.com/docs/integrations
+name = "Hyfer"
+env = ["HYFER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.gethyfer.com/api/v1"
+doc = "https://gethyfer.com/docs/integrations"
