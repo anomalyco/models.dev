@@ -1,0 +1,32 @@
+# Model ID, limits and pricing (USD per million tokens, 2026-12-26):
+# https://www.rawmodels.ai/models/glm-5.3-raw
+# https://www.rawmodels.ai/llms.txt
+# API formats and text input: https://www.rawmodels.ai/docs
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Raw"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 999_990
+
+[api.chat-completions]
+# Chat returns message.reasoning. The validator maps this to a v1 enum that only accepts reasoning_content or reasoning_details.
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3.2
+cache = { read = 0.65 }
+
+[cost.text.output]
+price = 7.0

@@ -1,0 +1,38 @@
+# Model ID, limits and pricing (USD per million tokens, 2026-12-26):
+# https://www.rawmodels.ai/models/deepseek-v4.1-flash-uncensored
+# https://www.rawmodels.ai/llms.txt
+# API formats and text input: https://www.rawmodels.ai/docs
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash Uncensored"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+# reasoning_effort follows the native Flash levels (providers/deepseek/models/deepseek-flash.toml).
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+# Chat returns message.reasoning. The validator maps this to a v1 enum that only accepts reasoning_content or reasoning_details.
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.276
+cache = { read = 0.0264 }
+
+[cost.text.output]
+price = 1.08
