@@ -1,0 +1,33 @@
+# Serves DeepSeek-V4.1-Flash-1017 on every plan, from Baudwell's own cloud deployments (Microsoft Azure
+# and Google Vertex), not DeepSeek's API. Sources: https://baudwell.com/docs, sections named below.
+# Flat-rate plan billed per stream, not per token, so cost is 0 (the coding-plan convention).
+# Effort: reasoning_effort = none|low|high|max; default high when the request sets no effort
+# ("OpenAI parameters", "Reasoning"). Reasoning streams on reasoning_content ("Response format").
+# Output limit: max_tokens and max_completion_tokens are both accepted ("OpenAI parameters").
+# top_k: not in the accepted fields; unlisted fields are dropped before the request reaches the model.
+# Usage: stream_options.include_usage adds a final usage chunk ("OpenAI parameters").
+# Cache: implicit. Prompt caching is automatic and cache_control markers are ignored ("Anthropic
+# parameters"); the gateway sends a per-conversation prompt_cache_key, and cached input is reported in
+# usage.prompt_tokens_details.cached_tokens ("Response format").
+# Requests above 1,000,000 input tokens are refused with 400 ("Limits").
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash (1017)"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
