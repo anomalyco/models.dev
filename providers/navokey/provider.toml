@@ -1,0 +1,10 @@
+# Navokey is a prepaid gateway that resells access to models from several labs.
+# One key works on /v1/chat/completions, /v1/responses and /v1/messages: https://navokey.com/en/docs/
+# Model files list the APIs whose effort controls are documented or tested for that model.
+# Prices, limits, input types and effort levels: https://navokey.com/models.json (public, USD, accessed 2026-12-28).
+name = "Navokey"
+env = ["NAVOKEY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.navokey.com/v1"
+doc = "https://navokey.com/en/docs/"

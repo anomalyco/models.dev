@@ -1,0 +1,25 @@
+# https://navokey.com/en/models/kimi-k3/ and https://navokey.com/models.json (accessed 2026-12-28):
+# price, effort levels, input types, structured output. Cached input has its own price; the usage object reports cached tokens.
+# Modalities: this host takes text and images for this model, not video.
+# Reasoning text arrives in reasoning_content on Chat Completions: https://navokey.com/en/docs/chat-completions/
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 3
