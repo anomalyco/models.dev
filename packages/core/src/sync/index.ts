@@ -57,6 +57,7 @@ import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
+import { hubris } from "./providers/hubris.js";
 import { infer } from "./providers/infer.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
@@ -280,6 +281,7 @@ export const providers: {
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
+  hubris: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   infer: SyncProvider<any>;
   keln: SyncProvider<any>;
@@ -364,6 +366,7 @@ export const providers: {
   hyper,
   "hostinger-router": hostingerRouter,
   huggingface,
+  hubris,
   inceptron,
   infer,
   keln,
@@ -426,6 +429,7 @@ export const groups = {
     "empiriolabs",
     "hostinger-router",
     "huggingface",
+    "hubris",
     "inceptron",
     "infer",
     "keln",
