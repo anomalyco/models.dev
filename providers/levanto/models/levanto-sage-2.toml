@@ -1,0 +1,43 @@
+# Sources (accessed 2026-11-27):
+# - API: POST https://api.levanto.ai/v1/systemone with the System One {model, state, questions} body
+#   (https://docs.levanto.ai/systemone.md); model levanto-sage-2 or sage-latest. api.levanto.ai serves
+#   Sage with the same lv_live_ key as the LLMs (checked live 2026-11-29); sage.levanto.ai is Sage's own host.
+# - Model ID: levanto-sage-2, as GET /v1/models lists it. Checked live 2026-12-01: levanto-sage-2 answers on
+#   /v1/systemone and /v1/decisions (200); levanto/levanto-sage-2 is rejected on both (422 and 404).
+# - AI SDK: @levanto/ai-sdk-provider (https://www.npmjs.com/package/@levanto/ai-sdk-provider, source
+#   https://github.com/levantolabs/ai-sdk-provider), whose decision model calls {baseURL}/v1/systemone
+#   (https://docs.levanto.ai/integrations/vercel-ai-sdk).
+# - OpenAI Decisions: POST https://api.levanto.ai/v1/decisions with OpenAI's {model, input, questions} body
+#   (predicate, choice and score; at most 64 questions), per https://sage.levanto.ai/openapi.json and checked
+#   live 2026-11-29 with @ai-sdk/openai and LiteLLM. No @opencode/ai entry point for an OpenAI Decisions host
+#   other than OpenAI, so opencodeai is "none" (as for Tinfoil).
+# - Price: https://docs.levanto.ai/pricing and https://api-dashboard.levanto.ai/v1/public/plans. Rates depend
+#   on the plan (input 0.038 to 0.05 USD per 1M); this lists the standard rate. Output is
+#   extraction, streaming and reasoning tokens; a decision's answer is free.
+# - Reasoning: provider.options.levanto.reasoning = off|auto|on (https://docs.levanto.ai/decision-model/reasoning.md).
+# Text only: /v1/decisions also takes one image per request (a data: URI, png, jpeg or webp), and so does
+# POST /decide, but System One does not, and modalities are per model, so this file lists text only.
+schema = 2
+v2_only = true
+base_model = "levanto/levanto-sage-2"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.systemone]
+base_url = "https://api.levanto.ai/v1"
+sdk = { aisdk = "@levanto/ai-sdk-provider", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[api.decisions]
+base_url = "https://api.levanto.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.05
+
+[cost.text.output]
+price = 1
