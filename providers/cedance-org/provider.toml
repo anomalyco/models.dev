@@ -1,0 +1,6 @@
+name = "Cedance Org"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CEDANCE_API_KEY"]
+api = "https://key.cedance.org/v1"
+doc = "https://key.cedance.org"
