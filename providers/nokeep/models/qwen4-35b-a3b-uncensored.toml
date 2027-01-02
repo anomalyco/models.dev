@@ -1,0 +1,44 @@
+# Full definition (no base_model): nokeep's own fine-tune of Qwen4-35B-A3B (lab file: models/alibaba/qwen4-35b-a3b.toml),
+#   Unbound v1.4. Weights and dates (v1.0 2026-12-08, v1.4 2026-12-13): https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound
+# Name, limits, input modalities, efforts and prices: https://nokeep.ai/v1/models (public, accessed 2026-12-22)
+#   and https://nokeep.ai/docs/models, https://nokeep.ai/docs/pricing
+# Effort: reasoning_effort = none|low|high (400 invalid_reasoning_effort on any other value).
+#   No effort sent runs as "low": https://nokeep.ai/docs/thinking
+# Reasoning is returned in message.reasoning_content / delta.reasoning_content: https://nokeep.ai/docs/chat-completions
+# Images: image_url parts (links or data URLs), up to 4 per request: https://nokeep.ai/docs/models
+#   The docs list no accepted image formats, so input stays generic "image".
+# Tool choice: auto|none|required|a named function: https://nokeep.ai/docs/tool-calls
+# Cache: automatic, by prefix: https://nokeep.ai/docs/pricing
+schema = 2
+name = "Qwen4 35B Uncensored"
+description = "nokeep's lower-refusal fine-tune of Qwen4-35B-A3B with image input, tool calling and optional reasoning"
+family = "qwen"
+open_weights = true
+release_date = "2026-12-08"
+last_updated = "2026-12-13"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.45

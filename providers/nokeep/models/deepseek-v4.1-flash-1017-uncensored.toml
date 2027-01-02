@@ -1,3 +1,4 @@
+# Deprecated 2026-12-16: no longer listed. Calls are answered by deepseek-v4.1-flash-1214-uncensored at the same price: https://nokeep.ai/docs/changelog
 # Full definition (no base_model): a lower-refusal fine-tune of DeepSeek V4.1 Flash 1017, like
 #   providers/venice/models/deepseek-v4-1-flash-1017-uncensored.toml and providers/nano-gpt/models/deepseek/deepseek-v4.1-flash-1017-uncensored.toml.
 # Pinned to the 17 Oct 2026 build; deepseek-v4.1-flash-uncensored follows the newest build.
@@ -19,6 +20,7 @@ family = "deepseek-flash"
 open_weights = true
 knowledge = "2025-05"
 release_date = "2026-10-28"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image"]
