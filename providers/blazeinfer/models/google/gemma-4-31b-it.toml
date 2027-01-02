@@ -1,0 +1,24 @@
+# Limits: GET https://fast.blazeinfer.ai/v1/models (2026-12-27). Prices: https://blazeinfer.ai/models.
+# Reasoning: https://blazeinfer.ai/docs/guides/reasoning; reasoning_effort none|high, default none; trace in message.reasoning.
+# Inputs: https://blazeinfer.ai/docs/guides/vision; each type tested live on 2026-12-27.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 235_929
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.4

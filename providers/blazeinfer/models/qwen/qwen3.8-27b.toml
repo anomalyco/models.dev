@@ -1,0 +1,27 @@
+# Limits: GET https://fast.blazeinfer.ai/v1/models (2026-12-27). Prices: https://blazeinfer.ai/models.
+# Reasoning: https://blazeinfer.ai/docs/guides/reasoning; reasoning_effort none|low|medium|xhigh, default none; trace in reasoning_content.
+# Inputs: https://blazeinfer.ai/docs/guides/vision; each type tested live on 2026-12-27.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/gif", "video/mp4", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 235_929
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.425
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 2.55
