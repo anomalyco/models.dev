@@ -1,0 +1,15 @@
+# Katonic is an enterprise AI platform that each customer runs on its own
+# infrastructure, so there is no shared public endpoint: the base URL is
+# https://<platform host>/public/v1. KATONIC_HOST is that host, without a scheme.
+# Chat Completions is POST `/public/v1/chat/completions`, models are
+# GET `/public/v1/models`, auth is `Authorization: Bearer <key>`. Anthropic
+# Messages and OpenAI Responses routes are not served.
+# Which models a platform serves depends on the models its operator connects;
+# GET /models returns that platform's list.
+# https://www.katonic.ai/public-api (accessed 2026-12-13)
+name = "Katonic"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://${KATONIC_HOST}/public/v1"
+env = ["KATONIC_HOST", "KATONIC_API_KEY"]
+doc = "https://www.katonic.ai/public-api"
