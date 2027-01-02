@@ -1,0 +1,68 @@
+# Bhajanlal Pro Max 2.5 Free — host-unique custom fine-tune, full inline definition (no base_model; provider "bhajanlal" is the lab,
+# model unique to this host per AGENTS.md exceptions).
+#
+# Public sources (reviewable; checked 2026-12-04):
+#   - Model card + docs: https://github.com/anonymousashlee/bhajanlal-docs (HTTP 200)
+#       custom LoRA-merged fine-tune ("v1-v4") over Qwen/Qwen2.5-0.5B-Instruct trained on coding + agentic tool-use + reasoning data;
+#       32,768 context / 8,192 max output; OpenAI-compatible POST /v1/chat/completions; free tier $0.00 in / $0.00 out per 1M tokens;
+#       model id "pro-max-2.5-free"; NOT stock Qwen — it IS a genuine custom fine-tune, hence full inline def without base_model.
+#   - Underlying base model facts: Qwen/Qwen2.5-0.5B-Instruct 32,768 ctx + non-reasoning base
+#       (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct); repo lab reference models/alibaba/qwen2.5-coder-0.5b.toml (0.5B class);
+#       LoRA merge does not extend context; no RoPE/YaRN long-context rebuild documented.
+#   - API endpoint: https://bhajanlal-api-production.up.railway.app/v1 (docs + GET /v1/models + /health; see provider.toml live checks).
+#
+# CAPABILITIES reconciled with docs vs live (2026-12-04):
+#   tools: { supported = true } — public docs say OpenAI function-calling; GET /v1/models lists tools; matches prior repo entry.
+#     (Live generation could not be verified — backend currently broken; see provider.toml. Source, not invention.)
+#   reasoning = { supported = false } — SET FALSE conservatively per models.dev Evidence + audit-reasoning-options:
+#     * underlying Qwen2.5-0.5B-Instruct is a NON-REASONING base; custom fine-tune does not add a documented caller control.
+#     * NO host effort/toggle/budget request field is documented anywhere; the earlier GPT-style effort=[low,medium,high,xhigh,max]
+#       was an invented full-enum dump and has been removed.
+#     * The earlier claim "backend wraps opencode --thinking -> always-on reasoning_content with no caller control" CONTRADICTS live checks
+#       (opencode attempt fails 502 with a CLI --thinking usage error; responses contain no reasoning_content; canned/local fallback)
+#       AND contradicts provider docs' own reasoning claim; live wire evidence wins. NO [api.chat-completions] reasoning_field table.
+#     * NOTE: provider docs (link above) still say `reasoning` supported + `reasoning_content`; that conflicts with BOTH the non-reasoning
+#       base AND live responses. Per repo rule "leave out when a source contradicts it", supported=false pending provider correction +
+#       re-verification of a real POST /v1/chat/completions payload. No "reasoning" in description.
+#   temperature = false, top_p = false, top_k = false — public docs: not accepted / hardcoded server-side (0.0-0.2); not in OpenAI schema;
+#     consistent with docs + repo Qwen entries; unverified live because backend currently can't generate. (No invented sampling controls.)
+#   structured_output not claimed; cache not claimed; no mid-conversation flags.
+#   modalities text->text only; public docs say coding-assistant text; backend-wide /v1/models flags (image/vision/speech/video) NOT claimed.
+#
+# LIMITS: 32,768 context / 8,192 output — matches Qwen2.5-0.5B-Instruct 32k base + public docs; output<=context; LoRA no extension;
+#   conservative vs earlier unsupported 1,048,576/131,072. output cap 8,192 per docs (max_tokens). No input cap claimed.
+#
+# COST: free tier $0.00/$0.00 per 1M (public docs); v1 keeps numeric 0/0. No caching/extra prices claimed.
+#
+# family = "bhajanlal" — value added to packages/core/src/family.ts (ModelFamilyValues) + `bun run generate` in packages/sdk; custom product line.
+# release_date = "2026-11-26" — sourced: docs repo created 2026-11-26 + provider PR commit 35f64396a (2026-11-26); no public release note.
+# open_weights = false — host-unique served fine-tune; weights not published in the cited docs (base Qwen2.5-0.5B-Instruct is open upstream,
+#   but the merged fine-tune weights are not). v2_only = true — keeps published v1 API UNCHANGED (v1 additions: none; v2-only addition).
+schema = 2
+name = "Bhajanlal Pro Max 2.5 Free"
+description = "Free coding assistant fine-tuned from Qwen2.5-0.5B-Instruct with tool calling."
+family = "bhajanlal"
+open_weights = false
+release_date = "2026-11-26"
+v2_only = true
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 8_192
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

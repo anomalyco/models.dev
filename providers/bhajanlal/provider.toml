@@ -1,0 +1,34 @@
+# Bhajanlal provider — hosts the custom "Bhajanlal Pro Max 2.5 Free" model (see models/pro-max-2.5-free.toml).
+#
+# Public sources (reviewable; checked 2026-12-04):
+#   - Provider docs + model card: https://github.com/anonymousashlee/bhajanlal-docs (HTTP 200; README)
+#       custom LoRA-merged fine-tune of Qwen/Qwen2.5-0.5B-Instruct (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
+#       base URL https://bhajanlal-api-production.up.railway.app/v1 ; POST /v1/chat/completions ; GET /v1/models ; GET /health
+#       docs repo created 2026-11-26; provider added to this catalog in PR commit 35f64396a (2026-11-26)
+#   - Underlying base model: Qwen/Qwen2.5-0.5B-Instruct — 32,768-token context, non-reasoning base
+#       (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct); LoRA fine-tune does not extend context.
+#   - api: permanent public HTTPS Railway deployment (replaces earlier trycloudflare.com quick-tunnel + localhost-only
+#       127.0.0.1:8790 placeholders; NOT a temporary tunnel, NOT a "YOUR-PERMANENT-DOMAIN" placeholder).
+#   - doc: real public documentation (NOT a /health probe); /health is listed here only as a liveness check, not docs.
+#
+# LIVE CHECKS 2026-12-04 against https://bhajanlal-api-production.up.railway.app (no key sent):
+#   - GET /health -> 200 ok; service=bhajanlal-backend v2.2.0; localhost_bypass=true;
+#       provider-chain -> opencode free models -> local -> 503 fallback; opencode provider configured+available; local provider bhajanlal/local.
+#   - GET /v1/models -> one model id "bhajanlal pro max 2.5 free" (upstream "bhajanlal/pro-max-2.5-free", owned_by "opencode", kind chat,
+#       capabilities incl. tools/reasoning; those backend-wide flags are NOT treated as per-model proof; catalog values come from sources above).
+#   - POST /v1/chat/completions -> HTTP 200 BUT model="bhajanlal/local" + canned "temporarily busy" content + empty usage; internal attempts
+#       failed: opencode 502 (CLI --thinking usage error) and local 502 ("No module named 'torch'"). No reasoning_content observed.
+#   - Unauthenticated requests were NOT rejected on this deployment (see auth note), but a working generation could not be verified live.
+#   => Endpoint is publicly reachable + stable hosting; SERVED MODEL CURRENTLY NOT VERIFIED WORKING — see PR notes; hold merge if this persists.
+#
+# auth: Bearer token named BHAJANLAL_API_KEY (matches provider id; spelling fixed — not BHAIJANLAL/BHAJANLAL*).
+#   Public docs (link above) state requests require it and clients export BHAJANLAL_API_KEY; obtain the key from the provider operator
+#   (no public key-issuance page is published in the docs repo). `env` needs >=1 name (schema); kept honestly as optional-enforcement:
+#   live check showed this deployment does not reject a missing key (localhost_bypass + fallback), so don't infer "no key needed" either;
+#   admin can enforce via BHAJANLAL_API_KEY + disabling localhost bypass server-side. No contradiction with docs.
+name = "Bhajanlal"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BHAJANLAL_API_KEY"]
+api = "https://bhajanlal-api-production.up.railway.app/v1"
+doc = "https://github.com/anonymousashlee/bhajanlal-docs"
