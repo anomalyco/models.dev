@@ -1,0 +1,17 @@
+# Source: https://lxmone.xyz/api/v1/docs/model-catalog?lang=en (accessed 2027-01-02): USD per-1M token
+# pricing (pricing_usd.input_per_1m_usd / output_per_1m_usd) and thinking controls. Served on OpenAI-compatible Chat Completions.
+# Effort: reasoning_effort = low|medium|high|xhigh (catalog maps max -> xhigh; default medium).
+# freeform: not documented for lxmone.xyz OpenAI-compatible Chat Completions; omitted.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.0441
+
+[cost.text.output]
+price = 0.2207

@@ -1,0 +1,18 @@
+# Source: https://lxmone.xyz/api/v1/docs/model-catalog?lang=en (accessed 2027-01-02): USD per-1M token
+# pricing (pricing_usd.input_per_1m_usd / output_per_1m_usd) and thinking controls. Served on OpenAI-compatible Chat Completions.
+# Effort: reasoning_effort = none|low|medium|high|xhigh (default none; off is effort=none, no toggle).
+# Reasoning traces are returned in choices[0].message.reasoning_content (https://lxmone.xyz/docs/language-models.md).
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "none" } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.8823
+
+[cost.text.output]
+price = 4.4118

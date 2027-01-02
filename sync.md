@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync teapot-router` syncs Teapot Router token prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
+- `bun models:sync lxmone` syncs lxmone.xyz prices and reasoning controls, and removes unavailable models.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
@@ -390,6 +391,16 @@ Kilo Gateway is implemented in `packages/core/src/sync/providers/kilo.ts`.
 - Existing `status`, `interleaved`, `knowledge`, `limit.input`, and `cost.tiers` may be preserved when Kilo is not authoritative enough for those fields.
 - Canonical Kilo model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists.
 - `reasoning_options` is derived from `opencode.variants` when present.
+
+## lxmone.xyz Notes
+
+lxmone.xyz is implemented in `packages/core/src/sync/providers/lxmone.ts`.
+
+- Source endpoint: the public live catalog `https://lxmone.xyz/api/v1/docs/model-catalog?lang=en` (`generated_at` / `refresh_after_seconds = 15`); no authentication required.
+- Only `purpose = "language"` rows are parsed; fewer than 10 language rows, a non-zero `code`, or duplicate `name` values fail the sync before any file is touched.
+- Updates USD per-1M token prices (`pricing_usd.input_per_1m_usd` / `output_per_1m_usd`) and `capabilities.reasoning` controls and defaults translated from `capabilities.thinking` (`toggle` for `thinking-type`/`enable-flag` with `intensity.kind = "none"`, graded `effort` with `switch.kind = "effort-none"` mapped to `"none"` and `intensity.values` remaps such as `max -> xhigh`) on `available = true` rows served over `protocol_id = "openai-chat"` with `billing_mode = "token"`. An existing model that remains `available = true` with a different `protocol_id` or `billing_mode`, an unrecognized/`mode = "none"` thinking block, or missing/zero/non-USD pricing is kept as authored and reported in notices.
+- Only existing files marked `available = false` or dropped from the catalog are removed (`deleteMissing: true`).
+- New `available = true` language models are not created automatically (`skipCreates: true`, `trackMissingModels: false`) because the catalog omits `base_model`, context/output limits, modalities, and `reasoning_field`, and includes channel variants (`*-kiro`); all unlisted available language models are reported in notices for manual review regardless of route or pricing validity.
 
 ## Merge Gateway Notes
 

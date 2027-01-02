@@ -1,0 +1,6 @@
+name = "lxmone.xyz"
+env = ["LXMONE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://lxmone.xyz/v1"
+doc = "https://lxmone.xyz/pricing"
