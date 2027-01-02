@@ -1,0 +1,10 @@
+# offrec: an OpenAI-compatible API for Claude, Gemini and open models.
+# Base URL and key variable: https://docs.offrec.ai/quickstart. `opencodeai` is
+# required by models.dev's AGENTS.md (dev branch, read 2026-11-30): offrec has no
+# package of its own, so it uses the generic OpenAI-compatible entry point.
+name = "offrec"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OFFREC_API_KEY"]
+api = "https://api.offrec.ai/v1"
+doc = "https://docs.offrec.ai"

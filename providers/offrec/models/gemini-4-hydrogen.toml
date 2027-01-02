@@ -1,0 +1,25 @@
+# Prices: GET https://api.offrec.ai/v1/llm/pricing, read 2026-12-02 (micro-USD per 1M / 1e6).
+# Cache: none. https://docs.offrec.ai/compliant-llm, "Prompt caching on Claude and Gemini":
+#   Gemini 4 has no cache on offrec, Google's own cache is switched off for the project that
+#   serves Gemini, and /v1/llm/pricing lists no prompt_cache for this model.
+# Reasoning: on, no caller control. offrec's Gemini request carries only model, messages,
+#   max_tokens, temperature, tools and tool_choice; reasoning_effort, top_p and top_k are not
+#   sent (offrec's backend). No `reasoning_levels` in /v1/llm/pricing for this model.
+# Input: https://docs.offrec.ai/compliant-llm, "Multimodal": images (PNG, JPEG, WebP), PDFs
+#   parsed server-side. No audio on this model (`audio: false`). No video.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = false
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
