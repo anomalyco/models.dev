@@ -1,0 +1,30 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "k01/claude"; multiplier: 1.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: tier("base", p * 2 + c * 10 + cc * 2.5 + cc1h * 4 + cr * 0.1)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
+# Native Messages endpoint: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: output_config.effort = low|medium|high|xhigh|max; no thinking toggle or token budget.
+# Reasoning baseline: providers/anthropic/models/claude-sonnet-5-5.toml and the Messages API
+# in providers/apiko/models/claude-sonnet-5-5.toml; https://platform.claude.com/docs/en/build-with-claude/effort
+# Explicit cache_control follows the native Messages protocol.
+# Live 2026-11-30: POST /v1/messages with x-api-key and output_config.effort=low
+# returned HTTP 200 and a text answer. Other effort levels and caching remain source-based.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10

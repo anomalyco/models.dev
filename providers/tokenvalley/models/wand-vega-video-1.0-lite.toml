@@ -1,0 +1,60 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "tencent/tokenhub/WAND-Vega-Video-1.0-Lite"; multiplier: 0.77.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: u("resolution") == "480P" ? tier("480P", u("extra_images") * 0.03 + u("input_seconds") * 0.0457 + u("seconds") * 0.0457 + u("tokens") * 0 / 1000000) : u("resolution") == "768P" ? tier("768P", u("extra_images") * 0.03 + u("input_seconds") * 0.0577 + u("seconds") * 0.0577 + u("tokens") * 0 / 1000000) : u("resolution") == "1080P" ? tier("1080P", u("extra_images") * 0.03 + u("input_seconds") * 0.0769 + u("seconds") * 0.0769 + u("tokens") * 0 / 1000000) : u("resolution") == "2K" ? tier("2K", u("extra_images") * 0.03 + u("input_seconds") * 0.0962 + u("seconds") * 0.0962 + u("tokens") * 0 / 1000000) : tier("4K", u("extra_images") * 0.03 + u("input_seconds") * 0.1154 + u("seconds") * 0.1154 + u("tokens") * 0 / 1000000)
+# The video base rate preserves the expression's fallback branch; named resolutions use overrides.
+# Additional reference images beyond the first five cost USD 0.0231 each.
+# That marginal allowance is documented here, not encoded as an all-images unit price.
+# END TOKENVALLEY PRICING
+# API: the site's public task-plugin frontend declares POST /v1/videos and GET /v1/videos/{task_id}.
+# Authenticated invalid-only probe (2026-11-30): this model at POST /v1/videos rejects
+# seconds="not-a-duration" with "seconds must be an integer between 4 and 15".
+# No video generation task was created; generation and SDK compatibility were not tested.
+# The upstream native /v1/wand/vega-videos/tasks path returns 404 on this gateway.
+schema = 2
+v2_only = true
+base_model = "tencent/wand-vega-video-1.0-lite"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.input]
+unit = "second"
+price = 0.088858
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.035189
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.044429
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.059213
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.074074
+
+[cost.video.output]
+unit = "second"
+price = 0.088858
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.035189
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.044429
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.059213
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.074074

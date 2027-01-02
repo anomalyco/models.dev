@@ -330,6 +330,7 @@ export const ModelFamilyValues = [
   "veo-lite",
   "runway",
   "dream-machine",
+  "wand-vega-video-lite",
   "pixverse",
 
   // Audio/Speech
