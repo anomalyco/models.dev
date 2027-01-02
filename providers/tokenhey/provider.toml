@@ -1,0 +1,7 @@
+# Chat Completions base URL and API key setup: https://tokenhey.com/docs
+name = "TokenHey"
+env = ["TOKENHEY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://tokenhey.com/v1"
+doc = "https://tokenhey.com/docs"
