@@ -1,0 +1,9 @@
+# AnyFlorest API documentation: https://www.anyflorest.cloud/docs
+# OpenAI-compatible Chat Completions endpoint; authenticate with an
+# AnyFlorest API key as a Bearer token. Contact: commercial@anyflorest.cloud
+name = "AnyFlorest"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ANYFLOREST_API_KEY"]
+api = "https://api.anyflorest.cloud/v1"
+doc = "https://www.anyflorest.cloud/docs"

@@ -1,0 +1,22 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
+# x 1.30. Converting back to USD, the exchange rate cancels, so the USD
+# prices below are underlying USD cost x 1.30 per million tokens.
+# Context: GET /v1/models publishes context_length = 1048576 for glm-5.4,
+# matching glm-5.3 / glm-5.3-flash on this host (not the lab's 1,000,000).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.975
+
+[cost.text.output]
+price = 3.9

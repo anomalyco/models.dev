@@ -532,6 +532,7 @@ export type ModelFamily =
   | "qwen-vl-plus"
   | "qwerky"
   | "qwq"
+  | "raon"
   | "raven"
   | "ray"
   | "recraft"

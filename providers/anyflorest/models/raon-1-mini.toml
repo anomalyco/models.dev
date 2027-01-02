@@ -1,0 +1,26 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
+# x 1.30. Converting back to USD, the exchange rate cancels, so the USD
+# prices below are underlying USD cost x 1.30 per million tokens.
+# Reasoning: AnyFlorest docs list `reasoning_effort` as an accepted
+# chat-completions parameter and the gateway forwards it to the model;
+# the effort values are those in the model card cited in
+# models/krafton/raon-1-mini.toml (family = "raon", inherited from the
+# base model). GET /v1/models publishes context_length = 262144 and
+# max_output_tokens = 32768 for this model on this host; context is
+# inherited from the base model (identical value, no override below).
+schema = 2
+base_model = "krafton/raon-1-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.39

@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-28):
+# https://huggingface.co/KRAFTON/Raon-1-mini
+# 28.8B total / 4.3B active MoE, 262,144-token context, Apache 2.0,
+# reasoning effort none|low|medium|high|xhigh|max, tool calling for agents.
+# No separate output cap published, so output = context.
+schema = 2
+name = "Raon-1 mini"
+description = "KRAFTON AI's 28.8B-parameter (4.3B active) MoE reasoning model for multilingual conversation and agentic tasks"
+open_weights = true
+release_date = "2026-11-24"
+license = "Apache-2.0"
+family = "raon"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/KRAFTON/Raon-1-mini"

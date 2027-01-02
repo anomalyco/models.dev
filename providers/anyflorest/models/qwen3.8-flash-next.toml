@@ -1,0 +1,19 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
+# x 1.30. Converting back to USD, the exchange rate cancels, so the USD
+# prices below are underlying USD cost x 1.30 per million tokens.
+schema = 2
+base_model = "alibaba/qwen3.8-flash-next"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.26

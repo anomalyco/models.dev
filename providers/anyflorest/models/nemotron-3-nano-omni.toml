@@ -1,0 +1,26 @@
+# Source: https://www.anyflorest.cloud/docs (accessed 2026-12-28)
+# AnyFlorest publishes BRL prices as underlying USD cost x exchange rate
+# x 1.30. Converting back to USD, the exchange rate cancels, so the USD
+# prices below are underlying USD cost x 1.30 per million tokens.
+# Reasoning: binary control only, matching the first-party entry (no
+# graded effort levels are authored for this model). Wire mapping on
+# this host: reasoning_effort="none" turns reasoning off, omitting it
+# leaves reasoning on (live-verified against the AnyFlorest API on
+# 2026-12-31); no `reasoning.enabled` field is exposed, so the toggle
+# below is the binary shape with that wire mapping.
+schema = 2
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.325
