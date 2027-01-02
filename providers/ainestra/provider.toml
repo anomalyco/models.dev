@@ -1,0 +1,10 @@
+# Unified multimodal AI API gateway supporting OpenAI Chat Completions (/v1/chat/completions),
+# OpenAI Responses (/v1/responses), Anthropic Messages (/v1/messages), and Google Gemini (/v1beta).
+# Public pricing API (no auth): https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24).
+# Website & docs: https://ainestracloud.com/pricing/ and https://docs.ainestracloud.com/
+name = "Ainestra Cloud"
+env = ["AINESTRA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.ainestracloud.com/v1"
+doc = "https://docs.ainestracloud.com/"
