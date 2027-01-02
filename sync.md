@@ -283,6 +283,17 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Models absent from the API or explicitly lacking tool/text support are removed. Empty, malformed and duplicate-ID inventories fail before writes. Internal/frontier namespaces, deployment-qualified IDs and uppercase namespaces are excluded; exact wire IDs are preserved on case-insensitive filesystems.
 - Cache prices are omitted when unavailable, including removal of stale cache rates. Unpublished input-token limits are omitted; generic `file` input does not imply PDF support. Reasoning options use the published per-model `reasoning_effort` values, including `none` when advertised.
 
+## ProBro Notes
+
+ProBro is implemented in `packages/core/src/sync/providers/probro.ts`.
+
+- Run with `bun models:sync probro` or `bun probro:sync`. Sources: the public `https://probro.xyz/v1/catalog` endpoint plus the public OpenCode provider config `https://probro.xyz/opencode/start?format=json&provider=probro`; neither needs an API key or workflow secret. The OpenCode config supplies per-model input/output modalities, context/output limits, reasoning and tool flags for every model exposed to OpenCode.
+- Both `active` and `activeUncensored` routes sync, across chat, image, video, speech (`tts`), transcription (`asr`), embedding and decision kinds. Duplicate `data` rows are merged by ID (modalities unioned, card/context/tiers fall back to the row that has them); conflicting kinds, duplicate active IDs, missing catalog rows and malformed prices fail before writes.
+- Retail `rates` win for token-priced models; rows fall back to their own `price` for manually added routes missing from the legacy rate map. Media prices convert to ProBro's units: per image for image models, per second by resolution tiers for video, per character for speech (`×1000` from the per-1,000-character catalog unit) and per minute for transcription.
+- Base models resolve through existing lab files: variant prefixes/suffixes (`tee-`, `-uncensored`, `-abliterated`, `-obliterated`, `-thinking`, `-tee`, `-fp8`, `-fast`, `-hauhaucs-aggressive`) strip to the shared lab model, dots-for-dashes versioning resolves host IDs, and explicit aliases cover ProBro display IDs and media/embedding/decision routes. Unresolvable host-only models are complete provider entries in `FULL_MODEL_SPECS` (Hydra 1 Flash, ALIA 40B Instruct, Nipux Blitz-1, ProBro Code Smart, ProBro Budget Guard, custom media and decision routes, and Perplexity's prompt-context embeddings).
+- Provider files are override-only where a lab file exists: cost, real modality deltas (using the lab's exact MIME types), context-window/output-cap deltas, tool/reasoning flags and ProBro's OpenAI-compatible API tables. Reasoning controls copy the lab's first-party provider entry, with toggle wire-path headers. Non-chat models are `v2_only` and use OpenAI-compatible image/video/speech/transcription/embeddings tables or ProBro's System One-compatible `/v1/decisions` table.
+- The OpenCode config is optional at fetch time: if it is unavailable the sync falls back to the catalog's modalities and prices, so a temporary endpoint failure does not stop chat refreshes. Active routes own creates, updates and removals (`deleteMissing: true`): new ProBro catalog rows appear on the next sync, and routes removed from both active feeds are removed. Unresolvable active models keep existing files and enter the missing-model issue flow.
+
 ## EmpirioLabs Notes
 
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.

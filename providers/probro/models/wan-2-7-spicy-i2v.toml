@@ -1,0 +1,21 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+v2_only = true
+base_model = "alibaba/wan2.7"
+name = "Wan 2.7 Spicy I2V"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/bmp", "image/webp"]
+output = ["video/mp4"]
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.122
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.183

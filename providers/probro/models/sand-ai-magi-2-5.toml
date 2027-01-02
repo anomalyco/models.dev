@@ -1,0 +1,32 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Price: USD per second of generated video from the ProBro catalog.
+schema = 2
+v2_only = true
+type = "video"
+name = "MAGI-2.5"
+description = "MAGI-2.5 is positioned as a model for work tasks. The listing does not specify which tasks it supports or who it is best suited for."
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["video"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.122

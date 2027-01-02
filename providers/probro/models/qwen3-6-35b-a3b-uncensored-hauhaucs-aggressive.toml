@@ -1,0 +1,25 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Toggle: enable_thinking true|false
+# Budget: thinking_budget (integer reasoning tokens)
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+name = "Qwen3.6 35B A3B Uncensored (Aggressive)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+top_k = false
+
+[limit]
+context = 32_768
+output = 8_192
+
+[cost.text.input]
+price = 0.2196
+
+[cost.text.output]
+price = 1.464

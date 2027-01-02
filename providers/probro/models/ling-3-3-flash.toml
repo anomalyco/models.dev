@@ -1,0 +1,23 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "inclusionai/ling-3.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+
+[limit]
+context = 262_144
+output = 8_192
+
+[cost.text.input]
+price = 0.366
+
+[cost.text.output]
+price = 1.098

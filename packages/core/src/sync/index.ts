@@ -83,6 +83,7 @@ import { ovhcloud } from "./providers/ovhcloud.js";
 import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
+import { probro } from "./providers/probro.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
@@ -308,6 +309,7 @@ export const providers: {
   phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
+  probro: SyncProvider<any>;
   respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
@@ -392,6 +394,7 @@ export const providers: {
   phala,
   pioneer,
   prime,
+  probro,
   respan,
   requesty,
   sambanova: sambaNova,
@@ -442,6 +445,7 @@ export const groups = {
     "orcarouter",
     "openrouter",
     "prime",
+    "probro",
     "respan",
     "sparrowcodes",
     "trustedrouter",

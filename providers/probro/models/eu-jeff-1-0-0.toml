@@ -1,0 +1,36 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and OpenCode provider config https://probro.xyz/opencode/start?format=json&provider=probro (accessed 2027-01-01).
+# ProBro's OpenCode capabilities and public catalog supply per-model modalities, limits and prices; chat output is capped at 8,192 tokens; reasoning controls follow the lab's first-party provider entry; costs are ProBro retail USD prices.
+schema = 2
+v2_only = true
+type = "decision"
+name = "eu/jev Jeff 1.0.0"
+description = "A decision model for typed decisions and criteria-based scoring: compares options, assigns scores and evaluates risk. Useful for request routing, classification, scoring, compliance checks and data extraction."
+open_weights = false
+release_date = "2026-10-16"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+
+[api.systemone]
+path = "/decisions"
+compatibility = { media_input = "state" }
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.05080507
+
+[cost.text.output]
+price = 0
