@@ -1,0 +1,20 @@
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 1,000,000 (same as lab), output 128,000, input text.
+# Effort: reasoning_effort = low|high|max, Z.ai's own set (providers/zai, zhipuai, openrouter); low and max returned 200 live
+#   2026-12-01 (max: 60 reasoning tokens vs 23 at low). Reasoning is in message.reasoning_content.
+# Structured output: not set; a strict json_schema response_format returned JSON that ignored the schema (3/3 live runs,
+#   2026-12-01). Tool calls worked.
+# max_tokens: max_completion_tokens = 64 was ignored (410 tokens), max_tokens = 64 stopped at 64, live 2026-12-01.
+# Cache: the catalog reports supports_cache = true (no cache price is published per tier).
+# Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
