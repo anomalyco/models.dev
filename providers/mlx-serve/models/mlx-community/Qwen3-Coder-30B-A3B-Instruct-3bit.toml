@@ -1,0 +1,26 @@
+# Local MLX pack: https://huggingface.co/mlx-community/Qwen3-Coder-30B-A3B-Instruct-3bit
+# Endpoints and model discovery: https://github.com/ddalcu/mlx-serve/blob/main/docs/integrations.md
+# Verified locally on 2027-01-02: all three APIs, JSON Schema and forced tool calls on Chat Completions.
+# GET /v1/models reports a 262144 context and a 65536 output budget on this Mac. Smaller hosts can report less.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+name = "Qwen3-Coder 30B-A3B Instruct (MLX 3-bit)"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
