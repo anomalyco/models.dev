@@ -3,7 +3,6 @@
 # Toggle: thinking.type = enabled|disabled
 # Reasoning controls: toggle as on providers/adzuki/models/mimo-v2.5.toml, default on as on the lab's providers/xiaomi/models/mimo-v2.6-flash.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "xiaomi/mimo-v2.5"
 
 [capabilities]

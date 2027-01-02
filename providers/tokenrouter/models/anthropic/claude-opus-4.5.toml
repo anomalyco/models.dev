@@ -9,7 +9,6 @@
 # Cache: none on chat-completions. Two identical calls with a cache_control system block (about 12.5k
 #   tokens) on claude-haiku-4.5 reported 0 cached and 0 cache-write tokens (2026-12-02), so cache prices are left out.
 schema = 2
-v2_only = true
 base_model = "anthropic/claude-opus-4-5"
 
 [capabilities]

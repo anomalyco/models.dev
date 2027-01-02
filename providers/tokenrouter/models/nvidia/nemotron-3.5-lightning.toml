@@ -3,7 +3,6 @@
 # Toggle: chat_template_kwargs.enable_thinking = true|false
 # Reasoning controls: copied from providers/nvidia/models/nvidia/nemotron-3.5-lightning-30b-a3b.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "nvidia/nemotron-3.5-lightning"
 
 [capabilities]
