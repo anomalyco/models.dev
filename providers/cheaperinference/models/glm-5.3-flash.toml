@@ -1,0 +1,49 @@
+# CheaperInference relay of zhipuai/glm-5.3-flash (markets catalog routes it to Z.ai with
+# reasoning, tool-use, structured-output, implicit-caching, image/video input).
+# PDF input: their docs accept the same `file` part on Chat Completions
+# ({type: "file", file: {filename, file_data: "data:application/pdf;base64,..."}};
+# https://www.cheaperinference.com/docs, accessed 2026-12-09), so the lab's
+# application/pdf input inherits unmodified.
+# Override-only file: identity/description/dates/modalities/output limit inherit from the
+# base_model lab entry; adding this entry fixes the 200k-context fallback in #11866.
+# Prices: live markets catalog https://api.cheaperinference.com/markets (accessed 2026-12-09):
+# $0.06 input / $0.012 cached input (0.2x input) / $0.20 output per MTok, 60% off list
+# $0.15/$0.50. Market prices float — this is a dated, hand-maintained snapshot, not a sync:
+# no sync module, because the markets page is a Next.js HTML page (text/html with the catalog
+# embedded as RSC flight state, verified 2026-12-09), not a versioned JSON catalog API, and
+# the machine-readable GET /v1/models is auth-gated (401 unauthenticated; no pricing in its
+# documented shape). Which per-route dimensions a sync should own (floor vs route ceiling vs
+# retail, ZDR variants) is a separate design decision; until then prices are refreshed by hand.
+# Limit: context 1_048_576 is the markets catalog's contextLength for this model
+# (a real delta vs the lab 1_000_000, same pattern as providers/cheapest-token).
+# Output: markets `maxOutputTokens` for this model is 1_048_576 — equal to its
+# contextLength, and its model page likewise declares "Maximum output 1,048,576 tokens"
+# (https://www.cheaperinference.com/models/glm-5.3-flash, accessed 2026-12-09). That is
+# higher, not lower, than the inherited lab output 131_072, so no [limit] output override
+# is added: the inherited lab cap is retained rather than publishing a 1_048_576 output
+# budget this Z.ai route does not serve (same inherit-when-not-lower pattern as
+# providers/cheapest-token).
+# Reasoning: copied from the lab's own entry (providers/zhipuai/models/glm-5.3-flash.toml):
+# reasoning_effort = low|high|max, default max, on the OpenAI-compatible surface. Responses pass
+# Z.ai through, so reasoning returns in `reasoning_content` (same compatibility as the first-party
+# entry and other Z.ai-routed gateways), not OpenAI's `reasoning` field.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.2
