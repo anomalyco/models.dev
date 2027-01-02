@@ -1,0 +1,15 @@
+# ITSKULL serves MiniMax M3.1 Flash via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Reasoning: reasoning_effort = low|medium|high|xhigh|max (MiniMax M3.1 Flash peers/hosted NIM; matches same-surface relays).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high", "xhigh", "max"]
+
+[cost.text.input]
+price = 0.225
+
+[cost.text.output]
+price = 0.9

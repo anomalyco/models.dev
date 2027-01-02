@@ -1,0 +1,16 @@
+# ITSKULL serves Poolside Laguna XS 2.1 via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (default true). No effort or budget control (Poolside first-party).
+schema = 2
+base_model = "poolside/laguna-xs-2.1"
+
+[capabilities.reasoning]
+supported = true
+toggle = true
+default = { type = "toggle", value = true }
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.8

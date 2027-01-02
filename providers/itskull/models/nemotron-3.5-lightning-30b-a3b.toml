@@ -1,0 +1,15 @@
+# ITSKULL serves NVIDIA Nemotron 3.5 Lightning 30B A3B via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Toggle: chat_template_kwargs.enable_thinking = true|false (NVIDIA NIM).
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities.reasoning]
+supported = true
+toggle = true
+
+[cost.text.input]
+price = 0.0345
+
+[cost.text.output]
+price = 0.51
