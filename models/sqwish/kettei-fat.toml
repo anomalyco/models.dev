@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-22):
+# - https://sqwish.ai/models and https://docs.sqwish.ai/guides/models-and-fallback.md (sizes, modalities, 65,536 input tokens per request)
+# - https://sqwish.ai/blog/your-ai-agent-is-writing-essays-to-tick-boxes (released October 14, 2026)
+# - https://docs.sqwish.ai/guides/images.md (JPEG, PNG and WebP images)
+# Output: a probability for every answer the caller allows, no generated text, so there is nothing to sample.
+schema = 2
+v2_only = true
+type = "decision"
+name = "Kettei Fat"
+description = "Sqwish's largest decision model: yes/no, choice and score questions about text and images, answered with probabilities"
+family = "kettei-fat"
+open_weights = false
+release_date = "2026-10-14"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 0

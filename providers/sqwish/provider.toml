@@ -1,0 +1,8 @@
+# OneHot, Sqwish's decision API. System One requests: POST https://api.sqwish.ai/v1/systemone with Authorization: Bearer <key>.
+# No chat completions. Sources (accessed 2026-12-22): https://docs.sqwish.ai/guides/jev-migration.md ,
+#   https://docs.sqwish.ai/api-reference/decisions/run-jev-decisions.md
+name = "Sqwish"
+env = ["SQWISH_API_KEY"]
+npm = "@ai-sdk/typesafe-ai"
+opencodeai = "@opencode/ai/providers/typesafe-ai/decisions"
+doc = "https://docs.sqwish.ai/guides/models-and-fallback"
