@@ -1,0 +1,22 @@
+# Prices/limits: https://spicygate.cc/api/pricing.json and https://spicygate.cc/models/deepseek-v4.1-flash (2026-12-30)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Uncensored"
+description = "Uncensored variant of DeepSeek V4.1 Flash hosted by SpicyGate."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.48
