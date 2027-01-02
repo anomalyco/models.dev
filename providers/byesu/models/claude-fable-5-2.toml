@@ -1,0 +1,17 @@
+# Pricing & cache read ($1.60 in / $8.00 out / $0.04 cache read per 1M tokens, 0.20x tier):
+# https://byesu.com/start#prices (accessed 2026-12-07)
+# Explicit cache_control (5m TTL, 1.25x input write): https://docs.byesu.com/en/guide/prompt-caching
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.04, write = { "5m" = 2 } }
+
+[cost.text.output]
+price = 8

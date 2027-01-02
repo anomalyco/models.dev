@@ -1,0 +1,16 @@
+# Pricing & cache read ($0.30 in / $1.50 out / $0.015 cache read per 1M tokens, 0.075x tier):
+# https://byesu.com/start#prices and https://docs.byesu.com/en/guide/prompt-caching (accessed 2026-12-07)
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 1.5
