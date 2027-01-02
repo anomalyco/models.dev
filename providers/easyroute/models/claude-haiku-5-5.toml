@@ -1,0 +1,26 @@
+# https://easyroute.space/en/models/claude-haiku-5-5
+# https://easyroute.space/en/pricing (No plan / pay-as-you-go USD, not coding subscription prices)
+# https://easyroute.space/en/docs/features (reasoning, image inputs, structured output, cache)
+# https://easyroute.space/en/docs/models (fallbacks: restrict the key to require the exact model)
+# Sources accessed 2026-12-27; prices and limits from the public catalog.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+cache = { explicit = true }
+
+[modalities]
+input = ["text", "image/png"]
+output = ["text"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.06202
+cache = { read = 0.009999, write = 0.077526 }
+
+[cost.text.output]
+price = 0.310101

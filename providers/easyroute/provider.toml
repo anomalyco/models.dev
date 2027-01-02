@@ -1,0 +1,7 @@
+# https://easyroute.space/en/docs (accessed 2026-12-27)
+name = "EasyRoute"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["EASYROUTE_API_KEY"]
+api = "https://api.easyroute.space/v1"
+doc = "https://easyroute.space/en/docs"
