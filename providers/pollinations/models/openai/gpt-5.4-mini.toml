@@ -1,0 +1,24 @@
+# Source: GET https://gen.pollinations.ai/models (accessed 2026-12-11): context length,
+# input modalities, supported parameters and prices. Prices are USD per token
+# (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
+# converted to USD per million tokens.
+# Modalities: the catalog lists text, image input, the same kinds as the lab file, so its list is inherited.
+# Reasoning: `reasoning_effort` is passed to the upstream; controls from providers/azure/models/gpt-5.4-mini.toml.
+# Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
+schema = 2
+base_model = "openai/gpt-5.4-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.5625
+cache = { read = 0.05625 }
+
+[cost.text.output]
+price = 3.375

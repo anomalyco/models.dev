@@ -1,0 +1,28 @@
+# Source: GET https://gen.pollinations.ai/models (accessed 2026-12-11): context length,
+# input modalities, supported parameters and prices. Prices are USD per token
+# (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
+# converted to USD per million tokens.
+# Modalities: the catalog lists text, image, audio, video input; other lab inputs are left out.
+# Reasoning: `reasoning_effort` is passed to the upstream; controls from providers/google/models/gemini-4-hydrogen.toml.
+# Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
