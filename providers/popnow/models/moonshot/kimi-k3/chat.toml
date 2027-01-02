@@ -1,0 +1,23 @@
+# Effort: reasoning_effort = low|high|max
+# Cache: implicit = true (https://popnow.ai/docs/chat bills cached input tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
+# Cost, limits, input parts and reasoning levels: PopNow model table https://popnow.ai/docs/chat (refreshed 2026-12-27; context 1M, max output 1M matching lab) and model schema from GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05; text and image/* input parts only, no video).
+# Structured output: https://popnow.ai/docs/chat (2026-12-27) Parameters explicitly declares response_format (max_tokens, reasoning_effort, response_format, stop, tool_choice, tools).
+# Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 15

@@ -1,0 +1,24 @@
+# Effort: reasoning_effort = low|medium|high
+# Verified 2026-11-13 via GET https://api.popnow.ai/api/v1/models/{model} (inputSchema.properties.reasoning_effort.enum = ["low", "medium", "high"]) and live POST https://api.popnow.ai/v1/chat/completions (xhigh and max return 200 with header x-popnow-adjusted-params: reasoning_effort=high; bogus returns 400).
+# Input parts: GET https://api.popnow.ai/api/v1/models/{model} (retrieved 2026-11-05) lists text and image/* only (no application/pdf).
+# Structured output: omitted because https://popnow.ai/docs/chat (2026-12-27) Parameters lists max_tokens, parallel_tool_calls, reasoning_effort, stop, tool_choice, tools (no response_format; undeclared fields return 400 unsupported_parameter).
+# Cache: implicit = true (https://popnow.ai/docs/chat bills cached input and cache write tokens without documenting explicit cache_control breakpoints on /v1/chat/completions).
+# Pricing refreshed 2026-12-27 from https://popnow.ai/docs/chat (context 1M, max output 128K matching lab).
+# Output cap: /v1/chat/completions accepts both max_tokens and max_completion_tokens (ChatCompletionRequest.max_completion_tokens is documented as an alias of max_tokens in https://github.com/popnow-ai/popnow-api/blob/main/openapi.yaml).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3.4
+cache = { read = 0.17, write = 4.25 }
+
+[cost.text.output]
+price = 17
