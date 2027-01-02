@@ -1,0 +1,37 @@
+# Auto IDs, context, $0 prices and 16,000-token default: https://github.com/cheaper-inference/freeai-docs/blob/bba5330003107d7e35b3bb6a0ce73ddd9e4fd0fd/docs/api.md#discover-models
+# Use the default as the client output budget. Backend limits vary.
+# Sampling and tool_choice (including forced and named calls on compatible models):
+# https://github.com/cheaper-inference/freeai-docs/blob/bba5330003107d7e35b3bb6a0ce73ddd9e4fd0fd/docs/api.md#request-controls
+# v2_only: FreeAI is a new provider. Publishing this alias in v1 changes
+# the published v1 catalog and requires maintainer approval under
+# AGENTS.md (Validate). This submission adds the provider to v2 only.
+schema = 2
+v2_only = true
+name = "Auto Coding"
+description = "Selects a free model for coding based on available capacity."
+family = "auto"
+open_weights = false
+release_date = "2026-12"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 128_000
+output = 16_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
