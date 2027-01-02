@@ -1,0 +1,21 @@
+# Input and output price: https://inference.nexlayer.com/ (accessed 2026-12-24).
+# Cache-read price: "Cache" on the model's card at https://inference.nexlayer.com/app/#/models (sign-in required; accessed 2026-12-25).
+# Context: max_model_len in https://inference.nexlayer.com/v1/models is 1,048,576, same as the lab, so no limit override.
+# Effort: reasoning_effort = low|high|xhigh. Always on (none and minimal return 400). The lab's medium also returns 400 on this host today.
+# Reasoning text is returned in message.reasoning / delta.reasoning. v1 cannot express that field name, so no reasoning_field is set.
+# Tools, tool_choice, json_schema output, image input and cached_tokens were checked against the live API on 2026-12-24.
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.5
