@@ -1,0 +1,9 @@
+# The Shinjuku wallet is a program on the user's own computer. Its private AI address listens on 127.0.0.1 only and speaks
+# OpenAI Chat Completions. The wallet pays each request in USDC from the user's own balance and sends it on.
+# Address, port and key: https://github.com/ShinjukuStaition/hermes-shinjuku-ai#get-your-key (accessed 2026-12-03)
+name = "Shinjuku Wallet"
+env = ["SHINJUKU_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "http://127.0.0.1:11402/chat/v1"
+doc = "https://github.com/ShinjukuStaition/hermes-shinjuku-ai#get-your-key"

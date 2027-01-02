@@ -1,0 +1,31 @@
+# Uncensored variant of amazon/ergo-1.0, served by Lyber: https://www.lyber.ai/models/ergo/ (accessed 2026-12-03)
+# Rates: GET https://pay.shinjukustaition.com/api/x402/ai/v1/models (read 2026-12-03 09:41 UTC), the row
+# ergo-abliterated: USDC per 1M tokens 0.88 input, 2.664 output.
+# An answer paid on its own is priced before it runs, on the whole answer limit. The unused part is not paid back.
+# An answer paid from the wallet's AI credit (beta) is charged for what it used.
+# Paid on its own, this model's input is counted in UTF-8 bytes, so it costs more than the listed input rate.
+# Output 4,096: the wallet takes longer answers, but the user pays for the whole limit, so a long one costs more.
+# Context 200,000: the model takes 1,048,576 tokens, but the wallet takes a request body of 1 MiB at most.
+# 200,000 tokens is our estimate of what fits.
+# Text only. At most 32 tools in one request.
+# Effort: reasoning_effort = high
+schema = 2
+base_model = "amazon/ergo-1.0"
+base_model_omit = ["benchmarks", "weights"]
+name = "Ergo Uncensored"
+description = "Uncensored variant of Ergo, paid in USDC by the user's own wallet"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+
+[limit]
+context = 200_000
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.88
+
+[cost.text.output]
+price = 2.664
