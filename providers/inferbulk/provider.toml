@@ -1,0 +1,7 @@
+# Provider documentation: https://inferbulk-web.chensean403.workers.dev/docs
+name = "InferBulk"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["INFERBULK_API_KEY"]
+api = "https://inferbulk-web.chensean403.workers.dev/v1"
+doc = "https://inferbulk-web.chensean403.workers.dev/docs"
