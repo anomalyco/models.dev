@@ -1,0 +1,28 @@
+# Sources:
+# - BlockRun catalog (prices per 1M tokens, context, output): https://api.blockrun.ai/v1/models (read 2026-12-07)
+# - BlockRun API reference: https://blockrun.ai/llms.txt
+# BlockRun adds a flat per-call fee ($0.001 at read time), not modeled here.
+# Reasoning: BlockRun relays the Chat Completions body, reasoning_effort included, to OpenAI; levels as on OpenAI's API (providers/openai/models/gpt-6.1-sol.toml).
+# Cache: OpenAI's automatic prompt caching; BlockRun bills cached input at the cache-read price below.
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
