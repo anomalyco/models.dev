@@ -1,0 +1,9 @@
+# Name: https://beiluoxi.xyz/api/provider/pricing (data.site_name = 北洛API)
+# Protocol/base URL and SDK: https://beiluoxi.xyz/help/ (OpenAI-compatible and OpenCode example)
+# BEILUO_API_KEY is the proposed client environment variable, not a server-side requirement.
+name = "Beiluo API"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BEILUO_API_KEY"]
+api = "https://beiluoxi.xyz/v1"
+doc = "https://beiluoxi.xyz/help/"
