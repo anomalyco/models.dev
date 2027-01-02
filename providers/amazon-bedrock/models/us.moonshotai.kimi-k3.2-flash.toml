@@ -1,0 +1,67 @@
+# Sources (accessed 2026-12-31):
+# - Model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-2-flash.html
+# - Document history (December 30, 2026): https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html
+# - Batch support (not listed): https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html
+# US geographic cross-Region inference profile (us.moonshotai.kimi-k3.2-flash) on bedrock-runtime; this entry uses
+# Converse (matching the kimi-k3.1 siblings). The model card recommends Chat Completions/Responses on bedrock-runtime
+# /openai/v1 and notes Converse limitations (document inputs rejected; prior-turn reasoningContent can fail with
+# InternalServerException).
+# Live 2026-12-31: ListFoundationModels reports moonshotai.kimi-k3.2-flash ACTIVE with inferenceTypesSupported =
+# ["INFERENCE_PROFILE"] (TEXT/IMAGE -> TEXT); ListInferenceProfiles (SYSTEM_DEFINED) lists us.moonshotai.kimi-k3.2-flash
+# in us-east-1, us-east-2, us-west-2, and ca-central-1 (only global. and us. profiles exist across 9 commercial regions
+# checked; no eu./in. profile). Not listed on bedrock-mantle /v1/models (model card: bedrock-mantle — No). Converse
+# (us-east-1) rejected the bare ID with 400 ("on-demand throughput isn’t supported").
+# Pricing: US CRIS Standard tier from the model card ($0.396 input, $1.584 output, $0.00792 cache read, $0.594 30-minute
+# cache write per 1M tokens). https://aws.amazon.com/bedrock/pricing/ does not list Kimi K3.2 Flash yet, and the AWS
+# Price List us-east-1 offers (AmazonBedrock published 2026-12-29, AmazonBedrockFoundationModels published 2026-12-22)
+# have no Kimi K3.2 Flash SKUs yet.
+# Effort: additionalModelRequestFields.reasoning_effort = low|medium|high|xhigh|max (Converse); always-on reasoning
+# (cannot be disabled, no toggle), default max per the model card. Although the model card says Converse "doesn't
+# validate" reasoning_effort, live Converse 2026-12-31 (us-east-1, on global.moonshotai.kimi-k3.2-flash) accepted low,
+# medium, high, xhigh, and max (all 200 with reasoningContent) and rejected "none" and "not-a-level" with 400
+# ("Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'.").
+# Limits: inherited from moonshotai/kimi-k3.2-flash (1,048,576 context and output). Live Converse 2026-12-31 (on
+# global.moonshotai.kimi-k3.2-flash) rejected maxTokens=1048577 with 400 ("exceeds the model limit of 1048576") and
+# accepted maxTokens=1048000 (200).
+# Cache: implicit per the model card. Explicit caching (256 min tokens, >=30m TTL) is Responses, Chat Completions, and
+# InvokeModel only; live Converse 2026-12-31 (on global.moonshotai.kimi-k3.2-flash) rejected cachePoint with 400
+# ("This model doesn't support the cachePoint field").
+# Service tiers: priority|flex (Converse serviceTier.type) per the model card (1.75x/0.5x of Standard); both returned
+# 200 with serviceTier echoed back live 2026-12-31 on us.moonshotai.kimi-k3.2-flash (us-east-1).
+# Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html);
+# the model card lists text and image input only (no video).
+# Structured outputs & strict tools: Converse outputConfig.textFormat json_schema and toolSpec.strict both returned 200
+# live 2026-12-31 on global.moonshotai.kimi-k3.2-flash (https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html).
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only
+# (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live Converse
+# 2026-12-31 (on global.moonshotai.kimi-k3.2-flash) rejected a mid-conversation system message with 400
+# ("This model doesn't support system messages"). No per-turn effort on Converse.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+name = "Kimi K3.2 Flash (US)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[cost.text.input]
+price = 0.396
+cache = { read = 0.00792, write = { "30m" = 0.594 } }
+
+[cost.text.output]
+price = 1.584
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5

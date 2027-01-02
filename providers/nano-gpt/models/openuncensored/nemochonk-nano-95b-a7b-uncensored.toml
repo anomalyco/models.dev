@@ -1,0 +1,26 @@
+schema = 2
+name = "NemoChonk Nano 95B A7B Uncensored"
+description = "OpenUncensored's orthogonal uncensored build of Mistral 5 Nano Preview (95B total, 7B active parameters). It handles text chat, coding, tool calling, parallel tool calls, structured JSON output, and automatic prompt caching across a 256K-token context window with 131K max output and always-on reasoning (low, medium, high, xhigh, or max effort)."
+open_weights = true
+release_date = "2026-12-29"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.045 }
+
+[cost.text.output]
+price = 0.9

@@ -8,10 +8,6 @@
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
-[modalities]
-input = ["image/jpeg", "image/png", "text", "video/mp4", "video/x-matroska", "video/quicktime"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true

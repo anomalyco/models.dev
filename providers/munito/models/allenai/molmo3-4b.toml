@@ -4,9 +4,10 @@
 # Prompt caching is automatic with no cache-write fee: https://docs.munito.ai/features/prompt-caching
 # Images only on this route: the host's vision docs list no video for Molmo 3 4B
 # (https://docs.munito.ai/features/vision).
+# Removed 2026-12-22 (https://docs.munito.ai/deprecations).
 schema = 2
 base_model = "allenai/molmo3-4b"
-status = "beta"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]

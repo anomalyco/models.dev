@@ -1,4 +1,4 @@
-import { expect, spyOn, test } from "bun:test";
+import { expect, setSystemTime, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -943,6 +943,7 @@ price = 6.6
     inventory: [inventoryModel()],
   }).filter((model) => "documented" in model).map((model) => model.catalogId);
   expect(documented).toContain("accounts/fireworks/routers/glm-5p3-flash-us");
+  expect(documented).toContain("accounts/fireworks/models/ultramarine-1p5-flash");
 });
 
 test("keeps a base_url on existing Responses and Messages tables", () => {
@@ -1034,6 +1035,148 @@ price = 2
     expect(second.updated).toBe(0);
     expect(await Bun.file(filePath).text()).toBe(text);
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("keeps standard cache_read for dated Kimi K3.2 Flash Flex promo until expiry", () => {
+  const flexRow = (cached: string) => catalogModel({
+    id: "accounts/fireworks/models/kimi-k3p2-flash",
+    usage_identifier: "accounts/fireworks/routers/kimi-k3p2-flash-flex",
+    serverless_mode: "flex",
+    flagModes: [],
+    pricing: [
+      { sku: "LLM input tokens (cached)", amount: cached, unit: "1M tokens" },
+      { sku: "LLM input tokens (uncached)", amount: "0.15", unit: "1M tokens" },
+      { sku: "LLM output tokens", amount: "0.6", unit: "1M tokens" },
+    ],
+  });
+  const existing = { ...existingModel(), cost: { input: 0.15, cache_read: 0.003, output: 0.6 } };
+
+  // Active promo window (through 2027-01-31): API 0 keeps standard 0.003.
+  expect(buildFireworksModel(flexRow("0"), existing, undefined, "2027-01-31").cost).toEqual({
+    input: 0.15,
+    cache_read: 0.003,
+    output: 0.6,
+  });
+  // On/after 2027-02-01: API value wins even if still 0.
+  expect(buildFireworksModel(flexRow("0"), existing, undefined, "2027-02-01").cost).toEqual({
+    input: 0.15,
+    cache_read: 0,
+    output: 0.6,
+  });
+  // Different API price during the window: API value wins.
+  expect(buildFireworksModel(flexRow("0.004"), existing, undefined, "2027-01-15").cost).toEqual({
+    input: 0.15,
+    cache_read: 0.004,
+    output: 0.6,
+  });
+  // Open-ended free cached input on DeepSeek V4.1 Flash 1214 Flex stays 0.
+  const dsFlex = catalogModel({
+    id: "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+    usage_identifier: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+    serverless_mode: "flex",
+    flagModes: [],
+    pricing: [
+      { sku: "LLM input tokens (cached)", amount: "0", unit: "1M tokens" },
+      { sku: "LLM input tokens (uncached)", amount: "0.075", unit: "1M tokens" },
+      { sku: "LLM output tokens", amount: "0.6", unit: "1M tokens" },
+    ],
+  });
+  expect(buildFireworksModel(dsFlex, existing, undefined, "2027-01-15").cost).toEqual({
+    input: 0.075,
+    cache_read: 0,
+    output: 0.6,
+  });
+});
+
+test("syncProvider preserves Kimi K3.2 Flash Flex standard cache_read and dated promo multiplier", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "fireworks-promo-"));
+  const modelsDir = path.join(dir, "providers/fireworks-ai/models");
+  const labPath = path.join(dir, "models/moonshotai/kimi-k3.2-flash.toml");
+  const filePath = path.join(modelsDir, "accounts/fireworks/routers/kimi-k3p2-flash-flex.toml");
+  await mkdir(path.dirname(labPath), { recursive: true });
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await Bun.write(labPath, Bun.file(path.join(import.meta.dir, "../../../models/moonshotai/kimi-k3.2-flash.toml")));
+  const initial = `schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+name = "Kimi K3.2 Flash Flex"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+output = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-02-01" } }
+factor = { text = { input = { cache = { read = 0 } } } }
+`;
+  await Bun.write(filePath, initial);
+
+  const provider = {
+    ...fireworksAi,
+    modelsDir,
+    async fetchModels() {
+      return {
+        serverless: {
+          object: "list" as const,
+          data: [fireworksModel({
+            id: "accounts/fireworks/models/kimi-k3p2-flash",
+            usage_identifier: "accounts/fireworks/routers/kimi-k3p2-flash-flex",
+            serverless_mode: "flex",
+            context_length: undefined,
+            pricing: [
+              { sku: "LLM input tokens (cached)", amount: "0", unit: "1M tokens" },
+              { sku: "LLM input tokens (uncached)", amount: "0.15", unit: "1M tokens" },
+              { sku: "LLM output tokens", amount: "0.6", unit: "1M tokens" },
+            ],
+          })],
+        },
+        inventory: [inventoryModel({ name: "accounts/fireworks/models/kimi-k3p2-flash" })],
+      };
+    },
+  };
+
+  try {
+    setSystemTime(new Date("2027-01-15T12:00:00Z"));
+    const during = await syncProvider(provider);
+    expect(during.updated).toBe(0);
+    expect(await Bun.file(filePath).text()).toBe(initial);
+
+    setSystemTime(new Date("2027-02-01T00:00:00Z"));
+    const after = await syncProvider(provider);
+    expect(after.updated).toBe(1);
+    const updated = await Bun.file(filePath).text();
+    expect(updated).toContain("cache = { read = 0 }");
+    expect(updated).toContain('when = { date = { lt = "2027-02-01" } }');
+  } finally {
+    setSystemTime();
     await rm(dir, { recursive: true, force: true });
   }
 });

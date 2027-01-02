@@ -1,0 +1,37 @@
+# Sources:
+# - Launch (2026-03-30): https://pixverse.ai/en/blog/pixverse-launches-v6-advancing-ai-video-generation
+# - Product overview: https://pixverse.ai/en/model/pixverse-v6
+# - Model Capability Map (text, image, and video inputs; 1-15s, 360p-1080p, T2V, I2V, first/last frame,
+#   multi-subject image references, video references, video extend):
+#   https://docs.platform.pixverse.ai/model-capability-map-2394982m0.md
+# - API changelog (2026-03-31 T2V/I2V/first-last-frame/extend; 2026-05-21 Fusion reference-to-video):
+#   https://docs.platform.pixverse.ai/changelog-2394996m0.md
+# - Input formats: JPEG, PNG, WebP (https://docs.platform.pixverse.ai/upload-image-13016631e0.md);
+#   MP4, MOV, WebM (https://docs.platform.pixverse.ai/upload-media-video-and-audio-43051206e0.md).
+# - Output format: MP4 (https://docs.platform.pixverse.ai/query-task-status-43051212e0.md). Optional
+#   native audio (generate_audio_switch) is a track inside the MP4, so no separate audio MIME type is listed.
+# - Sampling and limits: the video generation API (https://docs.platform.pixverse.ai/text-to-video-13016634e0.md)
+#   has no temperature, top_p or top_k; token limits do not apply (0 follows other video models).
+schema = 2
+v2_only = true
+type = "video"
+name = "PixVerse V6"
+description = "Video generation model for text-to-video, image-to-video, reference-to-video, and video extension up to 15 seconds at 1080p, with multi-shot and optional native audio."
+family = "pixverse"
+open_weights = false
+release_date = "2026-03-30"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "video/webm"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

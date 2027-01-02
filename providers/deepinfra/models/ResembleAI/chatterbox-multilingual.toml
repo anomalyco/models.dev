@@ -1,0 +1,28 @@
+# Catalog (accessed 2026-12-28): https://api.deepinfra.com/models/list and https://api.deepinfra.com/models/ResembleAI/chatterbox-multilingual
+#   list ResembleAI/chatterbox-multilingual (type "text-to-speech", active, not deprecated, is_partner false, zdr true,
+#   tags voice, openai, priority); model page https://deepinfra.com/ResembleAI/chatterbox-multilingual.
+# Pricing: pricing.type = "input_character_length", cents_per_input_chars = 0.0001 = $0.000001/character = $1 per 1M
+#   characters (unit = "character" is USD per 1M characters in schema-v2.ts). No priority-tier multiplier is published
+#   in pricing, so service_tier is left out.
+# API: OpenAI-compatible speech endpoint POST https://api.deepinfra.com/v1/openai/audio/speech (also /v1/audio/speech in
+#   https://api.deepinfra.com/openapi.json; https://docs.deepinfra.com/api-reference/audio/openai-audio-speech.md;
+#   schema https://api.deepinfra.com/models/ResembleAI/chatterbox-multilingual/schema/openai-tts).
+#   Output formats (TtsResponseFormat in both default and openai-tts schemas): mp3, opus, flac, wav (default), pcm.
+#   Native POST https://api.deepinfra.com/v1/inference/ResembleAI/chatterbox-multilingual (maxLength 5,000 chars) and
+#   elevenlabs-tts are also listed.
+# Not tested live: DeepInfra catalog/docs only (no live probes).
+schema = 2
+v2_only = true
+base_model = "resemble-ai/chatterbox-multilingual"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/opus", "audio/flac", "audio/wav", "audio/pcm"]
+
+[api.speech]
+base_url = "https://api.deepinfra.com/v1/openai"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 1

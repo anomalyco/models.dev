@@ -1,0 +1,53 @@
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-31.
+#   The credit deduction rules page (https://cloud.tencent.com/document/product/1823/133811, still last updated
+#   2026-12-24) does not list kimi-k3.2-flash yet. List rates below are derived from the 85% (8.5 折) promotional
+#   row in https://cloud.tencent.com/document/product/1823/140042 (updated 2026-12-31): 34/136/0.68 points
+#   input/output/cache-read and 34/68 points cache-write 5m/1h ÷ 0.85 = 40/160/0.8 and 40/80 points per million
+#   tokens (CNY 2/8/0.04 and 2/4), matching the TokenHub Guangzhou list price in
+#   https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-31).
+#   20 points = CNY 1; USD/MTok = points / 20 / 6.675404.
+#   FX: USD 1 = CNY 6.675404, 2026-12-31, https://open.er-api.com/v6/latest/USD
+#   Prepaid-credit equivalents, not extra pay-as-you-go fees.
+# Promotion: kimi-k3.2-flash is billed at 85% of the list rate (34/136/0.68 points input/output/cache-read,
+#   34/68 cache-write 5m/1h) on the General Token Plan from 2026-12-29 until 2027-01-08 12:00:00 Beijing time
+#   (04:00 UTC), "Token Plan 个人版限时优惠活动" (优惠活动 5, updated 2026-12-31):
+#   https://cloud.tencent.com/document/product/1823/140042 (accessed 2026-12-31). Prices here are list rates
+#   with the promotion as a dated multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2027-01-08,
+#   4 hours before the real end.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-31)
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29):
+#   Kimi K3.2 Flash (kimi-k3.2-flash), 1M context, 1M max input, 1M max output; thinking, structured output,
+#   function calling, cache, image and video understanding. Limits, sampling (fixed temperature=1.0, top_p=0.95),
+#   and image/video MIME formats match the lab file.
+# API & cache: https://cloud.tencent.com/document/product/1823/132232 (updated 2026-12-29) and
+#   https://cloud.tencent.com/document/product/1823/131410. Implicit cache with 5m (default) and 1h TTLs;
+#   uses max_completion_tokens (default 131,072, max 1,048,576).
+# Effort: always-on thinking (仅思考（不可关闭）); top-level reasoning_effort = low|medium|high|xhigh|max,
+#   default max (https://cloud.tencent.com/document/product/1823/132232, updated 2026-12-29).
+#   Reasoning is returned at choices[].message.reasoning_content and replayed in multi-turn messages.
+# Mid-conversation: system_updates and tools.updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079). The Kimi guide follows Moonshot's API (ms:// files,
+#   https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
+#   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No Token Plan key to check it live.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.299607
+cache = { read = 0.005992, write = { "5m" = 0.299607, "1h" = 0.599215 } }
+
+[cost.text.output]
+price = 1.198429
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-08" } }
+factor = 0.85

@@ -48,7 +48,7 @@ input = [
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"], default = { type = "effort", value = "low" } }
 structured_output = true
 cache = { implicit = true }
 service_tier = ["priority"]

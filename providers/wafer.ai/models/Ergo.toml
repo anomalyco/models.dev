@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-24):
+# - Model list, limits, list prices, vision flag and reasoning capabilities: GET https://pass.wafer.ai/v1/models
+#   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
+# - Pricing table cross-check: https://app.wafer.ai/pricing ($1.00 input, $0.03 cache read, $3.00 output)
+# - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
+# - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# - Sampling fields: https://docs.wafer.ai/serverless/chat-completions#request-fields (every model honors temperature and top_p; top_k reaches every model)
+# Reasoning: always on with no caller control. Live GET /v1/models sets wafer.capabilities.reasoning = true and omits
+#   reasoning_effort (the only Wafer model without it), matching the AWS Ergo 1.0 model card (corrected 2026-12-14,
+#   https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html: always reasons at a fixed
+#   effort level). Reasoning text is returned in reasoning_content.
+# Modalities and limits match base_model (text-only input/output, context 1,048,576, output 131,072) and are inherited.
+# Prices: input_cents_per_million = 100 ($1.00), cache_read_cents_per_million = 3 ($0.03), output_cents_per_million = 300 ($3.00).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

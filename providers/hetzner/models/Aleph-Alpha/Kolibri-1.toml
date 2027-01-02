@@ -1,3 +1,4 @@
+# Deprecated: Aleph Alpha renamed Kolibri-1 to Bienenelfe-1; this Hetzner alias switches off after 2027-02-16 (#16917).
 # Hetzner Inference API (https://inference.hetzner.com/v1, OpenAI Chat Completions).
 # Verified against GET /v1/models with an API key (2026-11-11): id "Aleph-Alpha/Kolibri-1",
 #   max_model_len 262144. Hetzner serves the native 262,144-token context, not the 1M extrapolation.
@@ -6,15 +7,27 @@
 # Pricing (2026-12-01): official Hetzner list prices per 1M tokens, excl. VAT, from
 #   https://www.hetzner.com/ai/inference-api/ (USD via the currency selector on that page)
 #   (EUR list prices input / output / cached input: 0.07 / 0.28 / 0.018).
+# Reasoning (2026-11-10): Hetzner's models-and-licences table for Bienenelfe 1 (same deployment/alias)
+#   lists reasoning_effort none|minimal|low|medium|high|xhigh|max, default high.
+#   Reasoning table row (accessed 2026-12-29): Bienenelfe 1 | none, minimal, low, medium, high, xhigh, max | high.
+#   "Model names in the API" page note: "Both names lead to the same model."
+#   HF Bienenelfe-1 tokenizer_config.json chat_template (accessed 2026-12-29):
+#     `_sv_reasoning_effort == 'none'` disables thinking;
+#     `_sv_reasoning_effort in ['minimal', 'low']` uses low; `== 'medium'` uses medium;
+#     `_sv_reasoning_effort in ['high', 'xhigh', 'max'] or _sv_reasoning_effort is none` uses high.
+#   Probe caveat: the 2026-11-12 probe line says "reasoning_effort all accepted" without enumerating
+#   individual values, and GET /v1/models requires auth (HTTP 401), so minimal/xhigh/max are sourced
+#   from Hetzner docs + the model's template rather than a fresh live probe.
 # limit.output = the deployment's shared prompt+output window (max_model_len 262144); no separate output cap is set.
 # Reasoning (2026-11-13): responses carry it in `reasoning`; prior turns' reasoning is not read back from the history
 #   (prompt_tokens unchanged with `reasoning_content` or `reasoning`), so no reasoning_field is declared.
 schema = 2
 base_model = "aleph-alpha/kolibri-1"
+status = "deprecated"
 
 [capabilities]
 structured_output = true
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
 
 [limit]

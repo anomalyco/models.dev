@@ -5,7 +5,8 @@
 #   https://developers.cloudflare.com/ai/models/@cf/moondream/moondream3.1-9B-A2B/schema-input.json. The schema has no
 #   messages, so the model isn't on the OpenAI-compatible Chat Completions route; the layout follows Clairic, the other
 #   Workers AI image-to-text model served only on /ai/run. Not checked live.
-# Toggle: reasoning = true|false (query task, default true; same schema).
+# Toggle: reasoning = true|false (query task, default true;
+#   https://developers.cloudflare.com/workers-ai/models/moondream3.1-9B-A2B/schema-input.json, accessed 2026-12-24).
 # Output: max_tokens 1 to 28,672 (same schema).
 # Cache: none. The model page lists no cached-input price.
 # Workers AI search's OpenRouter format leaves out Image-to-Text models, so the sync retains this file as written.
@@ -14,7 +15,7 @@ v2_only = true
 base_model = "moondream/moondream3.1-9b-a2b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 cache = false
 
 [limit]

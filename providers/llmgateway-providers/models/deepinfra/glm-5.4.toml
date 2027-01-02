@@ -1,0 +1,14 @@
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM-5.4 (DeepInfra)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.19
+cache = { read = 0.221 }
+
+[cost.text.output]
+price = 3.74

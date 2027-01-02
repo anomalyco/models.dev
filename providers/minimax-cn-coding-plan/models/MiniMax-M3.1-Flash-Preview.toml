@@ -1,13 +1,13 @@
 # Retired: requests using this name are served by MiniMax-M3.1-Flash
-# (https://platform.minimaxi.com/docs/m-plan/intro, checked 2026-10-19).
+# (https://platform.minimax.cn/docs/m-plan/intro, checked 2026-10-19).
 # Effort: output_config.effort = low|medium|high|xhigh|max, default max.
 # Tools: tool_choice supports only auto (ToolChoice schema); no strict tool mode documented
-#   (https://platform.minimaxi.com/docs/api-reference/text-chat-anthropic).
+#   (https://platform.minimax.cn/docs/api-reference/text-chat-anthropic).
 # system_updates on every API: follows MiniMax-M3.1-Flash-Preview on api.minimax.io (providers/minimax-coding-plan), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages (warm prefix 4751/4608) -> 4808/4608 (x2), followed 2/2; Chat Completions 4773/4751 -> 4809/4758, 4809/4808, followed 2/2; Responses 4786/4736 -> 4822/4736 (x2), followed 2/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 # Sampling (accessed 2026-12-18): MiniMax's API fixes temperature at 1 and top_p at 0.95 on MiniMax models, so
 #   neither can be set ("Not supported (fixed `1`)" / "(fixed `0.95`)" in https://platform.minimax.io/docs/guides/text-models-matrix
-#   and https://platform.minimaxi.com/docs/guides/text-models-matrix; "Fixed at `1` on MiniMax models" in
-#   https://platform.minimax.io/docs/api-reference/text-anthropic-api and https://platform.minimaxi.com/docs/api-reference/text-anthropic-api).
+#   and https://platform.minimax.cn/docs/guides/text-models-matrix; "Fixed at `1` on MiniMax models" in
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api and https://platform.minimax.cn/docs/api-reference/text-anthropic-api).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash-Preview"
 status = "deprecated"

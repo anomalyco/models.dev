@@ -4,7 +4,11 @@
 # Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
 #   $0.75 / $0.0375 / $2.25 per 1M (input / cached input / output), 50% of the Standard model accounts/fireworks/models/qwen4-max ($1.5 / $0.075 / $4.5,
 #   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
-#   The pricing page doesn't list this Spot row yet.
+#   Also listed on https://docs.fireworks.ai/serverless/pricing and https://docs.fireworks.ai/guides/spot-serverless (checked 2026-12-24).
+# Context (checked 2026-12-24): GET https://api.fireworks.ai/v1/serverless/models and GET https://api.fireworks.ai/inference/v1/models
+#   report context_length 1_048_576 (up from 262_144, matching accounts/fireworks/models/qwen4-max updated 2026-12-23). Live over-limit
+#   Chat Completions probe on this route (2026-12-24, 1_200_015 prompt tokens) returned HTTP 400
+#   "The prompt is too long: 1200015, model maximum context length: 1048573" — the enforced cap, recorded here.
 # Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/qwen4-max.
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/qwen4-max
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
@@ -26,7 +30,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 262_144
+context = 1_048_573
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -3,8 +3,14 @@
 # Effort: reasoning_effort = low|high|max (accepted 2026-10-25)
 # Limits: catalog context_length 1048576, max_output_length 393216
 # Cache: catalog pricing.input_cache_read
+# Deprecated (checked 2026-12-30T15:32Z): Phala's catalog deprecation_date was 2026-12-30T12:00:00Z (model page previously
+#   stated "This model will be deprecated on Dec 30, 2026, 12:00 PM UTC."). Absent from https://inference.phala.com/v1/models;
+#   https://inference.phala.com/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints and
+#   https://phala.com/models/deepseek/deepseek-v4.1-flash-1017 both return HTTP 404. Retained as deprecated (not deleted) because
+#   Phala sync uses deleteMissing: false and no API key was available to probe POST /v1/chat/completions for shutdown.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }

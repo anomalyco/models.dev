@@ -8,8 +8,8 @@ structured_output = true
 tools = { supported = true }
 
 [cost.text.input]
-price = 0.31
-cache = { read = 0.075 }
+price = 0.19
+cache = { read = 0.18 }
 
 [cost.text.output]
-price = 2.4
+price = 4.4

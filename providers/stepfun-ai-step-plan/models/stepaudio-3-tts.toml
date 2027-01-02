@@ -1,0 +1,32 @@
+# Copied from providers/stepfun-ai/models/stepaudio-3-tts.toml (sources there), without [cost].
+# Sources (accessed 2026-12-28):
+# - Step Plan added StepAudio 3 on 2026-12-28, POST /step_plan/v1/audio/speech (also WS /step_plan/v1/realtime/audio):
+#   https://platform.stepfun.ai/docs/en/announcements/step-plan-stepaudio-3.md
+#   https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api.md
+#   https://platform.stepfun.ai/docs/en/step-plan/overview.md
+# - Step Plan is a credit subscription with no separate per-token price, so no [cost].
+schema = 2
+v2_only = true
+type = "speech"
+name = "StepAudio 3 TTS"
+description = "Low-latency streaming speech generation with human-like delivery, laughter, hesitation and self-correction"
+family = "step-tts"
+open_weights = false
+release_date = "2026-09-15"
+last_updated = "2026-12-18"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav", "audio/mpeg", "audio/flac", "audio/opus", "audio/pcm"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+
+[limit]
+context = 0
+output = 0
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }

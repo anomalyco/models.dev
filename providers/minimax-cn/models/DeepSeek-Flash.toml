@@ -1,7 +1,7 @@
 # DeepSeek-Flash is MiniMax's pay-as-you-go listing of DeepSeek V4.1 Flash; the pricing page names the current version
-#   DeepSeek-V4.1-Flash-1214 (https://platform.minimaxi.com/docs/pricing/overview#models/text).
+#   DeepSeek-V4.1-Flash-1214 (https://platform.minimax.cn/docs/pricing/overview#models/text).
 # Sources (accessed 2026-12-14):
-# - Model and API ID: https://platform.minimaxi.com/docs/guides/models-intro, https://platform.minimax.io/docs/guides/models-intro,
+# - Model and API ID: https://platform.minimax.cn/docs/guides/models-intro, https://platform.minimax.io/docs/guides/models-intro,
 #   https://platform.minimax.io/docs/guides/text-generation ("the third-party model `DeepSeek-Flash`").
 # - Limits and controls: https://platform.minimax.io/docs/guides/text-models-matrix (Text and Image input, 1M context,
 #   max output 384K, thinking on by default and toggleable, effort default high, no service_tier) and
@@ -29,7 +29,7 @@
 #   (https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json); a live json_schema request on
 #   api.minimax.io (2026-12-19) was accepted but ignored (returned markdown-fenced JSON outside the schema enum).
 # Web search: server tool web_search (Beta, Messages and Responses APIs), ¥0.03 per request = ¥30 per 1,000
-#   (https://platform.minimaxi.com/docs/guides/server-tools, https://platform.minimaxi.com/docs/pricing/overview#tools/tools),
+#   (https://platform.minimax.cn/docs/guides/server-tools, https://platform.minimax.cn/docs/pricing/overview#tools/tools),
 #   same 6.674984 CNY→USD rate as above ($4.4944). Live verified on api.minimax.io/anthropic/v1/messages (2026-12-19).
 #   The peak multiplier names text only so it does not double web_search.
 # system_updates on every API: follows DeepSeek-Flash on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.

@@ -1,0 +1,39 @@
+# Prices: https://apiko.app/api/public/models?billing=all (USD per 1M tokens, read 2026-12-29 UTC), model page https://apiko.app/models/gpt-6.3-astra
+# Context tier >272K: $1.60 input, $6.00 output, $0.08 cache read.
+# API: OpenAI-compatible Chat Completions (POST https://api.apiko.app/v1/chat/completions); audio input is excluded on Chat Completions per providers/openai/models/gpt-6.3-astra.toml.
+# Tools: APIKO documents standard function calling (https://apiko.app/docs/introduction, https://apiko.app/models/gpt-6.3-astra); its new-api Chat Completions request serializer targets function tools and does not expose OpenAI custom (freeform) grammar tools, so tools.freeform is omitted.
+# Effort: reasoning_effort = low|medium|high|xhigh (Chat Completions excludes max per providers/openai/models/gpt-6.3-astra.toml).
+# Output cap: 32,000 tokens gateway cap (documented in providers/apiko/provider.toml).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+output = 32_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.04 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.6
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 6

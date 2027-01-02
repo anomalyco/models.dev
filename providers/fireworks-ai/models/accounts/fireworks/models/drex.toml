@@ -1,0 +1,46 @@
+# Drex on Fireworks Serverless: accounts/fireworks/models/drex (accessed 2026-12-25).
+# - Model record: GET https://api.fireworks.ai/v1/accounts/fireworks/models/drex (displayName "Drex", provider "Nace",
+#   state READY, public true, supportsServerless true, supportsImageInput false, supportsTools false,
+#   contextLength 262144, modelType "gemma4", moe false, parameterCount 31383189356, createTime 2026-12-24T20:43:16Z).
+#   Identified as Nace's Drex Max v2.5 (released 2026-12-24, the only Gemma 4 31B dense Drex model, same $0.035/1M
+#   input rate and 262,144 context; earlier Drex models used Qwen backbones). Fireworks displays the name as "Drex".
+# - Pricing: https://app.fireworks.ai/models/fireworks/drex and https://fireworks.ai/models/fireworks/drex:
+#   Standard $0.035 uncached input / $0.007 cached input / $0.00 output per 1M tokens; no Priority tier.
+#   Not yet listed in GET https://api.fireworks.ai/v1/serverless/models or https://docs.fireworks.ai/serverless/pricing
+#   (2026-12-25), so sync preserves this file as an inventory-only model.
+# - Context limit: GET /v1/accounts/fireworks/models/drex, GET /inference/v1/models and the model page report 262_144,
+#   but live POST /inference/v1/systemone probes (2026-12-25) with 300,081 and 35,081 prompt tokens both returned
+#   HTTP 400 "prompt has <N> tokens; this model takes at most 32768" — the enforced cap, recorded here.
+# - Modalities: text only on Fireworks. supportsImageInput is false, https://docs.fireworks.ai/api-reference/post-systemone
+#   documents text only, and a live probe with `images` (2026-12-25) returned HTTP 400 "images are not supported".
+# - Decision API: POST /inference/v1/systemone with a state and typed questions (noul, choice, score), matching
+#   accounts/fireworks/models/rune (https://docs.fireworks.ai/api-reference/post-systemone). Live 2026-12-25: noul and
+#   score questions returned HTTP 200 with usage.output_tokens = 0. Chat Completions, Responses and Messages all returned
+#   HTTP 400 "This decision model only serves /v1/packed_decision", and OpenAI-format POST /inference/v1/decisions
+#   returned HTTP 400 ("decision checkpoints take drex mode ... or ids mode ..."), so only [api.systemone] is listed.
+# - Cache: usage.cached_input_tokens counts state tokens served from the prompt cache (post-systemone).
+schema = 2
+v2_only = true
+base_model = "nace-ai/drex-max-v2.5"
+name = "Drex"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+context = 32_768
+
+[api.systemone]
+base_url = "https://api.fireworks.ai/inference/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 0

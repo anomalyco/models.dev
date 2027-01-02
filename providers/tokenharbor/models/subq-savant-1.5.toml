@@ -1,0 +1,34 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/subq-savant-1.5 (accessed 2026-12-28)
+# Rate note: Token Harbor's page and authenticated catalog listed $0.05/$0.25
+# on 2026-12-28 with no published end date. Use those rates as published.
+# For SubQ's own promotion window, see providers/subq/models/subq-savant-1.5.toml.
+# Effort: the model page publishes no reasoning_effort row (accessed 2026-12-28), and
+# the authenticated /v1/models API reports reasoning.efforts = null (unknown,
+# not unsupported) for this id (checked 2026-12-28). Per the relay policy in
+# AGENTS.md the controls below follow the first-party SubQ entry
+# (providers/subq/models/subq-savant-1.5.toml: low|high|max, default high).
+# Token Harbor lists text and image input only, so the lab's application/pdf
+# modality is dropped here.
+# Cache: a cache-hit price is published on the model page; implicit caching
+# follows the sibling Token Harbor entries, with no minimum or TTL claimed.
+schema = 2
+base_model = "subquadratic/subq-savant-1.5"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.25

@@ -3,10 +3,10 @@
 #   accounts/fireworks/models/glm-5p3-flash (live 2026-12-20).
 # Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "ultrafast", usage_identifier = this ID,
 #   updated 2026-12-22): $0.375 / $0.075 / $1.25 per 1M input / cached input / output, no Priority row.
-#   The public pricing page (https://docs.fireworks.ai/serverless/pricing) does not list this Ultra-fast row yet.
-# Status: intentionally unset (not beta). Ultra-fast mode itself is GA (only individual Preview routes are labeled
-#   "(Preview)" on https://docs.fireworks.ai/serverless/pricing, serverless-modes and rate-limits), and neither
-#   Fireworks's APIs (GET /v1/serverless/models, GET /inference/v1/models) nor docs label this route Preview (checked 2026-12-20).
+#   Also listed on https://docs.fireworks.ai/serverless/pricing as "GLM 5.3 Flash Ultra-fast (Preview)" (checked 2026-12-24).
+# Status: beta — Fireworks announced this route in Preview on 2026-12-22 (https://docs.fireworks.ai/updates/changelog) and labels it
+#   "(Preview)" on https://docs.fireworks.ai/serverless/pricing, https://docs.fireworks.ai/serverless/serverless-modes and
+#   https://docs.fireworks.ai/serverless/rate-limits (checked 2026-12-24).
 # Limits verified live 2026-12-20 on this route: GET /v1/serverless/models and GET /inference/v1/models report
 #   context_length 1_048_576, and an over-limit Chat Completions probe (1_150_013 prompt tokens) was rejected with
 #   "This model's maximum context length is 1048576 tokens". Output stays at the inherited 131_072.
@@ -27,6 +27,7 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Ultra-fast"
+status = "beta"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "video/mp4"]

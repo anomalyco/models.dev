@@ -1,6 +1,10 @@
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true

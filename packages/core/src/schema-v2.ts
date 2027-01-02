@@ -420,7 +420,8 @@ export type AuthoredApiCapabilitiesV2 = z.infer<typeof AuthoredApiCapabilitiesV2
 // `tools` is set on every API of a model that supports tools: the model's
 // top-level tool details merged with the API table's, with `updates` and `async`
 // always stated (`[]` when the API accepts no tool changes, `false` when it has no
-// async tool calls).
+// async tool calls). Top-level `system_updates = true` and `effort_updates = true`
+// are also propagated onto every API entry (unless overridden on that API).
 export const ApiCapabilitiesV2 = AuthoredApiCapabilitiesV2.extend({
   tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2), async: z.boolean() }).strict().optional(),
 }).strict();

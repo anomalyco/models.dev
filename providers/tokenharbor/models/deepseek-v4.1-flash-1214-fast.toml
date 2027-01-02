@@ -1,12 +1,19 @@
-# Pricing, context, output, cache and text-only modalities:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214-fast (accessed 2026-12-18)
-# The model page lists modalities "text" only (no image input, no Multimodal
-# capability), so [modalities] input overrides the lab's text+image input.
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214-fast (accessed 2026-12-28)
+# Modalities: the page now lists Multimodal (text, image), accessed
+# 2026-12-28, replacing the text-only listing recorded 2026-12-18; the
+# text-only [modalities] override is therefore dropped (this changes the
+# v1 attachment flag and input modalities for this model).
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
-# Controls follow this host's DeepSeek V4.1 Flash 1017 Fast entry (same host,
-# same family and API), with the toggle as the off switch and no separate "none"
-# level.
+# Effort: TH lists reasoning_effort = low|medium|high|xhigh (model page
+# and authenticated /v1/models catalog, accessed 2026-12-28). The catalog
+# lists can_disable = null (unknown) for this id, so toggle = true is
+# retained as the unverified lab baseline per AGENTS.md (thinking.type is
+# not in TH's supported_parameters, so the toggle wire path on this host
+# is unconfirmed) rather than encoding always-on from page silence. "max"
+# is retained only from the DeepSeek lab baseline: TH's catalog omission
+# means unconfirmed, not rejected, and a 2026-12-18 probe on this host
+# accepted reasoning_effort = max (see the deepseek-v4.1-flash-1214 entry).
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -20,13 +27,9 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Fast"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 top_k = false
 cache = { implicit = true }
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [limit]
 context = 1_048_576

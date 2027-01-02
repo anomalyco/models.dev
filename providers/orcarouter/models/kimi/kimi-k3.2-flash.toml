@@ -1,0 +1,36 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max (default max); always on, no toggle.
+#   The catalog row has no structured `reasoning` object, so controls are hand-authored.
+#   OrcaRouter's catalog description and model page FAQ state thinking is always on with five levels
+#   (low, medium, high, xhigh, max; default max), matching Moonshot's K3.2 Flash API docs
+#   (https://platform.kimi.ai/docs/api/models-overview.md and
+#   https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md) and peer relays (OpenRouter, Vercel).
+#   Unlike kimi-k3 and kimi-k3.1-pro (low|high|max), K3.2 Flash adds medium and xhigh.
+#   Not live-probed on OrcaRouter (no API key).
+# API layout and reasoning_field follow this host's kimi/kimi-k3.1-pro and
+#   https://docs.orcarouter.ai/advanced/reasoning.
+# Output limit: 131,072 (max_completion_tokens in /api/v1/models, /api/pricing, and /endpoints; "Max output 131K"
+#   on the model page; the lab file allows up to 1,048,576).
+# Prices & catalog (accessed 2026-12-27):
+#   - https://api.orcarouter.ai/api/v1/models ($0.30/M input, $1.20/M output, $0.006/M cache read; flat across 1,048,576 context)
+#   - https://api.orcarouter.ai/api/pricing (no create_cache_ratio, so no cache write price; no timed_pricing)
+#   - https://api.orcarouter.ai/api/v1/models/kimi/kimi-k3.2-flash/endpoints
+#   - https://www.orcarouter.ai/models/kimi/kimi-k3.2-flash
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

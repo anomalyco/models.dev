@@ -1,0 +1,35 @@
+# Limits and prices: GET https://api.lyceum.technology/openai/v1/models (2026-12-26) reports display_name "GLM-5.4" (zai-org/GLM-5.4),
+#   context_length 1,048,576, max_output_tokens 131,072 and USD unit prices of 0.0000014 input, 0.0000003 cached input and 0.0000044 output,
+#   so 1.40 / 0.30 / 4.40 USD per million tokens. Same prices on https://lyceum.technology/models/ and https://lyceum.technology/models.md.
+# Effort: reasoning_effort low|high|max, as on Z.AI's own API. Always on: the API also accepts none, minimal, medium and xhigh, but none of
+#   them turns reasoning off (live check 2026-12-26), so they aren't listed.
+# Reasoning is returned in message.reasoning (live check 2026-12-26). v1's interleaved.field only allows reasoning_content|reasoning_details,
+#   so no reasoning_field is set rather than a wrong one.
+# Tools: auto (parallel calls included), none, required and named tool_choice all honored in the 2026-12-26 live check.
+# Structured output: response_format json_schema with strict = true followed in 6 of 6 live requests (2026-12-26).
+# Images: https://docs.lyceum.technology/docs/inference/serverless#which-models-accept-images. JPEG, PNG and WebP data URLs answered
+#   correctly in the 2026-12-26 live check. The API lists text and image input only, so the lab's video and PDF inputs are dropped.
+# Cache: automatic prefix cache (https://docs.lyceum.technology/docs/inference/serverless#prompt-caching); a repeated 7,029-token prompt
+#   reported 6,976 cached tokens in the 2026-12-26 live check.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 4.4
