@@ -1,0 +1,21 @@
+# Effort: reasoning_effort = minimal|low|medium|high, as on the lab entry; not live-tested on InferencePort.
+# Source: https://github.com/anomalyco/models.dev/blob/dev/providers/perplexity/models/sonar-reasoning-pro.toml
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
+schema = 2
+base_model = "perplexity/sonar-reasoning-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 3.75
+
+[cost.text.output]
+price = 3.75

@@ -1,0 +1,25 @@
+# Reasoning: always on, no caller control. Cohere rejects thinking.type = "disabled".
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/cohere/command-a-plus.toml
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Structured output: listed in this model's supported_features in InferencePort's catalog (GET /v1/models).
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 2.4
