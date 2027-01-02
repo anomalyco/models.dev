@@ -1,0 +1,16 @@
+# Served by ProstoLLM, an OpenAI-compatible gateway.
+# Price from https://prostollm.ru/models (accessed 2026-12-21):
+# 5 USD per 1M input, 20 USD per 1M output.
+# Wire: top-level `reasoning_effort` in the Chat Completions body;
+# the gateway forwards it to the upstream as a hint, not a hard cap.
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 5
+
+[cost.text.output]
+price = 20

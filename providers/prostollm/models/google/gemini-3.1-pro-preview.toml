@@ -1,0 +1,16 @@
+# Served by ProstoLLM, an OpenAI-compatible gateway.
+# Price from https://prostollm.ru/models (accessed 2026-12-21):
+# 4 USD per 1M input, 15 USD per 1M output.
+# Wire: top-level `reasoning_effort` in the Chat Completions body;
+# the gateway forwards it to the upstream as a hint, not a hard cap.
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 4
+
+[cost.text.output]
+price = 15
