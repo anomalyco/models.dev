@@ -1,0 +1,23 @@
+# Prices: GET https://api.martllm.com/v1/models (accessed 2026-12-26), USD per 1M tokens for openai/gpt-6-luna:
+# input_usd 0.003125, output_usd 0.015625, cache_read_usd 0.000313. MartLLM is an open market: the price is the
+# cheapest live offer at that time and moves as sellers post offers.
+# Inherited via base_model: name, description, family, dates, knowledge, open_weights and every field not overridden below.
+# Overrides in this file: fields below match GET https://api.martllm.com/v1/models (accessed 2026-12-26) where present.
+# tools.freeform left out: MartLLM's Chat Completions rejects custom tools in all three formats (text, lark, regex) with HTTP 400 (live probe 2026-12-26 on this model); function tools return 200.
+# Capabilities (reasoning controls, structured_output, cache, temperature) follow the same-surface TrustedRouter
+# entry for this model id (multi-model OpenAI-compatible gateway).
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.003125
+cache = { read = 0.000313 }
+
+[cost.text.output]
+price = 0.015625
