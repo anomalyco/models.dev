@@ -1,0 +1,18 @@
+# ID: GET https://router.gooey.ai/v1/models (needs an API key). Tool call and answer checked live on Chat Completions 2026-12-29.
+# Prices: https://platform.claude.com/docs/en/about-claude/pricing (lab prices, accessed 2026-12-29).
+# Usage is billed in credits ($0.01), rounded up per call: https://github.com/GooeyAI/GooeyAI/blob/master/payments/credits.py
+# Reasoning: reasoning_effort on Chat Completions; levels from the lab: https://platform.claude.com/docs/en/build-with-claude/effort
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20

@@ -1,0 +1,24 @@
+# ID: GET https://router.gooey.ai/v1/models (needs an API key). Tool call and answer checked live on Chat Completions 2026-12-29.
+# Prices: https://ai.google.dev/gemini-api/docs/pricing (lab prices, accessed 2026-12-29).
+# The router does not bill all of these rates yet (it uses one flat rate per model); to be aligned before merge.
+# Google halves these prices through 2026-12-31; standard rates apply from 2027-01-01.
+# Usage is billed in credits ($0.01), rounded up per call: https://github.com/GooeyAI/GooeyAI/blob/master/payments/credits.py
+# Reasoning: reasoning_effort on Chat Completions; levels from the lab: https://ai.google.dev/gemini-api/docs/thinking
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5 }
