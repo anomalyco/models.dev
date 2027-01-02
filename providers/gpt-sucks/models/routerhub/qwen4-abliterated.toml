@@ -1,0 +1,17 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "routerhub/qwen4-abliterated"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.8

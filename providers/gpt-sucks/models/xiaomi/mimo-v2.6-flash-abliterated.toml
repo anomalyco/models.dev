@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash Abliterated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+
+[limit]
+input = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.33 }
+
+[cost.text.output]
+price = 1.8

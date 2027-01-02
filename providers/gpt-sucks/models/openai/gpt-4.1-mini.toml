@@ -1,0 +1,21 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "openai/gpt-4.1-mini"
+name = "GPT 4.1 Mini"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+input = 1_047_576
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 1.92

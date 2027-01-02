@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "fireworks/ember-1"
+name = "Ember 1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 3.6
+cache = { read = 0.36 }
+
+[cost.text.output]
+price = 18

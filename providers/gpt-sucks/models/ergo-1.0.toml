@@ -1,0 +1,14 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.78
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 2.34

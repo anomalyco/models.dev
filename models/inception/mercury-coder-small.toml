@@ -1,0 +1,26 @@
+# https://www.inceptionlabs.ai/blog/introducing-inception-api
+# Additional catalog data from providers/nano-gpt/models/mercury-coder-small.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# Announcement lists Mercury Coder Small: https://www.inceptionlabs.ai/blog/introducing-mercury
+# Launch month: https://www.inceptionlabs.ai/blog/mercury-refreshed
+schema = 2
+v2_only = true
+name = "Mercury Coder Small"
+description = "Diffusion language model from Inception for code generation and completion."
+release_date = "2025-02"
+open_weights = false
+family = "mercury-coder"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 32768
+output = 16384

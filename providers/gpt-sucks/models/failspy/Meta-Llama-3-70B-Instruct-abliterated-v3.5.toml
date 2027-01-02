@@ -1,0 +1,16 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "failspy/meta-llama-3-70b-instruct-abliterated-v3.5"
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 8_192
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.42 }
+
+[cost.text.output]
+price = 0.84

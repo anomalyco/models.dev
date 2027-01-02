@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+output = 943_718
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.0072 }
+
+[cost.text.output]
+price = 1.44

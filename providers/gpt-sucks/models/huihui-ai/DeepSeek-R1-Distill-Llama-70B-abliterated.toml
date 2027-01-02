@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "deepseek/deepseek-r1-distill-llama-70b"
+name = "DeepSeek R1 Llama 70B Abliterated"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 16_384
+input = 16_384
+output = 8_192
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.42 }
+
+[cost.text.output]
+price = 0.84

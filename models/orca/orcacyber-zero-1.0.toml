@@ -1,0 +1,23 @@
+# https://www.orcarouter.ai/blog/gemini-titanium-vs-orcacyber
+# Additional catalog data from providers/nano-gpt/models/orca/orcacyber-zero-1.0.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "OrcaCyber Zero 1.0"
+description = "OrcaCyber Zero 1.0 is a text model from OrcaRouter for security analysis and tool calling."
+release_date = "2026-11-18"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 999488
+output = 128000

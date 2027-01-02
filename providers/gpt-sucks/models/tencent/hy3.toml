@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "tencent/hy3"
+name = "Tencent Hy3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+
+[cost.text.input]
+price = 0.168
+cache = { read = 0.042 }
+
+[cost.text.output]
+price = 0.696

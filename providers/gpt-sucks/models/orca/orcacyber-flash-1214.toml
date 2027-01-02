@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "OrcaCyber Flash 1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_064
+input = 1_048_064
+output = 393_216
+
+[cost.text.input]
+price = 1.92
+cache = { read = 0.36 }
+
+[cost.text.output]
+price = 3.84

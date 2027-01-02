@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash UNCENSORED"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.1932 }
+
+[cost.text.output]
+price = 2.88

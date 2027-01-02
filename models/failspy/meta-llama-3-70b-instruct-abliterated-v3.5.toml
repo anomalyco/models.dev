@@ -1,0 +1,30 @@
+# https://huggingface.co/failspy/Meta-Llama-3-70B-Instruct-abliterated-v3.5
+# Additional catalog data from providers/nano-gpt/models/failspy/Meta-Llama-3-70B-Instruct-abliterated-v3.5.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# First revision containing model weights: https://huggingface.co/failspy/Meta-Llama-3-70B-Instruct-abliterated-v3.5/tree/933f4c53edba1100b30fd6fd8ebf6d85a80e4eb2
+schema = 2
+v2_only = true
+name = "Llama 3 70B abliterated"
+description = "Failspy’s version 3.5 modification of Llama 3 70B Instruct."
+release_date = "2024-05-28"
+open_weights = true
+family = "llama"
+license = "llama3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 8192
+output = 8192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/failspy/Meta-Llama-3-70B-Instruct-abliterated-v3.5"

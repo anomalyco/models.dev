@@ -1,0 +1,16 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "moonshotai/kimi-k2-0905"
+name = "Kimi K2 0905"
+
+[capabilities]
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.72
+
+[cost.text.output]
+price = 3

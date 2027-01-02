@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 UNCENSORED"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.66
+cache = { read = 0.0924 }
+
+[cost.text.output]
+price = 1.68

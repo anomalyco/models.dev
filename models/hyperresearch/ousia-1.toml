@@ -1,0 +1,23 @@
+# https://hyperresearch.ai/benchmarks/answers
+# Additional catalog data from providers/nano-gpt/models/hyperresearch/ousia-1.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Ousia 1"
+description = "Web research model from Hyperresearch that answers questions with numbered citations."
+release_date = "2026-11-15"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 128000
+output = 32000

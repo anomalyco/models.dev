@@ -1,0 +1,17 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.072
+cache = { read = 0.034056 }
+
+[cost.text.output]
+price = 0.288

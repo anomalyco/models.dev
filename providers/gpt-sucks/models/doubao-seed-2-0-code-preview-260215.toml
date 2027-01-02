@@ -1,0 +1,25 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+name = "Doubao Seed 2.0 Code Preview"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 128_000
+input = 128_000
+output = 32_000
+
+[cost.text.input]
+price = 0.9384
+cache = { read = 0.4692 }
+
+[cost.text.output]
+price = 4.6716

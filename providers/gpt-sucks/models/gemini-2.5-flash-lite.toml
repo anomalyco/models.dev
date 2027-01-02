@@ -1,0 +1,22 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "google/gemini-2.5-flash-lite"
+name = "Gemini 2.5 Flash Lite"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = false
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.48

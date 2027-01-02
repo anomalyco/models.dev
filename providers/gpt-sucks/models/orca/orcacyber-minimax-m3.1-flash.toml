@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "OrcaCyber MiniMax M3.1 Flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 261_632
+input = 261_632
+output = 131_072
+
+[cost.text.input]
+price = 0.96
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 1.92

@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "mistral/devstral-2512"
+name = "Devstral 2 123B"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 1.68

@@ -1,0 +1,29 @@
+# https://huggingface.co/EVA-UNIT-01/EVA-Qwen2.5-72B-v0.2
+# Additional catalog data from providers/nano-gpt/models/EVA-UNIT-01/EVA-Qwen2.5-72B-v0.2.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# First revision containing model weights: https://huggingface.co/EVA-UNIT-01/EVA-Qwen2.5-72B-v0.2/tree/9d8f2bae18b4c38ca599769751df88dcef6f2660
+schema = 2
+v2_only = true
+name = "EVA-Qwen2.5-72B-v0.2"
+description = "EVA’s full fine-tune of Qwen2.5 72B for roleplay and storytelling."
+release_date = "2024-11-21"
+open_weights = true
+family = "qwen"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 16384
+output = 8192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/EVA-UNIT-01/EVA-Qwen2.5-72B-v0.2"

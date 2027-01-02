@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Ternary Bonsai 2 27B"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["medium", "xhigh"] }
+structured_output = true
+
+[limit]
+input = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.045 }
+
+[cost.text.output]
+price = 0.6

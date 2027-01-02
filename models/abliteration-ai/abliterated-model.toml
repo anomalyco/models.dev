@@ -1,0 +1,23 @@
+# https://docs.abliteration.ai/models
+# Additional catalog data from providers/nano-gpt/models/abliteration-ai/abliterated-model.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Abliterated Model"
+description = "Multimodal reasoning model from Abliteration.ai for text and image prompts."
+release_date = "2026-08-27"
+open_weights = false
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262144
+output = 262134

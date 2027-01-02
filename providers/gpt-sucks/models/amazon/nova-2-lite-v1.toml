@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "amazon/nova-2-lite-v1"
+name = "Amazon Nova 2 Lite"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 1_000_000
+
+[cost.text.input]
+price = 0.612
+cache = { read = 0.306 }
+
+[cost.text.output]
+price = 5.1

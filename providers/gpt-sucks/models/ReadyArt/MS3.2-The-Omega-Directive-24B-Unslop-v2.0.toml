@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "mistral/mistral-small-3.2-24b-instruct"
+name = "Omega Directive 24B Unslop v2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 32_768
+input = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 0.6

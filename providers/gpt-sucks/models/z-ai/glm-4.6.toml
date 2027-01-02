@@ -1,0 +1,20 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "zhipuai/glm-4.6"
+name = "GLM 4.6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 200_000
+input = 200_000
+output = 65_535
+
+[cost.text.input]
+price = 0.66
+cache = { read = 0.132 }
+
+[cost.text.output]
+price = 2.64

@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B Uncensored (RouterHub)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+input = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 0.228
+cache = { read = 0.228 }
+
+[cost.text.output]
+price = 1.056

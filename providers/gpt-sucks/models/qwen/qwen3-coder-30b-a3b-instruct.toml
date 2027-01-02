@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+name = "Qwen3 Coder 30B A3B Instruct"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128_000
+input = 128_000
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.48

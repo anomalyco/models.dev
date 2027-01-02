@@ -1,0 +1,23 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "tencent/hy4.1-flash"
+name = "HY4.1 Flash Uncensored NVFP4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+input = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.24

@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nvidia Nemotron 3 Ultra 550B"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+input = 1_000_000
+output = 65_536
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 3

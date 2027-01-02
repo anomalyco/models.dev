@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 524_288
+input = 524_288
+
+[cost.text.input]
+price = 0.816
+cache = { read = 0.084 }
+
+[cost.text.output]
+price = 2.508

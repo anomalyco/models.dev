@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "minimax/MiniMax-M2.5"
+name = "MiniMax M2.5"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 204_800
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.072 }
+
+[cost.text.output]
+price = 1.44

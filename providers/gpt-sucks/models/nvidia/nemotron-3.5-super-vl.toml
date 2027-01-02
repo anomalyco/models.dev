@@ -1,0 +1,24 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nvidia Nemotron 3.5 Super VL"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium", "high"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 16_384
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 0.564

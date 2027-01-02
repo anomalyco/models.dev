@@ -1,0 +1,18 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "upstage/solar-pro4"
+name = "Solar Pro 4 Contributor"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+input = 524_288
+
+[cost.text.input]
+price = 0.108
+cache = { read = 0.0216 }
+
+[cost.text.output]
+price = 0.432

@@ -1,0 +1,19 @@
+# https://gpt.sucks/api.md and https://gpt.sucks/v1/models/public (retail USD per token)
+schema = 2
+base_model = "alibaba/qwen-max"
+name = "Qwen 2.5 Max"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 32_000
+input = 32_000
+
+[cost.text.input]
+price = 1.91964
+cache = { read = 0.95982 }
+
+[cost.text.output]
+price = 7.6704

@@ -1,0 +1,30 @@
+# https://huggingface.co/mistralai/Devstral-Small-2505
+# Additional catalog data from providers/nano-gpt/models/mistralai/devstral-small-2505.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+# https://docs.mistral.ai/resources/release-notes/2025-05-21-devstral-small-release
+schema = 2
+v2_only = true
+name = "Mistral Devstral Small 2505"
+description = "Mistral and All Hands AI coding model for repository navigation and software engineering."
+release_date = "2025-05-21"
+open_weights = true
+family = "devstral-small"
+license = "apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 128000
+output = 8192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/mistralai/Devstral-Small-2505"

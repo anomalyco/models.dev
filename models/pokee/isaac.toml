@@ -1,0 +1,23 @@
+# https://pokee.ai/research/isaac
+# Additional catalog data from providers/nano-gpt/models/pokee-isaac.toml and https://api.nano-gpt.com/api/v1/models?detailed=true
+schema = 2
+v2_only = true
+name = "Pokee-Isaac 28B"
+description = "Pokee’s 28B agent model for tool use and multi-step tasks."
+release_date = "2026-08-04"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 250000
+output = 60000
