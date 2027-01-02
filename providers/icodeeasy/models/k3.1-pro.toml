@@ -1,0 +1,29 @@
+# API, model ID, context: https://icodeeasy.ai/docs/en/kimi.md
+# Protocols: https://icodeeasy.ai/docs/en/model-capabilities.md
+# Always-on thinking, reasoning_effort = low|high|max: https://icodeeasy.ai/en/models/k3-1-pro/
+# Inherit the lab output ceiling (https://platform.kimi.ai/docs/api/chat). No separate host cap is documented.
+# https://icodeeasy.ai/api/public/model-pricing (2026-12-25): CNY 3 input, 0.30 cache read, 14 output per million tokens.
+# Divide by 6.6791 CNY/USD: https://api.frankfurter.dev/v1/2026-12-24?base=USD&symbols=CNY
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.449162
+cache = { read = 0.044916 }
+
+[cost.text.output]
+price = 2.096091
