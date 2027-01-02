@@ -1,0 +1,63 @@
+# Sources (accessed 2026-12-04):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, AvailableModels cache)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Cache: Cursor publishes cache-read/write token prices but no cache_control/TTL docs; authored as implicit.
+# Image input: not advertised by Cursor's image-input probe for this id; text-only on this host.
+# Reasoning: always-on on this host (no thinking/effort variant params in AvailableModels); matches lab.
+# Fast: requested_model.parameters fast = true|false (Cursor agent protocol variant param).
+# Fast pricing: mode-local cost from CURSOR_MODEL_COSTS gpt-6.1-sol-fast (uniform ×2 over base and tier).
+# Long-context (>272k): Cursor doubles input and output at the band; cache read also doubles per pricing-data.ts.
+
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+service_tier = ["fast"]
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
+
+[experimental.modes.fast]
+# Wire: requested_model.parameters fast = true (not an HTTP body field on this host)
+
+[experimental.modes.fast.cost.text.input]
+price = 4
+cache = { read = 0.4, write = 10 }
+
+[[experimental.modes.fast.cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[experimental.modes.fast.cost.text.output]
+price = 20
+
+[[experimental.modes.fast.cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 30

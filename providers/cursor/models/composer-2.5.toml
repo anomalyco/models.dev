@@ -1,0 +1,48 @@
+# Cursor proprietary coding model (sources accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Capabilities / context: https://cursor.com/docs
+# - Release 2026-05-18; Moonshot Kimi K2.5 checkpoint: https://cursor.com/blog/composer-2-5
+# - Image input probe + catalog maps: cursor-opencode-provider src/image-input-data.ts
+# Fast: requested_model.parameters fast = true|false (AvailableModels folds former composer-2.5-fast into this id).
+# Fast pricing: mode-local cost from CURSOR_MODEL_COSTS composer-2.5-fast (cache ratio differs from token ×6).
+# Reasoning always-on (no thinking/effort params; Fast is a speed tier, not a reasoning control).
+# Cache: Cursor publishes cache-read prices but no cache_control/TTL docs; authored as implicit.
+schema = 2
+name = "Composer 2.5"
+description = "Cursor's proprietary coding model for sustained long-running tasks and complex instructions"
+open_weights = false
+release_date = "2026-05-18"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+cache = { implicit = true }
+service_tier = ["fast"]
+
+[limit]
+context = 200_000
+output = 32_000
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 2.5
+
+[experimental.modes.fast]
+# Wire: requested_model.parameters fast = true (not an HTTP body field on this host)
+
+[experimental.modes.fast.cost.text.input]
+price = 3
+cache = { read = 0.5 }
+
+[experimental.modes.fast.cost.text.output]
+price = 15

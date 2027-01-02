@@ -1,0 +1,26 @@
+# Cursor Auto router alias (wire id `default`) — sources accessed 2026-11-29:
+# - Router changelog: https://cursor.com/changelog/router
+# - Pricing ("Auto modes bill at the list price of the routed model"): https://cursor.com/docs/models-and-pricing
+# - Unpriced: cursor-opencode-provider CURSOR_UNPRICED_MODEL_REASONS
+# - Context: live checkpoints / model-config fallback 256k (docs table may list 200k)
+# Auto may route to reasoning models; no caller effort/thinking control on the alias.
+schema = 2
+name = "Auto"
+description = "Cursor's Auto router (Cost, Balance, and Intelligence modes); bills at the list price of the model each request is routed to"
+open_weights = false
+release_date = "2026-07-22"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 256_000
+output = 32_000
