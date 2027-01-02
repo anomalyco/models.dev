@@ -1,0 +1,8 @@
+# Catalog: GET https://chat.kiconnect.nrw/api/v1/models (accessed 2026-12-11); upstream model id openai/gpt-oss-120b (vLLM, Harmony format).
+# Reasoning: reasoning_effort low|medium|high (live: "none" returns 400 "Harmony does not support reasoning_effort='none'"; low and high changed reasoning tokens).
+# No pricing is published, so no cost is set.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }

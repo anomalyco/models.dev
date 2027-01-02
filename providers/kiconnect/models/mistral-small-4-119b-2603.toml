@@ -1,0 +1,8 @@
+# Catalog: GET https://chat.kiconnect.nrw/api/v1/models (accessed 2026-12-11); vLLM with max_model_len 262,144 (the lab's window).
+# Reasoning: reasoning_effort accepts only none|high (live: "low" returns 400 "Supported values are: ['none', 'high']"); high produced reasoning tokens, none produced 0.
+# No pricing is published, so no cost is set.
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }

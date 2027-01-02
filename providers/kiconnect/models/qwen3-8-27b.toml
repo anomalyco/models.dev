@@ -1,0 +1,8 @@
+# Catalog: GET https://chat.kiconnect.nrw/api/v1/models (accessed 2026-12-11); id "qwen3-8-27b" is Qwen3.8 27B (max_model_len 262,144 matches the lab's window; reasoning_effort set matches Scaleway's qwen3.8-27b).
+# Reasoning: reasoning_effort none|low|medium|xhigh (live: "high" returns 400 "Supported types are xhigh (default), medium, and low"; none produced 0 reasoning tokens). Default is xhigh.
+# No pricing is published, so no cost is set.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"] }

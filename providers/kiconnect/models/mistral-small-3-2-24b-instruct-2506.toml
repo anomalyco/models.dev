@@ -1,0 +1,10 @@
+# Catalog: GET https://chat.kiconnect.nrw/api/v1/models (accessed 2026-12-11); serves mistralai/Mistral-Small-3.2-24B-Instruct-2506 (vLLM).
+# Limit: a request with max_tokens above the window returns "max_model_len=max_total_tokens=131072", so context and output are capped at 131,072.
+# Tools: a tool-call request returned finish_reason "tool_calls" (live, 2026-12-11).
+# No pricing is published, so no cost is set.
+schema = 2
+base_model = "mistral/mistral-small-2506"
+
+[limit]
+context = 131_072
+output = 131_072

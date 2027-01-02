@@ -1,0 +1,8 @@
+# Catalog: GET https://chat.kiconnect.nrw/api/v1/models (accessed 2026-12-11). POST /v1/embeddings returned 4,096-dimension vectors (live).
+# No pricing is published, so no cost is set.
+schema = 2
+v2_only = true
+base_model = "intfloat/e5-mistral-7b-instruct"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }

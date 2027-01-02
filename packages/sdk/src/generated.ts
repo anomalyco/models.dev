@@ -105,6 +105,7 @@ export type ModelFamily =
   | "drex"
   | "e5-base"
   | "e5-large"
+  | "e5-mistral"
   | "e5-multilingual"
   | "elephant"
   | "elevenlabs"
