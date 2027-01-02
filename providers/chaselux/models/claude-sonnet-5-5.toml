@@ -1,0 +1,11 @@
+# Cost intentionally omitted: ChaseLux prices depend on the selected billing group
+# (base prices plus per-group multipliers); see https://chaselux.com/model-plaza.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.messages]
+base_url = "https://chaselux.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

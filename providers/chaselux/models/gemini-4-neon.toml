@@ -1,0 +1,11 @@
+# Cost intentionally omitted: ChaseLux prices depend on the selected billing group
+# (base prices plus per-group multipliers); see https://chaselux.com/model-plaza.
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.generate-content]
+base_url = "https://chaselux.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }

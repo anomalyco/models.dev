@@ -1,0 +1,7 @@
+# Cost intentionally omitted: ChaseLux prices depend on the selected billing group
+# (base prices plus per-group multipliers); see https://chaselux.com/model-plaza.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
