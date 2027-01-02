@@ -1,0 +1,22 @@
+# Sources (read 2026-12-14): GET https://grid.x402compute.cc/v1/models lists nvidia/Nemotron-3-Ultra-550B-A55B as a chat model with
+# context_window 202800 and max_completion_tokens 32768; GET https://grid.x402compute.cc/v1/providers?model=nvidia/Nemotron-3-Ultra-550B-A55B
+# lists the cheapest online buyer price (Grid fee included, launch pricing) as USD 0.2398 / 0.9592
+# per 1M input / output tokens.
+# Tools: OpenAI `tools` / `tool_choice` are passed through to the serving node, and `tool_calls` come back.
+# Reasoning: the reply carries it as `reasoning` and `reasoning_content`. The level is set only through
+# a `reasoning: { effort }` object; a top-level `reasoning_effort` is ignored, so no control is listed.
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 202_800
+output = 32_768
+
+[cost.text.input]
+price = 0.2398
+
+[cost.text.output]
+price = 0.9592
