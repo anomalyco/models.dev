@@ -1,0 +1,41 @@
+# Exoscale On-Demand Inference (public preview, at-vie-2). Served as NVFP4:
+#   https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4
+# Quick Start, "Supported Chat Completions Parameters": temperature, top_p, top_k, tools, tool_choice, response_format,
+#   stream_options and more.
+# Effort: reasoning_effort = none|low|medium|xhigh. The Quick Start documents low, medium and xhigh.
+#   Probed 2026-12-22: none returns no reasoning, as in providers/tenstorrent/models/Qwen/Qwen3.8-27B.toml.
+#   The Quick Start also documents chat_template_kwargs.enable_thinking. This file omits toggle because effort
+#   includes none.
+# Reasoning field (probed 2026-12-22): the API returns reasoning in message.reasoning and delta.reasoning.
+#   In earlier assistant turns, the API reads reasoning_content and reasoning (prompt_tokens 325 without, 426 with
+#   each). The v1 field interleaved.field does not allow "reasoning". Thus reasoning_field is "reasoning_content",
+#   as in providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml.
+# Streaming (probed 2026-12-22): stream_options.include_usage returns a final usage block.
+# Output cap (probed 2026-12-21): max_tokens = 5 and max_completion_tokens = 5 each returned 5 completion tokens
+#   with finish_reason "length". Thus max_tokens_field is not necessary.
+# Output limit: GET /v1/models reports max_output_tokens equal to the context window. Input and output share that
+#   window. Thus this file inherits the lab limit (131,072).
+# Pricing (tentative): the docs give the same figure in EUR, CHF and USD. Thus there is no conversion.
+#   Cache reads are automatic.
+# Sources (accessed 2026-12-21):
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.40
+cache = { read = 0.09 }
+
+[cost.text.output]
+price = 2.40
