@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-30):
+# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models (ids, max_context), https://api.plixt.ai/v1/pricing (prices), https://docs.plixt.ai/models/catalog/ (max_output)
+# - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
+# - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
+# - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# Effort: reasoning_effort = low|high|max (default max); no toggle (thinking.type only accepts enabled)
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Abliterated"
+description = "Abliterated variant of GLM 5.3 hosted by Plixt."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 2.4

@@ -1,0 +1,10 @@
+# Plixt: one OpenAI- and Anthropic-compatible endpoint in front of open-weight
+# models. Catalog and rates: https://docs.plixt.ai/models/catalog/
+# Every key is prepaid; keys can opt out of Plixt's fixed ~480-token system
+# prompt (billed as prompt tokens by default): https://docs.plixt.ai/chat/prefix/
+name = "Plixt"
+env = ["PLIXT_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.plixt.ai/v1"
+doc = "https://docs.plixt.ai/models/catalog/"

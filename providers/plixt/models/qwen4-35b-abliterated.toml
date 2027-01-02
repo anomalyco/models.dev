@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-30):
+# - Model ids, prices per 1M tokens, context and output limits: https://api.plixt.ai/v1/models (ids, max_context), https://api.plixt.ai/v1/pricing (prices), https://docs.plixt.ai/models/catalog/ (max_output)
+# - Rates, cache billing and the injected prefix: https://docs.plixt.ai/models/rates/ , https://docs.plixt.ai/chat/prefix/
+# - tools, response_format and reasoning_effort are forwarded unchanged: https://docs.plixt.ai/chat/parameters/
+# - Cache is implicit (prompt_tokens_details.cached_tokens); stream_options.include_usage returns the final usage chunk.
+# Effort: reasoning_effort = none|low|high|xhigh (default high); none turns thinking off, so no separate toggle
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B hosted by Plixt."
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.008 }
+
+[cost.text.output]
+price = 0.18
