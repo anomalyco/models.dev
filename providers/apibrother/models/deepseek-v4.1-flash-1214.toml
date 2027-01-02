@@ -1,0 +1,39 @@
+# API Brother serves DeepSeek V4.1 Flash 1214 on its own key.
+#
+# Clients send `deepseek-v4.1-flash-1214`; that is a real route on this host.
+# The weights are the lab's 1214 release, so the lab entry is the base and only
+# our differences are written here.
+#
+# Reasoning, wire fields on POST /v1/chat/completions:
+#   thinking.type = disabled | enabled (with thinking.budget_tokens) is the
+#   on/off switch. reasoning_effort = low|high|max selects the graded level;
+#   `max` is accepted along with the rest of the range and is not a higher tier.
+#   `minimal` maps to low; `medium` and `xhigh` map to high.
+#
+# top_k is false because the gateway does not forward it.
+# stream_usage is true because the final SSE chunk always carries
+# usage{prompt_tokens, completion_tokens, total_tokens}.
+#
+# Sources, all public: https://ai.apibrother.com/v1/models (checked 2026-12-15:
+# lists deepseek-v4.1-flash-1214 with context_window 1,048,576 and
+# max_output_tokens 393,216) and https://apibrother.com/docs (ids, limits,
+# reasoning). Images work; caching is implicit.
+#
+# Pricing: the public docs (https://apibrother.com/docs, checked 2026-12-15)
+# state: "Plans are sold as an allowance in dollars, and usage draws that
+# allowance down. A plan stops when its allowance is spent." The public pricing
+# API (https://apibrother.com/api/pricing) returns only allowance prices
+# (e.g. $3 -> $10 usage, PAYG $5/$10/$25/$50/$100), with no per-token rate for
+# this id, so there is no [cost] block.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }

@@ -1,0 +1,6 @@
+name = "API Brother"
+env = ["APIBROTHER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://ai.apibrother.com/v1"
+doc = "https://apibrother.com/docs"
