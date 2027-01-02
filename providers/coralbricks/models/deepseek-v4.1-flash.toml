@@ -19,8 +19,8 @@ output = 393_216
 legacy_interleaved = true
 
 [cost.text.input]
-price = 0.19
-cache = { read = 0.008, write = 0.19 }
+price = 0.1
+cache = { read = 0.002, write = 0.1 }
 
 [cost.text.output]
-price = 0.6
+price = 0.4
