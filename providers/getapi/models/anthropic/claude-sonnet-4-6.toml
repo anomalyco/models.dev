@@ -1,0 +1,25 @@
+# Toggle: thinking.type = adaptive|enabled|disabled (native Anthropic /v1/messages pass-through)
+# Budget: thinking.budget_tokens >= 1024; request-level reasoning controls follow Anthropic Messages API (no per-turn output_config.effort).
+# Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/anthropic/claude-sonnet-4-6 (accessed 2026-12-21)
+# Protocol: native Anthropic Messages (/v1/messages) pass-through only (pricing.json lists protocols: ["anthropic"]); preserves 5m/1h explicit prompt caching and extended thinking.
+# tools.strict and tools.search follow Anthropic first-party /v1/messages pass-through; system_updates, effort_updates, and tools.updates are omitted because Anthropic rejects them on claude-sonnet-4-6 (per providers/anthropic/models/claude-sonnet-4-6.toml).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.messages]
+base_url = "https://api.getapi.pro/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { strict = true, search = true } }
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.075, write = { "5m" = 0.9375, "1h" = 1.5 } }
+
+[cost.text.output]
+price = 3.75

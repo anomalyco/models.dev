@@ -1,0 +1,12 @@
+# Multi-model API gateway supporting native OpenAI Chat/Responses, Anthropic Messages, and Gemini REST.
+# Sources (accessed 2026-12-20):
+# https://getapi.pro/docs/api/protocols
+# https://getapi.pro/docs/guides/caching-and-billing
+# https://getapi.pro/llms-full.txt
+# https://getapi.pro/api/public/pricing.json
+name = "GetAPI"
+env = ["GETAPI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.getapi.pro/v1"
+doc = "https://getapi.pro/docs/quickstart"

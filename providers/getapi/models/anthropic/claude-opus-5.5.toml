@@ -1,0 +1,24 @@
+# Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/anthropic/claude-opus-5.5 (accessed 2026-12-21)
+# Wire ID note: https://getapi.pro/api/public/pricing.json explicitly publishes canonical_id "anthropic/claude-opus-5.5" (model_id "claude-opus-5.5") alongside "anthropic/claude-sonnet-4-6"; POST /v1/messages accepts the published canonical ID "anthropic/claude-opus-5.5" (as well as Anthropic's dash aliases "anthropic/claude-opus-5-5" and "claude-opus-5-5") and rewrites upstream to "claude-opus-5-5".
+# Protocol: native Anthropic Messages (/v1/messages) pass-through only (pricing.json lists protocols: ["anthropic"]); preserves 5m/1h explicit prompt caching and extended thinking.
+# Anthropic Messages mid-conversation and tool flags (system_updates, effort_updates, tools.updates, tools.strict, tools.search) follow Anthropic first-party /v1/messages capabilities via GetAPI's unmodified protocol pass-through (https://getapi.pro/docs/api/protocols); tools.async is omitted pending dedicated gateway async-tool verification.
+# Fixed standard full-quality (1x) tier only; service_tier overrides are stripped at the gateway.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://api.getapi.pro/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = { "5m" = 1.25, "1h" = 2 } }
+
+[cost.text.output]
+price = 5
