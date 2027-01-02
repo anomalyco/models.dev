@@ -1,0 +1,29 @@
+# Prices, context and output: https://www.qubrid.com/models/deepseek-v4.1-flash-1214 (accessed 2026-12-20).
+# Effort: reasoning_effort = none|low|medium|high. This host turns the level into its own thinking limit instead of passing it on:
+#   low up to 2,048 tokens, medium up to 8,192, high up to half of max_completion_tokens (or max_tokens; this host takes both); none turns thinking off (https://www.qubrid.com/docs/chat-completions).
+#   Live on api.qubrid.com 2026-12-20: xhigh and max are accepted too but act as high, so they aren't listed. thinking_budget and enable_thinking are dropped.
+# Input: text and images only; no video or files (https://www.qubrid.com/docs/images).
+# top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
+# Off-peak: input and output are half price ($0.19 and $0.75) from 22:00 to 08:00 UTC+8 (14:00 to 24:00 UTC), every day. Cached input keeps its price.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.38
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1.5
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "14:00" } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

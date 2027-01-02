@@ -1,0 +1,26 @@
+# Prices, context and output: https://www.qubrid.com/models/kimi-k3.1-pro (accessed 2026-12-20).
+# Effort: reasoning_effort = none|low|high|max. Live on api.qubrid.com 2026-12-20: none returned no reasoning; low, high and max all reasoned.
+#   medium and xhigh are accepted too but aren't listed: the lab documents only low|high|max, and they didn't act as levels of their own.
+#   Reasoning tokens on one puzzle, one call each: low 759, medium 601, high 789, xhigh 3,133, max 3,639.
+# Input: text and images only; no video or files (https://www.qubrid.com/docs/images).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.3
+cache = { read = 0.23 }
+
+[cost.text.output]
+price = 12.02
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
