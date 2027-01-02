@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price, input/output/cacheRead/cacheWrite)
+# and https://corouter.open-design.ai/zh/models/gpt-6-luna/ (tiers, effort levels).
+# Pricing tiers by prompt length: input over 272,000 tokens bills at 2x the list price.
+# reasoning_effort: low/medium/high/xhigh/max on the host page (default medium); "none" probed live.
+# [limit] is omitted because the lab already documents context 1,050,000 / output 128,000.
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
+# freeform: custom tools (type=custom, regex grammar ZZ[0-9]{3}) returned 400 upstream_error on both
+# chat-completions and responses (probe 2026-12-13), so no freeform formats are authored.
+# Chat Completions reasoning: gpt-6-luna returns only encrypted reasoning_details (2026-12-13), so that is the
+# authored field; `stream_options.include_usage` returned a usage chunk on 2026-12-04.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
+stream_usage = true
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01, write = 0.125 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.2
+cache = { read = 0.02, write = 0.25 }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.75
