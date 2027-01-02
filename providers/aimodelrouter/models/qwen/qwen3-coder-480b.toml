@@ -1,0 +1,24 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27): context_length = 256,000, max_output_tokens = 32,768.
+schema = 2
+base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+output = 32_768
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.38
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 1.5

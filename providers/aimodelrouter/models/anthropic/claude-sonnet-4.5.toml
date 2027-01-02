@@ -1,0 +1,34 @@
+# Pricing & limits verified from https://api.aimodelrouter.ai/v1/models (2026-12-27).
+# Chat Completions (/v1/chat/completions): Effort: reasoning_effort = low|medium|high.
+# Anthropic Messages (/v1/messages): Toggle: thinking.type = "enabled"|"disabled"; Budget: integer thinking.budget_tokens >= 1024.
+# Long-context tier (>200,000 input tokens): $6/MTok input, $0.60/MTok cache read, $22.50/MTok output.
+schema = 2
+base_model = "anthropic/claude-sonnet-4-5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true, budget = { min = 1_024 } } }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3, write = { "5m" = 3.75, "1h" = 6 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 6
+cache = { read = 0.6, write = { "5m" = 7.5, "1h" = 12 } }
+
+[cost.text.output]
+price = 15
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 22.5

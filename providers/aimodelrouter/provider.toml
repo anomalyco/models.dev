@@ -1,0 +1,15 @@
+# Sources (accessed 2026-12-27):
+# - Live model catalog & pricing: https://api.aimodelrouter.ai/v1/models
+# - OpenAPI 3.1 specification: https://aimodelrouter.ai/openapi.json
+# - Documentation: https://aimodelrouter.ai/docs
+# - Pricing reference: https://aimodelrouter.ai/pricing
+# Wire protocols & reasoning controls:
+# - POST /v1/chat/completions forwards top-level `reasoning_effort` (`low` | `medium` | `high`, plus `none` where supported by the upstream model).
+# - POST /v1/messages forwards native Anthropic `thinking` (`{ type: "enabled" | "disabled", budget_tokens }`) and `cache_control` (`5m` and `1h` TTL).
+# - POST /v1/audio/transcriptions serves OpenAI-compatible multipart Whisper speech-to-text (`json`, `verbose_json`, `srt`, `vtt`, `text`).
+name = "AI Model Router"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AIMODELROUTER_API_KEY"]
+api = "https://api.aimodelrouter.ai/v1"
+doc = "https://aimodelrouter.ai/docs"
