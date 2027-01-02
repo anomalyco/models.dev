@@ -1,13 +1,15 @@
 # Custom fine-tune that only Saetta AI serves, so this is a full definition
 # without base_model.
-# Effort: reasoning_effort = none|low|high|max ("none" answers without
+# Sources (accessed 2027-01-02): https://saettaai.com/ai-docs.html
+# Effort: reasoning_effort = none|low|high|max, documented there as quick,
+# normal, high and ultra with these names as aliases ("none" answers without
 # thinking; minimal maps to none, medium to low, xhigh to max). Without it the
 # model thinks at "low". Thinking comes back as `reasoning_content`.
+# Request size, answer length and image types: same page, "Limits".
 # Tools, effort levels, images, json_schema and json_object: checked live
 # 2026-12-28 with a key of our own. temperature and top_p are taken, top_k is
 # not.
-# Request size, answer length and image types: https://saettaai.com/ai-docs.html
-# Cost 0 (the plan convention): flat monthly plans, no per-token billing.
+# Cost 0 (the plan convention): use counts against a flat monthly plan.
 schema = 2
 name = "Saetta Arc"
 description = "Coding model for agentic work in real projects, with image input and four thinking levels"
