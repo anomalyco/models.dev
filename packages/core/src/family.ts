@@ -633,6 +633,11 @@ export const ModelFamilyValues = [
   // RadixArk
   "daisyrose",
 
+  // Abliterated variants: the base family plus "-abliterated"
+  "deepseek-flash-abliterated",
+  "glm-abliterated",
+  "qwen-abliterated",
+
   // Free variants: the base family plus "-free"
   "beam-free",
   "deepseek-flash-free",

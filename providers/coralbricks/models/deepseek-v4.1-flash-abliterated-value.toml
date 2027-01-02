@@ -15,6 +15,7 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Abliterated Value"
+family = "deepseek-flash-abliterated"
 description = "Abliterated variant of DeepSeek V4.1 Flash with refusal behavior removed"
 
 [capabilities]
