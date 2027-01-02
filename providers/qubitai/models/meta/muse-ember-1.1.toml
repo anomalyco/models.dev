@@ -1,0 +1,35 @@
+# QubitAI model catalog entry.
+# Public catalog snapshot from GET https://ai.axsync.dev/v1/models (2026-12-27).
+# Docs: https://axsync.dev/#/docs/qubitai
+schema = 2
+base_model = "meta/muse-ember-1.1"
+v2_only = true
+
+base_model_omit = ["capabilities.temperature", "capabilities.top_p", "capabilities.top_k"]
+
+[api.chat-completions]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.0021, write = 0.07 }
+
+[cost.text.output]
+price = 0.35

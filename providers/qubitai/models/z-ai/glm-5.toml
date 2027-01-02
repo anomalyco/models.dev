@@ -1,0 +1,35 @@
+# QubitAI model catalog entry.
+# Public catalog snapshot from GET https://ai.axsync.dev/v1/models (2026-12-27).
+# Docs: https://axsync.dev/#/docs/qubitai
+schema = 2
+base_model = "zhipuai/glm-5"
+v2_only = true
+
+base_model_omit = ["capabilities.temperature", "capabilities.top_p", "capabilities.top_k"]
+
+[api.chat-completions]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+tools = { supported = true }
+
+[limit]
+context = 200_000
+
+[cost.text.input]
+price = 1
+cache = { read = 0.2, write = 1 }
+
+[cost.text.output]
+price = 3.2
