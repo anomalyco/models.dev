@@ -1,0 +1,12 @@
+# Impact Relay is a multi-model gateway serving each language model in the OpenAI, Anthropic
+# and Gemini formats. The OpenAI-format base URL is https://api.impact-relay.com/v1 with
+# Authorization: Bearer $IMPACT_API_KEY (https://impact-relay.com/llms.mdx/docs/api,
+# https://impact-relay.com/docs/quickstart, accessed 2026-12-03).
+# Catalog and prices: https://impact-relay.com/models. Hand-authored, no sync module:
+# GET /v1/models needs an API key and has no lifecycle, modality or cache-TTL fields.
+name = "Impact Relay"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.impact-relay.com/v1"
+env = ["IMPACT_API_KEY"]
+doc = "https://impact-relay.com/docs/quickstart"

@@ -1,0 +1,27 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id claude-haiku-5-5, accessed 2026-12-03).
+# Modalities: text and image input only. Chat Completions refuses file and input_audio parts
+# (https://impact-relay.com/llms.mdx/docs/api/chat-completions), so the lab's PDF input is dropped.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (the catalog's reasoning_efforts for this id;
+# reasoning.effort is read the same way).
+# Cache: automatic; cache_control is accepted and ignored ("prompts are cached automatically",
+# https://impact-relay.com/llms.mdx/docs/api/messages). Cache read/write prices from the catalog.
+# Cache write: catalog cache_write (default) and cache_write_1h (one-hour writes).
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.015
+cache = { read = 0.0012, write = { "5m" = 0.015, "1h" = 0.024 } }
+
+[cost.text.output]
+price = 0.075
