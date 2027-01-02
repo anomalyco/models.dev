@@ -1,0 +1,6 @@
+name = "InferDex"
+env = ["INFERDEX_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inferdex.dev/v1"
+doc = "https://inferdex.dev/docs"

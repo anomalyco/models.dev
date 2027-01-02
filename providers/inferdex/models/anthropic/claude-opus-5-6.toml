@@ -1,0 +1,13 @@
+# Source: GET https://inferdex.dev/v1/models (accessed 2026-12-28): pricing (USD per 1M tokens).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.252
+cache = { read = 0.0126 }
+
+[cost.text.output]
+price = 1.26

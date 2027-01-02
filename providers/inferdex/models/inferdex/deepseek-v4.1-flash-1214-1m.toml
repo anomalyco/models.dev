@@ -1,0 +1,20 @@
+# Source: GET https://inferdex.dev/v1/models (accessed 2026-12-28): pricing (USD per 1M tokens) and 65K max output limit.
+# Toggle: thinking.type = enabled|disabled (forwarded to upstream DeepSeek-compatible API).
+# Effort: reasoning_effort = low|high|max (Anthropic-compatible surface: output_config.effort).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 1M"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.00075
+cache = { read = 0.000015 }
+
+[cost.text.output]
+price = 0.003
