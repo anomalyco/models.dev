@@ -1,0 +1,19 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Cache: automatic (implicit); tokens the model source served from its cache are billed at the cache price.
+# Limits: `context_length` and `max_output_tokens` of the same endpoint (the host's values; some differ from the maker's own caps).
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+output = 8192
+
+[cost.text.input]
+price = 0.137088
+cache = { read = 0.079968 }
+
+[cost.text.output]
+price = 0.91392

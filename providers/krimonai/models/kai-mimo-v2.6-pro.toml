@@ -1,0 +1,20 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Cache: automatic (implicit); tokens the model source served from its cache are billed at the cache price.
+# Reasoning: request field `reasoning_effort`; "none" turns thinking off, any other value turns it on (tried on the live API, 2026-12-28).
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true }
+
+[cost.text.input]
+price = 0.496944
+cache = { read = 0.004113 }
+
+[cost.text.output]
+price = 0.993888
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

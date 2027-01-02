@@ -1,0 +1,24 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Cache: automatic (implicit); tokens the model source served from its cache are billed at the cache price.
+# Limits: `context_length` and `max_output_tokens` of the same endpoint (the host's values; some differ from the maker's own caps).
+# Reasoning: request field `reasoning_effort`, each level below accepted by the live API (2026-12-28); thinking text comes back in `reasoning_content`.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+output = 16384
+
+[cost.text.input]
+price = 0.045696
+cache = { read = 0.045696 }
+
+[cost.text.output]
+price = 0.22848
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

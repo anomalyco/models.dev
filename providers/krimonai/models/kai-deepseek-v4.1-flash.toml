@@ -1,0 +1,25 @@
+# Prices: https://krimonai.com/v1/models (field `pricing`, USD per token x 1,000,000), read 2026-12-28.
+# They are set in USD, so no GRAM/TON rate is embedded; payment in GRAM or USDT is converted when a request is paid.
+# Cache: automatic (implicit); tokens the model source served from its cache are billed at the cache price.
+# Limits: `context_length` and `max_output_tokens` of the same endpoint (the host's values; some differ from the maker's own caps).
+# Reasoning: request field `reasoning_effort`, each level below accepted by the live API (2026-12-28); thinking text comes back in `reasoning_content`.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 1048576
+output = 131072
+
+[cost.text.input]
+price = 0.325584
+cache = { read = 0.006855 }
+
+[cost.text.output]
+price = 1.302336
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
