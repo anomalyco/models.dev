@@ -1,0 +1,38 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/model-plaza?platform=wan&group=62
+# Pricing group: HappyWan (1x; 1080P ¥1.20/s, 720P ¥0.60/s, 480P ¥0.30/s for both input and output)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Base price is 1080P, matching Alibaba DashScope's default resolution and upstream alibaba/happywan files.
+# API: POST https://kitool.ai/ali/api/v1/services/aigc/video-generation/video-synthesis (DashScope async format),
+# then poll GET https://kitool.ai/ali/api/v1/tasks/{task_id}.
+# base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://kitool.ai/ali"
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.1804511278
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.09022556391
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04511278195
+
+[cost.video.input]
+unit = "second"
+price = 0.1804511278
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.09022556391
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04511278195

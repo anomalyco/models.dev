@@ -1,0 +1,35 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/deepseek
+# Pricing group: DeepSeek - Pro (0.7x)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (Kitool /api/v1/models and DeepSeek V4 baseline).
+# Tools & mid-conversation: tool_choice auto|none|required|named; system_updates stays unset matching DeepSeek V4 Pro upstream.
+# Compatibility: Kitool's chat dialect adapter automatically translates max_completion_tokens -> max_tokens outbound for DeepSeek (so max_tokens_field stays unset); top_k is not supported upstream (top_k = false).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+name = "DeepSeek V4 Pro"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.9473684211
+cache = { read = 0.09473684211 }
+
+[cost.text.output]
+price = 2.842105263

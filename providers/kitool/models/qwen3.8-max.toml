@@ -1,0 +1,31 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/qwen
+# Pricing group: Qwen - Max (0.85x)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh (Qwen 3.8 upstream baseline and Kitool catalog).
+# Budget: thinking_budget (0..262144) cannot be combined with reasoning_effort.
+# Caching: Kitool relays both /v1/chat/completions (raw) and /v1/responses (passthrough) natively to Alibaba DashScope, preserving implicit prefix caching (1,024-token minimum) and explicit cache_control context caching (5m TTL, up to 4 breakpoints on system/messages, 1,024-token minimum); Kitool publishes a single cache-read rate ($0.1917293233/MTok) across implicit and explicit reads, and bills explicit context cache creation at $1.917293233/MTok.
+# Tools & mid-conversation: Kitool relays both /v1/chat/completions and /v1/responses natively to Alibaba DashScope, preserving mid-conversation system messages and tool_choice auto|none|named (matching Alibaba upstream).
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+system_updates = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.533834586
+cache = { read = 0.1917293233, explicit = { write = 1.917293233 } }
+
+[cost.text.output]
+price = 4.601503759

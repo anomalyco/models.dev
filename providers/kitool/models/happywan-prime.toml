@@ -1,0 +1,38 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/model-plaza?platform=wan&group=62
+# Pricing group: HappyWan (1x; output 1080P ¥1.80/s, 720P ¥0.90/s, 480P ¥0.45/s; input 1080P ¥1.08/s, 720P ¥0.54/s, 480P ¥0.27/s)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Resolution cap: Kitool's HappyWan gateway validates parameters.resolution against 480P, 720P, and 1080P only (4K and 4K HDR are rejected by the gateway, so 1080P is both the default and maximum served resolution).
+# API: POST https://kitool.ai/ali/api/v1/services/aigc/video-generation/video-synthesis (DashScope async format),
+# then poll GET https://kitool.ai/ali/api/v1/tasks/{task_id}.
+# base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan-prime"
+
+[api.videos]
+base_url = "https://kitool.ai/ali"
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.2706766917
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.1353383459
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.06766917293
+
+[cost.video.input]
+unit = "second"
+price = 0.162406015
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.08120300752
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04060150376

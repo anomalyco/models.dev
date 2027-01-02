@@ -1,0 +1,27 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/anthropic
+# Pricing group: Claude - AWS Kiro (0.75x, lowest published tier; other groups: Claude Max (2x), Claude Max - No Limit (2.2x), Claude Max - Enterprise (2.5x))
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Effort: output_config.effort = low|medium|high|xhigh|max on Messages API (adaptive thinking is always on; disabled is unsupported upstream).
+# Caching: native Anthropic 5m and 1h prompt caching pass-through (https://kitool.ai/models/anthropic).
+# Tools & mid-conversation: Kitool relays /v1/messages natively to Anthropic preserving client anthropic-beta headers (including mid-conversation-output-config-2026-07-01 and inline-tools-2026-09-15), mid-conversation system messages, per-message output_config, tool_addition/tool_removal, strict tools, defer_loading tool search, and async tools (matching Anthropic docs); /v1/chat/completions uses the OpenAI compatibility bridge without these Messages-only features.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.4511278195
+cache = { read = 0.02255639098, write = { "5m" = 0.5639097744, "1h" = 0.9022556391 } }
+
+[cost.text.output]
+price = 2.255639098

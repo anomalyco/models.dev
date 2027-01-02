@@ -1,0 +1,43 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/deepseek
+# Pricing group: DeepSeek - Flash (0.75x)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (follows Kitool's deepseek-v4-pro on the same route and DeepSeek V4 family baseline; structured_output = true follows same-host deepseek-v4-pro and DeepSeek upstream).
+# Time-of-day pricing (https://kitool.ai/model-plaza?platform=deepseek & /api/v1/models):
+# Base off-peak rates apply 22:00-08:00 Beijing time (14:00-24:00 UTC);
+# peak 08:00-22:00 Beijing time (00:00-14:00 UTC) applies a 2x multiplier
+# (peak: $0.3383458647/MTok input, $1.015037594/MTok output, $0.03383458647/MTok cache read).
+# Tools & mid-conversation: Kitool relays /v1/chat/completions raw to DeepSeek and bridges /v1/responses to Chat Completions keeping in-place system messages (matching DeepSeek Flash upstream; Responses-native tool search is omitted because /v1/responses bridges via Chat Completions).
+# Compatibility: Kitool's chat dialect adapter automatically translates max_completion_tokens -> max_tokens outbound for DeepSeek (so max_tokens_field stays unset); top_k is not supported upstream (top_k = false).
+# Limits: https://kitool.ai/api/v1/models explicitly publishes context_length = 1,048,576 and max_output_tokens = 384,000 for deepseek-v4-flash-0731 (unlike the other three DeepSeek entries, which publish max_output_tokens = 393,216); [limit] overrides only context over base_model (1,000,000) and inherits output = 384,000 without duplication.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.1691729323
+cache = { read = 0.01691729323 }
+
+[cost.text.output]
+price = 0.507518797
+
+[[cost.multipliers]]
+when = { utc_hours = { lt = "14:00" } }
+factor = { text = 2 }
