@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-25, verified live 2027-01-01):
+# - Pricing & capabilities (structured_outputs, reasoning, cache): https://orvado.dev/v1/pricing?q=claude-sonnet-5-5
+# - Non-uniform cache read rate verified live on 2027-01-01: https://orvado.dev/v1/pricing?q=claude-sonnet-5-5 returns cache_read_per_1m_usd = 0.05 (10% of $0.50 input, vs 5% on claude-opus-5-5).
+# - OpenRouter provider feed (supported_features): https://orvado.dev/openrouter/v1/models
+# - Effort levels follow the upstream lab + OpenAI-compatible relay baseline.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.05, write = { "5m" = 0.625, "1h" = 1 } }
+
+[cost.text.output]
+price = 2.5

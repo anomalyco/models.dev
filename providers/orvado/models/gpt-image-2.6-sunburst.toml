@@ -1,0 +1,14 @@
+# Sources (accessed 2026-12-25):
+# - Flat per-image pricing (pricing.unit = "per_image", pricing.per_image_usd): https://orvado.dev/v1/pricing?q=gpt-image-2.6-sunburst
+# - OpenAI-compatible image endpoint: POST https://orvado.dev/v1/images/generations
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-sunburst"
+
+[api.images]
+base_url = "https://orvado.dev/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.02

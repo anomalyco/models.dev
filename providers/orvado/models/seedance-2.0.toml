@@ -1,0 +1,26 @@
+# Sources (accessed 2026-12-25):
+# - Per-second video pricing (pricing.unit = "per_second", pricing.resolution_prices_usd): https://orvado.dev/v1/pricing?q=seedance-2.0
+# - Video endpoints: POST https://orvado.dev/v1/async/videos and POST https://orvado.dev/v1/videos/generations
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.0"
+
+[api.videos]
+base_url = "https://orvado.dev/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.063
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.296
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.136
