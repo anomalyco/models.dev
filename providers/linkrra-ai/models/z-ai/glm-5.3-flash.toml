@@ -1,0 +1,32 @@
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15, repriced the same day),
+# USD 0.0462 input / 0.2024 output per 1M tokens, context_length 1048576. Served through an upstream route.
+# No cached-input or batch price is published for this id, so neither is asserted.
+# Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
+# Effort levels as authored for the same upstream in providers/openrouter/models/z-ai/glm-5.3-flash.toml;
+# the feed lists reasoning and reasoning_effort without enumerating levels.
+# The feed lists response_format and structured_outputs for this id, so structured_output = true.
+# Input: the feed lists text and image input, so the lab's image formats are kept and video/PDF are not inherited.
+# The feed lists top_k for this id, so the lab value is kept.
+# The feed publishes context only; the output cap is inherited from base_model.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.0462
+
+[cost.text.output]
+price = 0.2024
