@@ -1,0 +1,17 @@
+# TokenRail - hosted multi-model AI API gateway with OpenAI-compatible (/v1),
+# native Anthropic Messages (/v1/messages), and Google Gemini (/v1beta) endpoints.
+# Public keyless pricing catalog: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Pricing-catalog sync module tracked in: https://github.com/anomalyco/models.dev/issues/18268
+# Docs: https://tokenrail.org/about | Machine-readable overview: https://tokenrail.org/llms.txt
+#
+# Billing groups: newly registered accounts default to the "default" group (group_ratio = 0.55x).
+# Model files below publish the exact "default" (0.55x) group prices so costs match a standard key.
+# Formula: USD per 1M tokens = model_ratio * 2 * group_ratio; output = input * completion_ratio.
+# Lower-cost dedicated groups can also be selected per API key in the console:
+# cn-eco (0.06x), cn-official (0.12x), claude-eco (0.15x), gemini-ultra (0.20x), gpt-plus (0.05x).
+name = "TokenRail"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOKENRAIL_API_KEY"]
+api = "https://tokenrail.org/v1"
+doc = "https://tokenrail.org/about"

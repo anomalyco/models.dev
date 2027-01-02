@@ -1,0 +1,18 @@
+# Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 6.5 * 2 * 0.55 = 7.15;
+# output = input * completion_ratio (5.230769) = 37.4.
+# Selectable per-key group "cn-official" (0.12x) bills at $1.56 / $8.16 per 1M tokens.
+# Effort: reasoning_effort = low|high|max (default max; OpenAI-compatible passthrough)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+[cost.text.input]
+price = 7.15
+
+[cost.text.output]
+price = 37.4

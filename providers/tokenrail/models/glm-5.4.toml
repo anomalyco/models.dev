@@ -1,0 +1,18 @@
+# Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 5 * 2 * 0.55 = 5.5;
+# output = input * completion_ratio (3.5) = 19.25.
+# Selectable per-key group "cn-eco" (0.06x) bills at $0.6 / $2.1 per 1M tokens.
+# Effort: reasoning_effort = low|high|max (default max; per providers/zhipuai/models/glm-5.4.toml)
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+[cost.text.input]
+price = 5.5
+
+[cost.text.output]
+price = 19.25

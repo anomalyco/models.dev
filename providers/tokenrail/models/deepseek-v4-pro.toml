@@ -1,0 +1,19 @@
+# Source: https://tokenrail.org/api/pricing (retrieved 2026-12-29).
+# Standard "default" group (group_ratio = 0.55): USD/1M input = 4.5 * 2 * 0.55 = 4.95;
+# output = input * completion_ratio (3) = 14.85.
+# Selectable per-key group "cn-eco" (0.06x) bills at $0.54 / $1.62 per 1M tokens.
+# Toggle: thinking.type = enabled|disabled (OpenAI-compatible passthrough)
+# Effort: reasoning_effort = low|high|max (default high; per providers/deepseek/models/deepseek-v4-pro.toml)
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+[cost.text.input]
+price = 4.95
+
+[cost.text.output]
+price = 14.85
