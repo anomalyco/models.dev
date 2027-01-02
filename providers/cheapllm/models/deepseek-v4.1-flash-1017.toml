@@ -1,17 +1,20 @@
-# GET https://cheapllm.shop/v1/models lists deepseek-v4.1-flash-1017 (text + image input).
+# GET https://cheapllm.shop/v1/models (accessed 2026-12-30): context_length 262,144,
+# text + image input, $0.06 input / $0.011 cached input / $0.50 output per MTok.
+# Docs (https://cheapllm.shop/docs#models, accessed 2026-12-30): credit only, no free tier.
 # `reasoning_effort` accepts none|low|high|max ("none" turns reasoning off).
-# Pricing: free with no rate limit during the beta (https://cheapllm.shop/docs#free-tier,
-# accessed 2026-11-10). Published post-beta prices: $0.005 input / $0.001 cached input /
-# $0.14 output per MTok, plus a permanent free tier of 5,000 input + 1,000 output tokens per hour.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
+[limit]
+context = 262_144
+output = 262_144
+
 [cost.text.input]
-price = 0
-cache = { read = 0 }
+price = 0.06
+cache = { read = 0.011 }
 
 [cost.text.output]
-price = 0
+price = 0.5
