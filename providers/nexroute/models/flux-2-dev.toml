@@ -1,0 +1,22 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+# Only `POST /v1/images/generations` from a prompt is served, so the lab's image input is
+# dropped. The output list is the lab's own: models.dev's validator requires both arrays
+# as soon as a `[modalities]` table is present in a host file.
+
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-dev"
+
+[modalities]
+input = ["text"]
+output = ["image"]
+
+[api.images]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.112

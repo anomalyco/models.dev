@@ -1,0 +1,13 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.128

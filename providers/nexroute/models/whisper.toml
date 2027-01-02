@@ -1,0 +1,17 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+# Billed per request, with a minimum of 6 seconds that models.dev cannot express.
+# This host's id `whisper` is Whisper Large v3.
+
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.00018

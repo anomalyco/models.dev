@@ -1,0 +1,28 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+# Thinking can be switched off: `chat_template_kwargs.enable_thinking` false turns it off, and
+# the answer then carries no reasoning and a few tokens instead of hundreds. There is no effort
+# control: the gateway removes a top-level `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), and the route does not read
+# `chat_template_kwargs.reasoning_effort` — a value outside any list passes and the answers
+# do not differ (checked live on 2026-12-27). The lab's own fields of this model on other
+# surfaces change nothing here. https://nexroute.run/docs/models/glm-4.7-flash says the same.
+# The reasoning arrives in `reasoning_content` (`reasoning` beside it): four answers and a stream a model, read on
+# the host on 2026-12-27.
+
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0165
+
+[cost.text.output]
+price = 0.1090908

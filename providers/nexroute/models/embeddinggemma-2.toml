@@ -1,0 +1,25 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+# Only text is served: the host's embeddings route takes `input` as a string or an array of strings
+# (https://nexroute.run/docs#docs-3), so the lab's image, audio and video inputs are dropped. The output list
+# is the lab's own: models.dev's validator requires both arrays as soon as a `[modalities]` table
+# is present in a host file.
+
+schema = 2
+v2_only = true
+base_model = "google/embeddinggemma-2"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.008
+
+[cost.text.output]
+price = 0

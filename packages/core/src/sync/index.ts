@@ -95,6 +95,7 @@ import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
 import { trustedrouter } from "./providers/trustedrouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
+import { nexroute } from "./providers/nexroute.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
@@ -323,6 +324,7 @@ export const providers: {
   togetherai: SyncProvider<any>;
   trustedrouter: SyncProvider<any>;
   unrestricted: SyncProvider<any>;
+  nexroute: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
@@ -407,6 +409,7 @@ export const providers: {
   togetherai,
   trustedrouter,
   unrestricted,
+  nexroute,
   vercel,
   venice,
   volcengine,
@@ -447,6 +450,7 @@ export const groups = {
     "trustedrouter",
     "vercel",
     "teapot-router",
+    "nexroute",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
   direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "coralbricks", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "fortytwo", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "neuralwatt", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],

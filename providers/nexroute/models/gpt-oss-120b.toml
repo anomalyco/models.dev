@@ -1,0 +1,25 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host reprices by itself, every three hours, toward the offers of other sellers in the public
+# catalogs it reads; a model no other seller lists sells at the host's base price.
+# `bun models:sync nexroute` reprices this file from that endpoint.
+# Reasoning is always on: the gateway removes a top-level `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), and the route reads neither `chat_template_kwargs.enable_thinking`
+# nor `chat_template_kwargs.reasoning_effort` — a value outside any list passes and the answers
+# do not differ (checked live on 2026-12-27). The caller has no control over it.
+# The reasoning arrives in `reasoning_content` (`reasoning` beside it): four answers and a stream a model, read on
+# the host on 2026-12-27.
+
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.012
+
+[cost.text.output]
+price = 0.06
