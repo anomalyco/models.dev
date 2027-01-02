@@ -1,0 +1,11 @@
+# Model catalog and pricing: https://maas.xfyun.cn/modelSquare
+# API documentation: https://maas.xfyun.cn/doc/guide/3%E3%80%81API%20%E6%8E%A5%E5%8F%A3/3.1%20%E6%98%9F%E7%81%AB%E6%A8%A1%E5%9E%8B%20API/3.1.1%20Chat.html
+# Chat Completions is the default; model entries also declare Responses and Messages.
+# Access is available by application through the official website.
+# Logo: monochrome vector redrawn from the supplied Spark reference.
+name = "SparkMaaS"
+env = ["SPARKMAAS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://maas-api.cn-huabei-1.xf-yun.com/v2"
+doc = "https://maas.xfyun.cn/modelSquare"
