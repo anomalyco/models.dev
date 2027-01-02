@@ -1,7 +1,4 @@
-# attachment are not supported on AKI.IO for security reasons and therefore are disabled
-# Prices: https://aki.io/#pricing lists EUR per 1M tokens (net); converted to USD at the ECB
-# reference rate of 1.1215 USD/EUR (2026-10-20). They were stored as unconverted EUR values.
-# Output limit: aki.io documents no output cap, so output is capped at the context served here (the lab's raised cap would exceed it).
+# Source: https://aki.io/openai/v1/models (2026-12-20); EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
@@ -11,10 +8,10 @@ structured_output = true
 
 [limit]
 context = 128_000
-output = 128_000
+output = 32_768
 
 [cost.text.input]
-price = 0.168225
+price = 0.16056
 
 [cost.text.output]
-price = 0.616825
+price = 0.58872

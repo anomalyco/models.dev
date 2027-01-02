@@ -1,0 +1,14 @@
+# Sources: https://aki.io/openai/v1/models and https://aki.io/models/bge-m3-embedding/ (2026-12-20).
+# EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+schema = 2
+v2_only = true
+base_model = "baai/bge-m3"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.010704
+
+[cost.text.output]
+price = 0
