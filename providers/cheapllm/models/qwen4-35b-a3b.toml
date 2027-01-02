@@ -1,0 +1,32 @@
+# GET https://cheapllm.shop/v1/models (accessed 2026-12-30): context_length 500,000,
+# text + image input, $0.04 input / $0.30 output per MTok.
+# Docs (https://cheapllm.shop/docs#models, accessed 2026-12-30): credit only, no free tier;
+# images work as on the main model (PNG, JPEG, WebP or GIF per /docs#chat-completions).
+# Reasoning (https://cheapllm.shop/docs#reasoning): "The model answers without reasoning unless the
+# request asks for it: send reasoning_effort (low, medium, high or max). [...] To set that limit
+# yourself, send reasoning_budget_tokens." The host documents max rather than xhigh; medium is
+# not published as a separate level (the lab maps it to high).
+# Structured output (https://cheapllm.shop/docs#chat-completions): "tools, tool_choice,
+# response_format: Passed to the model as is."
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
+structured_output = true
+
+[limit]
+context = 500_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.3
