@@ -1,0 +1,14 @@
+# Mangaba Router: OpenAI-compatible AI API from Mangaba AI (Brazil), served
+# from Mangaba-operated GPUs in a Brazilian datacenter. Chat Completions at
+# POST https://mangabarouter.store/v1/chat/completions (streaming, tools,
+# image_url parts on vision models). Bearer key with the `mr-` prefix.
+# Plans: free (1M tokens/month, 20 req/min) and paid (contract).
+# Sources (accessed 2026-12-13):
+# - https://mangabarouter.store/docs
+# - https://mangabarouter.store/modelos
+name = "Mangaba Router"
+env = ["MANGABA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://mangabarouter.store/v1"
+doc = "https://mangabarouter.store/docs"

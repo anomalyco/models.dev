@@ -1,0 +1,24 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Reasoning is off by default; enable with chat_template_kwargs.enable_thinking=true.
+schema = 2
+name = "Mangaba Titan"
+description = "Most capable Mangaba general agent for multi-step tool workflows, code and image input"
+open_weights = false
+release_date = "2026-11-23"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+temperature = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

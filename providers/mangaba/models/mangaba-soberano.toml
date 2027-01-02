@@ -1,0 +1,21 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Processing stays 100% in Brazil (for LGPD-sensitive workloads).
+schema = 2
+name = "Mangaba Soberano"
+description = "General agent with processing kept entirely in Brazil for LGPD-sensitive workloads"
+open_weights = false
+release_date = "2026-12-10"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+
+[limit]
+context = 262_144
+output = 32_768
