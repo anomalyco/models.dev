@@ -1,0 +1,28 @@
+# Pricing is the gateway catalog's legacy_ratio projection: the row is billed
+# from per-model ratio columns that the catalog converts at the same rate.
+# Token costs (USD/MTok): input=0.081, output=0.324, cache_read=0.00324
+# Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
+# Cache: https://cloud.tencent.com/document/product/1823/130051
+# Route prices: https://aihubmix.com/call/mdl_info/hy4-flash
+# Structured output: the AIHubMix catalog lists structured_outputs in features.
+# Effort: AIHubMix lists reasoning_effort high and no_think on Chat Completions.
+# As for AIHubMix Hy3, no_think maps to models.dev none without a toggle.
+# Budget: integer $.reasoning.max_tokens on /v1/chat/completions.
+# Source: providers/aihubmix/provider.toml and the same Chat path in hy4-preview.toml.
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.081
+cache = { read = 0.00324 }
+
+[cost.text.output]
+price = 0.324
