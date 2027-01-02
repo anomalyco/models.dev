@@ -1,0 +1,24 @@
+# Effort: reasoning_effort = low|medium|high
+# API: OpenAI Chat Completions (provider default). Capriole AI passes reasoning
+# fields through unchanged, so effort levels follow the first-party entry
+# (providers/google/models/gemini-3.8-flash.toml).
+# Capriole AI also documents Google's thinking_level (low|medium|high) through
+# extra_body.google.thinking_config (https://docs.capriole.ai/guides/choose-a-model).
+# Price: Capriole AI bills every model at one rate, USD 8 per 5M charged tokens
+# (USD 1.60 per 1M input or output); cached input counts at 10% (USD 0.16 per 1M).
+# https://docs.capriole.ai/articles/charged-tokens (checked 2026-12-04)
+# Cache: provider-reported cached input is billed at 10%; the docs don't say how caching
+# is triggered, so the generic implicit shape is used.
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 1.6

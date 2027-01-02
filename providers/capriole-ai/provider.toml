@@ -1,0 +1,14 @@
+# Capriole AI is a multi-model API gateway: one key for OpenAI Chat Completions,
+# OpenAI Responses and Anthropic Messages under https://api.caprioletech.com/v1.
+# Auth: Bearer key only (https://docs.capriole.ai/integrations/claude-code), so Claude
+# models use Chat Completions here instead of @ai-sdk/anthropic (which sends x-api-key).
+# GPT models use the Responses API, as in https://docs.capriole.ai/integrations/opencode.
+# Model IDs: GET https://api.caprioletech.com/v1/models (public, no key; IDs only, so no
+# sync module). The three *-latest aliases it also lists are left out.
+# An API key needs an active Premium or Team plan (https://docs.capriole.ai/quickstart).
+name = "Capriole AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CAPRIOLE_AI_API_KEY"]
+api = "https://api.caprioletech.com/v1"
+doc = "https://docs.capriole.ai/quickstart"
