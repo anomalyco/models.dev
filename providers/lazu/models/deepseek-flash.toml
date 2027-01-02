@@ -1,0 +1,28 @@
+# Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
+# `deepseek-flash` serves DeepSeek-V4.1-Flash-1214: https://api.lazu.ai/v1/models describes it as "DeepSeek V4.1 Flash (1214)" (accessed 2026-12-29), following DeepSeek's alias upgrade.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (https://api.lazu.ai/v1/models; providers/deepseek and relay peers teamorouter, 302ai)
+# Reasoning tokens are billed at the output rate.
+# Structured output: `supports_response_schema = true` in https://api.lazu.ai/v1/models (supported on /v1/responses, and routed there from /v1/chat/completions when `response_format.type = "json_schema"` is requested).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek Flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+reasoning = 0.6

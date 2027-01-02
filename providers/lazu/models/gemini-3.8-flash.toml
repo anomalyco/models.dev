@@ -1,0 +1,31 @@
+# Pricing: https://lazu.ai/api/pricing (`channel_group = "stable"`, USD per MTok, accessed 2026-12-29).
+# Text, image and audio input are $0.975/MTok, cache read $0.0975/MTok, text output $4.875/MTok.
+# Effort: reasoning_effort = low|medium|high on Chat Completions (https://api.lazu.ai/v1/models; providers/google and relay peer 302ai).
+# Cache: Google implicit context caching.
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.generate-content]
+base_url = "https://api.lazu.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 0.975
+cache = { read = 0.0975 }
+
+[cost.text.output]
+price = 4.875
+
+[cost.image.input]
+price = 0.975
+
+[cost.audio.input]
+price = 0.975
+cache = { read = 0.0975 }
