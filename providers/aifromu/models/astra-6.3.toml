@@ -1,0 +1,42 @@
+# AI From U serves GPT-6.3 Astra as "astra-6.3" through its OpenAI-compatible gateway (https://api.aifromu.com/v1).
+# Mapping is public: https://aifromu.com/blog/codex-cli-custom-provider ("astra-6.3 is GPT-6.3 Astra").
+# Limits and reasoning efforts: the gateway's own Codex model catalogue (GET https://api.aifromu.com/v1/models?client_version=0.179.0):
+#   context_window 272,000, efforts low, medium, high, xhigh, max ("ultra" is also listed there but is not a models.dev effort value).
+#   Request field: reasoning_effort (Chat Completions) / reasoning.effort (Responses).
+# No "none": live 2026-12-19 on this host, reasoning.effort "none" on /v1/responses returns 200 but the response echoes
+#   reasoning.effort "low" (same for sol-6, terra, luna-6, sol-6.2 and astra-6.3), and reasoning_effort "none" on
+#   /v1/chat/completions is accepted the same way, so reasoning cannot be turned off here; "high" is echoed as "high".
+# APIs: the gateway serves both /v1/chat/completions and /v1/responses (live 2026-12-19, both 200 with the same key);
+#   Chat Completions stays first as the documented default.
+# Modalities: text and images, the catalogue's input_modalities.
+# Cost: AI From U sells prepaid 30-day credit plans and bills per token class. Prices are USD per 1M tokens on the entry plan
+#   (Starter: $30 for 185,000,000 credits) at 4.4 credits per input token, 2.2 per cached input token and 22 per output token,
+#   https://aifromu.com/llms.txt and https://aifromu.com/models (accessed 2026-12-19). Larger plans cost less per credit. One rate at every
+#   context length, no cache-write charge beyond the input price.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 272_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.aifromu.com/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[cost.text.input]
+price = 0.7135
+cache = { read = 0.3568 }
+
+[cost.text.output]
+price = 3.5676
