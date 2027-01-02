@@ -1,0 +1,22 @@
+# Prices, endpoints and reasoning levels: https://codingpass.ai/models/kimi-k2-7-code (accessed 2026-12-28).
+# Limits: authenticated GET https://codingpass.ai/v1/models (accessed 2026-12-29) lists context_length 262144
+# and max_output_tokens 262144, the lab's values, so none are overridden here.
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: the CodingPass page lists no levels; controls follow providers/moonshotai/models/kimi-k2.7-code.toml (CodingPass relays the lab's API).
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.95
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 4

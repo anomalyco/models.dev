@@ -1,0 +1,15 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/gemini-4-neon (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: effort levels from the CodingPass page; toggle and default follow providers/google/models/gemini-4-neon.toml.
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 15

@@ -1,0 +1,20 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/deepseek-v4-1-flash (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: the CodingPass page lists no levels; controls follow providers/deepseek/models/deepseek-v4-flash.toml (CodingPass relays the lab's API).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.48

@@ -1,0 +1,15 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/gpt-6-1-terra (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: effort levels from the CodingPass page; toggle and default follow providers/openai/models/gpt-6.1-terra.toml.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 5

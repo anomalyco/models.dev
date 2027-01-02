@@ -1,0 +1,15 @@
+# Prices, limits, endpoints and reasoning levels: https://codingpass.ai/models/qwen4-max (accessed 2026-12-28).
+# Billed against the CodingPass plan allowance at these official API rates (https://codingpass.ai/pricing).
+# Reasoning: effort levels from the CodingPass page; toggle and default follow providers/alibaba/models/qwen4-max.toml.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 1.41
+cache = { read = 0.071 }
+
+[cost.text.output]
+price = 4.24
