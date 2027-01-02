@@ -1,0 +1,45 @@
+# Source: GET https://jarbird.com/api/v1/models (public, no key), read 2026-12-21. Its context,
+# output limit and input types for this id match the lab file, so they are not restated.
+# Prices: USD per 1M tokens, the catalog's pricing for this id. They are a ceiling, not a fixed
+# rate: Jarbird bills the route that served the request and never more than this
+# (https://jarbird.com/docs/models/openai/gpt-6.2-sol/).
+# Long prompts: the catalog's override at min_prompt_tokens = 272000, written
+# gt = 272_000 as the OpenRouter entry for this id writes the same field.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, the catalog's reasoning.supported_efforts.
+# Reasoning is mandatory there, so there is no off value.
+# structured_output: structured_outputs is in the catalog's supported_parameters.
+# Cache: the catalog prices cache reads and writes and https://jarbird.com/docs/ says prompt
+# caching works on /chat/completions. Jarbird documents no OpenAI cache mechanism, TTL or
+# minimum, so the kind is implicit = true.
+# tools.freeform left out: Jarbird's docs and catalog give no evidence that custom tools (text,
+# lark or regex) are accepted, and OpenRouter's own Chat Completions rejects them
+# (providers/openrouter/models/openai/gpt-6.2-astra.toml).
+# Tested live 2026-12-21 (Chat Completions with a Jarbird key): a function tool call with
+# reasoning_effort = low returned tool_calls; OpenRouter served it, on the default route and
+# with provider.data_collection = "deny". Not seen on a relay in this test.
+# reasoning_effort = high returned reasoning tokens (OpenRouter).
+# Not tested: prompt caching, tool_choice values, image and file input.
+# Mid-conversation flags are unset: none is documented.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
