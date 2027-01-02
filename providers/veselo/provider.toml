@@ -1,0 +1,10 @@
+# Veselo AI: unified OpenAI-compatible (/v1) and Anthropic Messages (/v1/messages) API gateway
+# billed in RUB.
+# Public model catalog (no API key required): https://veselo.ai/v1/models
+# Models page & docs: https://veselo.ai/models and https://veselo.ai/docs/llms.txt
+name = "Veselo AI"
+env = ["VESELO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://veselo.ai/v1"
+doc = "https://veselo.ai/models"

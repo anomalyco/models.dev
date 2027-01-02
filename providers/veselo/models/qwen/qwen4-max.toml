@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-31):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/qwen/qwen4-max
+# - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
+# - Reasoning: Chat Completions forwards reasoning / reasoning.effort to Qwen4 Max (native levels none|low|high|xhigh, where none disables thinking). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
+# - Modalities: /v1/models lists text + image (no video or PDF); image MIME types intersect lab support with Veselo's documented JPEG/PNG/WebP support.
+# - Cache: /v1/models lists both cached_input_per_1m and cache_write_per_1m; Chat Completions forwards explicit cache_control blocks, while /v1/messages ignores cache_control per openapi.json.
+# - Prices converted RUB->USD at 82.60127 (2026-12-31, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens: input 176.31, output 529.04, cached_input 8.86, cache_write 352.74
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { explicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://veselo.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 2.134471
+cache = { read = 0.107262, write = 4.270394 }
+
+[cost.text.output]
+price = 6.404744
