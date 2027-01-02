@@ -1,0 +1,20 @@
+# Prices: LeapNode Overseas Models (国外模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY: input 0.408, cache read 0.0408, output 3.4.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/google/models/gemini-2.5-flash.toml: LeapNode relays the request body unchanged.
+# No toggle: thinking is not exposed on Chat Completions here (no reasoning content or token change with reasoning_effort, thinking.type or enable_thinking; probed on LeapNode Chat Completions 2026-12-06), so no toggle or budget
+# API: Chat Completions at https://api.leapnode.ai/v1/chat/completions.
+schema = 2
+base_model = "google/gemini-2.5-flash"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.06102
+cache = { read = 0.006102 }
+
+[cost.text.output]
+price = 0.5085

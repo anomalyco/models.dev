@@ -1,0 +1,22 @@
+# Prices: LeapNode Overseas Models (国外模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY: input 1.36, cache read 0.136, output 8.16.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/openai/models/gpt-5.6-terra.toml: LeapNode relays the request body unchanged.
+# API: OpenAI Responses at https://api.leapnode.ai/v1/responses; prompt caching is automatic.
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.2034
+cache = { read = 0.02034 }
+
+[cost.text.output]
+price = 1.22
