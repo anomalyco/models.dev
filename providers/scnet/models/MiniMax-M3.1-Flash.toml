@@ -1,0 +1,8 @@
+# SCNet GET /api/llm/v1/models (pay-as-you-go).
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html
+# Reasoning baseline (not probed on SCNet): providers/minimax/models/MiniMax-M3.1-Flash.toml
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

@@ -1,0 +1,8 @@
+# Pay-as-you-go key only. SCNet Token Plan uses the same endpoint with a separate key.
+# https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html
+name = "SCNet"
+env = ["SCNET_PAYG_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.scnet.cn/api/llm/v1"
+doc = "https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/tutorial/quickstart.html"

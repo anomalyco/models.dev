@@ -1,0 +1,9 @@
+# SCNet marketplace describes the December 14 revision; its model ID is returned
+# by the pay-as-you-go models API. Lab release:
+# https://api-docs.deepseek.com/zh-cn/news/news261214/
+# Reasoning controls follow the SCNet 1017 entry as a baseline.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
