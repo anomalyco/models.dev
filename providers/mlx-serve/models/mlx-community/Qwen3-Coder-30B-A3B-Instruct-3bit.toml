@@ -1,6 +1,10 @@
 # Local MLX pack: https://huggingface.co/mlx-community/Qwen3-Coder-30B-A3B-Instruct-3bit
 # Endpoints and model discovery: https://github.com/ddalcu/mlx-serve/blob/main/docs/integrations.md
-# Verified locally on 2027-01-02: all three APIs, JSON Schema and forced tool calls on Chat Completions.
+# Local test on 2027-01-02: response_format (Chat Completions), text.format (Responses) and
+# output_config.format (Messages) all enforced a JSON Schema enum against a conflicting plain-text prompt.
+# Repeating each request without cache directives reused 808/809, 805/806 and 805/806 prompt tokens,
+# respectively, per usage.prompt_tokens_details.cached_tokens, input_tokens_details.cached_tokens
+# and cache_read_input_tokens. Also verified a forced Chat Completions tool call.
 # GET /v1/models reports a 262144 context and a 65536 output budget on this Mac. Smaller hosts can report less.
 schema = 2
 v2_only = true
