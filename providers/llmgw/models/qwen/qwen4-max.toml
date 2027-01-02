@@ -1,0 +1,28 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-26) / Bank of Russia official rate 81.9040 RUB/USD (2026-12-26), rounded to 4 decimals.
+# RUB/MTok: input 255, output 765, cache read 12.75, cache write 318.75.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Effort: reasoning_effort = none|low|high|xhigh, as providers/openrouter/models/qwen/qwen4-max.toml. Not tested on this host.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# Input: the LLMGW catalog lists text and image only for this model.
+# limit.output: 131_072 in the LLMGW catalog (max_output_tokens); the lab entry lists 262_144.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 3.1134
+cache = { read = 0.1557, write = 3.8918 }
+
+[cost.text.output]
+price = 9.3402

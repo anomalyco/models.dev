@@ -1,0 +1,24 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 125.29, output 595, cache read 26.8814625.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Reasoning: always on, no caller control, as providers/openrouter/models/moonshotai/kimi-k2.7-code.toml. Not tested on this host.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# Input: the LLMGW catalog lists text and image only for this model.
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.5297
+cache = { read = 0.3282 }
+
+[cost.text.output]
+price = 7.2646

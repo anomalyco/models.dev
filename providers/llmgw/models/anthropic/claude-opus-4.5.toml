@@ -1,0 +1,24 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 874.65, output 4373.25, cache read 88.6975, cache write 1108.71875.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Toggle: reasoning.enabled = true|false, same field as providers/openrouter/models/anthropic/claude-opus-4.5.toml; confirmed by llmgw.ru, not tested live.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching); Claude caches on cache_control markers.
+# Input: the LLMGW catalog lists text and image only for this model.
+schema = 2
+base_model = "anthropic/claude-opus-4-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { explicit = true }
+
+[cost.text.input]
+price = 10.679
+cache = { read = 1.0829, write = 13.5368 }
+
+[cost.text.output]
+price = 53.3948

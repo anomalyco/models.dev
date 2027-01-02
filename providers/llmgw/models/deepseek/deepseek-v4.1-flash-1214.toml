@@ -1,0 +1,23 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-26) / Bank of Russia official rate 81.9040 RUB/USD (2026-12-26), rounded to 4 decimals.
+# RUB/MTok: input 40.674625, output 119.00425, cache read 1.53.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Effort: reasoning_effort = none|low|high|max, as providers/openrouter/models/deepseek/deepseek-v4.1-flash-1214.toml. Checked live on this host 2026-12-26 (Chat Completions, one request per level): every level accepted; none returned 0 reasoning tokens, low/high/max returned 17/12/16. Off is effort none, so no toggle.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# limit.context: 1_048_576 in the LLMGW catalog (context_tokens); the lab entry lists 1_000_000.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.4966
+cache = { read = 0.0187 }
+
+[cost.text.output]
+price = 1.453

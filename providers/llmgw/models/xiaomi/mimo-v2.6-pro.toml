@@ -1,0 +1,24 @@
+# FX: LLMGW bills in RUB. USD/MTok below = public RUB price (https://llmgw.ru/models, read 2026-12-27) / Bank of Russia official rate 81.9040 RUB/USD (set for 2026-12-26, still in force 2026-12-27), rounded to 4 decimals.
+# RUB/MTok: input 73.95, output 147.9, cache read 0.6253875.
+# Machine-readable catalog: https://app.llmgw.ru/api/v1/models/models-with-pricing
+# Toggle: reasoning.enabled = true|false, same field as providers/openrouter/models/xiaomi/mimo-v2.6-pro.toml; confirmed by llmgw.ru, not tested live.
+# Cache: cached input is billed at the catalog's cache price (https://docs.llmgw.ru/caching).
+# Input: the LLMGW catalog lists text and image only for this model.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.9029
+cache = { read = 0.0076 }
+
+[cost.text.output]
+price = 1.8058
