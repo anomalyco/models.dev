@@ -112,6 +112,7 @@ export type ModelFamily =
   | "elevenlabs-multilingual"
   | "elevenlabs-turbo"
   | "ember"
+  | "erais"
   | "ergo"
   | "ernie"
   | "ernie-free"

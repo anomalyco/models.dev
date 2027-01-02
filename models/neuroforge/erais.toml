@@ -1,0 +1,68 @@
+# Canonical NeuroForge ERAIS lab model definition (schema = 2).
+# Docs: https://neuroforge.io/api/ and https://neuroforge.io/model-api/
+# Benchmarks: https://neuroforge.io/benchmarks/ (verified full-split receipts as of 2026-12-24)
+schema = 2
+name = "ERAIS"
+description = "NeuroForge proprietary pure-CPU neuro-symbolic C11/C++17 cognitive architecture with up to 50M-token context and up to 50M output tokens, strict Zero Data Retention, and fail-closed epistemic grounding."
+family = "erais"
+open_weights = false
+knowledge = "2026-12"
+release_date = "2026-12-23"
+last_updated = "2026-12-24"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "audio/wav", "audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 50_000_000
+output = 50_000_000
+
+[[benchmarks]]
+name = "OfficeQA Pro v2"
+score = 76.7
+metric = "percent correct"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-23"
+
+[[benchmarks]]
+name = "IFEval"
+score = 98.9
+metric = "percent correct"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-23"
+
+[[benchmarks]]
+name = "MATH-500"
+score = 98.4
+metric = "percent correct"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-23"
+
+[[benchmarks]]
+name = "HumanEval+"
+score = 97.6
+metric = "percent correct"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-23"
+
+[[benchmarks]]
+name = "AA-LCR"
+score = 98.0
+metric = "percent correct"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-24"
+
+[[benchmarks]]
+name = "ARC-AGI-3"
+score = 53.0
+metric = "percent of public levels completed (97/183)"
+source = "https://neuroforge.io/benchmarks/"
+date = "2026-12-23"

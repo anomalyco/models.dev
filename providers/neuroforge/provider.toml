@@ -1,0 +1,14 @@
+# Docs: https://neuroforge.io/api/ and https://neuroforge.io/model-api/ (accessed 2026-12-24).
+# Public model catalog (keyless): GET https://neuroforge.io/v1/models
+# OpenAPI specification: https://neuroforge.io/openapi.json
+# Tiers: Free (neuroforge/erais-free, keyless $0, paced 150-200 tok/s, 5M context/output),
+#   Fast (neuroforge/erais-fast, $0.75/1M input, $4.50/1M output, $0 cache read, 10M context/output),
+#   Turbo/Flagship (neuroforge/erais, neuroforge/erais-turbo, $2.00/1M input, $15.00/1M output,
+#   $0 cache read, unthrottled, 50M context/output).
+# Strict Zero Data Retention (ZDR) enforced on every tier (X-NeuroForge-ZDR: strict).
+name = "NeuroForge"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NEUROFORGE_API_KEY"]
+api = "https://neuroforge.io/v1"
+doc = "https://neuroforge.io/api/"

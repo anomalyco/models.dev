@@ -1,0 +1,23 @@
+# Catalog: GET https://neuroforge.io/v1/models (accessed 2026-12-24).
+# ERAIS Fast tier: 1,000-2,000 tok/s smooth pacing, 10M context/output, up to 3 shared subagents.
+# Reasoning is always-on neuro-symbolic verification with no separate caller effort toggle.
+schema = 2
+base_model = "neuroforge/erais"
+name = "ERAIS Fast"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 10_000_000
+output = 10_000_000
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0 }
+
+[cost.text.output]
+price = 4.50
