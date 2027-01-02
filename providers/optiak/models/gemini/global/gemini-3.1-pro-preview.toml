@@ -1,0 +1,11 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/google/models/gemini-3.1-pro-preview.toml
+# Upstream thinking controls at https://aistudio.google.com/docs/thinking
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true

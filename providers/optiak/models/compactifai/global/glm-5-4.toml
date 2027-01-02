@@ -1,0 +1,17 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/glm_5_4/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+# Media input: https://docs.compactif.ai/features/multi-modality/
+# The CompactifAI global endpoint routes this model to US 2.
+# Chat Completions also accepts reasoning.effort through Optiak's request passthrough.
+# CompactifAI defines none, low, medium, high, and max for this model at https://docs.compactif.ai/models/glm_5_4/#reasoning
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true

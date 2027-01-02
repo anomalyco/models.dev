@@ -1,0 +1,15 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/azure/models/gpt-5.toml
+# Optiak Chat Completions forwards custom.format for text, Lark, and regex tools. Upstream formats are documented at https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/chat
+schema = 2
+base_model = "openai/gpt-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+tools = { supported = true, freeform = ["text", "lark", "regex"] }

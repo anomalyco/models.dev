@@ -1,0 +1,8 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and limits: https://aistudio.google.com/docs/models/gemini-4-hydrogen
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true

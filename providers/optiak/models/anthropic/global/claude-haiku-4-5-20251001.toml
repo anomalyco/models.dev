@@ -1,0 +1,12 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/anthropic/models/claude-haiku-4-5-20251001.toml
+# For Optiak Chat Completions, reasoning_effort=none leaves thinking off.
+# The default thinking budgets for low, medium, and high are 1,024, 2,048, and 4,096 tokens.
+# Anthropic documents manual thinking budgets at https://platform.claude.com/docs/en/models/haiku-4-5/overview
+schema = 2
+base_model = "anthropic/claude-haiku-4-5-20251001"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
