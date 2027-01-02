@@ -1,14 +1,17 @@
-# Deprecated: its model page on https://unorouter.com/en/models tags it "Deprecated" (accessed 2026-10-21).
+# Effort: reasoning_effort = high|max, the lab's levels (https://docs.bigmodel.cn/cn/guide/capabilities/thinking);
+#   high returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
+# No toggle: thinking.type = disabled still returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
 schema = 2
 base_model = "zhipuai/glm-5.2"
-status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 1.6001
+price = 0.996
+cache = { read = 0.185 }
 
 [cost.text.output]
-price = 5.0288
+price = 3.13

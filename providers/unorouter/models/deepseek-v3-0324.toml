@@ -1,0 +1,17 @@
+# Prices: https://api.unorouter.com/api/pricing, at the group a default request starts on (bun models:sync unorouter).
+schema = 2
+base_model = "deepseek/deepseek-v3-0324"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 0.579
+cache = { read = 0.326 }
+
+[cost.text.output]
+price = 2.17

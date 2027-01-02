@@ -1,12 +1,18 @@
+# Deprecated: https://api.unorouter.com/api/pricing tags it "Deprecated" (accessed 2026-12-24).
+# Effort: reasoning_effort = minimal|low|medium|high, the lab's levels; minimal returned 0 reasoning tokens and high 952
+#   (live 2026-12-24 on /v1/chat/completions).
 schema = 2
 base_model = "google/gemini-3.5-flash"
+status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.1857
+price = 0.42
+cache = { read = 0.042 }
 
 [cost.text.output]
-price = 1.1142
+price = 2.52

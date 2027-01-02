@@ -1,11 +1,16 @@
+# Effort: reasoning_effort = low|medium|high, which the host turns into a thinking budget. high returned 158 reasoning
+#   tokens, and thinking.type = enabled with budget_tokens returned none, so the lab's toggle and budget are left out
+#   (live 2026-12-24 on /v1/chat/completions). low and medium follow the same model on other relays in this repo.
 schema = 2
 base_model = "anthropic/claude-haiku-4-5-20251001"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
 
 [cost.text.input]
-price = 1.2
+price = 0.492
+cache = { read = 0.0492, write = 0.615 }
 
 [cost.text.output]
-price = 6
+price = 2.46
