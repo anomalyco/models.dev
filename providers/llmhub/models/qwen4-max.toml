@@ -1,0 +1,35 @@
+# https://www.llmhub.com.cn/pricing/qwen4-max
+# https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
+# p/c/cr in USD per million tokens, cc and cc1h for the two cache write durations.
+# Chat reasoning follows providers/alibaba/models/qwen4-max.toml.
+# As in that entry, thinking_budget is an alternative to reasoning_effort.
+# https://www.llmhub.com.cn/pricing/qwen4-max explicitly lists text, image and
+# video as the inputs, so only those families are exposed (no PDF).
+# https://docs.llmhub.com.cn/395160172e0 does not document cache_control
+# or prompt_cache_options. The feed's cc and cc1h are billing coefficients,
+# not evidence that clients can set a TTL. Use the implicit-only catalog
+# fallback for unspecified cache controls (AGENTS.md), retaining both rates.
+# The reasoning_content mapping follows the same upstream Chat Completions entry.
+# The Chat Completions schema above does not list top_k. Override the lab default.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+top_k = false
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.0625, write = { "5m" = 1.5625, "1h" = 2.5 } }
+
+[cost.text.output]
+price = 3.75

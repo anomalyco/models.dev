@@ -1,0 +1,31 @@
+# https://www.llmhub.com.cn/pricing/glm-5.4
+# https://www.llmhub.com.cn/api/pricing (2026-12-29): default group, base tier,
+# p/c/cr in USD per million tokens.
+# The gateway documents response_format (json_object and json_schema):
+# https://docs.llmhub.com.cn/395160172e0
+# Reasoning and structured output follow providers/zai/models/glm-5.4.toml.
+# The reasoning_content mapping follows the same upstream Chat Completions entry.
+# https://docs.llmhub.com.cn/395160172e0 lists max_tokens and max_completion_tokens
+# and describes max_completion_tokens as the completion limit. Use that default.
+# No gateway-specific evidence of a legacy-only limit field. Unlike the Z.AI
+# direct host, this is the LLM Hub endpoint. Its schema does not list top_k.
+# The model page identifies native vision but does not enumerate MIME types.
+# Keep the lab inputs: the chat schema includes image_url, video_url and file.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+top_k = false
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.0
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 3.5
