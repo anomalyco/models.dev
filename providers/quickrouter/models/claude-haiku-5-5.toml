@@ -1,0 +1,21 @@
+# Pricing: https://quickrouter.ai/api/model-pricing (2026-12-04).
+# Claude-Code-3 group, USD per 1M text tokens. Other groups can differ.
+# Messages: https://doc.quickrouter.ai/docs/chat-models-overview.html.
+# Effort levels follow the first-party Anthropic Messages definitions.
+# Toggle: thinking.type = adaptive|disabled on Anthropic Messages.
+# Tool use: https://github.com/YunSongMax/quickrouter-dify-plugin/blob/main/models/llm/claude-haiku-5-5.yaml.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.09
+
+[cost.text.output]
+price = 0.45
+
+[api.messages]
+base_url = "https://api.quickrouter.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

@@ -1,0 +1,23 @@
+# Pricing: https://quickrouter.ai/api/model-pricing (2026-12-04).
+# Self-Deployed-2 group, USD per 1M text tokens. Other groups can differ.
+# Chat thinking: https://api-docs.deepseek.com/guides/thinking_mode.
+# Toggle: thinking.type = enabled|disabled. Prior reasoning_content is retained for tool turns.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
