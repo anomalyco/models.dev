@@ -24,6 +24,41 @@ export const NebiusModel = z.object({
 
 export type NebiusFlavor = z.infer<typeof NebiusFlavor>;
 
+// Compare the resolved catalog entry so inherited capabilities count. Missing
+// tags don't establish that a capability was withdrawn, and json_mode alone
+// doesn't establish JSON schema support.
+function capabilityNotices(flavor: NebiusFlavor, model: ExistingModel, v2?: Record<string, unknown>): string[] {
+  // Advisory fields can be missing or malformed without blocking the price sync.
+  const tags = new Set(Array.isArray(flavor.use_cases) ? flavor.use_cases : []);
+  const input = model.modalities?.input ?? [];
+  const missing: string[] = [];
+  const ambiguous: string[] = [];
+
+  for (const kind of ["image", "video"]) {
+    const advertised = tags.has(kind) || (kind === "image" && flavor.model_type === "image2text");
+    if (!advertised || input.some((type) => type === kind || type.startsWith(`${kind}/`))) continue;
+    if (flavor.model_type === "text2text") ambiguous.push(kind);
+    else missing.push(`${kind} input`);
+  }
+  if (tags.has("function_calling") && !model.tool_call) missing.push("tool calling");
+  if (tags.has("reasoning") && !model.reasoning) missing.push("reasoning");
+  // Protocols are only available in the v2 file.
+  const api = v2?.api;
+  if (tags.has("responses_api") && v2 && !(api && typeof api === "object" && "responses" in api)) {
+    missing.push("Responses API");
+  }
+
+  const checks: string[] = [];
+  if (missing.length) checks.push(`Only the Token Factory catalog lists ${missing.join(", ")}.`);
+  if (ambiguous.length) checks.push(`Verify ${ambiguous.join(" and ")} tags against model_type=text2text.`);
+  const context = model.limit?.context;
+  const window = flavor.max_model_len;
+  if (typeof window === "number" && Number.isSafeInteger(window) && window > 0 && context !== undefined && window !== context) {
+    checks.push(`Context is ${window} in the catalog and ${context} on models.dev.`);
+  }
+  return checks.length ? [`Review Nebius \`${flavor.model_id}\` — ${checks.join(" ")}`] : [];
+}
+
 // Token prices only. Limits, controls and capabilities stay hand-written: several files carry a measured or documented
 // context below the catalog's max_model_len.
 export function buildNebiusModel(flavor: NebiusFlavor, authored: ExistingModel): SyncedModel {
@@ -72,6 +107,8 @@ export const nebius = {
     if (flavor.deprecated === true || flavor.external_provider === true) return undefined;
     const authored = context.authored(flavor.model_id);
     if (authored === undefined) return undefined;
-    return { id: flavor.model_id, model: buildNebiusModel(flavor, authored) };
+    const resolved = context.existing?.(flavor.model_id);
+    const notices = resolved ? capabilityNotices(flavor, resolved, context.v2?.(flavor.model_id)) : [];
+    return { id: flavor.model_id, model: buildNebiusModel(flavor, authored), notices };
   },
 } satisfies SyncProvider<NebiusFlavor>;
