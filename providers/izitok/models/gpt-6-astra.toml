@@ -1,0 +1,28 @@
+# Prices and limits: https://api.izitok.com/v1/models. Reasoning effort is passed to the lab as reasoning_effort, levels as in providers/openrouter for the same model.
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 7
+cache = { read = 0.7, write = 8.75 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 14
+cache = { read = 1.4, write = 17.5 }
+
+[cost.text.output]
+price = 35
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 52.5

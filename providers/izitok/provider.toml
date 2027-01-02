@@ -1,0 +1,9 @@
+# IZITOK resells first-party models through one key and one prepaid balance, billed in USD per token.
+# Public catalog with prices, limits and input types (no auth): https://api.izitok.com/v1/models
+# Prices below are before tax. Reasoning controls are passed through to the lab and mapped from established relays of the same model.
+name = "IZITOK"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["IZITOK_API_KEY"]
+api = "https://api.izitok.com/v1"
+doc = "https://izitok.com/docs/"
