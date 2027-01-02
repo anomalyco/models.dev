@@ -1,0 +1,25 @@
+# Live pricing: https://www.bullmodel.com/assets/price-compare.json (retrieved 2026-12-18)
+# Capabilities & context limits: https://www.bullmodel.com/assets/model-catalog.json (retrieved 2026-12-18)
+schema = 2
+base_model = "openai/gpt-5.2-codex"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.bullmodel.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.38
+cache = { read = 0.238 }
+
+[cost.text.output]
+price = 19.04
