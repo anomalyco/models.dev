@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { fetchOpenRouterModels, openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
+import { buildOpenRouterModel, fetchOpenRouterModels, openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
 
 const imageModel = (id: string): OpenRouterModel => ({
   id,
@@ -35,6 +35,8 @@ type Catalog = {
   key?: string;
   // Replaces every chat model's endpoints page body.
   endpointsBody?: unknown;
+  // Replaces specific chat models' endpoints page bodies.
+  endpointBodies?: Record<string, unknown>;
   // Answers every chat model's endpoints page with this HTTP status instead.
   endpointsStatus?: number;
   // Answers specific chat models' endpoints pages with these HTTP statuses.
@@ -59,6 +61,7 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
       const status = catalog.endpointStatuses?.[id] ?? catalog.endpointsStatus;
       if (status !== undefined) return new Response("not found", { status });
+      if (catalog.endpointBodies?.[id] !== undefined) return json(catalog.endpointBodies[id]);
       if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
     }
@@ -296,4 +299,186 @@ test("a priced chat model with no parameters is created when an endpoint works, 
   expect(requests.some((request) => request.url.endsWith("/examplelab/router/endpoints"))).toBe(false);
   expect(openrouter.translateModel(routed, noFiles)).toBeUndefined();
   expect(openrouter.sourceID(routed)).toBe(router.id);
+});
+
+const deepseekRow = (overrides: Partial<OpenRouterModel> = {}): OpenRouterModel => ({
+  ...textModel("deepseek/deepseek-v4.1-flash-1214"),
+  name: "DeepSeek: DeepSeek V4.1 Flash 1214",
+  context_length: 1_048_576,
+  top_provider: { context_length: 1_048_576, max_completion_tokens: 4_096 },
+  ...overrides,
+} as OpenRouterModel);
+
+test("below-lab top_provider checks active /endpoints and caps at the lab output", async () => {
+  // Another active endpoint >= lab (384,000) resolves to labOutput.
+  const full = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214": {
+        data: {
+          endpoints: [
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 4_096 },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 393_216 },
+          ],
+        },
+      },
+    },
+  }));
+  expect(full[0]!.endpoint_max_completion_tokens).toBe(384_000);
+
+  // An active 90% placeholder on a full context resolves to labOutput.
+  const placeholderFull = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214": {
+        data: {
+          endpoints: [
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 4_096 },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 943_718 },
+          ],
+        },
+      },
+    },
+  }));
+  expect(placeholderFull[0]!.endpoint_max_completion_tokens).toBe(384_000);
+
+  // An active 90% placeholder on a smaller endpoint context clamps to that endpoint's context_length.
+  const placeholderSmall = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214": {
+        data: {
+          endpoints: [
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 4_096 },
+            { status: 0, context_length: 262_144, max_completion_tokens: 235_929 },
+          ],
+        },
+      },
+    },
+  }));
+  expect(placeholderSmall[0]!.endpoint_max_completion_tokens).toBe(262_144);
+
+  // Inactive endpoints (status !== 0) are ignored; the highest active endpoint wins.
+  const capped = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214": {
+        data: {
+          endpoints: [
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 32_768 },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 131_072 },
+            { status: -1, context_length: 1_048_576, max_completion_tokens: 384_000 },
+          ],
+        },
+      },
+    },
+  }));
+  expect(capped[0]!.endpoint_max_completion_tokens).toBe(131_072);
+});
+
+test("above-lab, placeholder, null, override and decision rows skip /endpoints output lookup", async () => {
+  const rows = [
+    deepseekRow({ top_provider: { context_length: 1_048_576, max_completion_tokens: 393_216 } }),
+    deepseekRow({ id: "deepseek/deepseek-v4.1-flash-1214:free", top_provider: { context_length: 1_048_576, max_completion_tokens: 943_718 } }),
+    deepseekRow({ id: "deepseek/deepseek-v4.1-flash-1214:tee", top_provider: { context_length: 1_048_576, max_completion_tokens: null } }),
+    deepseekRow({ id: "minimax/minimax-01", context_length: 1_000_192, top_provider: { context_length: 1_000_192, max_completion_tokens: 4_096 } }),
+    deepseekRow({
+      id: "typesafe/jev-1.13",
+      architecture: { input_modalities: ["text"], output_modalities: ["decisions"] },
+      supported_parameters: [],
+      top_provider: { context_length: 131_072, max_completion_tokens: 1 },
+    }),
+  ];
+  const requests: { url: string; auth: boolean }[] = [];
+  const models = openrouter.parseModels(await fetchWith({ key: "sk-or-test", keyed: rows, open: rows }, requests));
+  expect(requests.filter((request) => request.url.endsWith("/endpoints"))).toEqual([]);
+  const translated = openrouter.translateModel(
+    models.find((m) => m.id === "deepseek/deepseek-v4.1-flash-1214")!,
+    { existing: () => undefined, authored: () => undefined },
+  ) as { model: { limit?: { output?: number } } };
+  expect(translated.model.limit?.output).toBeUndefined();
+});
+
+test("below-lab /endpoints 404 or zero active endpoints falls back to top_provider; 503 throws", async () => {
+  const notFound = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointStatuses: { "deepseek/deepseek-v4.1-flash-1214": 404 },
+  }));
+  expect(notFound[0]!.endpoint_max_completion_tokens).toBeUndefined();
+  expect((buildOpenRouterModel(notFound[0]!, undefined) as { limit?: { output?: number } }).limit?.output).toBe(4_096);
+
+  const noneActive = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214": {
+        data: {
+          endpoints: [
+            { status: -1, context_length: 1_048_576, max_completion_tokens: 384_000 },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: null },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 0 },
+          ],
+        },
+      },
+    },
+  }));
+  expect(noneActive[0]!.endpoint_max_completion_tokens).toBeUndefined();
+  expect((buildOpenRouterModel(noneActive[0]!, undefined) as { limit?: { output?: number } }).limit?.output).toBe(4_096);
+
+  await expect(fetchWith({
+    key: "sk-or-test",
+    keyed: [deepseekRow()],
+    open: [deepseekRow()],
+    endpointStatuses: { "deepseek/deepseek-v4.1-flash-1214": 503 },
+  })).rejects.toThrow("OpenRouter request failed: 503");
+});
+
+test("rolling ~ alias queries alias_target.slug preserving :tee and deduplicates with its target", async () => {
+  const target = deepseekRow({
+    id: "deepseek/deepseek-v4.1-flash-1214:tee",
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 65_536 },
+  });
+  const alias = deepseekRow({
+    id: "~deepseek/deepseek-flash-latest:tee",
+    name: "DeepSeek: DeepSeek Flash Latest (TEE)",
+    alias_target: { slug: "deepseek/deepseek-v4.1-flash-1214", name: "DeepSeek: DeepSeek V4.1 Flash 1214" },
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 65_536 },
+  });
+  const requests: { url: string; auth: boolean }[] = [];
+  const models = openrouter.parseModels(await fetchWith({
+    key: "sk-or-test",
+    keyed: [target, alias],
+    open: [target, alias],
+    endpointBodies: {
+      "deepseek/deepseek-v4.1-flash-1214:tee": {
+        data: {
+          endpoints: [
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 65_536 },
+            { status: 0, context_length: 1_048_576, max_completion_tokens: 393_216 },
+          ],
+        },
+      },
+    },
+  }, requests));
+  expect(requests.filter((request) => request.url.endsWith("/endpoints")).map((request) => request.url)).toEqual([
+    "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214:tee/endpoints",
+  ]);
+  const parsedTarget = models.find((m) => m.id === target.id)!;
+  const parsedAlias = models.find((m) => m.id === alias.id)!;
+  expect(parsedTarget.endpoint_max_completion_tokens).toBe(384_000);
+  expect(parsedAlias.endpoint_max_completion_tokens).toBe(384_000);
+  const builtAlias = buildOpenRouterModel(parsedAlias, undefined);
+  expect("base_model" in builtAlias).toBe(false);
+  expect(builtAlias.limit?.output).toBe(384_000);
 });

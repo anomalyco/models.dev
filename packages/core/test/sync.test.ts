@@ -5686,14 +5686,24 @@ test("OpenRouter takes the lab's output limit when the catalog's is a placeholde
   }), undefined);
   expect((capped as { limit?: { output?: number } }).limit?.output).toBe(16_384);
 
-  // thinkingmachines/inkling: the lab's 1,048,576 output is capped at the top provider's 524,288 context.
+  // thinkingmachines/inkling: a 90% placeholder on a smaller top_provider context clamps to the
+  // model's context_length, not top_provider.context_length (1,048,576 matches the lab, so it is inherited).
   const inkling = buildOpenRouterModel(openRouterModel({
     id: "thinkingmachines/inkling",
     name: "Thinking Machines: Inkling",
     context_length: 1_048_576,
     top_provider: { context_length: 524_288, max_completion_tokens: 471_859 },
   }), undefined);
-  expect(inkling).toMatchObject({ base_model: "thinkingmachines/inkling", limit: { output: 524_288 } });
+  expect(inkling).toMatchObject({ base_model: "thinkingmachines/inkling" });
+  expect((inkling as { limit?: { output?: number } }).limit?.output).toBeUndefined();
+
+  const inklingSmallerContext = buildOpenRouterModel(openRouterModel({
+    id: "thinkingmachines/inkling",
+    name: "Thinking Machines: Inkling",
+    context_length: 786_432,
+    top_provider: { context_length: 524_288, max_completion_tokens: 471_859 },
+  }), undefined);
+  expect(inklingSmallerContext).toMatchObject({ base_model: "thinkingmachines/inkling", limit: { context: 786_432, output: 786_432 } });
 
   // Without a lab file the placeholder is the only number there is.
   const standalone = buildOpenRouterModel(openRouterModel({
@@ -5744,9 +5754,75 @@ test("uses a verified OpenRouter output limit over catalog metadata", () => {
       context_length: 1_000_192,
       max_completion_tokens: 900_172,
     },
+    endpoint_max_completion_tokens: 128_000,
   }), undefined);
 
   expect(model.limit?.output).toBe(40_000);
+
+  // Decision models keep output 0 even when top_provider or endpoint_max_completion_tokens is set.
+  const decision = buildOpenRouterModel(openRouterModel({
+    id: "examplelab/decision-1",
+    architecture: { input_modalities: ["text"], output_modalities: ["decisions"] },
+    context_length: 131_072,
+    top_provider: { context_length: 131_072, max_completion_tokens: 16_384 },
+    endpoint_max_completion_tokens: 32_768,
+    supported_parameters: [],
+  }), undefined);
+  expect(decision.limit?.output).toBe(0);
+});
+
+test("OpenRouter caps above-lab output limits, prefers endpoint_max_completion_tokens, and resolves ~ alias output limits", () => {
+  // Non-placeholder top_provider above the lab's 384,000 cap is clamped to the lab (inherited, so omitted)
+  // when OpenRouter opts in via clampOutputToLab.
+  const aboveLabRow = openRouterModel({
+    id: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek: DeepSeek V4.1 Flash 1214",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 393_216 },
+  });
+  const aboveLab = buildOpenRouterModel(aboveLabRow, undefined, undefined, { clampOutputToLab: true });
+  expect(aboveLab).toMatchObject({ base_model: "deepseek/deepseek-v4.1-flash-1214" });
+  expect((aboveLab as { limit?: { output?: number } }).limit?.output).toBeUndefined();
+
+  // Shared-builder callers (Cloudflare Workers AI, TrustedRouter) omit clampOutputToLab and keep
+  // their own documented or preserved above-lab output caps.
+  const sharedAboveLab = buildOpenRouterModel(openRouterModel({
+    id: "@cf/zai-org/glm-5.3",
+    name: "Glm 5.3",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 1_048_576 },
+  }), undefined, "zhipuai/glm-5.3");
+  expect((sharedAboveLab as { limit?: { output?: number } }).limit?.output).toBe(1_048_576);
+
+  // Below-lab top_provider uses endpoint_max_completion_tokens when fetchModels populated it.
+  const raised = buildOpenRouterModel(openRouterModel({
+    id: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek: DeepSeek V4.1 Flash 1214",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 4_096 },
+    endpoint_max_completion_tokens: 384_000,
+  }), undefined);
+  expect((raised as { limit?: { output?: number } }).limit?.output).toBeUndefined();
+
+  const partial = buildOpenRouterModel(openRouterModel({
+    id: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek: DeepSeek V4.1 Flash 1214",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 4_096 },
+    endpoint_max_completion_tokens: 131_072,
+  }), undefined);
+  expect((partial as { limit?: { output?: number } }).limit?.output).toBe(131_072);
+
+  // Rolling alias resolves alias_target.slug for limit.output only, without setting base_model.
+  const alias = buildOpenRouterModel(openRouterModel({
+    id: "~deepseek/deepseek-flash-latest",
+    name: "DeepSeek: DeepSeek Flash Latest",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 943_718 },
+    alias_target: { slug: "deepseek/deepseek-v4.1-flash-1214", name: "DeepSeek: DeepSeek V4.1 Flash 1214" },
+  }), undefined);
+  expect("base_model" in alias).toBe(false);
+  expect(alias.limit?.output).toBe(384_000);
 });
 
 test("factors OpenRouter Pro routes against canonical OpenAI metadata", () => {
