@@ -397,10 +397,10 @@ Kilo Gateway is implemented in `packages/core/src/sync/providers/kilo.ts`.
 lxmone.xyz is implemented in `packages/core/src/sync/providers/lxmone.ts`.
 
 - Source endpoint: the public live catalog `https://lxmone.xyz/api/v1/docs/model-catalog?lang=en` (`generated_at` / `refresh_after_seconds = 15`); no authentication required.
-- Only `purpose = "language"`, `protocol_id = "openai-chat"`, `billing_mode = "token"` rows with `available = true` sync. Fewer than 10 language rows, a non-zero `code`, or duplicate `name` values fail the sync before any file is touched.
-- Updates USD per-1M token prices (`pricing_usd.input_per_1m_usd` / `output_per_1m_usd`) and `capabilities.reasoning` controls and defaults translated from `capabilities.thinking` (`toggle` for `thinking-type`/`enable-flag` with `intensity.kind = "none"`, graded `effort` with `switch.kind = "effort-none"` mapped to `"none"` and `intensity.values` remaps such as `max -> xhigh`). Unrecognized or `mode = "none"` thinking blocks keep authored controls and emit a notice; zero or non-USD prices keep authored prices and emit a notice.
-- Existing files marked `available = false` or dropped from the catalog are removed (`deleteMissing: true`).
-- New available language models are not created automatically (`skipCreates: true`, `trackMissingModels: false`) because the catalog omits `base_model`, context/output limits, modalities, and `reasoning_field`, and includes channel variants (`*-kiro`); they are reported in notices for manual review.
+- Only `purpose = "language"` rows are parsed; fewer than 10 language rows, a non-zero `code`, or duplicate `name` values fail the sync before any file is touched.
+- Updates USD per-1M token prices (`pricing_usd.input_per_1m_usd` / `output_per_1m_usd`) and `capabilities.reasoning` controls and defaults translated from `capabilities.thinking` (`toggle` for `thinking-type`/`enable-flag` with `intensity.kind = "none"`, graded `effort` with `switch.kind = "effort-none"` mapped to `"none"` and `intensity.values` remaps such as `max -> xhigh`) on `available = true` rows served over `protocol_id = "openai-chat"` with `billing_mode = "token"`. An existing model that remains `available = true` with a different `protocol_id` or `billing_mode`, an unrecognized/`mode = "none"` thinking block, or missing/zero/non-USD pricing is kept as authored and reported in notices.
+- Only existing files marked `available = false` or dropped from the catalog are removed (`deleteMissing: true`).
+- New `available = true` language models are not created automatically (`skipCreates: true`, `trackMissingModels: false`) because the catalog omits `base_model`, context/output limits, modalities, and `reasoning_field`, and includes channel variants (`*-kiro`); all unlisted available language models are reported in notices for manual review regardless of route or pricing validity.
 
 ## Merge Gateway Notes
 

@@ -190,6 +190,13 @@ export function buildLxmoneModel(
   const { id: _id, ...preserved } = authored;
   const notices: string[] = [];
 
+  if (!isSyncableRoute(model)) {
+    notices.push(
+      `lxmone.xyz ${model.name}: available in catalog with protocol_id=${JSON.stringify(model.protocol_id)} and billing_mode=${JSON.stringify(model.billing_mode)}; existing file was kept as is.`,
+    );
+    return { model: preserved as SyncedModel, notices };
+  }
+
   let cost = authored.cost;
   const prices = validTokenPricing(model);
   if (prices === undefined) {
@@ -231,10 +238,10 @@ export const lxmone = {
   // and includes channel variants (*-kiro), so new models stay hand-authored and are listed in notices.
   skipCreates: true,
   trackMissingModels: false,
-  // Available flags are authoritative on the live catalog: models marked unavailable or dropped are removed.
+  // Only rows absent from the catalog or marked available = false are removed.
   deleteMissing: true,
   sourceID(model) {
-    if (!isSyncableRoute(model) || validTokenPricing(model) === undefined) return undefined;
+    if (!model.available) return undefined;
     return model.name;
   },
   skippedNotice(ids) {
@@ -253,7 +260,7 @@ export const lxmone = {
   },
   parseModels: parseLxmoneModels,
   translateModel(model, context) {
-    if (!isSyncableRoute(model)) return undefined;
+    if (!model.available) return undefined;
     const authored = context.authored(model.name);
     if (authored === undefined) return undefined;
     return { id: model.name, ...buildLxmoneModel(model, authored) };

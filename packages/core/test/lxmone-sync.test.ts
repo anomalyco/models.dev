@@ -149,6 +149,62 @@ test("keeps authored prices when catalog reports zero or non-USD pricing", () =>
   expect(zero.notices[0]).toContain("no valid USD");
 });
 
+test("reports every available language model in sourceID regardless of pricing or route", () => {
+  expect(lxmone.sourceID(source({ available: true }, "glm-5.3"))).toBe("glm-5.3");
+  expect(
+    lxmone.sourceID(
+      source({ available: true, protocol_id: "anthropic-messages", billing_mode: "request", pricing_usd: null }, "claude-x"),
+    ),
+  ).toBe("claude-x");
+  expect(
+    lxmone.sourceID(
+      source(
+        {
+          available: true,
+          pricing_usd: { currency: "USD", unit: "per_1m_tokens", input_per_1m_usd: 0, output_per_1m_usd: 0 },
+        },
+        "zero-priced",
+      ),
+    ),
+  ).toBe("zero-priced");
+  expect(lxmone.sourceID(source({ available: false }, "retired-model"))).toBeUndefined();
+});
+
+test("retains an existing file with a notice when an available model changes protocol or billing mode", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-lxmone-retain-"));
+  const repo = path.join(import.meta.dirname, "..", "..", "..");
+  const modelsDir = path.join(root, "providers", "lxmone", "models");
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await mkdir(path.join(root, "models", "zhipuai"), { recursive: true });
+    await copyFile(path.join(repo, "providers/lxmone/provider.toml"), path.join(modelsDir, "../provider.toml"));
+    await copyFile(path.join(repo, "models/zhipuai/glm-5.3.toml"), path.join(root, "models/zhipuai/glm-5.3.toml"));
+    await copyFile(path.join(repo, "providers/lxmone/models/glm-5.3.toml"), path.join(modelsDir, "glm-5.3.toml"));
+    const before = await Bun.file(path.join(modelsDir, "glm-5.3.toml")).text();
+
+    const result = await syncProvider({
+      ...lxmone,
+      modelsDir,
+      async fetchModels() {
+        return {
+          code: 0,
+          data: {
+            models: [
+              source({ available: true, protocol_id: "anthropic-messages", billing_mode: "request" }, "glm-5.3"),
+              ...many(10),
+            ],
+          },
+        };
+      },
+    });
+    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
+    expect(result.notices.some((notice) => notice.includes("glm-5.3") && notice.includes("kept as is"))).toBe(true);
+    expect(await Bun.file(path.join(modelsDir, "glm-5.3.toml")).text()).toBe(before);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("removes models marked unavailable and is idempotent on unchanged files", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "sync-lxmone-"));
   const repo = path.join(import.meta.dirname, "..", "..", "..");
