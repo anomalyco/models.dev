@@ -1,0 +1,28 @@
+# Tool choice: auto, none, required or a named tool. Pendra forces required and named calls with a grammar.
+# Toggle: enable_thinking = true|false; reasoning_effort none or minimal also turns thinking off
+# Effort: reasoning_effort = low|high. In the prompt Pendra maps the other words: medium → high, xhigh → high, max → high. The default thinking budget follows the word sent.
+# Default: thinking on when a request does not say (catalogue reasoning_controls).
+# Budget: reasoning.max_tokens. Pendra closes the thinking itself at the budget and the model moves on to its answer: a host control, not the lab's API. With no reasoning.max_tokens current workers apply a default budget sized by reasoning_effort: https://pendra.ai/docs/capabilities/chat/#thinking-budget
+# Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+base_model = "ibm/granite-4.2-8b"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high"], toggle = true, default = { type = "toggle", value = true }, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

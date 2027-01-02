@@ -1,0 +1,18 @@
+# Context: 8,192 tokens, the most Pendra serves (catalogue context_length); a worker may run a smaller window sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-reranker-0.6b"
+
+[limit]
+context = 8192
+
+[api.rerank]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
