@@ -1,0 +1,31 @@
+# Facts:
+# - GET /v2/models 2026-12-30 on api.modelarts-maas.com: context_length 524_288, max_input_tokens 512_000,
+#   max_output_tokens 131_072 (version 20261115, status enable). Chat: thinking.type=disabled removes
+#   reasoning_content (reasoning_tokens 0).
+# - MaaS model-call https://support.huaweicloud.com/model-call-maas/model-call-021.html : text model; thinking
+#   toggle supported; frequency/presence_penalty fixed at 0. (Reasoning controls are per host and live in the
+#   provider file, not here.)
+# - release_date inferred from the API version 20261115 (~2026-11-15); no public weights/model card (the openPangu
+#   HF org publishes only 2.0 and earlier), so open_weights = false.
+schema = 2
+name = "openPangu 2.1 Pro"
+description = "Huawei openPangu 2.1 Pro text model for reasoning and agent tasks"
+family = "pangu-pro"
+open_weights = false
+release_date = "2026-11-15"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 524_288
+input = 512_000
+output = 131_072

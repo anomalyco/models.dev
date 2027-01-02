@@ -1,0 +1,49 @@
+# Sources (accessed 2026-12-30):
+# - Pricing (CNY per MTok): https://support.huaweicloud.com/price-maas/price-maas-0002.html (updated 2026-12-28)
+# - OpenAI-compatible API, model list and parameter table: https://support.huaweicloud.com/model-call-maas/model-call-021.html
+# - Model id deepseek-v4.1-flash-1214 is listed as "DeepSeek-V4.1-Flash-1214" (region 西南-贵阳一) in the model-call doc.
+# - Live probe 2026-12-30 on api.modelarts-maas.com: GET /v2/models -> context_length 1_000_000,
+#   max_input_tokens 1_000_000, max_output_tokens 393_216 (version 20261214, status enable). Chat: baseline keeps
+#   reasoning_content; thinking.type=disabled removes it (reasoning_tokens 0); reasoning_effort=low accepted.
+#   chat_template_kwargs {"thinking": false} did NOT disable on this id, so the toggle is modelled via thinking.type.
+# - model-call-021 (2026-12-30): also accepts PDF via messages.content.file and tool_choice none|auto|required;
+#   image_url formats JPEG/PNG/GIF/WebP (so [modalities] adds application/pdf to the lab's image formats).
+# CNY->USD rate: 6.682196, 2026-12-30, source: https://open.er-api.com/v6/latest/USD
+# List price (CNY per MTok): peak cache-hit/input/output = 0.04/2/8; off-peak = 0.02/1/4 (50% off).
+# Peak (Beijing, UTC+8): weekdays Mon-Fri 09:00-12:00 and 14:00-18:00 (UTC 01:00-04:00, 06:00-10:00);
+#   all other hours, plus weekends and Chinese statutory holidays all day, are off-peak.
+#   Base price = peak; the off-peak multiplier halves it.
+# Peak schedule is per-model on this host: the same 2026-12-28 price page lists DeepSeek-V4.1-Flash-1214
+#   (weekday 09:00-12:00 & 14:00-18:00 peak) separately from DeepSeek-V4.1-Flash-1017 (08:00-21:00 peak daily),
+#   so this window intentionally differs from the older DeepSeek siblings on the same host.
+# Toggle: thinking.type = enabled|disabled; Effort: reasoning_effort = low|high|max (none = thinking off).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 0.299303
+cache = { read = 0.005986 }
+
+[cost.text.output]
+price = 1.197211
+
+# Off-peak = 50% off: Beijing weekday peak 09:00-12:00 & 14:00-18:00 = UTC Mon-Fri 01:00-04:00 & 06:00-10:00;
+# everything else (including weekends and Chinese statutory holidays all day) is off-peak.
+[[cost.multipliers]]
+when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
+factor = 0.5

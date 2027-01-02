@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-30):
+# - Pricing (CNY per MTok): https://support.huaweicloud.com/price-maas/price-maas-0002.html (updated 2026-12-28)
+# - Model list and parameter table: https://support.huaweicloud.com/model-call-maas/model-call-021.html
+# - Live probe 2026-12-30: GET /v2/models -> context_length 524_288, max_input 512_000, max_output 131_072 (status enable).
+#   Chat: baseline keeps reasoning_content; thinking.type=disabled removes it (reasoning_tokens 0);
+#   chat_template_kwargs {"thinking": false} did NOT disable on this id, so the toggle is modelled via thinking.type.
+# - No reasoning_effort on this id. model-call-021 Table 1 lists 7 models total; openPangu-2.0-* is no
+#   longer listed at all on model-call-021 or price-maas-0002, and reasoning_effort ("涉及的模型":
+#   GLM-5.2、GLM-5.2-ArkTS-SPARK、GLM-5.4、GLM-5.3、DeepSeek-V4.1-Flash-1214、DeepSeek-V4.1-Flash-1017)
+#   covers the other 6, excluding only openPangu-2.1-Pro. So only the toggle is modelled.
+# - tool_choice: model-call-021 lists none|auto|named function for openPangu-2.1-Pro.
+# CNY->USD rate: 6.682196, 2026-12-30, source: https://open.er-api.com/v6/latest/USD
+# List price (CNY per MTok): cache-hit/input/output = 0.016/0.8/3.2, flat, no peak/valley tiers.
+# Toggle: thinking.type = enabled|disabled (probed on this host)
+schema = 2
+base_model = "huawei/openpangu-2.1-pro"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.119721
+cache = { read = 0.002394 }
+
+[cost.text.output]
+price = 0.478884

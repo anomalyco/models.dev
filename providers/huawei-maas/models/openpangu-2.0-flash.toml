@@ -11,8 +11,11 @@
 # 2026-11-09 3-trial reasoning-token means: low ~265, high ~282, max ~272 — no distinct separation
 # between levels on these prompts; levels kept (all accepted) but no distinct-effect claim
 # tool_choice "auto" per Huawei docs tool-calling example; other values untested on this host
+# Deprecated (2027-01-02): GET /v2/models on api.modelarts-maas.com no longer lists any openpangu-2.0-* id
+#   (only openpangu-2.1-pro remains), so this entry is kept as deprecated instead of selectable.
 schema = 2
 base_model = "huawei/openpangu-2.0-flash"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
