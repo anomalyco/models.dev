@@ -1,0 +1,13 @@
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.5

@@ -1,0 +1,11 @@
+# Jarbird routes OpenRouter-compatible Chat Completions (POST /api/v1/chat/completions),
+# OpenAI Responses (POST /api/v1/responses), and native Anthropic Messages (POST /anthropic/v1/messages).
+# Public catalog: https://jarbird.com/api/v1/models
+# Prices below reflect the OpenRouter list-price ceiling advertised by GET /api/v1/models;
+# relayed calls are billed at or below these rates.
+name = "Jarbird"
+env = ["JARBIRD_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://jarbird.com/api/v1"
+doc = "https://jarbird.com/docs/"
