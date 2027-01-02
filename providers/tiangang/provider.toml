@@ -1,0 +1,19 @@
+# Tiangang AI (天罡智算) — OpenAI-compatible MaaS gateway ("Token 工厂" / Token API).
+# Endpoints and auth: https://docs.tiangangaitp.com/market/api/OpenAI/Chat/index (accessed 2026-12-24):
+#   POST https://api.tiangangaitp.com/v1/chat/completions, Authorization: Bearer <API key>.
+# Model list and per-model pricing are shown on the Token 工厂 pages of https://www.tiangangaitp.com
+# (docs: https://docs.tiangangaitp.com/market/, accessed 2026-12-24). CNY prices; USD conversion
+# rate/date is noted in each model file. Published prices are the current effective pay-as-you-go
+# prices (direct discount when present); the product owner confirmed (2026-12-24) these are standing
+# market prices that change with market conditions, not limited-time promotions — re-check the
+# public catalog API periodically and update files when prices move.
+# Reasoning toggles documented on the Chat Completions page: chat_template_kwargs.enable_thinking
+# (bool), alias enable_thinking; thinking.type = "enabled"|"disabled" is a GLM-4.5-only compat field.
+# The subscription product (Token Plan, https://token-plan.tiangangaitp.com/v1) uses separate keys
+# and will be a separate provider entry (tiangang-token-plan), following the MiniMax/Alibaba precedent.
+name = "Tiangang AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TIANGANG_API_KEY"]
+api = "https://api.tiangangaitp.com/v1"
+doc = "https://docs.tiangangaitp.com/market/"

@@ -1,0 +1,34 @@
+# Serving recovered by 2026-12-25 09:35 CST after a gateway supplier outage on 2026-12-24
+# (upstream 404 x6 + "all candidate supplier instances ... circuit-broken or quota-exhausted";
+# product owner confirmed on sale throughout). Live-probed on api.tiangangaitp.com 2026-12-25.
+# Prices: https://www.tiangangaitp.com Token 工厂 catalog API
+#   GET /gateway/v1/modelGoods/getModelGoods4ConsolePage?categorySecondId=2 (public, accessed 2026-12-24;
+#   snapshot in docs/evidence/token-factory-catalog-2026-12-24.json). Effective pay-as-you-go price
+#   = direct discount price when present (6折); list price CNY 3.0/12.0 per M tokens.
+#   Published here: CNY 1.8 input / 7.2 output per M tokens, converted at the PBOC central parity
+#   rate USD/CNY 6.7040 of 2026-12-24 (http://www.pbc.gov.cn/zhengcehuobisi/125207/125217/125925/2026122409002184597/index.html).
+# Context/tool/vision facts carried from tiangangai/dify-provider-plugin model-catalog/models.yaml
+# (main 5cb146f, verified 2026-12-10); lab metadata inherited via base_model.
+# Reasoning (live 2026-12-25): effort none / thinking.type disabled / chat_template_kwargs.enable_thinking=false
+# all turn reasoning off (rt absent); low rt=242 / medium 230 / high 134 / xhigh 93 single-sample
+# (all accepted; minimal/max accepted as aliases). Authored toggle + low/medium/xhigh per alibaba
+# first-party minus budget and engy peer; no reasoning-budget field documented on Tiangang.
+# structured_output: response_format json_object returned bare JSON (live 2026-12-25).
+# Vision: image_url with a public URL and with a 64x64 data-URI PNG both answered correctly
+# (live 2026-12-25); 1x1/8x8 data-URI PNGs were rejected upstream (400) — minimum image size,
+# not a modality limit. Tool call verified (get_weather function, live 2026-12-25).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2685
+
+[cost.text.output]
+price = 1.074

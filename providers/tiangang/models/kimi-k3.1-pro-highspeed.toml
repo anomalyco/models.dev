@@ -1,0 +1,25 @@
+# Live-probed on api.tiangangaitp.com 2026-12-24 (Token API key); reasoning controls below are measured.
+# Prices: https://www.tiangangaitp.com Token 工厂 catalog API
+#   GET /gateway/v1/modelGoods/getModelGoods4ConsolePage?categorySecondIds=2&sortType=smart (public, accessed 2026-12-24;
+#   snapshot in docs/evidence/token-factory-catalog-25-2026-12-24.json). Effective pay-as-you-go price
+#   = direct discount price when present (9折); list price CNY 26.0/136.0 per M tokens.
+#   Published here: CNY 23.4 input / 122.4 output per M tokens, converted at the PBOC central parity
+#   rate USD/CNY 6.7040 of 2026-12-24 (http://www.pbc.gov.cn/zhengcehuobisi/125207/125217/125925/2026122409002184597/index.html).
+# Scope: product owner confirmed all 25 on-sale text models of the Token 工厂 category page
+# (https://www.tiangangaitp.com/ai-market/model?categorySecondIds=2&sortType=smart, 2026-12-24).
+# Lab metadata inherited via base_model.
+# Reasoning (live 2026-12-24): Live 2026-12-24: effort none off; low rt=50 < max rt=198; minimal accepted as alias; thinking.type disabled off. Same controls as kimi-k3.1-pro.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.4905
+
+[cost.text.output]
+price = 18.2578
