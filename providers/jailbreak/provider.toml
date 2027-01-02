@@ -1,0 +1,6 @@
+name = "JailBreak AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["JAILBREAK_API_KEY"]
+api = "https://jail-break.chat/v1"
+doc = "https://jail-break.chat/api-docs"
