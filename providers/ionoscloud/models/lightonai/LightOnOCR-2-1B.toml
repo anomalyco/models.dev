@@ -1,0 +1,21 @@
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/ocr-models/lightonocr-2-1b (accessed 2026-12-04):
+#   16k context, image input and text output via chat completions; "PDF input is not supported."
+#   The host publishes no separate output cap, and limit.output is required (the lab omits it), so it is the 16k window.
+# Price: $0.17 input / $0.33 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Image formats (live 2026-12-04, base64 data URLs on /v1/chat/completions): PNG, JPEG, WebP, GIF, BMP and TIFF accepted;
+#   HEIC rejected with 400 UPSTREAM_REJECTED.
+schema = 2
+base_model = "lightonai/lightonocr-2-1b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/tiff"]
+output = ["text"]
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.17
+
+[cost.text.output]
+price = 0.33

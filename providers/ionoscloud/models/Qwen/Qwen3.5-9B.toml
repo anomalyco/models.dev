@@ -1,0 +1,31 @@
+# Toggle: reasoning_effort = "none" turns thinking off; omit it to keep thinking on (the default).
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/qwen3-5-9b (accessed 2026-12-04):
+#   262k context, text, image and video input, streaming, reasoning and tool calling. "Unlike models that offer
+#   configurable reasoning effort levels (low, medium, high), Qwen3.5-9B does not support this granularity.
+#   Instead, reasoning is either on (default) or off."
+# Price: $0.11 input / $0.17 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
+# Video: video_url parts with a public URL; the model page's example is an MP4 clip.
+# Image formats (live 2026-12-04, base64 data URLs on /v1/chat/completions): PNG, JPEG, WebP, GIF, BMP and TIFF accepted;
+#   HEIC rejected with 400 UPSTREAM_REJECTED.
+# Structured outputs (live 2026-12-04): response_format json_schema (strict) returned schema-conforming JSON.
+# Toggle verified live 2026-12-04: reasoning_effort "none" gives 0 reasoning_tokens (544 by default). low/high are accepted but
+#   not documented as levels, so only the toggle is listed. Reasoning text is returned in message.reasoning.
+schema = 2
+base_model = "alibaba/qwen3.5-9b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.11
+
+[cost.text.output]
+price = 0.17

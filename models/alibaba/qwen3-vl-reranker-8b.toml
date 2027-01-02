@@ -1,0 +1,32 @@
+# Card: https://huggingface.co/Qwen/Qwen3-VL-Reranker-8B (accessed 2026-12-04): Apache-2.0, 8B parameters, 32k context,
+#   30+ languages; scores (query, document) pairs where either side may mix text and images. Published on Hugging Face 2026-01-07.
+#   The card names no file formats; the IONOS Cloud API examples use JPEG and PNG URLs, and video types are left out
+#   until a format list is published.
+schema = 2
+v2_only = true
+type = "reranking"
+name = "Qwen3 VL Reranker 8B"
+description = "Multimodal reranking model that scores text and image documents against a query"
+family = "qwen-reranker"
+open_weights = true
+release_date = "2026-01-07"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["reranking"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3-VL-Reranker-8B"
