@@ -1,0 +1,22 @@
+# FX: Vibee Router bills in RUB. USD/MTok below = public RUB price (https://vibeecode.ru/router, read 2026-12-31) / Bank of Russia rate 83 RUB/USD (2026-12-31), rounded to 4 decimals.
+# RUB/MTok: input 829.25, output 4146.24.
+# Reasoning: the chat completions request has no effort, budget or on/off field on this host (reasoning_effort is ignored), so there is no caller control.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 9.991
+
+[cost.text.output]
+price = 49.9547
+
+[limit]
+context = 200_000
+output = 8_192
