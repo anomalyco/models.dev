@@ -1,0 +1,24 @@
+# Price: https://flatkey.ai/models/glm-5.3 (accessed 2026-12-23), USD per million tokens.
+# Controls follow the lab's entry (providers/zai/models/glm-5.3.toml).
+# Always thinks. Effort: reasoning_effort = low|high|max
+# Checked live on this endpoint 2026-12-23: max_tokens = 40 ends the answer early (finish_reason length), while
+# max_completion_tokens = 40 is ignored (1,235 tokens came back), so max_tokens_field stays; response_format is
+# not enforced (a json_schema is ignored), so structured_output is left out.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.12
+cache = { read = 0.208 }
+
+[cost.text.output]
+price = 3.52

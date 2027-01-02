@@ -1,0 +1,22 @@
+# Price: https://flatkey.ai/models/qwen4-max (accessed 2026-12-23), USD per million tokens.
+# Controls follow the lab's entry (providers/alibaba/models/qwen4-max.toml).
+# Off is effort=none; graded levels reasoning_effort = low|high|xhigh, no toggle
+# No budget: Flatkey's Chat Completions request takes no thinking_budget field.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 3.6

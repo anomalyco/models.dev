@@ -1,0 +1,40 @@
+# Price: https://flatkey.ai/models/qwen3.7-flash (accessed 2026-12-23), USD per million tokens.
+# Controls follow the lab's entry (providers/alibaba/models/qwen3.7-flash.toml).
+# Toggle: enable_thinking = true|false
+# No budget: Flatkey's Chat Completions request takes no thinking_budget field.
+schema = 2
+base_model = "alibaba/qwen3.7-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.024
+cache = { read = 0.0024 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.08
+cache = { read = 0.008 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.16
+cache = { read = 0.016 }
+
+[cost.text.output]
+price = 0.104
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.32
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.64
