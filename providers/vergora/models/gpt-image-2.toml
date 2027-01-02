@@ -1,0 +1,7 @@
+# Cost: https://vergora.ai/pricing (retrieved 2026-12-11). Vergora is an OpenAI-compatible aggregator; prices are USD.
+schema = 2
+base_model = "openai/gpt-image-2"
+
+[cost.image.output]
+unit = "image"
+price = 0.010294

@@ -1,0 +1,9 @@
+# Cost: https://vergora.ai/pricing (retrieved 2026-12-11). Vergora is an OpenAI-compatible aggregator; prices are USD.
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.5
