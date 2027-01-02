@@ -1,0 +1,20 @@
+# Price source: https://cn.token.3dpclub.com/v1/models (public, no auth) and https://token.3dpclub.com/models/deepseek-v4-pro, USD per 1M tokens, checked 2026-12-07.
+# Listed multiplier: 0.3x of the list price (0.66 in / 1.98 out), taken from this model's base_* fields (not the global 0.2 fallback).
+# Cache: implicit prefix caching. Read is billed at base_cache_input. Write is billed at base_cache_write (same as the input price here); models.dev has no separate write slot in this file, and this is not a $0 write.
+# TokenHub does not implement Anthropic cache_control.
+# Reasoning: TokenHub normalizes/rewrites thinking fields per model and upstream; official host effort lists are not claimed here.
+# TokenHub bills DeepSeek models by time of day (Beijing time, peak 09:00-12:00 and 14:00-18:00 on weekdays; weekends and holidays are off-peak). Off-peak is half the peak price. models.dev has one price slot, so the PEAK price is listed.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+# Reasoning is supported. TokenHub normalizes/rewrites thinking fields per model and upstream, so first-party effort/toggle lists are not claimed.
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.396
+cache = { read = 0.0132 }
+
+[cost.text.output]
+price = 1.188

@@ -1,0 +1,9 @@
+# 3DP TokenHub: pay-as-you-go API relay focused on Chinese flagship models (Kimi, Qwen, GLM, DeepSeek, MiniMax), also routing GPT, Claude and Gemini.
+# One API key is compatible with the OpenAI and Anthropic protocols. Models list (public, no auth): https://cn.token.3dpclub.com/v1/models
+# Prices are listed in USD per 1M tokens: https://token.3dpclub.com/pricing
+name = "3DP TokenHub"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOKENHUB_3DP_API_KEY"]
+api = "https://cn.token.3dpclub.com/v1"
+doc = "https://token.3dpclub.com/docs"

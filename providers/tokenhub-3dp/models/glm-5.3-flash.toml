@@ -1,0 +1,19 @@
+# Price source: https://cn.token.3dpclub.com/v1/models (public, no auth) and https://token.3dpclub.com/models/glm-5.3-flash, USD per 1M tokens, checked 2026-12-07.
+# Listed multiplier: 0.3x of the list price (0.15 in / 0.5 out), taken from this model's base_* fields (not the global 0.2 fallback).
+# Cache: implicit prefix caching. Read is billed at base_cache_input. Write is billed at base_cache_write (same as the input price here); models.dev has no separate write slot in this file, and this is not a $0 write.
+# TokenHub does not implement Anthropic cache_control.
+# Reasoning: TokenHub normalizes/rewrites thinking fields per model and upstream; official host effort lists are not claimed here.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+# Reasoning is supported. TokenHub normalizes/rewrites thinking fields per model and upstream, so first-party effort/toggle lists are not claimed.
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.045
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 0.15
