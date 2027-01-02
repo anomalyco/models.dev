@@ -1,0 +1,8 @@
+# https://ablivra.com/docs/opencode and https://ablivra.com/docs/quickstart
+# Logo: https://ablivra.com/assets/ablivra-symbol.2b353c1e8d.png
+name = "Ablivra"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ABLIVRA_API_KEY"]
+api = "https://api.ablivra.com/v1"
+doc = "https://ablivra.com/docs/opencode"

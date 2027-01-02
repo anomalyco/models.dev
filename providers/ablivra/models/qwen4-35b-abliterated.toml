@@ -1,0 +1,30 @@
+# https://ablivra.com/docs/models and https://ablivra.com/docs/streaming
+# https://ablivra.com/api/dashboard/prices (USD per million, tools, inputs, limits and efforts).
+# https://ablivra.com/docs/prompt-caching
+# https://ablivra.com/docs/reasoning (reasoning_effort on Chat Completions).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35b (Abliterated)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.017 }
+
+[cost.text.output]
+price = 0.32
