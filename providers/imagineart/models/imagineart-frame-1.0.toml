@@ -1,0 +1,17 @@
+# Sources (accessed 2026-12-17):
+# - API: POST https://api.imagine.art/v1/video/generate with model = "imagineart-frame-1.0",
+#   then poll GET /generations/{id}/status (https://platform.imagine.art/docs)
+# - Pricing: https://www.imagine.art/api ($0.035 per second)
+# sdk = "none": no @ai-sdk or @opencode/ai package supports this API yet.
+schema = 2
+v2_only = true
+base_model = "imagineart/imagineart-frame-1.0"
+
+[api.videos]
+base_url = "https://api.imagine.art/v1"
+path = "/video/generate"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.035

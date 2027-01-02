@@ -1,0 +1,18 @@
+# Sources (accessed 2026-12-17):
+# - API: POST https://api.imagine.art/v1/image/generate with model = "z-image-turbo",
+#   then poll GET /generations/{id}/status (https://platform.imagine.art/docs)
+# - Pricing: public GET https://api.imagine.art/v1/cost (5 credits; 1 credit = $0.003,
+#   from imagineart-1.5 at 10 credits = $0.03 on https://www.imagine.art/api) = $0.015 per image
+# sdk = "none": no @ai-sdk or @opencode/ai package supports this API yet.
+schema = 2
+v2_only = true
+base_model = "alibaba/z-image-turbo"
+
+[api.images]
+base_url = "https://api.imagine.art/v1"
+path = "/image/generate"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.image.output]
+unit = "image"
+price = 0.015
