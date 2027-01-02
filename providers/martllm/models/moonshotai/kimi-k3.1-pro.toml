@@ -1,0 +1,25 @@
+# PRICE BASIS: 7-day average actually paid by buyers (paid_input_usd / paid_output_usd), USD per 1M tokens.
+# Read 2026-12-27 from https://api.martllm.com/v1/models/moonshotai/kimi-k3.1-pro. MartLLM is a marketplace of
+# third-party sellers: the feed calls input_usd "the cheapest offer now ... a guide, not a cap",
+# and each reply's usage carries cost_usd, the amount actually billed. Where paid_* exists it is
+# the 7-day average actually paid and is published here; paid_range_* shows the spread.
+# CAPABILITIES: feed supported_parameters = ["frequency_penalty", "include_reasoning", "max_tokens", "presence_penalty", "reasoning", "reasoning_effort", "response_format", "stop", "structured_outputs", "tool_choice", "tools"]. Keys below are host deltas from the lab file only: structured_output because that list carries structured_outputs.
+# LIMITS: feed max_output_tokens = 524288; only the keys below differ from the lab limit.
+# REASONING EFFORT: providers/moonshotai/models/kimi-k3.1-pro.toml.
+# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.027596, "output_usd": 0.131083, "paid_input_usd": 0.12142, "paid_output_usd": 0.576745, "paid_range_input_usd": [0.012852, 0.12142], "paid_range_output_usd": [0.061045, 0.576745], "list_input_usd": 2, "list_output_usd": 10}
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+description = "kimi-k3.1-pro on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 524288
+
+[cost.text.input]
+price = 0.12142
+
+[cost.text.output]
+price = 0.576745

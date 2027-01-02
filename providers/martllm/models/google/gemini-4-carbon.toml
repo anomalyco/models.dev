@@ -1,0 +1,27 @@
+# PRICE BASIS: 7-day average actually paid by buyers (paid_input_usd / paid_output_usd), USD per 1M tokens.
+# Read 2026-12-27 from https://api.martllm.com/v1/models/google/gemini-4-carbon. MartLLM is a marketplace of
+# third-party sellers: the feed calls input_usd "the cheapest offer now ... a guide, not a cap",
+# and each reply's usage carries cost_usd, the amount actually billed. Where paid_* exists it is
+# the 7-day average actually paid and is published here; paid_range_* shows the spread.
+# CAPABILITIES: feed supported_parameters = ["include_reasoning", "max_tokens", "reasoning", "reasoning_effort", "response_format", "seed", "stop", "structured_outputs", "temperature", "tool_choice", "tools", "top_p"]. Keys below are host deltas from the lab file only: structured_output because that list carries structured_outputs, temperature/top_p because the list carries them and the lab file has them false.
+# LIMITS: feed max_output_tokens = 524288; only the keys below differ from the lab limit.
+# REASONING EFFORT: providers/google/models/gemini-4-carbon.toml.
+# Raw feed values on 2026-12-27: {"unit": "1M tokens", "price_basis": "offers_now", "input_usd": 0.7, "output_usd": 3.5, "paid_input_usd": 1.298181, "paid_output_usd": 6.490906, "paid_range_input_usd": [0.56744, 1.298181], "paid_range_output_usd": [2.8372, 6.490906], "list_input_usd": 4, "list_output_usd": 20}
+schema = 2
+base_model = "google/gemini-4-carbon"
+description = "gemini-4-carbon on MartLLM, a marketplace of third-party model sellers where each request is billed the offer that served it."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+top_p = true
+
+[limit]
+output = 524288
+
+[cost.text.input]
+price = 1.29818
+
+[cost.text.output]
+price = 6.49091
