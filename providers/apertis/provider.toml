@@ -1,0 +1,5 @@
+name = "Apertis"
+env = ["APERTIS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+api = "https://api.apertis.ai/v1"
+doc = "https://docs.apertis.ai"

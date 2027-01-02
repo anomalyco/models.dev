@@ -1,0 +1,14 @@
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 4
+
+[cost.text.output]
+price = 20
+
+[limit]
+context = 1000000
