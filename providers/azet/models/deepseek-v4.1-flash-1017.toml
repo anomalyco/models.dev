@@ -1,0 +1,21 @@
+# Pricing and context: GET https://api.azet.io/v1/models (accessed 2026-12-22).
+# Chat API: https://api.azet.io/docs (OpenAI Chat Completions; tools passed through; image_url input forwarded,
+#   live 2026-12-22; max_completion_tokens honored, live 2026-12-22).
+# Reasoning: live POST /v1/chat/completions 2026-12-22 (a short word problem for every control, then a Pell-equation
+#   prompt with max_tokens 3000-4000 to confirm).
+# Toggle: thinking.type = enabled|disabled (default disabled: no reasoning_content; enabled: 847 reasoning tokens).
+# Limit: the lab's 1,000,000-token context is kept; GET /v1/models lists 1,048,576.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2425
+
+[cost.text.output]
+price = 0.9702

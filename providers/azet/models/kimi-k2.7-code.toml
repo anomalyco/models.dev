@@ -1,0 +1,21 @@
+# Pricing and context: GET https://api.azet.io/v1/models (accessed 2026-12-22).
+# Chat API: https://api.azet.io/docs (OpenAI Chat Completions; tools passed through; image_url input forwarded,
+#   live 2026-12-22; max_completion_tokens honored, live 2026-12-22).
+# Reasoning: live POST /v1/chat/completions 2026-12-22 (a short word problem for every control, then a Pell-equation
+#   prompt with max_tokens 3000-4000 to confirm).
+#   Always reasons (5522-10920 reasoning tokens); thinking.type, enable_thinking, chat_template_kwargs.thinking,
+#   reasoning.enabled and reasoning_effort don't turn it off, matching the lab (thinking always on).
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.7681
+
+[cost.text.output]
+price = 3.234

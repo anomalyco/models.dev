@@ -1,0 +1,22 @@
+# Pricing and context: GET https://api.azet.io/v1/models (accessed 2026-12-22).
+# Chat API: https://api.azet.io/docs (OpenAI Chat Completions; tools passed through; image_url input forwarded,
+#   live 2026-12-22; max_completion_tokens honored, live 2026-12-22).
+# Reasoning: live POST /v1/chat/completions 2026-12-22 (a short word problem for every control, then a Pell-equation
+#   prompt with max_tokens 3000-4000 to confirm).
+#   No reasoning_content and no reasoning tokens with the default request or with enable_thinking = true,
+#   thinking.type = enabled or reasoning_effort = high, so this host serves the model without separate reasoning.
+# Limit: the host's context_length (200,000) is below the lab's 202,752; output capped to fit.
+schema = 2
+base_model = "zhipuai/glm-5.1"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 200_000
+
+[cost.text.input]
+price = 1.1319
+
+[cost.text.output]
+price = 3.5574

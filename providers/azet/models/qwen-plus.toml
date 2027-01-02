@@ -1,0 +1,18 @@
+# Pricing and context: GET https://api.azet.io/v1/models (accessed 2026-12-22).
+# Chat API: https://api.azet.io/docs (OpenAI Chat Completions; tools passed through; image_url input forwarded,
+#   live 2026-12-22; max_completion_tokens honored, live 2026-12-22).
+# Reasoning: live POST /v1/chat/completions 2026-12-22 (a short word problem for every control, then a Pell-equation
+#   prompt with max_tokens 3000-4000 to confirm).
+#   No reasoning_content and no reasoning tokens with the default request or with enable_thinking = true,
+#   thinking.type = enabled or reasoning_effort = high, so this host serves the model without separate reasoning.
+schema = 2
+base_model = "alibaba/qwen-plus"
+
+[capabilities]
+reasoning = { supported = false }
+
+[cost.text.input]
+price = 0.3234
+
+[cost.text.output]
+price = 0.9702
