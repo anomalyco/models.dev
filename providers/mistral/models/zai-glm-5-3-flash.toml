@@ -51,3 +51,10 @@ factor = { text = 1.1 }
 [[cost.multipliers]]
 when = { batch = { equals = true } }
 factor = { text = 0.5 }
+
+[api.chat-completions]
+
+# Responses API (public preview): https://docs.mistral.ai/inference/conversations/responses
+[api.responses]
+base_url = "https://api.mistral.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
