@@ -1,0 +1,19 @@
+# Listed in all four public SCNet Token Plan tiers in the console package overview.
+# Public product documentation: https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html
+# Text is configured here. Media formats and reasoning controls were not live-tested.
+# Subscription requests consume plan Credits.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

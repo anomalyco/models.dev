@@ -1,0 +1,21 @@
+# Listed in all four public SCNet Token Plan tiers in the console package overview.
+# Public product documentation: https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html
+# Text is configured here. Media formats and reasoning controls were not live-tested.
+# Subscription requests consume plan Credits.
+# DeepSeek revision: https://api-docs.deepseek.com/zh-cn/news/news261214/
+# Reasoning controls follow the existing SCNet Token Plan DeepSeek V4.1 Flash baseline.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
