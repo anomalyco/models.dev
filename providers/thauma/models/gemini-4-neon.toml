@@ -1,0 +1,17 @@
+# Web search: not listed or billed for gemini-4-neon on https://aithauma.com/pricing.
+# Cache write: https://aithauma.com/pricing genuinely publishes the same $0.083/1M cache-write rate for both gemini-4-neon and gemini-4-hydrogen.
+# Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.15, write = 0.083 }
+
+[cost.text.output]
+price = 15

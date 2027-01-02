@@ -1,0 +1,20 @@
+# Sampling: top_k = false (ZhipuAI Chat Completions accepts temperature and top_p, no top_k, matching providers/zhipuai/models/glm-5.3-flash.toml).
+# Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5
