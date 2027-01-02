@@ -1,0 +1,11 @@
+# Sources (accessed 2026-12-25):
+# - Base URL, auth and API shape (OpenAI chat completions): https://trishool.ai/docs/providers
+# - Model limits and reasoning controls: https://trishool.ai/docs/providers/models
+# - Public model list, no key: https://api.trishool.ai/v1/public/models
+# - Keys: https://trishool.ai/console
+name = "Trishool"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TRISHOOL_API_KEY"]
+api = "https://api.trishool.ai/v1"
+doc = "https://trishool.ai/docs/providers/models"
