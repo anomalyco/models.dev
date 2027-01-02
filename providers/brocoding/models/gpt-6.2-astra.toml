@@ -1,0 +1,15 @@
+# Pricing: https://brocod.ing/api/pricing (fetched 2026-12-03).
+# input = model_ratio * 2, output = input * completion_ratio, cache read = input * cache_ratio (USD per 1M tokens).
+# Effort: mapped from providers/openai/models/gpt-6.2-astra.toml (gateway, not probed here).
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.3073
+cache = { read = 0.0146 }
+
+[cost.text.output]
+price = 1.5084

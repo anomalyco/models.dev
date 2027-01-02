@@ -1,0 +1,15 @@
+# Pricing: https://brocod.ing/api/pricing (fetched 2026-12-03).
+# input = model_ratio * 2, output = input * completion_ratio, cache read = input * cache_ratio (USD per 1M tokens).
+# Effort: mapped from providers/google/models/gemini-4-carbon.toml (gateway, not probed here).
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
+
+[cost.text.input]
+price = 0.336
+cache = { read = 0.0156 }
+
+[cost.text.output]
+price = 1.2943
