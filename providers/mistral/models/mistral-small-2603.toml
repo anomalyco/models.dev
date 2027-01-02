@@ -52,6 +52,9 @@ batch = true
 context = 262_144
 output = 256_000
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
 price = 0.15
 cache = { read = 0.015 }

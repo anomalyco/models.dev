@@ -53,6 +53,7 @@ context = 256_000
 output = 4_096
 
 [api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 capabilities = { system_updates = true, tools = { strict = true, choice = ["auto", "none", "required", "tool"] } }
 
 [api.fim]
