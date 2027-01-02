@@ -1,0 +1,6 @@
+name = "GenMagic"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://genmagic.co/api/v1"
+env = ["GENMAGIC_API_KEY"]
+doc = "https://genmagic.co/developers"

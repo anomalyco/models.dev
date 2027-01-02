@@ -1,0 +1,14 @@
+# Live pricing and capabilities from https://genmagic.co/api/v1/models (verified 2026-12-04).
+schema = 2
+base_model = "google/gemini-3.5-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "medium", "low", "minimal"] }
+structured_output = true
+
+[cost.text.input]
+price = 2.25
+cache = { read = 0.225, write = 0.125 }
+
+[cost.text.output]
+price = 13.5
