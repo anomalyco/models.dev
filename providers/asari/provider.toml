@@ -1,0 +1,6 @@
+name = "Asari AI"
+env = ["ASARI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.asari.ai/api/v1/serving"
+doc = "https://docs.asari.ai/models"
