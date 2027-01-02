@@ -1,0 +1,11 @@
+# Model ID: openai/text-embedding-3-large/embedding (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models, and POST /v1/embeddings requires the exact `/embedding` endpoint ID; https://docs.spicyapi.ai/docs/models#fields-clients-should-consume and https://docs.spicyapi.ai/openapi.yaml)
+# Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models (audited 2026-12-30)
+schema = 2
+v2_only = true
+base_model = "openai/text-embedding-3-large"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.117

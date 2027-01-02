@@ -1,0 +1,20 @@
+# Model ID: alibaba/qwen-4-35b-a3b/chat (SpicyAPI serves 3-segment <publisher>/<model>/<task> IDs on GET /v1/models; note the hyphenated spelling `alibaba/qwen-4-35b-a3b/chat`; https://docs.spicyapi.ai/docs/migrate-from-openai#model-ids)
+# Pricing: https://spicyapi.ai/pricing & https://spicyapi.ai/models/qwen-4-35b-a3b (audited 2026-12-30)
+# Reasoning: SpicyAPI's declared inputSchema.properties.reasoning_effort on https://spicyapi.ai/models/qwen-4-35b-a3b (and GET /api/v1/models/alibaba/qwen-4-35b-a3b/chat) is verbatim `{"type":"string","enum":["none","low","medium","high"],"default":"medium","description":"Controls reasoning depth before the final answer."}` with param note "Choose none, low, medium, or high reasoning depth for Qwen4 35B A3B (default medium)." SpicyAPI genuinely accepts `medium` (its default) and does not offer `xhigh` (POST /v1/chat/completions adjusts `xhigh` to `high` via X-Spicy-Adjusted-Params; native schema validation rejects `xhigh` with 400; https://docs.spicyapi.ai/docs/migrate-from-openai#request-fields). Off is effort=none (no separate toggle); enable_thinking and thinking_budget are not accepted; reasoning text is returned in reasoning_content.
+# Cache: implicit prefix caching (metered via usage.prompt_tokens_details.cached_tokens; no caller cache_control breakpoints or TTL parameter; billed per https://spicyapi.ai/pricing and https://docs.spicyapi.ai/docs/migrate-from-openai#cost-and-usage)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.076
+cache = { read = 0.0038 }
+
+[cost.text.output]
+price = 0.4558
