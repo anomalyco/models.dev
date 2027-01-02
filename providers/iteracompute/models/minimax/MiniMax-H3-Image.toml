@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID and request contract: /v1/images/generations, /v1/images/edits)
+# https://iteracompute.com/api/public/model-pages (media_retail_rates: text_input $2.30, image_input $1.50, image_output $3.80 per 1M tokens)
+# https://iteracompute.com/models/minimax-h3-image/ (host capabilities and token pricing)
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Image"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 2.3
+
+[cost.image.input]
+price = 1.5
+
+[cost.image.output]
+price = 3.8

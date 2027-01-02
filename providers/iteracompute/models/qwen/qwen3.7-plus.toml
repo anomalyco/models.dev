@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, >256K context tier, limits and features)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card with >256K tier)
+# https://iteracompute.com/models/qwen3-7-plus/ (host capabilities, limitations and pricing)
+# Toggle wire path: enable_thinking = true|false (forwarded to Alibaba DashScope); reasoning = true|false is also accepted.
+# /v1/models omits the reasoning extension for this ID; toggle baseline follows first-party
+# providers/alibaba/models/qwen3.7-plus.toml (toggle = true, default true). Host model page publishes no
+# thinking_budget parameter, so budget is omitted.
+# Only text and image inputs are advertised on this host; video inputs are omitted.
+schema = 2
+base_model = "alibaba/qwen3.7-plus"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.384
+cache = { read = 0.0768, write = 0.48 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 1.152
+cache = { read = 0.2304, write = 1.44 }
+
+[cost.text.output]
+price = 1.536
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 4.608

@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog ($1.50 in / $0.075 read / $1.875 5m / $3.00 1h / $4.50 out)
+# https://iteracompute.com/models/qwen4-max/ (host capabilities, limitations and pricing)
+# Toggle wire path: reasoning = true|false; reasoning.enabled = true|false and thinking.type = disabled are also accepted.
+# Effort wire path: reasoning_effort = low|high|xhigh; reasoning.effort is also accepted.
+# Exact /v1/models record advertises mandatory=false, supports_enable_disable=true,
+# supported_efforts=["low","high","xhigh"], default_effort="high".
+# Host model page explicitly notes no exact thinking.budget_tokens control is exposed, so budget is omitted.
+# Limits: /v1/models and /api/public/model-catalog configure context=983,616; output=262,144 matches lab and is inherited.
+# Caching: host page states explicit cache creation/control was not verified; implicit caching follows the published rates.
+# Only text and image inputs are advertised on this host; video and PDF inputs are omitted.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 983_616
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = { "5m" = 1.875, "1h" = 3 } }
+
+[cost.text.output]
+price = 4.5

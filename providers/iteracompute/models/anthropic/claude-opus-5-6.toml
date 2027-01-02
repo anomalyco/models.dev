@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card: $4 in / $0.20 read / $5 5m / $8 1h / $20 out)
+# https://iteracompute.com/models/claude-opus-5-6/ (host capabilities, limitations and pricing)
+# Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
+# Exact /v1/models record advertises reasoning.mandatory=true, supports_enable_disable=false,
+# supported_efforts=["low","medium","high","xhigh","max"], default_effort="medium".
+# Explicit prompt caching supports 5m ($5/MTok) and 1h ($8/MTok) write TTLs per the host model page and rate card.
+# PDF input is not advertised on this host; the model page lists text and image inputs only.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20

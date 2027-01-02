@@ -1,16 +1,16 @@
-# Above-272K prompt rates rechecked in /v1/models pricing.parameters on 2026-10-28.
-# Sources (accessed 2026-10-22):
-# https://api.iteracompute.com/v1/models (served ID, retail USD/MTok prices, limits and reasoning)
+# Sources (rechecked 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, >272K rates, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card)
 # https://iteracompute.com/models/gpt-6-astra/ (host capabilities and pricing)
-# Effort wire path: reasoning_effort = low|medium|high|xhigh; reasoning.effort is also accepted.
-# The host advertises mandatory reasoning and no enable/disable control.
-# Host capability recheck (2026-10-23), exact /v1/models data[].id = "openai/gpt-6-astra":
+# Freeform custom tools: checked host docs and /v1/models on 2026-12-25; only standard JSON function tools
+# are documented and no grammar-enforced freeform (text/lark/regex) tool support is advertised, so freeform is omitted.
+# Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
+# Host capability recheck (2026-12-25), exact /v1/models data[].id = "openai/gpt-6-astra":
 # reasoning.mandatory=true, supports_enable_disable=false,
-# supported_efforts=["low","medium","high","xhigh"].
-# This host does not advertise "max"; no additional native effort level is inferred.
-# Model-page mapping (2026-10-23): full context=1_050_000; Gateway input=922_000; output=128_000.
-# /v1/models context_window=922000 matches the page's input budget, not its full model context.
-# Inherit the lab's combined window and distinct input/output ceilings.
+# supported_efforts=["low","medium","high","xhigh","max"], default_effort="medium".
+# Limits: /v1/models publishes context_tokens=1,050,000 and max_output_tokens=128,000, matching the inherited lab limits.
+# Prompt caching: automatic implicit caching (min 1,024 tokens) plus cache-write rate published in /v1/models pricing.parameters.
+# PDF input is not advertised on this host; only text and image inputs are listed.
 schema = 2
 base_model = "openai/gpt-6-astra"
 
@@ -19,21 +19,22 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
 
 [cost.text.input]
-price = 8
-cache = { read = 0.8, write = 10.0 }
+price = 10
+cache = { read = 1, write = 12.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 16
-cache = { read = 1.6, write = 20 }
+price = 20
+cache = { read = 2, write = 25 }
 
 [cost.text.output]
-price = 40
+price = 50
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 60
+price = 75

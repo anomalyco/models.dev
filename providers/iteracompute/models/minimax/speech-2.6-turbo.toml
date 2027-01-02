@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, endpoint /v1/audio/speech and response_format enum)
+# https://iteracompute.com/api/public/model-pages (media_retail_rates: $0.60 per 10,000 billable characters = $60 per 1M characters)
+# https://iteracompute.com/models/speech-2-6-turbo/ (host speech contract and pricing)
+# Output formats narrow the lab list to the five accepted response_format values (mp3, wav, flac, pcm, opus).
+schema = 2
+v2_only = true
+base_model = "minimax/speech-2.6-turbo"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/wav", "audio/flac", "audio/pcm", "audio/opus"]
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 60

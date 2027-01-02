@@ -1,14 +1,15 @@
-# Cache TTL and prompt-length rates rechecked in /v1/models pricing.parameters on 2026-10-28.
-# Prompts above 100,000 tokens use the higher tier.
-# Sources (accessed 2026-10-22):
-# https://api.iteracompute.com/v1/models (served ID, retail USD/MTok prices, limits and reasoning)
+# Sources (rechecked 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, tiered pricing, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card with >100K context tier)
 # https://iteracompute.com/models/claude-haiku-5-5/ (host capabilities and pricing)
+# Prompts above 100,000 tokens use the higher tier ($0.50 in / $0.05 read / $0.625 5m / $1.00 1h / $2.50 out).
+# Toggle wire path: reasoning = true|false; reasoning.enabled = true|false and thinking.type = disabled are also accepted.
 # Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
-# Toggle wire path: reasoning = true|false; reasoning.enabled = true|false is also accepted.
-# This exact host record advertises supports_enable_disable=true with low|medium|high|xhigh|max.
-# Native providers/anthropic/models/claude-haiku-5-5.toml also exposes toggle plus these efforts.
-# structured_output is intentionally unauthored: the host page records json_object returning Markdown;
-# raw JSON passed only with an explicit system instruction, so enforced JSON mode remains unverified.
+# Exact /v1/models record advertises mandatory=false, supports_enable_disable=true,
+# supported_efforts=["low","medium","high","xhigh","max"], default_effort="medium".
+# Native providers/anthropic/models/claude-haiku-5-5.toml also exposes toggle plus these efforts and 5m/1h explicit caching.
+# structured_output is intentionally unauthored: /v1/models records features.json_mode=null and response_format.supported=false.
+# PDF input is not advertised on this host; only text and image inputs are listed.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -17,20 +18,21 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
-price = 0.05
-cache = { read = 0.005, write = { "5m" = 0.0625, "1h" = 0.1 } }
+price = 0.1
+cache = { read = 0.01, write = { "5m" = 0.125, "1h" = 0.2 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.25
-cache = { read = 0.025, write = { "5m" = 0.3125, "1h" = 0.5 } }
+price = 0.5
+cache = { read = 0.05, write = { "5m" = 0.625, "1h" = 1 } }
 
 [cost.text.output]
-price = 0.25
+price = 0.5
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 1.25
+price = 2.5
