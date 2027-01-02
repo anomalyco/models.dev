@@ -1,0 +1,30 @@
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
+# Effort: reasoning_effort = none|low|high|max. none turns thinking off (0 reasoning tokens, live).
+# Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
+# later turns, every effort level below, a 737k-token prompt, and cached_tokens reported on
+# follow-up turns with no cache markers sent. A strict json_schema response_format with a string
+# pattern was honored on 2026-12-18.
+# Output: one streamed response of 99,123 completion tokens finished with finish_reason "stop"
+# under max_completion_tokens 131072 (live 2026-12-21).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.0018 }
+
+[cost.text.output]
+price = 0.36

@@ -1,0 +1,24 @@
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
+# Effort: reasoning_effort = none|low|high|max. none turns thinking off (0 reasoning tokens, live).
+# Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
+# later turns, every effort level below, a prompt over 160k tokens, and cached_tokens reported on
+# follow-up turns with no cache markers sent. A strict json_schema response_format with a string
+# pattern was honored on 2026-12-18.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.018 }
+
+[cost.text.output]
+price = 1.8
