@@ -1,0 +1,8 @@
+# API and authentication: https://cosmosin.io/docs
+# Models, prices and limits: https://cosmosin.io/models
+name = "CosmosIn"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["COSMOS_API_KEY"]
+api = "https://api.cosmosin.io/v1"
+doc = "https://cosmosin.io/docs"

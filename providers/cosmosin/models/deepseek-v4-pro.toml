@@ -1,0 +1,17 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/deepseek-v4-pro (2026-12-10)
+# Effort: reasoning_effort = none|low|high|max; none turns thinking off (thinking.type = disabled works too). Thinking is on by default. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 1.28
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 3.8
