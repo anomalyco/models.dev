@@ -1,0 +1,11 @@
+# Sources (accessed 2026-12-17):
+# - Developer reference: https://inference.broadnet.ai/docs (base URL https://inference.broadnet.ai/v1, bearer key,
+#   chat completions; examples read the key from BROADNET_API_KEY)
+# - Price file: https://inference.broadnet.ai/pricing.json (model IDs, USD prices, context sizes, input types)
+# Pay-as-you-go keys. The flat-price plans are the separate broadnet-plan provider.
+name = "BroadNet Inference"
+env = ["BROADNET_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.broadnet.ai/v1"
+doc = "https://inference.broadnet.ai/docs"

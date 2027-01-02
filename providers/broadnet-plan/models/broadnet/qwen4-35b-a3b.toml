@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-29):
+# - Plans: https://inference.broadnet.ai/plans ("Qwen4 35B: text and images, 1M context, thinking you can turn up or
+#   down"; no per-token charges on a plan)
+# Input: text and images on this host; no video.
+# Effort: top-level reasoning_effort = none|low|high|xhigh, the list the docs give for plan keys
+#   (https://inference.broadnet.ai/docs#reasoning-effort). `none` turns thinking off, so no separate toggle; a value outside the
+#   list gets 400 unsupported_reasoning_effort.
+# Cache: automatic, no request field (https://inference.broadnet.ai/docs, "Reasoning and cached tokens"); checked on plan
+#   keys 2027-01-01 (cached_tokens in usage).
+# Plan subscribers are not metered per token, so cost is 0.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

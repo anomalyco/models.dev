@@ -1,0 +1,12 @@
+# Sources (accessed 2026-12-17):
+# - Plans: https://inference.broadnet.ai/plans (a flat price for a month, a week or an hour; no token meter; five
+#   models on every plan; any OpenAI-compatible tool pointed at inference.broadnet.ai/v1)
+# - Price file: https://inference.broadnet.ai/pricing.json (plans[])
+# - Connecting tools: https://inference.broadnet.ai/unlimited-deepseek (base URL, plan key, model IDs)
+# The plan twin of the broadnet provider: same base URL, a plan key, no per-token cost.
+name = "BroadNet Inference Plan"
+env = ["BROADNET_PLAN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.broadnet.ai/v1"
+doc = "https://inference.broadnet.ai/plans"

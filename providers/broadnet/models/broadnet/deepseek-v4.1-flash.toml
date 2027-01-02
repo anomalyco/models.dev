@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-31):
+# - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.06, cached input 0.0012,
+#   output 0.24; context_length 1048576; modalities text, image)
+# - Docs: https://inference.broadnet.ai/docs ("Reasoning and cached tokens": the model reasons before it answers and
+#   reasoning counts toward max_tokens; cached prompt tokens are billed at the cached input price with nothing to set
+#   up; stream_options.include_usage returns usage in the last chunk)
+# Effort: top-level reasoning_effort = none|low|high|max. The docs table (https://inference.broadnet.ai/docs#reasoning-effort)
+#   says `none` turns thinking off and every other value reasons; the graded levels are the native set. Off is effort none,
+#   so no separate toggle.
+# Cache: automatic, no request field.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.0012 }
+
+[cost.text.output]
+price = 0.24

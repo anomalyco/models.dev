@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-29):
+# - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.175, cached input 0.0435,
+#   output 2.17; context_length 262144; modalities text, image)
+# - Docs: https://inference.broadnet.ai/docs (model table: "Text and vision chat with tools, structured output and
+#   reasoning"; images are sent as data: URLs in a content list; "Reasoning and cached tokens" as for the other
+#   reasoning models)
+# Input: text and images on this host; no video.
+# Effort: top-level reasoning_effort = none|low|medium|xhigh. The docs table (https://inference.broadnet.ai/docs#reasoning-effort)
+#   says `none` turns thinking off and every other value reasons; the graded levels are the native set. Off is effort none,
+#   so no separate toggle.
+# Cache: automatic, no request field.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.175
+cache = { read = 0.0435 }
+
+[cost.text.output]
+price = 2.17
