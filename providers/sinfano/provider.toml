@@ -1,0 +1,8 @@
+# API, authentication and quickstart: https://sinfano.com/quickstart
+# Models, prices, context, output and cache: https://sinfano.com/models
+name = "Sinfano"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SINFANO_API_KEY"]
+api = "https://sinfano.com/v1"
+doc = "https://sinfano.com/models"
