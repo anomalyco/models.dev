@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/meta-muse-spark-1-3 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (follows providers/meta/models/muse-spark-1.3.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "meta/muse-spark-1.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 5.4

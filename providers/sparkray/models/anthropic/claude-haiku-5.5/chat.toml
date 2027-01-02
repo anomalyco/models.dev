@@ -1,0 +1,26 @@
+# Pricing & model metadata: https://sparkray.ai/models/claude-haiku-5-5 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (off is effort=none, no toggle; follows providers/openrouter/models/anthropic/claude-haiku-5.5.toml and providers/tokenharbor/models/claude-haiku-5.5.toml).
+# Cache: explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates; no per-host breakpoint/TTL overrides are documented).
+# Long context (> 100_000 tokens): $0.5 in / $2.5 out per MTok.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01, write = 0.125 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.5
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.5

@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/claude-opus-5 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (off is effort=none, no toggle; follows providers/openrouter/models/anthropic/claude-opus-5.toml and providers/anthropic/models/claude-opus-5.toml).
+# Cache: explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates; no per-host breakpoint/TTL overrides are documented).
+schema = 2
+base_model = "anthropic/claude-opus-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 4.85
+cache = { read = 0.485, write = 6.0625 }
+
+[cost.text.output]
+price = 24.25

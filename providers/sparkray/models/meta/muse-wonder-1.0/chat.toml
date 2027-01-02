@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/muse-wonder-1-0 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (follows providers/meta/models/muse-wonder-1.0.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "meta/muse-wonder-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 25

@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/meta-muse-glimmer-1-5 and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|medium|high|xhigh (follows providers/openrouter/models/meta/muse-glimmer-1.5.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.055 }
+
+[cost.text.output]
+price = 1.59

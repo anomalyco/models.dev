@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/gemini-helium and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh (follows providers/google/models/gemini-helium.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "google/gemini-helium"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.12
+cache = { read = 0.056 }
+
+[cost.text.output]
+price = 5.6

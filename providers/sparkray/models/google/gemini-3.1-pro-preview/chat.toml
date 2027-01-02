@@ -1,0 +1,26 @@
+# Pricing & model metadata: https://sparkray.ai/models/gemini-3-1-pro-preview and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|medium|high (follows providers/google/models/gemini-pro-latest.toml and providers/openrouter/models/google/gemini-3.1-pro-preview.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+# Long context (> 200_000 tokens): $2.85 in / $12.825 out per MTok.
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.425
+cache = { read = 0.1425 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 2.85
+cache = { read = 0.285 }
+
+[cost.text.output]
+price = 8.55
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 12.825

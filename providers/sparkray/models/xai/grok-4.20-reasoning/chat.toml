@@ -1,0 +1,26 @@
+# Pricing & model metadata: https://sparkray.ai/models/grok-4-20-reasoning and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Reasoning: always-on with no caller control (follows providers/xai/models/grok-4.20-0309-reasoning.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+# Long context (> 200_000 tokens): $3.2 in / $6.4 out per MTok.
+schema = 2
+base_model = "xai/grok-4.20-0309-reasoning"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.26 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 3.2
+cache = { read = 0.51 }
+
+[cost.text.output]
+price = 3.2
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 6.4

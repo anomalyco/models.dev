@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/kimi-k2-7-code and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Reasoning: always-on with no caller control (follows providers/moonshotai/models/kimi-k2.7-code.toml and providers/openrouter/models/moonshotai/kimi-k2.7-code.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.95
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 4

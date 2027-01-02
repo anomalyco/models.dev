@@ -1,0 +1,16 @@
+# Pricing & model metadata: https://sparkray.ai/models/step-3-7-flash and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Effort: reasoning_effort = low|medium|high (follows providers/stepfun/models/step-3.7-flash.toml and providers/openrouter/models/stepfun/step-3.7-flash.toml).
+# Cache: implicit prompt caching (SparkRay catalog publishes a cachedInput USD/MTok rate; no per-host minimum or TTL is documented).
+schema = 2
+base_model = "stepfun/step-3.7-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.036 }
+
+[cost.text.output]
+price = 1.04

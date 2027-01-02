@@ -1,0 +1,27 @@
+# Pricing & model metadata: https://sparkray.ai/models/gpt-6-2-sol and https://sparkray.ai/api/agent (accessed 2026-12-26)
+# Freeform: checked SparkRay OpenAI-compatible docs (https://sparkray.ai/docs/openai-compatible, accessed 2026-12-26); no evidence that custom (free-form text, lark, or regex) tools are accepted, so freeform is intentionally omitted.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (follows providers/openai/models/gpt-6.2-sol.toml).
+# Cache: implicit and explicit prompt caching (SparkRay catalog publishes cachedInput and cacheWrite USD/MTok rates).
+# Long context (> 272_000 tokens): $1.87 in / $7.0125 out per MTok.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true, explicit = true }
+
+[cost.text.input]
+price = 0.935
+cache = { read = 0.04675, write = 1.16875 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.87
+cache = { read = 0.0935, write = 2.3375 }
+
+[cost.text.output]
+price = 4.675
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.0125
