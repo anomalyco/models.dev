@@ -1,0 +1,44 @@
+# Toggle: thinking.type = enabled|disabled
+# Qwen4 35B-A3B Uncensored Fast — Qwen4 35B-A3B uncensored build tuned by Heabsy for fast agent workloads, served by Heabsy on dedicated GPUs in the US (zero data retention).
+# Model ID: requests use model = "qwen4-35b-a3b-unc-fast" (https://heabsy.com/models lists it as Qwen4 35B-A3B Uncensored Fast by Heabsy).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen4-35b-a3b-unc-fast"): context 1,048,576, max output 131,072; $0.181 input, $0.0181 cached input, $1.0952 output per 1M tokens.
+# Weights: https://huggingface.co/heabsy/Qwen4-35B-A3B-Uncensored
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-12-09).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature listed, top_p listed, top_k not listed).
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls; thinking.type=enabled or chat_template_kwargs.enable_thinking=true turns it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "Qwen4 35B-A3B Uncensored Fast"
+description = "Heabsy-tuned uncensored Qwen4 35B-A3B for fast agent loops, vision input, separate reasoning and tool calling"
+family = "qwen"
+open_weights = true
+release_date = "2026-12-04"
+last_updated = "2026-12-05"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.181
+cache = { read = 0.0181 }
+
+[cost.text.output]
+price = 1.0952

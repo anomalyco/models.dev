@@ -1,0 +1,36 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# DeepSeek V4.1 Flash 1017 — served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "deepseek-v4.1-flash-1017" (https://heabsy.com/models lists it as DeepSeek V4.1 Flash 1017).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4.1-flash-1017"): context 1,048,576, max output 65,536; $0.2583 input, $0.0052 cached input, $1.033 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# Max output 65,536 on this host (base model file lists 384,000), so limit.output is overridden.
+# The feed lists text input only, so modalities.input is overridden to text.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls; thinking.type=enabled, chat_template_kwargs.enable_thinking=true or any reasoning_effort level turns it on, disabled/none turn it off; effort levels as in the DeepSeek lab entry.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+# Sampling: the feed's supported_parameters for this entry list temperature, top_p but not top_k, so top_k = false is set.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.2583
+cache = { read = 0.0052 }
+
+[cost.text.output]
+price = 1.033
