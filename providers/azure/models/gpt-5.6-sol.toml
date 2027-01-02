@@ -46,20 +46,20 @@ capabilities = { reasoning = { supported = true, effort = ["none", "low", "mediu
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4, write = { "30m" = 5, "12h" = 10 } }
+price = 5
+cache = { read = 0.5, write = { "30m" = 6.25, "12h" = 12.5 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 8
-cache = { read = 0.8, write = { "30m" = 10, "12h" = 20 } }
+price = 10
+cache = { read = 1, write = { "30m" = 12.5, "12h" = 25 } }
 
 [cost.text.output]
-price = 20
+price = 30
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 30
+price = 45
 
 [cost.web_search]
 price = 7
