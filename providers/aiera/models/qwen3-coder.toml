@@ -1,0 +1,8 @@
+schema = 2
+base_model = "alibaba/qwen2.5-coder-32b-instruct"
+
+[cost.text.input]
+price = 1.32
+
+[cost.text.output]
+price = 2

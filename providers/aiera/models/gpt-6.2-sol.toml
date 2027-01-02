@@ -1,0 +1,21 @@
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 8
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 20
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 30
