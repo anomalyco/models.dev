@@ -1,0 +1,8 @@
+schema = 2
+base_model = "relace/relace-search"
+
+[cost.text.input]
+price = 1.055
+
+[cost.text.output]
+price = 3.165

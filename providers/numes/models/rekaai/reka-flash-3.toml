@@ -1,0 +1,13 @@
+# Reasoning controls: always on (not declared by Numes; matches openrouter/rekaai/reka-flash-3, which exposes no caller control).
+schema = 2
+base_model = "rekaai/reka-flash-3"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.211

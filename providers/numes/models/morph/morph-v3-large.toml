@@ -1,0 +1,11 @@
+schema = 2
+base_model = "morph/morph-v3-large"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.9495
+
+[cost.text.output]
+price = 2.0045

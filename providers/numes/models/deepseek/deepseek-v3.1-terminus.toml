@@ -1,0 +1,17 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/deepseek/deepseek-v3.1-terminus (Numes forwards the OpenRouter reasoning object).
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "deepseek/deepseek-v3.1-terminus"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.28485
+
+[cost.text.output]
+price = 1.055

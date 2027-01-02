@@ -1,0 +1,13 @@
+schema = 2
+base_model = "thedrummer/skyfall-36b-v2"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.58025
+cache = { read = 0.26375, write = 0.58025 }
+
+[cost.text.output]
+price = 0.844

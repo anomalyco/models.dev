@@ -1,0 +1,20 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/particle-ai/particle-1 (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|minimal|low|medium|high|xhigh|max
+schema = 2
+base_model = "particle-ai/particle-1"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.07385
+cache = { read = 0.03165, write = 0.07385 }
+
+[cost.text.output]
+price = 0.5275

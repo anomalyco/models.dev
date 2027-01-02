@@ -72,6 +72,7 @@ import { nebius } from "./providers/nebius.js";
 import { neuralwatt } from "./providers/neuralwatt.js";
 import { nodecode } from "./providers/nodecode.js";
 import { novitaAi } from "./providers/novita-ai.js";
+import { numes } from "./providers/numes.js";
 import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
@@ -297,6 +298,7 @@ export const providers: {
   neuralwatt: SyncProvider<any>;
   nodecode: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
+  numes: SyncProvider<any>;
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
   ofox: SyncProvider<any>;
@@ -381,6 +383,7 @@ export const providers: {
   neuralwatt,
   nodecode,
   "novita-ai": novitaAi,
+  numes,
   nvidia,
   obscurify,
   ofox,
@@ -437,6 +440,7 @@ export const groups = {
     "merge-gateway",
     "nano-gpt",
     "novita-ai",
+    "numes",
     "ofox",
     "requesty",
     "orcarouter",

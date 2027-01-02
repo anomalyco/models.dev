@@ -1,0 +1,14 @@
+# Reasoning controls: always on (not declared by Numes; matches openrouter/aion-labs/aion-3.0, which exposes no caller control).
+schema = 2
+base_model = "aion-labs/aion-3.0"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3.165
+cache = { read = 0.79125, write = 3.165 }
+
+[cost.text.output]
+price = 6.33

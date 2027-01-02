@@ -1,0 +1,16 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/ibm-granite/granite-4.2-8b (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|low|high
+schema = 2
+base_model = "ibm/granite-4.2-8b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.0633
+cache = { read = 0.015825, write = 0.0633 }
+
+[cost.text.output]
+price = 0.15825

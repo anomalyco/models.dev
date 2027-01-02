@@ -1,0 +1,23 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/elorian/glimpse (Numes forwards the OpenRouter reasoning object).
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "elorian-labs/glimpse-1.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.633
+cache = { read = 0.0633, write = 0.633 }
+
+[cost.text.output]
+price = 3.165

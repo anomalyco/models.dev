@@ -1,0 +1,18 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/bytedance-seed/seed-2.0-mini (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|minimal|low|medium|high
+schema = 2
+base_model = "bytedance-seed/seed-2.0-mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.1055
+
+[cost.text.output]
+price = 0.422
