@@ -1,0 +1,15 @@
+# AlfaGate is a prepaid relay for Claude, GPT and Gemini models. One API key works on
+# OpenAI Chat Completions (POST /v1/chat/completions) and, for Claude models, on
+# Anthropic Messages (POST /v1/messages). There is no Responses API.
+# Docs: https://alfagate.cc/docs/chat and https://alfagate.cc/docs/messages
+# Prices: https://alfagate.cc/models, USD per 1M tokens. The page is public. A model can
+# be served by several channels, each with its own price; the files here use the "from"
+# price on that page, which is the lowest live channel. A request answered by another
+# channel is billed at that channel's listed price.
+# Prices change with the channels, so every model file carries the date it was read.
+name = "AlfaGate"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ALFAGATE_KEY"]
+api = "https://api.alfagate.cc/v1"
+doc = "https://alfagate.cc/docs"

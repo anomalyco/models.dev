@@ -1,0 +1,29 @@
+# Prices: https://alfagate.cc/models, the "from" price (read 2026-12-30). USD per 1M tokens.
+# Effort: output_config.effort on /v1/messages, forwarded unchanged; the levels are the lab entry's, not probed here.
+# Chat Completions: reasoning_effort had no effect on Claude when tested (2026-11-18), so that API lists no control.
+# Cache: cache_control on content blocks, https://alfagate.cc/docs/messages; 5m and 1h writes are priced separately.
+# Input: the host documents text and images only.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true } }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.014, write = { "5m" = 0.35, "1h" = 0.56 } }
+
+[cost.text.output]
+price = 1.4

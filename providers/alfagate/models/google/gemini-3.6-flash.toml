@@ -1,0 +1,22 @@
+# Prices: https://alfagate.cc/models, the "from" price (read 2026-12-30). USD per 1M tokens.
+# Effort: reasoning_effort, forwarded unchanged; the levels are the lab entry's, not probed here.
+# Cache: automatic prefix caching by the model's own API; cached tokens are billed at the cache read price.
+# Input: the host documents text and images only.
+schema = 2
+base_model = "google/gemini-3.6-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.078543
+cache = { read = 0.007855, write = 0.09818 }
+
+[cost.text.output]
+price = 0.392712
