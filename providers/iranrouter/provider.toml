@@ -1,0 +1,6 @@
+name = "IranRouter"
+env = ["IRANROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://iranrouter.com/v1"
+doc = "https://iranrouter.com/en/docs"
