@@ -97,6 +97,7 @@ import { trustedrouter } from "./providers/trustedrouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
+import { voight } from "./providers/voight.js";
 import { volcengine } from "./providers/volcengine.js";
 import { waferAi } from "./providers/wafer.ai.js";
 import { wandb } from "./providers/wandb.js";
@@ -325,6 +326,7 @@ export const providers: {
   unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
+  voight: SyncProvider<any>;
   volcengine: SyncProvider<any>;
   "wafer.ai": SyncProvider<any>;
   wandb: SyncProvider<any>;
@@ -409,6 +411,7 @@ export const providers: {
   unrestricted,
   vercel,
   venice,
+  voight,
   volcengine,
   "wafer.ai": waferAi,
   wandb,
@@ -446,6 +449,7 @@ export const groups = {
     "sparrowcodes",
     "trustedrouter",
     "vercel",
+    "voight",
     "teapot-router",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
