@@ -1,0 +1,21 @@
+# Price: https://router.dog/pricing/qwen3.8-27b (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.22
+cache = { read = 0.022 }
+
+[cost.text.output]
+price = 1.6

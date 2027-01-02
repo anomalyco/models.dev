@@ -1,0 +1,19 @@
+# Price: https://router.dog/pricing/minimax-m4 (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

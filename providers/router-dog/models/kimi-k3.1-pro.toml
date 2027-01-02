@@ -1,0 +1,19 @@
+# Price: https://router.dog/pricing/kimi-k3.1-pro (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = { "5m" = 2, "1h" = 4 } }
+
+[cost.text.output]
+price = 10

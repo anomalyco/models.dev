@@ -1,0 +1,27 @@
+# Price: https://router.dog/pricing/gpt-6.2-astra (checked 2026-12-29); all prices as JSON: https://router.dog/api/pricing
+# Effort: reasoning_effort = low|medium|high|xhigh
+# Effort levels are the lab's Chat Completions list: this host does not serve the Responses API.
+# freeform left out: this host doesn't support custom tools on Chat Completions yet. The gateway adds an empty function object to them, so they don't reach the model in the lab's format (gateway code, 2026-12-29). Function tools are not affected.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8, write = 20 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60

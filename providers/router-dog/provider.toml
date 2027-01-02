@@ -1,0 +1,11 @@
+# Gateway with two API formats on one key: OpenAI Chat Completions at /v1/chat/completions (all models here)
+# and Anthropic Messages at /v1/messages (Claude models).
+# Model list and prices, USD per million tokens, public without a key: https://router.dog/pricing and
+# https://router.dog/api/pricing (JSON). Checked 2026-12-29.
+# Reasoning controls follow each lab's own entry for the same API format; they were not probed one by one on this host.
+name = "Router.dog"
+env = ["ROUTER_DOG_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.router.dog/v1"
+doc = "https://router.dog/docs"
