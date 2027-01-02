@@ -1,0 +1,7 @@
+# CDKAPI documents the CDN host and the OpenAI-compatible /v1 suffix at https://doc.cdkapi.com/zh/guides/endpoints
+name = "CDKAPI"
+env = ["CDKAPI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.cdk.rest/v1"
+doc = "https://doc.cdkapi.com/"

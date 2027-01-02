@@ -1,0 +1,22 @@
+# CDKAPI public pricing group: Claude 标准, group ratio 0.63.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# Toggle: thinking.type = enabled|disabled
+# Budget: thinking.budget_tokens with N >= 1024
+# CDKAPI billing expression: tier("standard", p * 1 + cr * 0.1 + cc * 1.25 + c * 5)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "anthropic/claude-haiku-4-5-20251001"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.009, write = { "5m" = 0.1125 } }
+
+[cost.text.output]
+price = 0.45

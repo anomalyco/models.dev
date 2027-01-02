@@ -1,0 +1,21 @@
+# CDKAPI public pricing group: Claude 标准, group ratio 0.63.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# Reasoning follows providers/anthropic/models/claude-opus-5-5.toml on Chat Completions.
+# CDKAPI billing expression: tier("standard", p * 4 + cr * 0.2 + cc * 5 + c * 20)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.018, write = { "5m" = 0.45 } }
+
+[cost.text.output]
+price = 1.8

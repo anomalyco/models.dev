@@ -1,0 +1,26 @@
+# CDKAPI public pricing group: Kimi, group ratio 2.8.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# Chat Completions compatibility follows providers/moonshotai/models/kimi-k3.toml (lab mapping).
+# Reasoning follows providers/moonshotai/models/kimi-k3.toml on Chat Completions.
+# Effort: reasoning_effort = low|high|max
+# CDKAPI billing expression: tier("standard", p * 3 + cr * 0.3 + cc * 0 + c * 15)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.12, write = { "5m" = 0 } }
+
+[cost.text.output]
+price = 6

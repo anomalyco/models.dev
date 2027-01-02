@@ -1,0 +1,28 @@
+# CDKAPI public pricing group: Kimi, group ratio 2.8.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# CDKAPI still lists this ID under Kimi. The deprecation follows the lab's notice.
+# Moonshot plans to retire the K2 series by the end of December 2026 (https://platform.kimi.ai/docs/pricing/chat).
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# Chat Completions compatibility follows providers/moonshotai/models/kimi-k2.7-code.toml (lab mapping).
+# Reasoning follows providers/moonshotai/models/kimi-k2.7-code.toml on Chat Completions.
+# CDKAPI billing expression: tier("standard", p * 1.1 + cr * 0.186 + c * 5 + cc * 0)
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.44
+cache = { read = 0.0744, write = { "5m" = 0 } }
+
+[cost.text.output]
+price = 2

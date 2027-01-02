@@ -1,0 +1,21 @@
+# CDKAPI public pricing group: GPT 生图, group ratio 1.
+# Source: https://www.cdkapi.com/api/pricing and https://www.cdkapi.com/pricing?catalog=models, retrieved 2026-12-29.
+# CDKAPI still lists this ID under GPT 生图. The deprecation follows the lab's notice.
+# OpenAI schedules shutdown for 2027-02-10 (https://developers.openai.com/api/docs/deprecations).
+# https://doc.cdkapi.com/zh/guides/pricing: “账户余额以额度计，模型单价以人民币计，两者单位不同”
+# usd_exchange_rate=1 reflects the 1 CNY recharge per quota dollar. Apply the group ratio once to billing_expr to get CNY.
+# CDKAPI billing expression: tier("image", fixed(0.1)) * image_count
+# CNY prices converted at USD 1 = CNY 7 on 2026-12-29.
+
+schema = 2
+base_model = "openai/gpt-image-2"
+status = "deprecated"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+
+
+[cost.image.output]
+unit = "image"
+price = 0.014286
