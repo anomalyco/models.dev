@@ -1,0 +1,54 @@
+# Sources (accessed 2027-01-01):
+# - https://tokenfactory.nebius.com/api/public/models_info (moonshotai/Kimi-K3.2-Flash:
+#   status active, deprecated false, external_provider false, type image2text, quantization fp4,
+#   region eu-south1, max_model_len = 1_048_576, use_cases: dedicated-endpoint, text, image, code,
+#   function_calling, reasoning, responses_api; input $0.3, cached input $0.006, output $1.2 per MTok)
+# - https://docs.tokenfactory.nebius.com/cached-tokens (implicit automatic prefix caching on Serverless)
+# - https://docs.tokenfactory.nebius.com/public-serverless
+# - https://docs.tokenfactory.nebius.com/ai-models-inference/json
+# - https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion
+#   (reasoning_effort accepts none|minimal|low|medium|high|xhigh|max; response includes reasoning_content)
+# - https://docs.tokenfactory.nebius.com/api-reference/inference/create-a-response
+#   (reasoning.effort accepts none|minimal|low|medium|high|xhigh|max)
+# - https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md (also linked as license.url in
+#   models_info; five reasoning_effort levels: low|medium|high|xhigh|max, default max; always-on thinking)
+# Not live-probed on Nebius (no NEBIUS_API_KEY in this environment):
+# - Effort: reasoning_effort = low|medium|high|xhigh|max (default max), following Moonshot's Kimi K3.2
+#   Flash controls and peers (verda, openrouter, vercel); both Nebius API schemas include all five values.
+#   "none" is omitted because Kimi K3.2 Flash is documented as always-on thinking (unlike Kimi-K3.1-Pro,
+#   where "none" was verified live on Nebius on 2026-11-04).
+# - Modalities: catalog reports type image2text with text and image use_cases (no video), so input is
+#   text plus the lab entry's image MIME types, matching this host's Kimi-K3.1-Pro and Kimi-K3.
+# - Limits: max_model_len (1,048,576) matches the lab's context, and models_info has no separate
+#   output-cap field, so both context and output (1,048,576) are inherited from the lab.
+# - structured_output, cache, reasoning_field, and API layout follow this host's Kimi-K3.1-Pro entry.
+# - Sampling: temperature, top_p, and top_k are set to true, matching this host's Kimi-K3.1-Pro.toml
+#   (live-probed 2026-11-04: Nebius applies all three, unlike the first-party API where they are fixed).
+# - Responses: POST https://api.tokenfactory.nebius.com/v1/responses (responses_api in use_cases).
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

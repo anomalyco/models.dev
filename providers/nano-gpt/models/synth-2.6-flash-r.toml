@@ -1,0 +1,25 @@
+schema = 2
+name = "Synth 2.6 Flash R"
+description = "Synth 2.6 Flash R is a Lucidity model with a 128,000-token context window for long conversations and documents."
+open_weights = false
+release_date = "2027-01-01"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 128_000
+input = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.1

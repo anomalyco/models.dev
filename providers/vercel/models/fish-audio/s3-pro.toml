@@ -29,4 +29,4 @@ sdk = { opencodeai = "none" }
 
 [cost.text.input]
 unit = "character"
-price = 0
+price = 15

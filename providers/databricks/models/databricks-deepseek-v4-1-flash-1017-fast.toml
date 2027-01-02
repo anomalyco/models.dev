@@ -17,7 +17,7 @@ name = "DeepSeek V4.1 Flash 1017 Fast"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }
 

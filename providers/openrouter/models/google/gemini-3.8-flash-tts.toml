@@ -15,7 +15,7 @@ base_url = "https://openrouter.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
-price = 0.5
+price = 1
 
 [cost.audio.output]
-price = 9
+price = 18

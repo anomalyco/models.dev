@@ -1,0 +1,38 @@
+# Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-31:
+#   Cache-missed input / output / cached input: 44.311 / 177.242 / 0.886 credits per million tokens;
+#   cache write 5m 44.311, 1h 88.62.
+#   https://www.tencentcloud.com/document/product/1300/81316?lang=en (updated 2026-12-31); promotions excluded
+#   (Promotion 5: 37.664 / 150.656 / 0.753, cache write 5m 37.664 / 1h 75.327, from 2026-12-29 to
+#   2027-01-08 12:00:00 Beijing time / 04:00 UTC).
+# Cost omitted: a credit has no single USD value. Plans sell 1,000 / 2,600 / 7,900 / 15,900 credits for
+#   USD 7 / 17 / 51 / 103 a month (Lite / Standard / Pro / Max), i.e. USD 0.007 / 0.006538 / 0.006456 /
+#   0.006478 per credit (https://www.tencentcloud.com/document/product/1300/81315?lang=en, updated 2026-12-31),
+#   and no per-credit price is published. Unknown does not mean free.
+# Availability: Token Plan Overview > Available Models, https://www.tencentcloud.com/document/product/1300/81315?lang=en (updated 2026-12-31)
+# Specifications: not yet listed on the international TokenHub model list
+#   (https://www.tencentcloud.com/document/product/1300/78934?lang=en, updated 2026-12-31); from the CN model list
+#   https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-29): 1M context, 1M max input,
+#   1M max output; thinking, structured output, function calling, cache, image and video understanding.
+#   Limits, sampling (fixed temperature=1.0, top_p=0.95), and image/video MIME formats match the lab file.
+# API & cache: https://cloud.tencent.com/document/product/1823/132232 (updated 2026-12-29) and
+#   https://cloud.tencent.com/document/product/1823/131410. Implicit cache with 5m (default) and 1h TTLs;
+#   uses max_completion_tokens (default 131,072, max 1,048,576).
+# Effort: always-on thinking (仅思考（不可关闭）); top-level reasoning_effort = low|medium|high|xhigh|max,
+#   default max (https://cloud.tencent.com/document/product/1823/132232, updated 2026-12-29).
+#   Reasoning is returned at choices[].message.reasoning_content and replayed in multi-turn messages.
+# Mid-conversation: system_updates and tools.updates left out (as on tencent-tokenhub and tencent-token-plan).
+#   Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079). The Kimi guide follows Moonshot's API (ms:// files,
+#   https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
+#   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No Token Plan key to check it live.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
