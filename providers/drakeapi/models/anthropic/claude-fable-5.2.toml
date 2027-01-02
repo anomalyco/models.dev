@@ -1,0 +1,15 @@
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+
+[api.chat-completions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[cost.text.input]
+price = 0.10
+
+[cost.text.output]
+price = 0.40
