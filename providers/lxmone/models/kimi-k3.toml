@@ -1,6 +1,9 @@
 # Source: https://lxmone.xyz/api/v1/docs/model-catalog?lang=en (accessed 2027-01-02): USD per-1M token
 # pricing (pricing_usd.input_per_1m_usd / output_per_1m_usd) and thinking controls. Served on OpenAI-compatible Chat Completions.
-# Toggle: enable_thinking = true|false (default enabled; catalog switch.kind=enable-flag, intensity=none).
+# Toggle: enable_thinking = true|false (default enabled).
+# Verbatim catalog capabilities.thinking: {"mode":"toggle","levels":["off","medium"],"default":"medium","switch":{"kind":"enable-flag"},"intensity":{"kind":"none"}}
+# Same-model toggle on an open-weights Kimi K3 deployment: https://lxmone.xyz/docs/language-models.md documents enable_thinking on kimi-k3 directly (and lxmone.xyz does not serve K2.8 Preview); host catalog explicitly reports intensity.kind="none" (no reasoning_effort).
+# Reasoning traces are returned in choices[0].message.reasoning_content (https://lxmone.xyz/docs/language-models.md).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -8,6 +11,7 @@ base_model = "moonshotai/kimi-k3"
 reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.8823
