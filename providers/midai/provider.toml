@@ -1,0 +1,7 @@
+# API reference, model ID and prices: https://mid.ai and https://mid.ai/llms.txt
+name = "Midai"
+env = ["MIDAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.mid.ai/v1"
+doc = "https://mid.ai"
