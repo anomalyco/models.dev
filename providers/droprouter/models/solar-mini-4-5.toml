@@ -1,0 +1,18 @@
+# Off is effort "none", sent as thinking.type = disabled on /v1/messages; graded levels, no toggle
+# Effort: output_config.effort = low|medium|high|xhigh|max
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.0195988
+cache = { read = 0.00195988 }
+
+[cost.text.output]
+price = 0.0783953

@@ -1,0 +1,17 @@
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.810811
+cache = { read = 0.0405405 }
+
+[cost.text.output]
+price = 4.05405

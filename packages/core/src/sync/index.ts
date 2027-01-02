@@ -41,6 +41,7 @@ import { crossmodel } from "./providers/crossmodel.js";
 import { deepinfra } from "./providers/deepinfra.js";
 import { deepseek } from "./providers/deepseek.js";
 import { digitalocean } from "./providers/digitalocean.js";
+import { droprouter } from "./providers/droprouter.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
@@ -267,6 +268,7 @@ export const providers: {
   deepinfra: SyncProvider<any>;
   deepseek: SyncProvider<any>;
   digitalocean: SyncProvider<any>;
+  droprouter: SyncProvider<any>;
   edenai: SyncProvider<any>;
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
@@ -351,6 +353,7 @@ export const providers: {
   deepinfra,
   deepseek,
   digitalocean,
+  droprouter,
   edenai,
   empiriolabs,
   engy,
@@ -422,6 +425,7 @@ export const groups = {
     "commandcode",
     "concentrate",
     "crossmodel",
+    "droprouter",
     "edenai",
     "empiriolabs",
     "hostinger-router",

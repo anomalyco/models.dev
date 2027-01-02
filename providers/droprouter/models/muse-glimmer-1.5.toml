@@ -1,0 +1,20 @@
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.162162
+cache = { read = 0.0216162 }
+
+[cost.text.output]
+price = 0.648649

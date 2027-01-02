@@ -1,0 +1,13 @@
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 1.05784
+cache = { read = 0.0528919 }
+
+[cost.text.output]
+price = 5.28919

@@ -1,0 +1,17 @@
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.01875 }
+
+[cost.text.output]
+price = 1.875

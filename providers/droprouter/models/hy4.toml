@@ -1,0 +1,22 @@
+# Off is effort "none", sent as thinking.type = disabled on /v1/messages; graded levels, no toggle
+# Effort: output_config.effort = low|high
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.370792
+cache = { read = 0.0186879 }
+
+[cost.text.output]
+price = 1.11193

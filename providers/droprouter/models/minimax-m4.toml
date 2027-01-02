@@ -1,0 +1,20 @@
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.432432
+cache = { read = 0.027027 }
+
+[cost.text.output]
+price = 1.67568
