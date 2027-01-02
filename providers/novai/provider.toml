@@ -1,0 +1,8 @@
+name = "NovAI"
+doc = "https://aiapi-pro.com/docs"
+api = "https://aiapi-pro.com/v1"
+env = ["NOVAI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+# OpenAI-compatible marketplace for Chinese frontier models
+# (Alibaba, ByteDance, DeepSeek, MiniMax, Moonshot, StepFun, Tencent, Xiaomi, Zhipu).
+# Prices taken from the public pricing page on 2026-12-04.
