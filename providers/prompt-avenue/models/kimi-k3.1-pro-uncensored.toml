@@ -1,0 +1,34 @@
+# Pricing (checked 2026-12-31): https://api.promptavenue.com/api/pricing (model_ratio=1.369 -> input $2.738/1M; completion_ratio=1.9996347699050403 -> output $5.475/1M; cache_ratio=0.133308984660336 -> cache read $0.365/1M) and https://promptavenue.com/pricing.
+# Model page & base_model (checked 2026-12-31): https://promptavenue.com/models/moonshot/kimi-k3.1-pro-uncensored explicitly states "Based on Kimi K3.1 Pro." -> base_model = "moonshotai/kimi-k3.1-pro".
+# Limits (checked 2026-12-31): https://promptavenue.com/docs/quickstart lists 128K context and 16K max output (gateway clamps max_tokens / max_completion_tokens to 16384), and notes that requests above about 60,000 tokens may currently fail with an error (fix in progress); limit.context is set conservatively to 60_000 until that issue is resolved.
+# Modalities (checked 2026-12-31): https://promptavenue.com/docs and the model page document text-only Chat Completions; lab image and video modalities are outside the documented surface (both keys required by schema).
+# Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
+# Effort: reasoning_effort = low|high|max (default low; none is not supported, so no toggle).
+# Reasoning source (checked 2026-12-31): https://promptavenue.com/models/moonshot/kimi-k3.1-pro-uncensored explicitly states "Supports reasoning_effort: low, high, max; none is not supported (defaults to low)." Live requests on 2026-12-31 accepted all three. Matches providers/moonshotai/models/kimi-k3.1-pro.toml effort levels with PromptAvenue's explicit default = "low". Sampling flags (temperature/top_p/top_k = false) are inherited from base_model.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Uncensored"
+description = "Abliterated Kimi K3.1 Pro Uncensored model accessed through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 60_000
+output = 16_384
+
+[cost.text.input]
+price = 2.738
+cache = { read = 0.365 }
+
+[cost.text.output]
+price = 5.475
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

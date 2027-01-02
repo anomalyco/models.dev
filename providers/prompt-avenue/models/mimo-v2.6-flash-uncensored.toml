@@ -1,0 +1,34 @@
+# Pricing (checked 2026-12-31): https://api.promptavenue.com/api/pricing (model_ratio=0.422 -> input $0.844/1M; completion_ratio=3.2428909952606637 -> output $2.737/1M; cache_ratio=0.3187203791469194 -> cache read $0.269/1M) and https://promptavenue.com/pricing.
+# Model page & base_model (checked 2026-12-31): https://promptavenue.com/models/xiaomi/mimo-v2.6-flash-uncensored explicitly states "Based on MiMo-V2.6-Flash." -> base_model = "xiaomi/mimo-v2.6-flash".
+# Limits (checked 2026-12-31): https://promptavenue.com/docs/quickstart lists 128K context and 16K max output (gateway clamps max_tokens / max_completion_tokens to 16384), and notes that requests above about 60,000 tokens may currently fail with an error (fix in progress); limit.context is set conservatively to 60_000 until that issue is resolved.
+# Modalities (checked 2026-12-31): https://promptavenue.com/docs and the model page document text-only Chat Completions; lab image, audio, and video modalities are outside the documented surface (both keys required by schema).
+# Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
+# Effort: reasoning_effort = none|low|high (off by default; off is effort=none). thinking.type = enabled|disabled also works, but no toggle is listed because none already covers off.
+# Reasoning source (live requests to api.promptavenue.com, 2026-12-31): no reasoning by default with thinking.type = disabled or with effort none; reasoning returned with thinking.type = enabled and with effort low and high; an unknown effort value is rejected with HTTP 400. top_k = false follows Xiaomi's Chat Completions API.
+# Reasoning output (live requests, 2026-12-31): returned in message.reasoning (delta.reasoning when streaming), not in reasoning_content. reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash Uncensored"
+description = "Uncensored MiMo V2.6 Flash model accessed through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 60_000
+output = 16_384
+
+[cost.text.input]
+price = 0.844
+cache = { read = 0.269 }
+
+[cost.text.output]
+price = 2.737
+
+[api.chat-completions]

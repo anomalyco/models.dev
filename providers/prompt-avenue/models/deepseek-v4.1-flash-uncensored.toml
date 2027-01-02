@@ -1,0 +1,35 @@
+# Pricing (checked 2026-12-31): https://api.promptavenue.com/api/pricing (model_ratio=0.1175 -> input $0.235/1M; completion_ratio=3.740425531914894 -> output $0.879/1M; cache_ratio=0.24255319148936172 -> cache read $0.057/1M) and https://promptavenue.com/pricing.
+# Model page & base_model (checked 2026-12-31): https://promptavenue.com/models/deepseek/deepseek-v4.1-flash-uncensored explicitly states "Based on DeepSeek V4.1 Flash." -> base_model = "deepseek/deepseek-v4.1-flash".
+# Limits (checked 2026-12-31): https://promptavenue.com/docs/quickstart lists 100K context and 16K max output (gateway clamps max_tokens / max_completion_tokens to 16384), and notes that requests above about 60,000 tokens may currently fail with an error (fix in progress); limit.context is set conservatively to 60_000 until that issue is resolved.
+# Modalities (checked 2026-12-31): https://promptavenue.com/docs and the model page document text-only Chat Completions; lab image modalities are outside the documented surface (both keys required by schema).
+# Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
+# Effort: reasoning_effort = none|low|high|max (off by default; off is effort=none)
+# Reasoning source (live requests to api.promptavenue.com, 2026-12-31): no reasoning returned by default or with none; reasoning returned with low, high and max; an unknown value is rejected with HTTP 400. thinking.type = enabled did not turn reasoning on, so no toggle is listed. top_k = false follows DeepSeek's Chat Completions API. Both max_tokens and max_completion_tokens are accepted per /docs/quickstart.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Uncensored"
+description = "Abliterated DeepSeek V4.1 Flash Uncensored model accessed through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 60_000
+output = 16_384
+
+[cost.text.input]
+price = 0.235
+cache = { read = 0.057 }
+
+[cost.text.output]
+price = 0.879
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

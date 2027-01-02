@@ -1,0 +1,34 @@
+# Pricing (checked 2026-12-31): https://api.promptavenue.com/api/pricing (model_ratio=0.0275 -> input $0.055/1M; completion_ratio=3.7454545454545456 -> output $0.206/1M; cache_ratio=0.12727272727272726 -> cache read $0.007/1M) and https://promptavenue.com/pricing.
+# Model page & base_model (checked 2026-12-31): https://promptavenue.com/models/qwen/qwen4-35b-a3b-uncensored explicitly states "Based on Qwen4 35B A3B." -> base_model = "alibaba/qwen4-35b-a3b".
+# Limits (checked 2026-12-31): https://promptavenue.com/docs/quickstart lists 128K context and 16K max output (gateway clamps max_tokens / max_completion_tokens to 16384), and notes that requests above about 60,000 tokens may currently fail with an error (fix in progress); limit.context is set conservatively to 60_000 until that issue is resolved.
+# Modalities (checked 2026-12-31): https://promptavenue.com/docs and the model page document text-only Chat Completions; lab image and video modalities are outside the documented surface (both keys required by schema).
+# Cache (checked 2026-12-31): prompt cache read pricing is published in api/pricing without explicit cache-control syntax (implicit caching).
+# Effort: reasoning_effort = none|low|high|xhigh (off is effort=none, so no separate toggle; no budget because PromptAvenue does not document thinking_budget).
+# Reasoning source (checked 2026-12-31): https://promptavenue.com/docs/quickstart documents that reasoning is on by default and can be turned off with reasoning_effort: "none"; live requests to api.promptavenue.com confirmed that and accepted low, high and xhigh, while an unknown value is rejected with HTTP 400.
+# Reasoning output (live requests, 2026-12-31): returned in reasoning_content, with and without streaming.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B Uncensored"
+description = "Abliterated Qwen4 35B A3B Uncensored MoE model accessed through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 60_000
+output = 16_384
+
+[cost.text.input]
+price = 0.055
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 0.206
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
