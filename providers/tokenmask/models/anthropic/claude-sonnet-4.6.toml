@@ -1,0 +1,31 @@
+# Live pricing on https://tokenmask.ai/models (accessed 2026-12-22): $3.75/M input, $18.75/M output
+# (OpenRouter ZDR route at $3.00/$15.00 x 1.25 markup).
+# Reasoning: TokenMask's gateway allowlist rejects `reasoning` and `reasoning_effort` (and `cache_control`)
+# with HTTP 400, so callers have no toggle/effort/budget controls.
+# Limits: 64 KiB serialized JSON cap on {messages, tools, response_format} (~16,384 input tokens)
+# and 16,384 max output tokens (32,768 combined context).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 32_768
+input = 16_384
+output = 16_384
+request_bytes = 65_536
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3.75
+
+[cost.text.output]
+price = 18.75

@@ -1,0 +1,34 @@
+# Live pricing on https://tokenmask.ai/models (accessed 2026-12-22): $1.5625/M input, $9.375/M output.
+# TokenMask selects the lowest-cost eligible OpenRouter ZDR endpoint — `tag: "openai/flex"` on
+# https://openrouter.ai/api/v1/endpoints/zdr ($1.25/M input, $7.50/M output, half of standard on-demand) —
+# and applies its 25% markup (1.25x). The >272K context price override on openai/flex is unreachable
+# under TokenMask's 64 KiB serialized text/tool input cap.
+# Reasoning: TokenMask's gateway allowlist rejects `reasoning` and `reasoning_effort` (and `cache_control`)
+# with HTTP 400, so callers have no toggle/effort/budget controls.
+# Limits: 64 KiB serialized JSON cap on {messages, tools, response_format} (~16,384 input tokens)
+# and 16,384 max output tokens (32,768 combined context).
+schema = 2
+base_model = "openai/gpt-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 32_768
+input = 16_384
+output = 16_384
+request_bytes = 65_536
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.5625
+
+[cost.text.output]
+price = 9.375
