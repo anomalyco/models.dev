@@ -1,0 +1,27 @@
+# Served by Novita, with DeepInfra as fallback through the Velqa gateway (LiteLLM).
+# Limits: as published by Velqa for its clients (https://velqa.dev/docs/en/continue).
+# Prices: public pay-as-you-go prices, USD per million tokens (https://velqa.dev/models, 2026-12-06);
+# cached input is billed at the full input price.
+# Tools: live tool-call round trip (read a file, return the result, quote it) passed in
+# opencode, Claude Code and Codex on 2026-12-05.
+# Reasoning: the gateway serves this model with thinking off (chat_template_kwargs.enable_thinking = false).
+# Input: text only; Velqa does not document image or video input.
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[capabilities]
+reasoning = { supported = false }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 131_072
+output = 16_384
+
+[cost.text.input]
+price = 0.94
+
+[cost.text.output]
+price = 4.113
