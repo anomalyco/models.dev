@@ -1,0 +1,33 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Toggle: reasoning.enabled = true|false on Chat Completions.
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nemotron 3.5 Super VL (free)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

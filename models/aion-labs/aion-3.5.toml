@@ -1,0 +1,23 @@
+# Release and limits: https://api.aionlabs.ai/v1/models
+# Sampling: https://api.aionlabs.ai/docs/api-reference/ lists temperature only.
+schema = 2
+name = "Aion 3.5"
+description = "Aion Labs’ multi-model system for interactive roleplay and storytelling."
+family = "aion"
+open_weights = false
+release_date = "2026-09-23"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 32_768
