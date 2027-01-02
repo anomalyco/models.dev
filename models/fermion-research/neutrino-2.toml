@@ -1,0 +1,46 @@
+# Sources (accessed 2026-12-25):
+# - https://www.fermionresearch.com/research/neutrino-2/ : 26.4B looped reasoning model compressed to 4.8 GB, 131K context, text input/output, reasoning, tools.
+# - Hugging Face FermionResearch/Neutrino-2 : Fermion Community License 1.1, built on Inkling-2-Mini (Apache-2.0).
+# - Benchmarks from official release post (MATH-500 98.4, HumanEval+ 93.29, etc.).
+schema = 2
+name = "Neutrino-2"
+description = "26.4B looped reasoning model from Fermion Research, compressed 11× to 4.8 GB while retaining 98.8% of the base model's accuracy across nine benchmarks. Runs efficiently on fanless laptops with 131K context."
+family = "neutrino"
+open_weights = true
+release_date = "2026-12-23"
+type = "chat"
+license = "Fermion Community License 1.1"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 131_072
+output = 131_072
+
+[links]
+hugging_face = "https://huggingface.co/FermionResearch/Neutrino-2"
+blog = "https://www.fermionresearch.com/research/neutrino-2/"
+
+[[benchmarks]]
+name = "MATH-500"
+score = 98.4
+source = "https://www.fermionresearch.com/research/neutrino-2/"
+
+[[benchmarks]]
+name = "HumanEval+"
+score = 93.29
+source = "https://www.fermionresearch.com/research/neutrino-2/"
+
+[[benchmarks]]
+name = "BFCL"
+score = 78.06
+source = "https://www.fermionresearch.com/research/neutrino-2/"

@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-25):
+# - https://vllm-sr.ai/blog/mobius-1-0-one-read-every-decision : Open foundation decision model, Apache-2.0, ~28.4B params, 65K context.
+# - Answers up to 128 questions from one read of text/JSON/images/video/PDFs with calibrated probabilities; no text generation.
+# - Decision Bench 95.14% (first of 62).
+schema = 2
+name = "MOBIUS-1"
+description = "Open foundation decision model from vLLM Semantic Router. Reads text, images, video or PDFs once and answers up to 128 structured questions with calibrated probabilities, without generating free-form text."
+family = "mobius"
+open_weights = true
+release_date = "2026-12-24"
+type = "decision"
+license = "Apache-2.0"
+v2_only = true
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf", "video/mp4"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 0
+
+[links]
+hugging_face = "https://huggingface.co/vllm-sr/mobius-1"
+blog = "https://vllm-sr.ai/blog/mobius-1-0-one-read-every-decision"
+
+[[benchmarks]]
+name = "Decision Bench v4"
+score = 95.14
+source = "https://vllm-sr.ai/blog/mobius-1-0-one-read-every-decision"
