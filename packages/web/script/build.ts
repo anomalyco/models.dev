@@ -24,6 +24,7 @@ await Bun.build({
   entrypoints: ["./index.html"],
   outdir: "dist",
   target: "bun",
+  minify: true,
 });
 
 for await (const file of new Bun.Glob("./public/*").scan()) {

@@ -1,2 +1,16 @@
+# Cloudflare joins the values when several rules set the same header, so only
+# set Cache-Control on paths that no other rule sets it for. Everything else
+# keeps the default (max-age=0, must-revalidate), so a cached page never points
+# at hashed files that a later deploy removed.
 /*
   Access-Control-Allow-Origin: *
+
+# Hashed build output never changes at a given URL.
+/chunk-*.js
+  Cache-Control: public, max-age=31536000, immutable
+/chunk-*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Logos are unhashed but change rarely.
+/logos/*
+  Cache-Control: public, max-age=86400
