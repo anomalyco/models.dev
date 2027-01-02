@@ -1,0 +1,17 @@
+# reasoning.effort low/medium/high per https://aneyai.com/docs/reasoning-tokens (accessed 2027-01-01); not live-tested
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 262144
+
+[cost.text.input]
+price = 0.535
+cache = { read = 0.107 }
+
+[cost.text.output]
+price = 2.354

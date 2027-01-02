@@ -1,0 +1,18 @@
+# reasoning.effort low/medium/high per https://aneyai.com/docs/reasoning-tokens (accessed 2027-01-01); not live-tested
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[cost.text.input]
+price = 4.28
+cache = { read = 0.214 }
+
+[cost.text.output]
+price = 21.4
