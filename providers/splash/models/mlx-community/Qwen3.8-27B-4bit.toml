@@ -1,0 +1,50 @@
+# Splash serves this model under its Hugging Face repo ID — the exact string
+# Chat Completions and Responses accept as `model` and /v1/models lists; the
+# MLX example ID from the README Models table (docs/api.md, accessed
+# 2026-12-19).
+# Reasoning: the MLX repo's chat template (checked 2026-12-19) takes an
+# enable_thinking toggle (default true) and reasoning_effort =
+# low|medium|xhigh (default xhigh) — a separate on/off field plus graded
+# effort, so toggle and effort; off is the toggle, not an effort level. The
+# server renders the other named effort levels as aliases (docs/server.md
+# "Default reasoning effort"). Splash publishes no thinking_token_budget
+# bounds, so budget has none.
+# Modalities: the MLX repo bundles the vision tower (vision_tower weights in
+# the safetensors index, with the image preprocessor config); no video is
+# served. The image MIME types are the four docs/api.md "Images and PDFs"
+# decodes — JPEG, PNG, WebP and GIF, any other image returning 400 — plus the
+# PDFs it takes (64 pages or fewer). Limits stay the lab's architectural
+# maxima; the served window depends on the Mac's memory, /v1/models reports
+# it, and `splash opencode` passes it at launch.
+# Anthropic Messages: POST http://127.0.0.1:8000/v1/messages verified live
+# 2026-12-19; [api.messages] omits base_url and inherits the provider's api,
+# the Messages client appends /messages. Structured output holds on it too:
+# output_config.format json_schema, always strict (docs/api.md "Structured
+# output"), verified live the same day — a schema-conforming answer, and a 400
+# naming an unenforced keyword — so structured_output covers all three APIs.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
