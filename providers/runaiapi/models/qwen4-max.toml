@@ -1,0 +1,16 @@
+# Pricing & model page: https://runaiapi.com/models/qwen4-max (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Controls follow providers/openrouter/models/qwen/qwen4-max.toml and providers/alibaba/models/qwen4-max.toml (off is effort=none; reasoning_effort none|low|high|xhigh, default high; Alibaba-specific thinking_budget omitted pending relay documentation).
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.32
+cache = { read = 0.066 }
+
+[cost.text.output]
+price = 3.96

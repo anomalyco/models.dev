@@ -1,0 +1,15 @@
+# Pricing & model page: https://runaiapi.com/models/gpt-4o (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Non-reasoning model (inherits reasoning.supported = false from openai/gpt-4o).
+schema = 2
+base_model = "openai/gpt-4o"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.2
+cache = { read = 1.1 }
+
+[cost.text.output]
+price = 8.8

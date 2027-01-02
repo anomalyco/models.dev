@@ -1,0 +1,17 @@
+# Pricing & model page: https://runaiapi.com/models/deepseek-v4-pro (accessed 2026-12-27)
+# Machine-readable catalog: https://runaiapi.com/pricing.json
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max (follows providers/deepseek/models/deepseek-v4-pro.toml).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 3.15
