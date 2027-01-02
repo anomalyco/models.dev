@@ -1,0 +1,9 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public host model ID, limits, modalities and reasoning capabilities.
+# - https://36524api.top/pricing — public model directory.
+# 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
+schema = 2
+base_model = "openai/gpt-4o"
+
+[capabilities]
+structured_output = true
