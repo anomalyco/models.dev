@@ -1,0 +1,17 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6.1-terra (2026-12-25)
+# Served via OpenAI-compatible /v1/chat/completions; off is reasoning_effort=none (graded levels, no toggle); matches OpenAI Chat Completions levels.
+# Custom freeform tools are left out on the Chat Completions relay surface.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.0095 }
+
+[cost.text.output]
+price = 0.95
