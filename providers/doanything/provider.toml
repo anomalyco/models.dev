@@ -1,0 +1,10 @@
+# API reference: https://doanything.dev/docs/quickstart (accessed 2026-12-24)
+# Chat Completions (default), Responses and Anthropic Messages share https://api.doanything.dev/v1.
+# Authentication: Authorization: Bearer <key> or x-api-key: https://doanything.dev/docs/authentication
+# Logo: the DoAnything mark, same path data as https://doanything.dev/logo-mono.svg
+name = "DoAnything"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["DOANYTHING_API_KEY"]
+api = "https://api.doanything.dev/v1"
+doc = "https://doanything.dev/docs/models-and-pricing"

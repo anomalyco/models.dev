@@ -1,0 +1,42 @@
+# Price, limits and inputs: https://doanything.dev/models/qwen4-35b-abliterated and https://doanything.dev/pricing (accessed 2026-12-24)
+# Reasoning levels: https://doanything.dev/docs/reasoning
+# Effort: reasoning_effort (Chat Completions) / reasoning.effort (Responses) = none|low|medium|high|xhigh|max. Off is effort=none (docs call it off; the API takes both).
+# Live 2026-12-24: tool calls work, streamed reasoning arrives in reasoning_content, and Messages reasons but ignores output_config.effort.
+# Image input: https://doanything.dev/docs/images
+# Output cap, live 2026-12-27: max_completion_tokens alone is enforced on Chat Completions (cap 40 -> finish_reason length), so max_tokens_field is left out.
+# Messages toggle, live 2026-12-27: thinking.type = "disabled" returns no thinking block, "enabled" or unset does. No effect from thinking.budget_tokens was established, so no budget is listed.
+# Stream usage, live 2026-12-27: stream_options.include_usage returns a usage chunk.
+# Prices rechecked 2026-12-29: the 2026-12-29 price cut did not change this model (https://doanything.dev/blog/pricing-update-2026-12-29).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B, hosted by DoAnything."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true, toggle = true } }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.01125 }
+
+[cost.text.output]
+price = 0.192
