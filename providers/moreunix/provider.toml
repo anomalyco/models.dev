@@ -1,0 +1,7 @@
+# Moreunix AI: OpenAI-compatible API. Models and limits: https://moreunix.com/docs
+name = "Moreunix AI"
+env = ["MOREUNIX_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://moreunix.com/docs"
+api = "https://ai.moreunix.com/v1"
