@@ -1,0 +1,7 @@
+# https://darkapi.ai/docs and https://darkapi.ai/openapi.json
+name = "DarkAPI"
+env = ["DARKAPI_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.darkapi.ai/v1"
+doc = "https://darkapi.ai/docs"
