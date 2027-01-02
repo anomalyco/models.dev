@@ -1,0 +1,10 @@
+# Managed OpenAI-compatible LLM gateway. Billed at each provider's list price (0% markup).
+# Public model catalog and pricing: https://nrouter.ai/models
+# Catalog JSON (no key): https://app.nrouter.ai/api/public/models (accessed 2026-12-17)
+# API docs: https://nrouter.ai/docs
+name = "nRouter"
+env = ["NROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.nrouter.ai/v1"
+doc = "https://nrouter.ai/models"

@@ -1,0 +1,13 @@
+# Price from https://app.nrouter.ai/api/public/models (accessed 2026-12-17)
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+# nRouter documents no reasoning-effort parameter (https://nrouter.ai/docs/guides/reasoning)
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2.4
+
+[cost.text.output]
+price = 4.8
