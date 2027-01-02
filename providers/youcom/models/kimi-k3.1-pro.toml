@@ -1,0 +1,22 @@
+# Context and prices: https://you.com/product/inference-router/models (accessed 2026-12-16)
+# Effort: reasoning_effort = none|low|high|max
+# Moonshot's levels (low/high/max); none disables thinking (0 reasoning tokens) on this endpoint. Tested live 2026-12-16.
+# Output: GET https://api.you.com/v1/models reports max_tokens = 131072 for kimi-k3.1-pro (checked 2026-12-16).
+# Cache: automatic prefix caching, no markers; a repeated ~21k-token prompt returned usage.prompt_tokens_details.cached_tokens on the next request (tested live 2026-12-16).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 1.14
+cache = { read = 0.114 }
+
+[cost.text.output]
+price = 5.7

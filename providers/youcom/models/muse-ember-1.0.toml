@@ -1,0 +1,17 @@
+# Prices: https://you.com/product/inference-router/models (accessed 2026-12-08)
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max
+# Meta's levels; none is rejected (400). Tested live 2026-12-08.
+# Cache: automatic prefix caching, no markers; a repeated ~42k-token prompt returned usage.prompt_tokens_details.cached_tokens on the next request (tested live 2026-12-08).
+schema = 2
+base_model = "meta/muse-ember-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.5

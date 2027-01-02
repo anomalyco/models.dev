@@ -1,0 +1,18 @@
+# Prices: https://you.com/product/inference-router/models (accessed 2026-12-16)
+# Effort: reasoning_effort = none|low|high|max
+# DeepSeek's levels (low/high/max); none disables thinking (0 reasoning tokens). This endpoint does not validate reasoning_effort: minimal, medium, xhigh and even a bogus control value return 200, so the list follows the lab's documented levels plus the live none result. Tested live 2026-12-16.
+# Snapshot: You.com's model page (https://you.com/product/inference-router/models/deepseek-v4.1-flash-1214) lists release Dec 14, 2026, matching this base_model.
+# Cache: automatic prefix caching, no markers; a repeated ~21k-token prompt returned usage.prompt_tokens_details.cached_tokens on a subsequent request (hits were intermittent across backends) (tested live 2026-12-16).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.48
