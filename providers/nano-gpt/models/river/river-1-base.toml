@@ -1,0 +1,26 @@
+schema = 2
+name = "River-1-Base"
+description = "Continues raw text or code through /v1/completions without a chat template."
+open_weights = true
+release_date = "2027-01-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 5
