@@ -1,0 +1,9 @@
+# RouteAPI: Claude and GPT for teams and developers in Russia, billed in rubles (card, SBP, or invoice for companies).
+# Claude models are served over the native Anthropic Messages API, GPT models over the Responses API (passthrough)
+# and Chat Completions. Setup guide for OpenCode: https://app.routeapi.ru/connect/opencode
+name = "RouteAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ROUTEAPI_API_KEY"]
+api = "https://api.routeapi.ru/v1"
+doc = "https://app.routeapi.ru/connect/api"
