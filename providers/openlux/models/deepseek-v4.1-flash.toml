@@ -1,0 +1,23 @@
+# Price: OpenLux pay-as-you-go list price in USD per 1M tokens for the lowest-priced group, as shown by default on
+# https://www.openlux.ai/console/models?view=table; `bun models:sync openlux` refreshes it from the public pricing API.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
+# Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
+# Structured output: response_format json_schema was ignored on 7 of 8 calls on /v1/chat/completions
+# (checked live 2026-12-10), so structured_output is not set.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { effort = ["low", "high", "max"], supported = true, toggle = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.0018 }
+
+[cost.text.output]
+price = 0.36
