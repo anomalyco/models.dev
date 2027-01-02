@@ -1,0 +1,22 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-21
+#   lists z-ai/glm-5.4 with model_ratio 0.7, completion_ratio 3.142857 and cache_ratio 0.185714
+#   input = model_ratio x 2 = 1.4; output = input x completion_ratio = 4.4; cache read = input x cache_ratio = 0.26
+# Reasoning controls: copied from providers/zhipuai/models/glm-5.4.toml; not probed on this host.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
