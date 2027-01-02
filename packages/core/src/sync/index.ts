@@ -58,6 +58,7 @@ import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
 import { infer } from "./providers/infer.js";
+import { infronai } from "./providers/infronai.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
@@ -282,6 +283,7 @@ export const providers: {
   huggingface: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   infer: SyncProvider<any>;
+  infronai: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
@@ -366,6 +368,7 @@ export const providers: {
   huggingface,
   inceptron,
   infer,
+  infronai,
   keln,
   kenari,
   kimchi,
@@ -428,6 +431,7 @@ export const groups = {
     "huggingface",
     "inceptron",
     "infer",
+    "infronai",
     "keln",
     "kenari",
     "kimchi",
