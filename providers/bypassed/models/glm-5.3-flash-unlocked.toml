@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-28):
+# - Model page & live pricing ($0.13/1M input, $0.013/1M cached read, $0.50/1M output):
+#   https://bypassed.sh/models/glm-5-3-flash-unlocked
+# - Modalities: text-only on this host tier (unlike base zhipuai/glm-5.3-flash).
+# - Limits: 1M context, 131,072 max output (inherited from zhipuai/glm-5.3-flash).
+# - Reasoning: verified on https://bypassed.sh/models/glm-5-3-flash-unlocked (accessed 2026-12-28)
+#   which renders `Reasoning: low · medium · high` for this specific tier (unlike glm-5.3-unlocked's
+#   low/high/max); no default level is documented.
+# - APIs: OpenAI Chat Completions (https://api.bypassed.sh/v1) and Anthropic Messages
+#   (https://api.bypassed.sh/v1/messages, documented at https://bypassed.sh/guides/claude-code-unlocked-api).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Unlocked"
+description = "Unlocked GLM 5.3 Flash weights for everyday coding and bulk jobs"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.13
+cache = { read = 0.013 }
+
+[cost.text.output]
+price = 0.50

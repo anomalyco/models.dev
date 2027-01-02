@@ -1,0 +1,13 @@
+# Sources (accessed 2026-12-28):
+# - Public catalog, pricing, and OpenAI/Anthropic compatibility:
+#   https://bypassed.sh/
+#   https://bypassed.sh/guides/opencode-unlocked-deepseek
+#   https://bypassed.sh/guides/claude-code-unlocked-api
+# - API base URL: https://api.bypassed.sh/v1 (OpenAI Chat Completions)
+#   and https://api.bypassed.sh/v1/messages (Anthropic Messages)
+name = "Bypassed"
+env = ["BYPASSED_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.bypassed.sh/v1"
+doc = "https://bypassed.sh/"
