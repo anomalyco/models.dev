@@ -1,0 +1,21 @@
+# Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
+# Context, max output and capability tags: https://inworld.ai/models/inworld-models-deepseek-v3-2 (accessed 2026-12-21).
+# Tools: https://docs.inworld.ai/router/capabilities/tool-calling lists tool_choice auto|none|required;
+# forced choices may be refused or downgraded to auto on hosted models, so only auto and none are listed.
+# Context: the page shows 163.8K, wider than DeepSeek's documented 128,000, so the lab's window is kept.
+# Reasoning: the model page has no Reasoning tag, so the hosted model does not reason.
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = false }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.26
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 0.38

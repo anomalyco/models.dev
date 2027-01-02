@@ -1,0 +1,21 @@
+# Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
+# Inworld relays Anthropic; reasoning_effort is passed through
+# (https://docs.inworld.ai/router/capabilities/reasoning), so effort levels, the default and tool
+# choice follow Anthropic's own entry. Inworld's /v1/messages takes only Authorization Bearer or Basic,
+# not x-api-key (https://docs.inworld.ai/router/guides/claude-code), so only Chat Completions is listed.
+# Cache: explicit cache_control markers on tools, system and messages
+# (https://docs.inworld.ai/router/capabilities/caching); Inworld publishes no cache-write price.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 10
