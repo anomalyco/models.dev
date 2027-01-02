@@ -1,0 +1,31 @@
+# Source: GET https://api.kitani.ai/v1/models (accessed 2026-12-20): context_length, contract.max_output_tokens,
+# modalities, capabilities, and providers[].input/output_price_per_million and cache_pricing.read_per_million (USD per 1M tokens).
+schema = 2
+v2_only = true
+name = "Qwen4 35B A3B Uncensored"
+description = "Kitani's uncensored edit of Qwen4 35B A3B (35B mixture-of-experts, 3B active), NVFP4, served by Kitani subnet miners. Text input, tool use; reasoning off by default, set reasoning_effort to turn it on."
+family = "qwen"
+open_weights = true
+release_date = "2026-12-20"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.2

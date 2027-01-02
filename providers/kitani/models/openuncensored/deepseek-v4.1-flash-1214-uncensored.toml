@@ -1,0 +1,31 @@
+# Source: GET https://api.kitani.ai/v1/models (accessed 2026-12-20): context_length, contract.max_output_tokens,
+# modalities, capabilities, and providers[].input/output_price_per_million and cache_pricing.read_per_million (USD per 1M tokens).
+schema = 2
+v2_only = true
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "OpenUncensored 1214 release of DeepSeek V4.1 Flash. Paid SN132 text inference with tool calling and reasoning."
+family = "deepseek"
+open_weights = true
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.75
