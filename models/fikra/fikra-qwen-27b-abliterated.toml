@@ -1,0 +1,28 @@
+# An abliterated build of Qwen 3.8 27B: the same base weights with the refusal
+# direction removed, served by Fikra. The modification makes it distinct from
+# the lab model, so it is recorded as its own model rather than resale.
+# Sources (accessed 2026-12-11):
+# - https://api.fikraapi.co.ke/v1/models/fikra-qwen-27b-abliterated: context
+#   32768, max output 8192, $1.95 input / $5.85 output per 1M.
+schema = 2
+v2_only = true
+name = "Fikra Qwen 27B Abliterated"
+description = "Qwen 3.8 27B with the refusal behaviour removed, for red-team and evaluation work; unmoderated"
+family = "qwen"
+open_weights = false
+release_date = "2026-11-26"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 8_192

@@ -1,0 +1,29 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/qwen3.8-max (accessed 2026-12-11):
+# context 1048576, max output 256000, input $2.50 / output $7.50 per 1M.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 256_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.5
+
+[cost.text.output]
+price = 7.5

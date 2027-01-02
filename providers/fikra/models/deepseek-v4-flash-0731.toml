@@ -1,0 +1,31 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/deepseek-v4-flash-0731 (accessed 2026-12-11):
+# context 1048576, max output 393216, input $0.05625 / cached $0.01125 / output $0.1125 per 1M.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.05625
+cache = { read = 0.01125 }
+
+[cost.text.output]
+price = 0.1125

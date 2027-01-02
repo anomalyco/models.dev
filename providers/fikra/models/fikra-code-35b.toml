@@ -1,0 +1,24 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/fikra-code-35b (accessed 2026-12-11).
+# Fikra's own model, so this host is the lab: prices and limits are set here.
+schema = 2
+v2_only = true
+base_model = "fikra/fikra-code-35b"
+
+[capabilities]
+reasoning = { supported = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.045
+
+[cost.text.output]
+price = 0.33
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

@@ -1,0 +1,26 @@
+# Fikra API, the gateway from Fikra (Nairobi, Kenya).
+#
+# Sources (accessed 2026-12-11):
+# - https://api.fikraapi.co.ke/v1/models: the live catalog, with per-model prices,
+#   context windows and output caps used by every file under models/.
+# - https://fikraapi.co.ke/code/docs and https://fikraapi.co.ke/docs/coding-agents:
+#   base URL, key prefix (fk_), OpenAI-compatible setup.
+#
+# APIs:
+# - OpenAI Chat Completions  POST /v1/chat/completions (default)
+# - OpenAI Responses         POST /v1/responses
+# - Anthropic Messages       POST /v1/messages, so Claude Code works by changing
+#   only ANTHROPIC_BASE_URL; claude-* names are mapped onto Fikra model ids.
+#
+# Reasoning output arrives in `reasoning_content` on chat completions; the
+# gateway accepts `reasoning_effort` and passes unknown fields through.
+# Prompt caching is automatic on several routes (see each model's cache.read).
+#
+# Pricing is the list price the gateway charges, in USD per 1M tokens. Every
+# model is also available through Fikra Code on the same key.
+name = "Fikra API"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["FIKRA_API_KEY"]
+api = "https://api.fikraapi.co.ke/v1"
+doc = "https://fikraapi.co.ke/code/docs"
