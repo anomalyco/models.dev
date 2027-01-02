@@ -1,0 +1,14 @@
+# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-12-19), USD per million tokens.
+# Model id as published in the AICraft Model Catalog.
+# Thinking is always on: reasoning_effort = low|medium|high|xhigh|max (no toggle on this model).
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.8007
+
+[cost.text.output]
+price = 3.2029
