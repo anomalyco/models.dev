@@ -1,0 +1,23 @@
+# Source: https://api.outrcore.com/v1/models and https://api.outrcore.com/v1/pricing
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 1.25

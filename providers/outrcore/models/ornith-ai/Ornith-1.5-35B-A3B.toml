@@ -1,0 +1,29 @@
+# Source: https://api.outrcore.com/v1/models and https://api.outrcore.com/v1/pricing
+schema = 2
+name = "Ornith 1.5 35B A3B"
+description = "High-throughput 35B-A3B MoE model served by OutrCore with strict zero-data retention"
+open_weights = true
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+structured_output = true
+
+[limit]
+context = 131_072
+output = 32_768
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.75
