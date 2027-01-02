@@ -1,0 +1,18 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# At xhigh effort, a Modellix Chat Completions response included visible reasoning in choices[].message.reasoning_content (2026-11-30).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = 0 }
+
+[cost.text.output]
+price = 7.5
