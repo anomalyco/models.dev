@@ -1,0 +1,32 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/alibaba/models/qwen4-max.toml and AEON’s model table.
+# Budget: thinking_budget, as on Alibaba Chat Completions.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen4-max.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# AEON forwards messages unchanged. See providers/alibaba/models/qwen4-max.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for qwen4-max.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[limit]
+output = 16_384
+
+[capabilities]
+structured_output = false
+system_updates = true
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+tools = { supported = false }
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.172932
+cache = { read = 0.058647, write = { "5m" = 1.172932, "1h" = 2.345865 } }
+
+[cost.text.output]
+price = 3.518797

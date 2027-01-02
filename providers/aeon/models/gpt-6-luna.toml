@@ -1,0 +1,47 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-25), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/openai/models/gpt-6-luna.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models lists 922K under Context Window for gpt-6-luna.
+# The gateway window uses the exact /v1/pricing maxInputTokens value (922,000).
+# Treat 922K as the total host window. Omit lab limit.input so output shares the window.
+# AEON forwards tools unchanged. OpenAI ChatCompletionCustomTool supports text and Lark/regex grammars:
+# https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+# Chat Completions effort stops at xhigh on the native API.
+# Chat Completions exposes the default 30m cache write. The longer rate is Responses-only:
+# https://developers.openai.com/api/docs/guides/prompt-caching
+# AEON forwards messages unchanged. See providers/openai/models/gpt-6-luna.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models enables JSON mode. AEON passes response_format through.
+# Native schema output: https://developers.openai.com/api/docs/guides/structured-outputs
+schema = 2
+base_model = "openai/gpt-6-luna"
+base_model_omit = ["limit.input"]
+
+[limit]
+context = 922_000
+output = 16_384
+
+[capabilities]
+structured_output = true
+system_updates = true
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.08797
+cache = { read = 0.008722, write = 0.109925 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.17594
+cache = { read = 0.017594, write = 0.21985 }
+
+[cost.text.output]
+price = 0.439699
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.659549

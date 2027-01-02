@@ -1,0 +1,39 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-25), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/anthropic/models/claude-haiku-5-5.toml and AEON’s model table.
+# Toggle: thinking.type = adaptive|disabled (AEON confirms pass-through on Chat Completions).
+# Use disabled at high effort or below. The native model rejects it with xhigh or max.
+# Explicit cache_control: a 1h marker on AEON Chat Completions with claude-haiku-5-5
+# reported 1,940 ephemeral_1h_input_tokens on 2026-12-21. TTLs follow Anthropic.
+# https://aigateway.aeon.xyz/docs/models enables JSON mode. AEON passes response_format through.
+# https://platform.claude.com/docs/en/api/openai-sdk: json_schema with strict true, not json_object.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[limit]
+output = 16_384
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.05594
+cache = { read = 0.005594, write = { "5m" = 0.069835, "1h" = 0.111699 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.279338
+cache = { read = 0.02797, write = { "5m" = 0.349173, "1h" = 0.558677 } }
+
+[cost.text.output]
+price = 0.279338
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 1.396692

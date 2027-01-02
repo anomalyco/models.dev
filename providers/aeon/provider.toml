@@ -1,0 +1,6 @@
+name = "AEON AI Gateway"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AEON_API_KEY"]
+api = "https://ai-gateway.aeon.xyz/v1"
+doc = "https://aigateway.aeon.xyz/docs/quickstart"

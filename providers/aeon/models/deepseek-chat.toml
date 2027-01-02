@@ -1,0 +1,40 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# AEON legacy model guide: 128K context, 8K Chat / 64K Reasoner before the gateway cap.
+# The rates are for paid requests.
+# Use the exact AEON ID and matching lab alias models/deepseek/deepseek-chat.toml.
+# Its weights link to DeepSeek-V3.2. Context and output here are AEON guide limits,
+# not a claim about the backend generation. AEON does not publish a version for this ID.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for deepseek-chat.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# DeepSeek uses max_tokens and returns reasoning_content on deepseek-reasoner.
+# https://api-docs.deepseek.com/guides/reasoning_model
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for deepseek-chat.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
+# These AEON aliases do not identify a backend generation. A late system message retains
+# the cache on providers/deepseek/models/deepseek-v4-flash.toml but loses it on
+# providers/deepseek/models/deepseek-v4-pro.toml. Leave system_updates unclaimed.
+# Both Chat Completions entries disable top_k. See https://api-docs.deepseek.com/api/create-chat-completion
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[limit]
+context = 128_000
+output = 8_192
+
+[capabilities]
+structured_output = false
+top_k = false
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.336
+cache = { read = 0.0336, write = 0.336 }
+
+[cost.text.output]
+price = 0.504
