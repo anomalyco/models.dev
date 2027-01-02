@@ -5,6 +5,8 @@
 #   or EEA can route to a dearer endpoint.
 #   Cache read 0.19062 EUR, from the same Provider Endpoint as the input price. Not every endpoint has a cache price.
 # Modalities: modality_input = text+image in the same response; no video, unlike the lab's own API.
+#   Image formats: probed 2027-01-02 on POST /v1/chat/completions, on both EU Provider Endpoints. Both read JPEG, PNG and
+#   WebP. One refuses GIF, BMP and TIFF with a 415; both refuse HEIC and HEIF. So only the three formats both read are listed.
 # structured_output: capabilities.structured_output = true in the same response (Stav's own capability probe).
 # Reasoning: Stav takes reasoning_effort none|minimal|low|medium|high|xhigh|max and translates it to what the serving
 #   Provider Endpoint accepts, naming the level sent in X-Stav-Reasoning-Effort. https://stav.ai/docs/concepts/reasoning
