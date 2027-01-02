@@ -1,0 +1,26 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# /v1/models (2027-01-01): this deployment is text-only, context 1048576.
+# Signed-in API spec: https://inferway.ai/console/models/kimi-k3.2-flash.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+output = 32000
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6

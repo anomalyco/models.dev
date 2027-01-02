@@ -1,0 +1,34 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Inferway Chat Completions request mapping, checked locally on 2027-01-01.
+# The gateway translates reasoning_effort = "max" to Responses reasoning.effort = "max" on all routes.
+# Cache is automatic for 30 minutes; input above 272,000 tokens uses long-context rates.
+# Graded reasoning wire field: reasoning_effort.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { ttl = ["30m"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.08 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 1.6
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 6

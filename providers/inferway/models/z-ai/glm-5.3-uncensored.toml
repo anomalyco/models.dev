@@ -1,0 +1,27 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Uncensored variant of the base model; the description is inherited.
+# Inferway Chat Completions request mapping (local check, 2027-01-01): xhigh/max map to max.
+# Signed-in API spec: https://inferway.ai/console/models/glm-5.3-uncensored.
+# /v1/models (2027-01-01): text input, context 1048576.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Uncensored"
+
+[limit]
+context = 1048576
+output = 128000
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.28 }
+
+[cost.text.output]
+price = 2.2

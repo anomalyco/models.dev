@@ -1,0 +1,29 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Inferway Chat Completions request mapping (local check, 2027-01-01): all five effort values pass through unchanged; no toggle.
+# /v1/models (2027-01-01): image input, context 1000000.
+# MiniMax API: https://platform.minimax.io/docs/api-reference/text-chat-openai.
+# Model details: https://inferway.ai/console/models/minimax-m4 (signed-in API spec).
+# See provider model baseline: providers/minimax/models/MiniMax-M4.toml.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+temperature = true
+top_p = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 2.17

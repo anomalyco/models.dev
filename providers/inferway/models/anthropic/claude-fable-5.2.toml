@@ -1,0 +1,24 @@
+# Sources dated 2027-01-01: model ID, context/output limits, sampling and input types from https://api.inferway.ai/v1/models.
+# Effective prices in USD per million tokens from https://api.inferway.ai/v1/public/catalog?market=GLOBAL_USD.
+# Inferway Chat Completions request mapping, checked locally on 2027-01-01.
+# Graded reasoning_effort values map to Messages output_config.effort.
+# Graded reasoning wire field: reasoning_effort.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.16, write = { "5m" = 8, "1h" = 12.8 } }
+
+[cost.text.output]
+price = 12

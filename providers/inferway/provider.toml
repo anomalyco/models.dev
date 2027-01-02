@@ -1,0 +1,7 @@
+# Public API endpoint: https://api.inferway.ai/v1 (OpenAI-compatible). Docs: https://inferway.ai/docs
+name = "Inferway"
+env = ["INFERWAY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.inferway.ai/v1"
+doc = "https://inferway.ai/docs"
