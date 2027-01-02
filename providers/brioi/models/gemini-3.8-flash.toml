@@ -1,0 +1,17 @@
+# Effort: reasoning_effort = low|medium|high (lab-mapped).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/chat/completions (vision + tool call, 8280ms): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.0619
+cache = { read = 0.0062 }
+
+[cost.text.output]
+price = 0.309

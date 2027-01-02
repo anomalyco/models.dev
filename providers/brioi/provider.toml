@@ -1,0 +1,14 @@
+name = "Brioi"
+env = ["BRIOI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Multi-model API gateway (OpenAI, Anthropic, Google Gemini, DeepSeek, Moonshot, Meta Muse, Seedance, Kling).
+# Native protocol endpoints also available on the same host (https://vip.brioi.com):
+# - OpenAI Chat Completions: POST https://vip.brioi.com/v1/chat/completions
+# - OpenAI Responses API:    POST https://vip.brioi.com/v1/responses
+# - Anthropic Messages API:  POST https://vip.brioi.com/v1/messages (prompt caching verified live 2026-12-18)
+# - Gemini Native API:       POST https://vip.brioi.com/v1beta/models/{model}:generateContent
+# Live machine-readable catalog & rates (synced daily): https://brioi.com/pricing/data.json
+# Live benchmark evidence (2026-12-18): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+doc = "https://docs.brioi.com"
+api = "https://vip.brioi.com/v1"
