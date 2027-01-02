@@ -1,0 +1,6 @@
+name = "Sable"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SABLE_API_KEY"]
+doc = "https://sableapi.com/docs"
+api = "https://sableapi.com/v1"
