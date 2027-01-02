@@ -1,0 +1,30 @@
+# Price: https://modapi.ai/api/pricing (model grok-4.7-fast), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
+# Context band: ModAPI's billing formula for this ID charges the lower rates for `len <= 200000`, so the higher rates start at 200,001 input tokens (`gt = 200_000`). ModAPI grok-4.7 uses `len < 200000` instead (`gt = 199_999`), so the two boundaries differ by one token, as billed.
+# Model: xAI describes Fast as Grok 4.7 on faster infrastructure: https://docs.grok.com/developers/pricing
+# Effort: reasoning_effort = low|medium|high|xhigh
+# Each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions for this exact ID on 2026-12-11; effect per value not verified.
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample grok-4.3 read 5,504 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
+schema = 2
+v2_only = true
+base_model = "xai/grok-4.7"
+name = "Grok 4.7 Fast"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.1 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.6
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 1.8
