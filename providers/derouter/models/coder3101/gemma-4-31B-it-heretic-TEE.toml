@@ -1,0 +1,27 @@
+# Source: GET https://api.derouter.app/v1/models (read 2026-12-24), id coder3101/gemma-4-31B-it-heretic-TEE.
+# Prices: pricing.prompt_per_1m, pricing.input_cache_read_per_1m and pricing.completion_per_1m, USD per 1M tokens, with deRouter's 5% fee included.
+# Supplier: Chutes only (the upstreams field of the row). deRouter passes request fields to the supplier unchanged
+#   (https://derouter.app/docs#chat), so reasoning controls, structured output and limits follow
+#   providers/chutes/models/coder3101/gemma-4-31B-it-heretic-TEE.toml. A limit is the lower of that file and deRouter's list.
+# Name: as deRouter lists it. This build is a variant of the base model, as in the Chutes file.
+# Backup: if Chutes does not answer, deRouter answers this id with a backup model and names it in the model field
+#   of the answer (https://derouter.app/docs#backup). This file describes the model itself.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Heretic"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.42
+cache = { read = 0.21 }
+
+[cost.text.output]
+price = 1.26
