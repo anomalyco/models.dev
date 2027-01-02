@@ -1,0 +1,19 @@
+# Effort: live probe 2026-12-14, reasoning_effort low|medium|high|xhigh|max return 200 (the catalog enum). none and minimal also return 200 but still produce reasoning tokens, and OpenAI does not support them for this model, so they are left out.
+# Verified live 2026-12-14 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; function tool calls returned; usage reports reasoning tokens.
+# Tools: custom (freeform) tools are rejected on this host, so freeform is left out. Probed 2026-12-14 on api.hiapi.sh Chat Completions with one custom tool per format (text, regex ZZ[0-9]{3}) and tool_choice "required": each returned 400 invalid_request. The same request with a function tool returned 200 with a tool call.
+# Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-14), copied as listed; no currency conversion.
+# Request controls: https://hiapi.ai/docs/models.json (accessed 2026-12-14).
+# Limits: https://hiapi.ai/docs/models.json lists context 1,050,000 / output 128,000 (accessed 2026-12-14); equal to the lab entry, so no [limit] override.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 10
