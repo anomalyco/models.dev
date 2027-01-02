@@ -1,0 +1,9 @@
+name = "Scenepond"
+# Unified OpenAI-compatible Chat, Responses, and Anthropic Messages gateway
+# (plus async POST /v1/tasks for video and image generation) with a $1
+# non-expiring prepaid balance. Docs: https://open.scenepond.ai/en/docs
+env = ["SCENEPOND_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://open.scenepond.ai/v1"
+doc = "https://open.scenepond.ai/en/docs"
