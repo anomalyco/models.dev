@@ -201,6 +201,7 @@ export type ModelFamily =
   | "gpt-mini"
   | "gpt-nano"
   | "gpt-oss"
+  | "gpt-oss-free"
   | "gpt-oss-safeguard"
   | "gpt-pro"
   | "gpt-realtime"

@@ -1,0 +1,8 @@
+# Chat Completions on https://vaaya.ai/api/llm/v1 (@ai-sdk/openai-compatible). Free models: https://vaaya.ai/free-llm-api
+# Live catalog with prices, no key needed: https://vaaya.ai/api/llm/v1/models (accessed 2026-12-23)
+name = "Vaaya"
+env = ["VAAYA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://vaaya.ai/api/llm/v1"
+doc = "https://vaaya.ai/free-llm-api"
