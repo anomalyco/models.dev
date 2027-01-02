@@ -1,0 +1,7 @@
+# Hand-authored (no sync module): https://cchhss.com/api/pricing encodes rates inside New API's arbitrary `billing_expr` DSL string rather than structured JSON price fields (reusing `cc`/`cc1h`/`cc12h` variables whose actual wire TTLs differ by lab: `30m`/`12h` on OpenAI vs `5m`/`1h` on Anthropic/Qwen), carries no context/output limits or capability flags, and reflects channel declarations (`76` IDs; previously listed `gpt-6-luna` while upstreams returned `404 model_not_found`) rather than verified serving state. Only the 13 live-probed flagship coding models are curated here.
+name = "CCHHSS AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CCHHSS_API_KEY"]
+api = "https://cchhss.com/v1"
+doc = "https://cchhss.com/docs/"
