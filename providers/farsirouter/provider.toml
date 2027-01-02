@@ -1,0 +1,19 @@
+# FarsiRouter is an OpenAI-compatible multi-model gateway for Persian-speaking users,
+# billed in Toman from a prepaid balance.
+# Endpoint: https://api.farsirouter.ir/v1 (OpenAI Chat Completions; an Anthropic-compatible
+# endpoint is also served at https://api.farsirouter.ir/anthropic).
+# Catalog: GET https://api.farsirouter.ir/v1/models is public (no key) and returns, per model,
+# context_length, max_output_tokens, input_modalities, supported_features and pricing.
+# Pricing: pricing.input / pricing.output in that catalog are USD per million tokens, the
+# price FarsiRouter bills (charged in Toman at the site's rate); farsirouter.ir/models
+# shows the same USD prices. Accessed 2026-12-15.
+# Reasoning: POST /v1/chat/completions takes top-level `reasoning_effort`
+# (https://farsirouter.ir/docs/api/chat-completions); each model page
+# (https://farsirouter.ir/models/<id>) lists the levels that model accepts.
+# Hand-authored, no sync module yet.
+name = "FarsiRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.farsirouter.ir/v1"
+env = ["FARSIROUTER_API_KEY"]
+doc = "https://farsirouter.ir/docs/integrations/opencode"
