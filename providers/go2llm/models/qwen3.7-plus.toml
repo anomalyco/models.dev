@@ -1,0 +1,26 @@
+# Prices: https://go2llm.tech/api/pricing (catalog version 63, generated 2026-12-22T09:47:50.890Z), USD per 1M tokens. Cache mechanism is undocumented, so implicit; cached tokens are billed at the cache rates.
+# Input: https://go2llm.tech/errors/400-unsupported-content-type (images only where GET https://api.go2llm.tech/v1/models lists image; PDF, file, audio and video are rejected for every model).
+# Reasoning: chat.completions forwards the request body unchanged, so the controls are copied from providers/alibaba/models/qwen3.7-plus.toml.
+# Toggle: enable_thinking true|false
+# Budget: thinking_budget (integer reasoning tokens)
+# Output: reasoning comes back in reasoning_content (live 2026-12-25 on api.go2llm.tech chat.completions).
+schema = 2
+base_model = "alibaba/qwen3.7-plus"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.165
+cache = { read = 0.0168, write = 0.20625 }
+
+[cost.text.output]
+price = 0.66
