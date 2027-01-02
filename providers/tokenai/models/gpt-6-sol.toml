@@ -1,0 +1,26 @@
+# Limits and effort values: https://onixtg.shop/guide#opencode and the authenticated /v1/opencode/model/info.
+# Token AI advertises low, medium, high, xhigh and max for this model; none is absent.
+# 2026-12-29 gateway probes: max returned HTTP 200 on GPT-6.3 Astra and GPT-5.6 Luna;
+# none returned HTTP 400 model_options_not_supported on GPT-5.6 Luna.
+# Chat Completions rejects custom tools at the gateway: text, regex and lark probes returned HTTP 400 tools_not_supported.
+# Input formats: live 2026-12-29 POST https://onixtg.shop/v1/chat/completions probes with GPT-6.3 Astra.
+# JPEG, PNG and WebP image_url data URLs returned HTTP 200 and correctly described the test image.
+# GIF image_url, PDF file and WAV input_audio parts each returned HTTP 400. The gateway applies the same input parser to all model IDs.
+# The authenticated /v1/opencode/model/info also reports supports_vision=true and supports_pdf_input=false.
+# Billing uses prepaid Token AI credits without a fixed USD token price.
+schema = 2
+base_model = "openai/gpt-6-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+context = 196608
+input = 192512
+output = 8192
+
+[api.chat-completions]
