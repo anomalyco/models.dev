@@ -1,0 +1,24 @@
+# Qwen 3.8 27B relayed from Alibaba Model Studio. Price from
+# https://fikraapi.co.ke/models/qwen3.8-27b (accessed 2026-12-18).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B"
+status = "stable"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_001_536
+output = 65_536
+
+[cost.text.input]
+price = 0.05
+
+[cost.text.output]
+price = 0.4

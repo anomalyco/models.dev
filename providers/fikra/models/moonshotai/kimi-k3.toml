@@ -1,0 +1,24 @@
+# Kimi K3 relayed from the Moonshot upstream. Price from
+# https://fikraapi.co.ke/models/kimi-k3 (accessed 2026-12-18).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+name = "Kimi K3"
+status = "stable"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_113_088
+output = 65_536
+
+[cost.text.input]
+price = 2.4375
+
+[cost.text.output]
+price = 12.1875
