@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { ModelFamily } from "./family.js";
 import { MODEL_TYPES } from "./filter.js";
 import {
   AuthoredModelV2,
@@ -10,6 +11,7 @@ import {
   type CostV2,
   type CostWhenV2,
   type ReasoningSupportV2,
+  type ModelFamilyV2,
 } from "./schema-v2.js";
 
 // Model files declare `schema = 2`; readers translate them back to v1.
@@ -99,6 +101,13 @@ export function v1ModelType(
   return undefined;
 }
 
+// A v2-only family is dropped from the v1 record, not the entire model.
+function toV1Family(family: ModelFamilyV2 | undefined) {
+  if (family === undefined) return undefined;
+  const parsed = ModelFamily.safeParse(family);
+  return parsed.success ? parsed.data : undefined;
+}
+
 export function labModelV2ToV1(
   toml: Record<string, unknown>,
   cause: Record<string, unknown> = {},
@@ -117,7 +126,7 @@ export function labModelV2ToV1(
     type: v1ModelType(lab.type, lab.v2_only, { ...cause, toml }),
     name: lab.name,
     description: lab.description,
-    family: lab.family,
+    family: toV1Family(lab.family),
     attachment: input.some((modality) => modality !== "text"),
     reasoning: lab.capabilities.reasoning.supported,
     tool_call: lab.capabilities.tools.supported,
@@ -169,7 +178,7 @@ export function modelV2ToV1(
     type: v1ModelType(model.type, model.v2_only, { ...cause, toml }),
     name: model.name,
     description: model.description,
-    family: model.family,
+    family: toV1Family(model.family),
     attachment: input?.some((modality) => modality !== "text"),
     reasoning: capabilities.reasoning?.supported,
     reasoning_options: capabilities.reasoning && toReasoningOptions(capabilities.reasoning),

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
-import { generate, generateCatalog, generateV2 } from "../src/index.js";
+import { generate, generateCatalog, generateV2, ModelFamily, ModelFamilyV2 } from "../src/index.js";
 
 async function withFixture<T>(callback: (root: string) => Promise<T>) {
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-test-"));
@@ -35,6 +35,41 @@ function stable(value: unknown): string {
 }
 
 describe("catalog generation", () => {
+  test("publishes new families only in v2 without hiding v1 models", async () => {
+    await withFixture(async (root) => {
+      await write(root, "providers/gateway/provider.toml", providerToml("Gateway"));
+      await write(root, "models/lab/model.toml", modelMetadataToml().replace('family = "gpt"', 'family = "k-exaone"'));
+      await write(root, "models/lab/legacy.toml", modelMetadataToml());
+      const hosted = (base: string, fields = "") => `schema = 2\nbase_model = "${base}"\n${fields}\n[capabilities]\nreasoning = { supported = false }\n`;
+      await write(root, "providers/gateway/models/inherit.toml", hosted("lab/model"));
+      await write(root, "providers/gateway/models/override.toml", hosted("lab/legacy", 'family = "exaone"\n'));
+      await write(root, "providers/gateway/models/omit.toml", hosted("lab/model", 'base_model_omit = ["family"]\n'));
+      await write(root, "providers/gateway/models/legacy.toml", hosted("lab/legacy"));
+
+      for (const family of ["exaone", "k-exaone"]) {
+        expect(ModelFamily.safeParse(family).success).toBe(false);
+        expect(ModelFamilyV2.safeParse(family).success).toBe(true);
+      }
+
+      const v1 = await generateCatalog(root);
+      expect(v1.models["lab/model"]).toBeDefined();
+      expect(v1.models["lab/model"]?.family).toBeUndefined();
+      const v1Models = v1.providers.gateway?.models;
+      expect(v1Models?.inherit).toBeDefined();
+      expect(v1Models?.inherit?.family).toBeUndefined();
+      expect(v1Models?.override?.family).toBe("gpt");
+      expect(v1Models?.omit?.family).toBeUndefined();
+      expect(v1Models?.legacy?.family).toBe("gpt");
+
+      const v2 = await generateV2(path.join(root, "providers"));
+      const v2Models = v2.gateway?.models;
+      expect(v2Models?.inherit?.family).toBe("k-exaone");
+      expect(v2Models?.override?.family).toBe("exaone");
+      expect(v2Models?.omit?.family).toBeUndefined();
+      expect(v2Models?.legacy?.family).toBe("gpt");
+    });
+  });
+
   test("rejects providers with no models", async () => {
     await withFixture(async (root) => {
       await write(root, "providers/empty/provider.toml", providerToml("Empty"));
