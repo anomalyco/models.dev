@@ -15,9 +15,6 @@ structured_output = true
 cache = { implicit = true }
 top_k = false
 
-[limit]
-output = 16_000
-
 [cost.text.input]
 price = 0.95
 cache = { read = 0.19 }

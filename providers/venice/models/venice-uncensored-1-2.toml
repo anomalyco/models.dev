@@ -3,7 +3,7 @@
 # on 12 models across Anthropic, OpenAI, Google, xAI, Moonshot, MiniMax, Z.AI, Qwen, DeepSeek, Xiaomi and NVIDIA routes (anonymized and private).
 # tools.updates = false: `tools` is request-level, with no tool addition/removal message.
 schema = 2
-name = "Venice Uncensored 1.2"
+name = "Venice Unrestricted 1.2"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
 family = "venice"
 open_weights = true

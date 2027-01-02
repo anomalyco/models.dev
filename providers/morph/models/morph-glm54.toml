@@ -1,0 +1,51 @@
+# Sources (accessed 2026-12-25):
+# - https://www.morphllm.com/api/models/json?prices=list (direct API list rates): morph-glm54, "Morph: GLM-5.4",
+#   hugging_face_id zai-org/GLM-5.4, quantization nvfp4, is_ready true; $0.0000014 prompt ($1.40/1M),
+#   $0.00000018 cached_prompt implicit ($0.18/1M), $0 cache_write, $0.0000044 completion ($4.40/1M);
+#   1,048,576 context and 1,048,576 max output; input modalities text, image, video; supported_parameters includes
+#   temperature, top_p, top_k, tools, parallel_tool_calls, json_mode, structured_outputs, logprobs, reasoning.
+# - https://www.morphllm.com/models (mirror: https://www.morphllm.com/models.md): lists GLM-5.4 (morph-glm54) publicly
+#   with no approval gate at $1.40/1M input, $0.18/1M cache read, $4.40/1M output, 1M context, 1M max out.
+# - https://docs.morphllm.com/llms.txt: every Fast Model also serves Anthropic's Messages wire format at
+#   POST /v1/messages; GLM models accept reasoning_effort (none, minimal, low, medium, high, xhigh, max).
+#   (The docs.morphllm.com tables and pricing.md do not yet list morph-glm54.)
+# - https://docs.morphllm.com/sdk/components/standby: scopes service_tier = "standby" (50% off) to five models
+#   (morph-kimik31, morph-glm53-744b, morph-glm53flash, morph-dsv41flash, morph-dsv4flash); other models bill at
+#   standard rates, so service_tier is omitted here.
+# Effort: reasoning_effort = none|low|high|max, GLM-5.4's native levels (low, high, max;
+#   https://huggingface.co/zai-org/GLM-5.4/raw/main/chat_template.jinja) plus none (off), matching this host's
+#   morph-glm53-744b and morph-glm53flash (where none returned 0 reasoning tokens and thinking.type = disabled was
+#   ignored, so no toggle). Checked 2026-12-25 via OpenRouter pinned to morph/nvfp4: low, high, max and json_schema
+#   returned 200; OpenRouter itself rejected none (400, provider_name: null) before routing, and api.morphllm.com was
+#   not probed directly.
+# Input: the feed lists text, image and video (no PDF); MIME types follow the lab file minus application/pdf, matching
+#   morph-glm53flash (where PDF returns 400 on Morph).
+# API layout, reasoning_content field, structured_output and implicit cache follow morph-glm53-744b and morph-glm53flash.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 4.4

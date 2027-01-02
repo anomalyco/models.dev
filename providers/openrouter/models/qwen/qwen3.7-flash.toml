@@ -13,9 +13,6 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = false
 
-[limit]
-output = 65_536
-
 [api.chat-completions]
 capabilities = { system_updates = true }
 

@@ -1500,8 +1500,9 @@ const TOOL_FEES = new Set(["web_search", "maps_search"]);
 // transcription add-on/variant rates), skipped so base prices (or hand-authored
 // streaming prices) still sync cleanly.
 const UNPRICED_FIELDS = new Set(["realtime_client_message_cost", "transcription_option_pricing"]);
-// Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
-const PRICE_METADATA = new Set(["peak_pricing"]);
+// Not a price: peakPricing reads peak_pricing (and sourceNotices reports it on media models),
+// and varies_by_provider only flags that upstream routes differ; base prices still sync.
+const PRICE_METADATA = new Set(["peak_pricing", "varies_by_provider"]);
 const PRICE_FIELDS = new Set([
   "input",
   "output",

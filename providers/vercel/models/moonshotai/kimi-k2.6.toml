@@ -9,13 +9,9 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-context = 262_000
-output = 262_000
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -30,7 +26,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 0.95
-cache = { read = 0.16 }
+cache = { read = 0.19 }
 
 [cost.text.output]
 price = 4

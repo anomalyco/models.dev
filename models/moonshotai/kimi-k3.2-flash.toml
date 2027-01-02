@@ -9,7 +9,10 @@
 # - Input formats: https://platform.kimi.ai/docs/guide/use-kimi-vision-model#supported-image-and-video-formats
 # - Sampling: fixed at temperature = 1.0 and top_p = 0.95 (confirmed in K3.2 Flash benchmark evaluation settings on
 #   https://www.kimi.com/blog/kimi-k3-2-flash); top_k is not documented.
-# - Reasoning: always-on thinking (low / high / max, thinking cannot be disabled per Kimi Code model docs).
+# - Reasoning: always-on thinking (cannot be disabled). Kimi API Platform documents five reasoning_effort levels:
+#   "low" / "medium" / "high" / "xhigh" / "max", default "max" (https://platform.kimi.ai/docs/api/models-overview.md
+#   and https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md, accessed 2026-12-25); Kimi Code model docs
+#   (2026-12-22) listed low / high / max.
 schema = 2
 name = "Kimi K3.2 Flash"
 description = "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks"

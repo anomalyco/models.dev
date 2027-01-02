@@ -1,5 +1,5 @@
 # https://docs.cline.bot/getting-started/clinepass
-# Lab Moonshot K2.6: thinking on/off only (providers/moonshotai/models/kimi-k2.6.toml)
+# Lab Moonshot K2.6: thinking on/off only (former providers/moonshotai/models/kimi-k2.6.toml, retired and removed 2026-12-31; preserved in git history; thinking.type = "enabled" | "disabled", no graded effort)
 # Toggle: thinking / reasoning enabled|disabled (OpenAI-compatible relay; no graded effort on lab)
 # Retired: "no longer available on ClinePass" per https://docs.cline.bot/getting-started/clinepass (accessed 2026-10-21).
 schema = 2

@@ -1,0 +1,18 @@
+# Pricing and capabilities: https://therouter.ai/models/anthropic--claude-opus-4.6/ (checked 2027-01-01).
+# Token pricing in USD/MTok ($5.75 input / $28.75 output); structured_output and
+# reasoning effort controls (none, low, medium, high, max) match the lab entry,
+# relay peers, and gateway catalog config (the live model page lists `reasoning`
+# under Supported Parameters, unlike anthropic--claude-haiku-4.5).
+schema = 2
+base_model = "anthropic/claude-opus-4-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 5.75
+
+[cost.text.output]
+price = 28.75

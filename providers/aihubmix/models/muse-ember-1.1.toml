@@ -1,0 +1,26 @@
+# Pricing is the gateway catalog's legacy_ratio projection: the row is billed
+# from per-model ratio columns that the catalog converts at the same rate.
+# Token costs (USD/MTok): input=0.077, output=0.385, cache_read=0.0022
+# Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
+# Cache: https://dev.meta.ai/docs/prompt-caching.md
+# Route prices: https://aihubmix.com/call/mdl_info/muse-ember-1.1
+# Structured output: the AIHubMix catalog lists structured_outputs in features.
+# Also supported on the same Chat API in providers/aihubmix/models/muse-spark-1.2.toml.
+# Effort: $.reasoning_effort = minimal|low|medium|high|xhigh|max on /v1/chat/completions.
+# Input: catalog text, image, video, audio and PDF match the lab input kinds.
+# The lab supplies the MIME types within each kind.
+# Limit: the catalog row publishes context_length=1048576 and max_output=524288, matching the lab entry, so no [limit] override is needed.
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.077
+cache = { read = 0.0022 }
+
+[cost.text.output]
+price = 0.385

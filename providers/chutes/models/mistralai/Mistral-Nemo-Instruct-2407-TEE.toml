@@ -1,0 +1,27 @@
+# Chutes catalog (accessed 2026-12-27): https://llm.chutes.ai/v1/models, id mistralai/Mistral-Nemo-Instruct-2407-TEE
+#   (chute https://api.chutes.ai/chutes/35fa4662-e620-5fe1-836f-7852445b7b53, source
+#   https://api.chutes.ai/chutes/code/35fa4662-e620-5fe1-836f-7852445b7b53, execution_backend hosted, TEE, vLLM,
+#   FP8, root RedHatAI/Mistral-Nemo-Instruct-2407-FP8 @ 03c96c73fb653d44c7209cc89dee8927cbd486e7,
+#   hugging_face_id mistralai/Mistral-Nemo-Instruct-2407):
+#   USD per 1M tokens input 0.03 / cached input 0.015 / output 0.03, context_length 131072, max_output_length 65536,
+#   input_modalities text, features json_mode, structured_outputs, tools (non-reasoning).
+# Cache: implicit (Chutes bills input_cache_read with no cache-write price or cache_control parameter; chute enables
+#   --enable-prefix-caching).
+schema = 2
+base_model = "mistral/mistral-nemo"
+name = "Mistral Nemo Instruct 2407 TEE"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.03

@@ -5,6 +5,7 @@
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Service tiers: the model card lists priority/flex, but Converse rejects both live ("The provided service tier is not supported for this model", 2026-10-19), so none are set.
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists image input.
+# Limits: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-pixtral-large.html lists "Context window: 128K tokens" and "Max output tokens: 16K" (accessed 2026-12-28), which is not the enforced Converse cap. Live Converse 2026-12-28 on both us.mistral.pixtral-large-2502-v1:0 (us-east-1) and eu.mistral.pixtral-large-2502-v1:0 (eu-west-1) accepted maxTokens=131072 (HTTP 200) and rejected maxTokens=131073 (HTTP 400: "The maximum tokens you requested exceeds the model limit of 131072. Try again with a maximum tokens value that is lower than 131072."). Set context and output to 131_072 (binary 128K) to match the enforced Converse cap, following sibling Bedrock entries (e.g. deepseek.v3-v1:0, us.moonshotai.kimi-k3.1).
 schema = 2
 base_model = "mistral/pixtral-large-2502"
 name = "Pixtral Large (25.02) (US)"
@@ -16,6 +17,10 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 structured_output = false
+
+[limit]
+context = 131_072
+output = 131_072
 
 [cost.text.input]
 price = 2
