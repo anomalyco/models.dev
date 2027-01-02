@@ -1,0 +1,25 @@
+schema = 2
+name = "ZAYA1.5-8B-Diffusion"
+description = "Self-speculative diffusion MoE from Zyphra. 8.8B total / 1.3B active parameters. Fast agentic decoding with day-0 vLLM support. Apache 2.0."
+family = "zaya"
+open_weights = true
+release_date = "2026-12-10"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131072
+output = 65536
+
+[links]
+weights = "https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion"
