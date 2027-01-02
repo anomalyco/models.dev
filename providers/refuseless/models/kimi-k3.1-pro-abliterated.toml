@@ -1,0 +1,37 @@
+# Catalog entry and prices: https://api.refuseless.com/v1/models/kimi-k3.1-pro-abliterated (2026-12-07).
+# Prices are the discounted rates the catalog reports today; the regular rates are 1.5 input, 0.15 cached input, 3 output.
+# Limits and efforts: GET /v1/models reports context 1,048,576, output 131,072 and efforts low|high|max;
+# a live probe confirms off and medium are rejected ("This model does not allow reasoning off.",
+# "This model does not offer reasoning effort medium. Use low, high, or max.").
+# Vision: https://docs.refuseless.com/guides/vision (inline base64 images); a PNG data URL probe returned the image content.
+# MIME types follow the base lab.
+# Same host, same API surface as the other Refuseless ids: chat completions, responses.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Kimi K3.1 Pro with refusals removed, hosted by Refuseless."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.14 }
+
+[cost.text.output]
+price = 2.5

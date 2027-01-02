@@ -1,0 +1,37 @@
+# Catalog entry and prices: https://api.refuseless.com/v1/models/deepseek-v4.1-flash-abliterated-fast (2026-12-07).
+# Current promotional rates: https://refuseless.com/pricing
+# Limits and efforts: GET /v1/models reports context 1,048,576, output 131,072 and efforts off|low|high|max.
+# Off uses the documented effort=none alias, so the catalog has no separate toggle (AGENTS.md none-in-effort rule).
+# Vision: https://docs.refuseless.com/guides/vision (every id except glm-5.3-abliterated takes inline base64 images);
+# a PNG data URL probe returned the image content. MIME types follow the base lab.
+# Same host, same API as deepseek-v4.1-flash-abliterated; this is the fast serving of the same weights.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Abliterated Fast"
+description = "Fast variant of DeepSeek V4.1 Flash 1017 Abliterated hosted by Refuseless."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.45
