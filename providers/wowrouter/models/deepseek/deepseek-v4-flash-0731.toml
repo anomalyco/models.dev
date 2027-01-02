@@ -1,0 +1,21 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id deepseek/deepseek-v4-flash-0731, accessed 2026-12-13)
+# and https://wowrouter.org/models/deepseek/deepseek-v4-flash-0731
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/deepseek/deepseek-v4-flash-0731.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.066
+cache = { read = 0.0308 }
+
+[cost.text.output]
+price = 0.198

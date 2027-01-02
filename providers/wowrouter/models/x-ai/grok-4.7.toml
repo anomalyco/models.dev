@@ -1,0 +1,21 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id x-ai/grok-4.7, accessed 2026-12-13)
+# and https://wowrouter.org/models/x-ai/grok-4.7
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/grok-4.7.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 450_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 6

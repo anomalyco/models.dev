@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id qwen/qwen3.8-max-0902, accessed 2026-12-13)
+# and https://wowrouter.org/models/qwen/qwen3.8-max-0902
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/qwen/qwen3.8-max-0902.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "alibaba/qwen3.8-max-0902"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 6

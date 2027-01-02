@@ -1,0 +1,19 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id nvidia/nemotron-3.5-super-vl, accessed 2026-12-13)
+# and https://wowrouter.org/models/nvidia/nemotron-3.5-super-vl
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/nvidia/nemotron-3.5-super-vl.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nemotron 3.5 Super VL"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.165
+cache = { read = 0.022 }
+
+[cost.text.output]
+price = 0.517

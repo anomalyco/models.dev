@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id nvidia/nemotron-3-super-120b-a12b, accessed 2026-12-13)
+# and https://wowrouter.org/models/nvidia/nemotron-3-super-120b-a12b
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/nvidia/nemotron-3-super-120b-a12b.toml.
+schema = 2
+base_model = "nvidia/nemotron-3-super-120b-a12b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium"] }
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.0825
+
+[cost.text.output]
+price = 0.44

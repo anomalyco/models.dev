@@ -1,0 +1,15 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id amazon/ergo-1.0, accessed 2026-12-13)
+# and https://wowrouter.org/models/amazon/ergo-1.0
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/amazon/ergo-1.0.toml.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.1
+
+[cost.text.output]
+price = 3.3

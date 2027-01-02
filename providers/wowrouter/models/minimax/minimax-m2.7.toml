@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id minimax/minimax-m2.7, accessed 2026-12-13)
+# and https://wowrouter.org/models/minimax/minimax-m2.7
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/minimax/minimax-m2.7.toml.
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 196_608
+
+[cost.text.input]
+price = 0.66
+
+[cost.text.output]
+price = 1.98

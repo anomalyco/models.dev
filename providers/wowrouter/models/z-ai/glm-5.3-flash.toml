@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id z-ai/glm-5.3-flash, accessed 2026-12-13)
+# and https://wowrouter.org/models/z-ai/glm-5.3-flash
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/steadyrouter/models/glm-5.3-flash.toml.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.0814
+
+[cost.text.output]
+price = 0.264
