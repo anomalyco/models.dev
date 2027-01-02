@@ -1,0 +1,12 @@
+# Nexperon is an OpenAI-compatible multi-model API gateway; this listing
+# covers its two Nexperon Code tiers (Flash and Pro) only.
+# API base and model catalog: https://api.nexperon.com/v1/models
+# (accessed 2026-12-22; lists nexperon-code-flash and nexperon-code-pro
+# with context_length 262144 and USD per-1M-token pricing).
+# Docs/dashboard: https://platform.nexperon.com/docs
+name = "Nexperon"
+env = ["NEXPERON_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.nexperon.com/v1"
+doc = "https://platform.nexperon.com/docs"

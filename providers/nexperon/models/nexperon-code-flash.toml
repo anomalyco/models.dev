@@ -1,0 +1,46 @@
+# Nexperon Code Flash: Qwen4-35B-A3B relayed through the Nexperon gateway
+# (which routes via OpenRouter) under the nexperon-code-flash model ID.
+# Cost and context: https://api.nexperon.com/v1/models (accessed
+# 2026-12-23): $0.0312 input / $0.1872 output per 1M tokens.
+# Prices auto-sync hourly from the backend rate + 30% commission,
+# so they move with the backend; values above are as of 2026-12-23,
+# context_length 262144 (host cap, below the lab model's 1M window).
+# Output cap 32768 confirmed in the gateway code (MAX_OUTPUT_TOKENS,
+# checked 2026-12-23); requests above it are clamped.
+# Reasoning controls and tool_choice values copied from the OpenRouter
+# entry for the same model (providers/openrouter/models/qwen/
+# qwen4-35b-a3b.toml), since the gateway relays via OpenRouter; effort
+# passthrough confirmed in gateway code 2026-12-23 (only routing/
+# search override fields are stripped; reasoning_effort passes through).
+# Effort: reasoning_effort = none|low|high|xhigh (none turns it off, so
+# no toggle). Reasoning arrives in the reasoning_content field and the
+# output cap field is max_tokens, per the host's tested OpenCode config.
+# Input restricted to text: the base model accepts images/video, but
+# media passthrough through this gateway is unverified.
+# Streaming, tool calling and a real coding task verified live in
+# OpenCode against this host on 2026-12-22.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Nexperon Code Flash"
+description = "Fast, low-cost coding model served through the Nexperon API"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.0312
+
+[cost.text.output]
+price = 0.1872
