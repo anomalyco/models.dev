@@ -1,0 +1,33 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Pricing bands: GET /v1/models quotes each context band from the cheapest admitted route covering that token window; routes capped at 272k input tokens serve the <=272k base band ($0.114 in / $0.57 out, 94.3% off $2 / $10 list_pricing), while >272k requests route to 1.05M-context routes ($3.11136 in / $11.6676 out).
+# Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+# Custom tools (freeform): omitted; Fluence documents no custom-tool support on Chat Completions (https://inference.fluence.cloud/docs).
+# Modalities: Fluence refuses audio, video, and file/PDF inputs on Chat Completions (https://inference.fluence.cloud/docs#request-error-file_unsupported, https://inference.fluence.cloud/docs#request-error-text_only).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.114
+cache = { read = 0.0057, write = 0.1425 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.11136
+cache = { read = 0.155568, write = 3.8892 }
+
+[cost.text.output]
+price = 0.57
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 11.6676

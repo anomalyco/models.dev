@@ -48,6 +48,7 @@ import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
 import { teapotRouter } from "./providers/teapot-router.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
+import { fluence } from "./providers/fluence.js";
 import { fortytwo } from "./providers/fortytwo.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -272,6 +273,7 @@ export const providers: {
   engy: SyncProvider<any>;
   entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
+  fluence: SyncProvider<any>;
   fortytwo: SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
@@ -356,6 +358,7 @@ export const providers: {
   engy,
   entrim,
   "fireworks-ai": fireworksAi,
+  fluence,
   fortytwo,
   friendli,
   "github-copilot": githubCopilot,
@@ -424,6 +427,7 @@ export const groups = {
     "crossmodel",
     "edenai",
     "empiriolabs",
+    "fluence",
     "hostinger-router",
     "huggingface",
     "inceptron",

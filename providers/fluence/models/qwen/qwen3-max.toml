@@ -1,0 +1,19 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+schema = 2
+base_model = "alibaba/qwen3-max"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+
+[cost.text.input]
+price = 1.406779
+cache = { read = 0.281356 }
+
+[cost.text.output]
+price = 7.033896
