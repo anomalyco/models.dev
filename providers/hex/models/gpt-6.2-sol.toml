@@ -1,0 +1,28 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# HEX documents local function calling. Custom tool grammar formats are not advertised.
+# Effort: reasoning.effort = low|medium|high|xhigh|max
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+name = "GPT 6.2 SOL"
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/webp"]
+output = ["text"]
+
+[limit]
+context = 1000000
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.281154475169
+cache = { read = 0.074800007, write = 0.997333979 }
+
+[cost.text.output]
+price = 1.039049147365

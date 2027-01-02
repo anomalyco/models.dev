@@ -1,0 +1,25 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# Effort: reasoning_effort = none|high
+schema = 2
+base_model = "mistral/mistral-medium-latest"
+name = "Mistral Medium Free (PAYG)"
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/webp"]
+output = ["text"]
+
+[limit]
+context = 256000
+output = 8192
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.168363041666
+cache = { read = 0.031415956573, write = 0.168363041666 }
+
+[cost.text.output]
+price = 0.84181514042

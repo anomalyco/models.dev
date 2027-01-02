@@ -1,0 +1,22 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# Effort: reasoning_effort = low|medium|high|xhigh
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Amazon Ergo 1.0"
+
+[limit]
+context = 1000000
+output = 8192
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.336834538332
+cache = { read = 0.018379675, write = 0.340363602 }
+
+[cost.text.output]
+price = 1.010503614995

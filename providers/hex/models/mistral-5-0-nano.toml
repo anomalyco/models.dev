@@ -1,0 +1,24 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "mistral/mistral-5-nano"
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/webp"]
+output = ["text"]
+
+[limit]
+context = 1000000
+output = 8192
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","high","max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.014196739027
+cache = { read = 0.00563368373, write = 0.014196739027 }
+
+[cost.text.output]
+price = 0.040562033892

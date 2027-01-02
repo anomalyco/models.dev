@@ -1,0 +1,21 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# Effort: reasoning_effort = low|medium|high|xhigh
+schema = 2
+base_model = "liquid/lfm3-1.7b"
+name = "Liquid LFM 3-1.7B"
+
+[limit]
+context = 262000
+output = 8192
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.026946754917
+cache = { read = 0.013473411414, write = 0.026946754917 }
+
+[cost.text.output]
+price = 0.067366921249
