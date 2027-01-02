@@ -1,0 +1,36 @@
+# Copied from providers/stepfun-ai/models/stepaudio-3-asr-max.toml (sources there), without [cost].
+# Sources (accessed 2026-12-28):
+# - Step Plan added StepAudio 3 on 2026-12-28, POST /step_plan/v1/audio/asr/sse:
+#   https://platform.stepfun.ai/docs/en/announcements/step-plan-stepaudio-3.md
+#   https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api.md
+#   https://platform.stepfun.ai/docs/en/step-plan/overview.md
+# - Endpoint: kept on /audio/asr/sse (non-OpenAI format, so no SDK is named) matching providers/stepfun-ai.
+#   audio-api.md also lists POST /step_plan/v1/audio/transcriptions and async POST /step_plan/v1/audio/asr/file/submit
+#   + /query for stepaudio-3-asr-max (no standalone Global /audio/transcriptions API reference page is published),
+#   unprobed because no StepFun API key was available.
+# - Step Plan is a credit subscription with no separate per-token price, so no [cost].
+schema = 2
+v2_only = true
+type = "transcription"
+name = "StepAudio 3 ASR Max"
+description = "StepFun's largest speech recognition model, with context-aware transcription of names, terms, dialects and singing"
+family = "step-asr"
+open_weights = false
+release_date = "2026-09-15"
+
+[modalities]
+input = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/pcm", "audio/mp4"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+
+[limit]
+context = 0
+output = 0
+
+[api.transcriptions]
+path = "/audio/asr/sse"
+sdk = { aisdk = "none", opencodeai = "none" }

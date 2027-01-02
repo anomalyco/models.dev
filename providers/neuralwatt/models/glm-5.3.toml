@@ -15,6 +15,7 @@ name = "GLM 5.3"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_560

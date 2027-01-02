@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-30):
+# - Release: 2026-12-30 per https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+#   (catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models reports published_time
+#   "2026-12-31 00:07:05" UTC+8, i.e. 2026-12-30 UTC).
+# - Model page: https://docs.qwencloud.com/models/qwen-audio-4-asr.md (no published token/context limits;
+#   precompiled and instant hotwords, speaker diarization).
+# - Languages: 153 languages and code-switching, plus Chinese dialects:
+#   https://docs.qwencloud.com/developer-guides/speech/speech-to-text-models.md
+# - HTTP API: https://docs.qwencloud.com/api-reference/speech-recognition/qwen-audio-asr/http-api.md
+#   The model page and catalog API list "Text, images, video, audio" as input modalities, but the HTTP API
+#   only accepts input_audio plus optional input_text/text conversation context (no image content type).
+# - Usage limits and formats: https://docs.qwencloud.com/developer-guides/speech/asr.md (Usage limits).
+#   Short-audio sync recognition up to 5 minutes (one file per request; up to 2 GB via URL, 10 MB request
+#   body via Base64 data URI). Audio formats: AAC, AMR, FLAC, M4A, MP3, Ogg, Opus, WAV, WebM and WMA as
+#   audio MIME types (video containers are also accepted for their audio track, not advertised as visual
+#   inputs, matching qwen-audio-3.1-asr-flash).
+# - The streaming variant (qwen-audio-4-asr-streaming) is a separate model ID, not authored here.
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Qwen-Audio-4-ASR"
+description = "Hosted speech recognition model supporting 153 languages, Chinese dialects, hotwords, and speaker diarization for audio up to 5 minutes"
+family = "qwen-asr"
+open_weights = false
+release_date = "2026-12-30"
+
+[modalities]
+input = ["audio/aac", "audio/amr", "audio/flac", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/opus", "audio/wav", "audio/webm", "audio/x-ms-wma"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

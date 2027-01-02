@@ -1,6 +1,7 @@
+# Description: OpenAI lists GPT-4 Turbo as "An older high-intelligence GPT model": https://developers.openai.com/api/docs/models/gpt-4-turbo
 schema = 2
 name = "GPT-4 Turbo"
-description = "Compact GPT model for low-latency assistance and high-volume workloads"
+description = "Older high-intelligence GPT-4 model with vision for chat, coding, and tool use"
 family = "gpt"
 open_weights = false
 knowledge = "2023-12"

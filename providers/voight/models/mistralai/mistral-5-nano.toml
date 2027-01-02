@@ -2,6 +2,7 @@
 # Reasoning: always on; Voight documents no caller control for this model.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stream, tools, tool_choice (no reasoning control).
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Images: Voight's catalog lists text input only for this model (architecture.input_modalities = ["text"]), so the lab entry's image input is not published here.
 schema = 2
 base_model = "mistral/mistral-5-nano"
 

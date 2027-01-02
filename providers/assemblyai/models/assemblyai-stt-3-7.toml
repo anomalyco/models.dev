@@ -1,0 +1,20 @@
+# Sources (accessed 2027-01-01):
+#   Status (GA): https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations
+#   API: POST https://api.assemblyai.com/v2/transcript with speech_models: ["assemblyai-stt-3-7"]
+#     (EU: https://api.eu.assemblyai.com, same price): https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model
+#   Pricing: https://www.assemblyai.com/pricing — $0.21/hr of submitted audio = $0.0035/min (USD).
+#     Optional additive add-ons not modeled: speaker diarization +$0.02/hr, keyterms prompting +$0.05/hr,
+#     general prompting (beta) +$0.05/hr, Medical Mode +$0.15/hr, Veterinary Mode (beta) +$0.15/hr.
+#   SDK: @opencode/ai/providers/assemblyai/transcriptions (https://github.com/anomalyco/opencode/blob/5c05d4ee4f4c4372c9b209c69f483fc756f0e4d6/packages/ai/src/providers/assemblyai/transcriptions.ts).
+schema = 2
+v2_only = true
+base_model = "assemblyai/assemblyai-stt-3-7"
+
+[api.transcriptions]
+base_url = "https://api.assemblyai.com"
+path = "/v2/transcript"
+sdk = { opencodeai = "@opencode/ai/providers/assemblyai/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0035

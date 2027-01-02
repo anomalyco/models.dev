@@ -1,0 +1,25 @@
+schema = 2
+name = "Qwen3.6 35B A3B Uncensored (Aggressive)"
+description = "HauhauCS Aggressive uncensored sparse MoE build of Qwen3.6 35B A3B (35B total, 3B active parameters) for text chat, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 32K-token context window."
+open_weights = true
+release_date = "2026-12-30"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 32_768
+input = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.18
+
+[cost.text.output]
+price = 1.2

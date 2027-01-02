@@ -1,0 +1,25 @@
+# Source: https://api.neuralwatt.com/v1/models (checked 2026-12-29)
+# Flex tier: 0.65x of standard pricing; requires stream=true
+# https://portal.neuralwatt.com/docs/guides/flex-tier
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B (flex)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_128
+output = 16_384
+
+[api.chat-completions]
+legacy_interleaved = true
+
+[cost.text.input]
+price = 0.0936
+cache = { read = 0.00936 }
+
+[cost.text.output]
+price = 0.273

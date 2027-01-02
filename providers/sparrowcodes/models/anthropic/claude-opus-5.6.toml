@@ -1,0 +1,27 @@
+# Source: https://api.sparrowcodes.com/v1/models (accessed 2026-12-31): pricing_usd, context_length,
+# max_output_tokens and input_modalities. Served on Chat Completions only.
+# Modalities: input_modalities lists text and image for this model on this host.
+# Gateway validation: reasoning_effort must be minimal, low, medium or high (anything else, e.g. max or none, is a 400).
+# reasoning_effort maps to Anthropic output_config.effort (minimal is sent as low).
+# Cache: the gateway adds Anthropic cache_control markers itself on multi-turn and tool requests (caller-placed
+# markers are left alone), so caching is implicit. Cache writes are always 5-minute and billed at the write price below;
+# cache reads are reported in usage.prompt_tokens_details.cached_tokens.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5 } }
+
+[cost.text.output]
+price = 20

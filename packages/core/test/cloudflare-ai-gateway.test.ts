@@ -715,7 +715,6 @@ test("syncs Jev through shared TypeSafe metadata without inventing tool support"
       cost: { input: 0.042, output: 0 },
       limit: { context: 32_000 },
       provider: { api: "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai" },
-      modalities: { input: ["text"], output: ["text"] },
     });
   } finally {
     globalThis.fetch = originalFetch;

@@ -1,15 +1,26 @@
-# Offline: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then requests to hy3 are
-#   auto-switched to hy4-flash for users with pay-as-you-go enabled for it (notice dated 2026-11-30):
-#   https://cloud.tencent.com/announce/detail/2602
-# Status: left active. Tencent announces a future offline date, not a current deprecation; the status changes on that date.
+# Deprecated (checked 2026-12-31): Hy3 (hy3) went offline on 2026-12-30 00:00:00 Beijing time.
+#   Per the 2026-11-30 notices (CN: https://cloud.tencent.com/announce/detail/2602;
+#   Intl: https://www.tencentcloud.com/announce/detail/101632), postpaid API calls to hy3
+#   auto-switch to hy4-flash (billed at hy4-flash rates) when pay-as-you-go is enabled for
+#   hy4-flash, and return errors otherwise.
+#   Kept as deprecated rather than removed because hy3 is still listed on both the CN model list
+#   (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-29 20:29:00) and the
+#   Intl model list (https://www.tencentcloud.com/document/product/1300/78934, updated
+#   2026-12-31 16:15:38), and explicitly auto-switches to hy4-flash. Online-inference pricing was
+#   removed from CN (https://cloud.tencent.com/document/product/1823/130055, updated
+#   2026-12-31 14:15:00; only a stale batch-inference row remains) and Intl
+#   (https://www.tencentcloud.com/document/product/1300/78937, updated 2026-12-31 16:15:39);
+#   the last published Hy3 rates below are retained pending removal.
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.132, output 0.528, cache hit 0.033;
 #   no cache-write price is published). China list: CNY 1 / 4 / 0.25, https://cloud.tencent.com/document/product/1823/130055
 # hy3-preview is no longer served on TokenHub pay-as-you-go: retirement notice (2026-07-28)
 #   https://cloud.tencent.com/announce/detail/2391, and it is absent from the TokenHub model list
 #   https://cloud.tencent.com/document/product/1823/130051 and price list
-#   https://cloud.tencent.com/document/product/1823/130055 (both checked 2026-11-24). Only the Hy Token
-#   Plan still accepts the hy3-preview id, routed to Hy3 (see tencent-token-plan/hy3).
+#   https://cloud.tencent.com/document/product/1823/130055 (both checked 2026-11-24). The Hy Token
+#   Plan previously accepted hy3-preview routed to Hy3, and removed it from
+#   https://cloud.tencent.com/document/product/1823/130060 with Hy3 (updated 2026-12-31; see
+#   tencent-token-plan/hy3).
 # Capabilities (structured output, function calling, caching): https://cloud.tencent.com/document/product/1823/130051
 # Effort: reasoning_effort = low|high|no_think (default high). no_think turns thinking off, so it is
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
@@ -27,6 +38,7 @@
 #   requests (CNY 7).
 schema = 2
 base_model = "tencent/hy3"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }

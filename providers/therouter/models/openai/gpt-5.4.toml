@@ -1,0 +1,44 @@
+# Pricing and capabilities: https://therouter.ai/models/openai--gpt-5.4/ (checked 2027-01-01).
+# Token pricing in USD/MTok: $2.875 input / $17.25 output / $0.2875 cache read
+# up to 272,000 tokens; $5.75 / $25.875 / $0.575 cache read above 272,000
+# (2.875 and 25.875 are exact 1.15x rates; HTML page rounds display to $2.88 / $25.88).
+# Context 1,000,000 (confirmed in TheRouter catalog); max output 128,000;
+# reasoning effort none/low/medium/high/xhigh.
+# tools.freeform is intentionally unset: https://therouter.ai/ai/openapi.json
+# defines ToolDefinition.properties.type.enum as ["function"] only (see also
+# https://therouter.ai/docs/guides/features/tool-calling/). models/openai/gpt-5.4.toml
+# sets only tools = { supported = true } (no strict/choice/freeform), so nothing
+# is inherited; freeform is omitted per AGENTS.md.
+# Modalities: live https://therouter.ai/models/openai--gpt-5.4/ lists
+# "text image -> text" (no PDF, checked 2027-01-01), so application/pdf is dropped.
+schema = 2
+base_model = "openai/gpt-5.4"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 2.875
+cache = { read = 0.2875 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.75
+cache = { read = 0.575 }
+
+[cost.text.output]
+price = 17.25
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 25.875

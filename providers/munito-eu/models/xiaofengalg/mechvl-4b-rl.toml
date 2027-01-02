@@ -2,9 +2,10 @@
 # and https://docs.munito.ai/pricing (accessed 2026-12-10). The EU host keeps requests in the EU.
 # The same model ID also works on Responses and Anthropic Messages (https://docs.munito.ai/models/xiaofengalg-mechvl-4b-rl).
 # Prompt caching is automatic with no cache-write fee: https://docs.munito.ai/features/prompt-caching
+# Removed 2026-12-22 (https://docs.munito.ai/deprecations).
 schema = 2
 base_model = "xiaofengalg/mechvl-4b-rl"
-status = "beta"
+status = "deprecated"
 
 [capabilities]
 cache = { implicit = true }

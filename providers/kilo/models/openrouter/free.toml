@@ -2,7 +2,7 @@
 # system messages take string content only, with no per-turn effort or tool addition/removal mechanism.
 # system_updates unset: Kilo routes each request to Vercel AI Gateway, OpenRouter or a direct upstream and doesn't document where a mid-conversation system message ends up.
 schema = 2
-name = "OpenRouter Free Models Router"
+name = "OpenRouter: Free Models Router"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
 open_weights = false
 release_date = "2026-02-01"

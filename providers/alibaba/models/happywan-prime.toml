@@ -11,14 +11,14 @@
 # - API: POST https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis with `X-DashScope-Async: enable`,
 #   then poll GET /api/v1/tasks/{task_id} (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md).
 #   The model is accepted on dashscope-intl.aliyuncs.com (a task request on 2026-12-08 was queued, not rejected as an unknown model).
-# base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+# base_url is passed as @ai-sdk/alibaba's videoBaseURL. @opencode/ai/providers/alibaba/videos drives this API (submit, poll /api/v1/tasks/{id}).
 schema = 2
 v2_only = true
 base_model = "alibaba/happywan-prime"
 
 [api.videos]
 base_url = "https://dashscope-intl.aliyuncs.com"
-sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "@opencode/ai/providers/alibaba/videos" }
 
 [cost.video.output]
 unit = "second"

@@ -13,6 +13,17 @@ import {
 
 const API_ENDPOINT = "https://api.kilo.ai/api/gateway/models";
 
+// Kilo's catalog metadata is stale where the sole upstream rejects disabling thinking:
+// - Cohere Command A+: Kilo lists `opencode.variants.instant` (`enabled: false, effort: "none"`)
+//   and `thinking` (`enabled: true, effort: "high"`), with sole upstream `cohere`
+//   (https://api.kilo.ai/api/gateway/models, accessed 2026-12-28). Cohere's POST /v2/chat rejects
+//   `thinking.type = "disabled"` with HTTP 400 ("thinking must be enabled for this model.") and
+//   its compatibility Chat Completions API rejects `reasoning_effort = "none"` with HTTP 422
+//   ("reasoning_effort 'none' is not supported for this model.", live 2026-12-27).
+const REASONING_OVERRIDES: Record<string, NonNullable<SyncedFullModel["reasoning_options"]>> = {
+  "cohere/command-a-plus": [],
+};
+
 export const KiloModel = z.object({
   id: z.string(),
   name: z.string(),
@@ -200,7 +211,7 @@ export function buildKiloModel(
   const completion = price(model.pricing.completion);
   const reasoning = params.has("reasoning") || params.has("include_reasoning");
   const reasoning_options = reasoning
-    ? KiloReasoningOptions(model.opencode) ?? existing?.reasoning_options
+    ? REASONING_OVERRIDES[model.id] ?? KiloReasoningOptions(model.opencode) ?? existing?.reasoning_options
     : undefined;
   const context = model.top_provider.context_length ?? model.context_length;
   const family = inferFamily(model, name);

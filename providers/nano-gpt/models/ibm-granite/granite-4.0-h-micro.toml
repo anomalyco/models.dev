@@ -1,0 +1,26 @@
+schema = 2
+name = "Granite 4.0 H Micro"
+description = "IBM’s compact hybrid language model for instruction following, document questions and retrieval-augmented generation."
+family = "granite"
+open_weights = true
+release_date = "2027-01-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 131_000
+input = 131_000
+output = 131_000
+
+[cost.text.input]
+price = 0.017
+
+[cost.text.output]
+price = 0.112

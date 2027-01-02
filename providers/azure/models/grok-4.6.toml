@@ -5,6 +5,7 @@
 # Long context: Azure lists a separate rate (meters ending in L); xAI documents it from 200K prompt tokens (https://docs.x.ai/developers/pricing).
 # Data zone (Azure Retail Prices API, Azure Grok Models product, accessed 2026-12-13): "4.6 Inp / Cached / Outp DZ" US 0.0022 / 0.00055 / 0.0066 per 1K (1.1x) in 9 US regions, EU 0.0024 / 0.0006 / 0.0072 (1.2x) in 11 EU regions; long-context "DZ L" meters US 0.0044 / 0.0011 / 0.0132, EU 0.0048 / 0.0012 / 0.0144.
 #   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
+# Cache: implicit (Azure bills cached input via "4.6 Cached Glbl" at $0.0005/1K ($0.50/1M) in Azure Grok Models without documenting explicit cache markers): https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&$filter=productName%20eq%20%27Azure%20Grok%20Models%27 (accessed 2026-12-28).
 schema = 2
 base_model = "xai/grok-4.6"
 status = "beta"
@@ -13,6 +14,7 @@ status = "beta"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 200_000
