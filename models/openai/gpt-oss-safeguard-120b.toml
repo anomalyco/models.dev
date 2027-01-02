@@ -3,6 +3,7 @@
 # No separate fixed output cap: https://huggingface.co/openai/gpt-oss-safeguard-120b/blob/main/generation_config.json
 # License: Apache-2.0 (Hugging Face model card: https://huggingface.co/openai/gpt-oss-safeguard-120b, checked 2026-12-19).
 schema = 2
+type = "moderation"
 name = "GPT OSS Safeguard 120B"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "gpt-oss-safeguard"
