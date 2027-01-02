@@ -1,0 +1,17 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+schema = 2
+base_model = "mistral/devstral-small-2"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+context = 393_216
+output = 32_768
+
+[cost.text.input]
+price = 0.098
+cache = { read = 0.0098 }
+
+[cost.text.output]
+price = 0.294

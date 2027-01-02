@@ -1,0 +1,32 @@
+# Source: https://huggingface.co/Qwen/Qwen-Image-Edit-2511 (accessed 2027-01-01): 20B image editing model,
+# open-sourced under Apache-2.0; release_date per the News list of https://github.com/QwenLM/Qwen-Image (2025-12-23).
+# Diffusion image model: no temperature/top_p/top_k sampling and no token output budget, following the
+# qwen-image family convention (models/alibaba/qwen-image.toml); output PNG; 8,192-token prompt budget.
+schema = 2
+v2_only = true
+type = "image"
+name = "Qwen Image Edit 2511"
+description = "Open-weight Qwen image model for editing one or several input images from a prompt"
+family = "qwen-image"
+open_weights = true
+release_date = "2025-12-23"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 8_192
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"

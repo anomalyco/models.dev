@@ -1,0 +1,23 @@
+# Sync: https://hips.com/api/models; prices are USD per image.
+# Reasoning: no caller control. HIPS's image routes refuse reasoning_effort (400 unknown_parameter): https://hips.com/docs/reference/images
+schema = 2
+v2_only = true
+base_model = "google/gemini-3-pro-image"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.09408
+
+[cost.image.output]
+unit = "image"
+price = 0.18816

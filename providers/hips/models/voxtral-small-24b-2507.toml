@@ -1,0 +1,16 @@
+# Sync: https://hips.com/api/models; prices are USD per minute of audio.
+# Input: audio alone. HIPS's transcription route refuses a prompt (400 unsupported_parameter): https://hips.com/docs/reference/audio
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-small-24b-2507"
+
+[modalities]
+input = ["audio/mpeg", "audio/wav"]
+output = ["text"]
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0042

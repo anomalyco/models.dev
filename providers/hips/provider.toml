@@ -1,0 +1,11 @@
+# HIPS (hips.com): OpenAI-compatible inference API.
+# https://hips.com/docs (API base https://ai.hips.com/v1)
+# Auth: Authorization: Bearer <HIPS_API_KEY>
+# Models, limits and prices come from the public catalog https://hips.com/api/models.
+# Chat, embedding, speech, transcription and image routes follow OpenAI's paths under the API base.
+name = "HIPS"
+env = ["HIPS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://hips.com/docs"
+api = "https://ai.hips.com/v1"

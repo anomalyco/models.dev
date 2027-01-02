@@ -1,0 +1,22 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1372
+cache = { read = 0.01372 }
+
+[cost.text.output]
+price = 0.392

@@ -1,0 +1,23 @@
+# Sync: https://hips.com/api/models; prices are USD per image.
+schema = 2
+v2_only = true
+base_model = "inclusionai/ming-image-0.2-design"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png", "image/jpeg", "image/webp"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.014
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1024x1536" } }
+price = 0.021
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1024" } }
+price = 0.021

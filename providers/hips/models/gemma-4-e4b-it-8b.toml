@@ -1,0 +1,25 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Reasoning: no caller control. HIPS's catalog lists no reasoning_effort for this model.
+schema = 2
+base_model = "google/gemma-4-E4B-it"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.03234
+cache = { read = 0.003234 }
+
+[cost.text.output]
+price = 0.09604

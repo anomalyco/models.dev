@@ -114,6 +114,7 @@ export const ModelFamilyValues = [
   "qwen-audio",
   "qwq",
   "wan",
+  "wan-image",
   "qwen-coder",
   "qwen-tts-flash",
   "qwen-asr-flash",
@@ -497,6 +498,7 @@ export const ModelFamilyValues = [
   "lingsante",
   "ming-image",
   "ring",
+  "agent-venus",
 
   // Kat Coder
   "kat-coder",
@@ -686,6 +688,8 @@ export const ModelFamilyValues = [
   // Product lines (one per lab, type and size tier)
   "aion",
   "ampersand",
+  "bria",
+  "clarity-upscaler",
   "eva",
   "aion-mini",
   "aion-rp",
@@ -861,6 +865,7 @@ export const ModelFamilyValues = [
   "orion-pro",
   "orpheus",
   "ovis-ocr",
+  "p-image",
   "p-image-edit",
   "p-image-ideogram",
   "paddleocr",

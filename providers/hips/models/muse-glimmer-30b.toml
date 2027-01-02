@@ -1,0 +1,26 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Reasoning: no caller control. HIPS accepts reasoning_effort and does not pass it on for this model.
+# Its chat template takes reasoning_strength, which HIPS does not set (default: high); side channel: reasoning_content.
+schema = 2
+base_model = "meta/muse-glimmer-30b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.294
+cache = { read = 0.0294 }
+
+[cost.text.output]
+price = 1.176

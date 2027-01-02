@@ -1,0 +1,21 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens.
+# Effort: top-level reasoning_effort=minimal|medium|high.
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text", "image/png", "image/jpeg", "image/svg+xml"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+
+[cost.text.input]
+price = 2.1
+
+[cost.text.output]
+price = 10.5
+
+[cost.image.output]
+price = 42

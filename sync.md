@@ -253,6 +253,14 @@ CrossModel is implemented in `packages/core/src/sync/providers/crossmodel.ts`.
 - Effort lists are sorted low to high, because v2 compares them in order.
 - Intrinsic model facts (`knowledge`, dates, `family`, `open_weights`) are never synced; they stay inherited from the canonical `base_model` metadata. Display names are not synced either, so v1 names remain the lab's.
 
+## HIPS Notes
+
+- Run with `bun models:sync hips`. No API key or secret is required.
+- Source: the public `https://hips.com/api/models` catalog. Prices are in USD: the Certified pool's, or the one price of a model that is in no pool. Language and embedding prices are per million tokens, speech per million input characters, transcription per minute of audio, and images per image, with an override where another resolution costs more. Limits, input types, tool calls, `response_format` support and reasoning controls are feed-owned; lab facts are inherited via `base_model`.
+- Reasoning: published levels become an effort option, an on/off model gets a toggle (`reasoning_effort = "none"` turns it off). Where the catalog names no control, the lab's reasoning answer stands, with no control, and the file's header says why. The one `supported = false` the sync writes is on a transcription model, whose route takes no reasoning field and answers with the transcript alone.
+- Every live or preview model with a lab file in the module's map is listed, since a preview is callable like a live one: chat, embedding, speech, transcription and image models. A variant or an alias of a lab's model (uncensored, abliterated, `-latest`) keeps that lab file under its own name. A listed model with no lab file, or one that loses its quoted pool or a price row, is reported as missing and keeps the file it has; a model that leaves the catalog has its file removed.
+- What a person adds to a file and the catalog does not state (`status`, mid-conversation flags, batch and cost multipliers, `experimental`, header notes) is kept. A value the sync writes follows the catalog, and goes when the catalog stops stating it.
+
 ## Hugging Face Notes
 
 Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`.

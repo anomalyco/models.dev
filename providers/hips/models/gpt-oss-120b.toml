@@ -1,0 +1,21 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+# Effort: top-level reasoning_effort=low|medium|high; side channel: reasoning_content.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0294
+cache = { read = 0.00294 }
+
+[cost.text.output]
+price = 0.147

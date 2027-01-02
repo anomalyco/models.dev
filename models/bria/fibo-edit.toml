@@ -1,0 +1,31 @@
+# Released 2026-01-16 ("Fibo Edit released on Hugging Face"): https://huggingface.co/briaai/Fibo-Edit
+# Input images in JPEG, JPG, PNG or WEBP and PNG or JPEG results: https://docs.bria.ai/image-editing/editing/edit-image
+# Weights for non-commercial use (CC BY-NC 4.0): https://huggingface.co/briaai/Fibo-Edit
+schema = 2
+v2_only = true
+type = "image"
+name = "FIBO Edit"
+family = "fibo"
+description = "Image editing model driven by structured JSON instructions, trained on licensed data"
+open_weights = true
+release_date = "2026-01-16"
+license = "CC-BY-NC-4.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/png", "image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/briaai/Fibo-Edit"

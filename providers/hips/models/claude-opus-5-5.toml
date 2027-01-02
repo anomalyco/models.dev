@@ -1,0 +1,20 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens.
+# Effort: top-level reasoning_effort=low|medium|high|xhigh|max.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"] } }
+
+[cost.text.input]
+price = 5.6
+cache = { read = 0.28, write = 7 }
+
+[cost.text.output]
+price = 28

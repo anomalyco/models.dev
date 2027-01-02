@@ -1,0 +1,16 @@
+# Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.0882
+cache = { read = 0.00882 }
+
+[cost.text.output]
+price = 0.294
