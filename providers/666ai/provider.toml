@@ -1,0 +1,6 @@
+name = "666 AI"
+env = ["API666_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://www.666gogogo.com/en/docs.html"
+api = "https://api.999gogogo.com/v1"

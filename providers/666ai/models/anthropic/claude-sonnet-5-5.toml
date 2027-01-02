@@ -1,0 +1,12 @@
+# Live pricing synced from https://www.666gogogo.com/catalog/shelf.json (USD per 1M tokens)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 2.7
+
+[cost.text.output]
+price = 13.5
