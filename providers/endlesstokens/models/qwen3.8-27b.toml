@@ -1,0 +1,19 @@
+# Model id is the public id in https://portal.endlesstokens.ai/api/catalogue (bundles[].code), also served at
+#   https://api.endlesstokens.ai/v1/models. Context 262,144 matches the lab file (Hugging Face card).
+# Output: 16,384 is the cap endlesstokens documents for OpenCode in https://portal.endlesstokens.ai/setup
+#   (below the lab's 131,072), so it is set here.
+# Reasoning: Chat Completions `reasoning_effort` = low | medium (default medium; higher values are clamped to medium).
+# Input: video is not accepted (setup page, Models and limits: Video "Not supported"); images inline only, up to 5 per request.
+# No cost: access is a time pass, nothing is billed per token.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium"] }
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[limit]
+output = 16_384
