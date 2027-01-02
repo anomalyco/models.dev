@@ -1,0 +1,39 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/qwen-4-35b-a3b-uncensored (price, context, input types;
+#   reasoning.supported_efforts and reasoning.default_effort = high).
+# Output limit: https://brutal.ai/en/models/docs/limits-and-errors
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Text input only on this host.
+# Effort: reasoning_effort = low|high|max (no off switch)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen 4 35B A3B Uncensored"
+description = "Uncensored build of Qwen 4 35B A3B hosted by XField."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.4

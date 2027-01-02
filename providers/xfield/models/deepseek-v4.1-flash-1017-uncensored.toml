@@ -1,0 +1,34 @@
+# Sources (accessed 2027-01-01): https://xfield.cloud.brutal.ai/api/v1/models/deepseek-v4.1-flash-1017-uncensored (price, context, input types;
+#   reasoning.supported_efforts and reasoning.default_effort = high).
+# Output limit: https://brutal.ai/en/models/docs/limits-and-errors
+# Streaming usage and automatic caching: https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/models
+# Effort: reasoning_effort = none|low|high|xhigh|max (none is off)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "Uncensored build of DeepSeek V4.1 Flash 1017 hosted by XField."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.45
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 1.7
