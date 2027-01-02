@@ -1,0 +1,14 @@
+name = "ModelScope (modelscope.ai)"
+env = ["MODELSCOPE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# International ModelScope site (modelscope.ai). Its access tokens only work on
+# this host: api-inference.modelscope.cn (the `modelscope` provider) answers 401
+# "Authentication failed" for a modelscope.ai token (tested 2026-12-15).
+# Raw HTTP is POST `/v1/chat/completions`.
+# https://www.modelscope.ai/docs/model-service/API-Inference/intro (accessed 2026-12-15)
+# API-Inference is free for registered users (Alibaba Cloud account binding and
+# real-name verification required) and metered in Magicubes per call, not tokens:
+# https://www.modelscope.ai/docs/model-service/API-Inference/limits (accessed 2026-12-15)
+api = "https://api-inference.modelscope.ai/v1"
+doc = "https://www.modelscope.ai/docs/model-service/API-Inference/intro"
