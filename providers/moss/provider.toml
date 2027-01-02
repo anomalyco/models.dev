@@ -1,0 +1,11 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (verified 2026-12-21).
+# Catalog is initially hand-authored; an automated sync module is tracked as a follow-up.
+# Multi-model unified API service (OpenAI Chat Completions & Anthropic Messages compatible).
+
+name = "MOSS"
+env = ["MOSS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://www.moss.online/docs"
+api = "https://www.moss.online/v1"

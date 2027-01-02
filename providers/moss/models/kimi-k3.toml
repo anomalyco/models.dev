@@ -1,0 +1,17 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 7.7518
+cache = { read = 0.7752 }
+
+[cost.text.output]
+price = 38.7591

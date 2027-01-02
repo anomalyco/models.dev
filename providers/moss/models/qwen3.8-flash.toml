@@ -1,0 +1,19 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+# Toggle: enable_thinking true|false; Effort: reasoning_effort = low|medium|xhigh.
+# Budget note: MOSS /v1/chat/completions does not expose a dedicated top-level thinking_budget field (no guaranteed budget bounds on Chat Completions); /v1/messages thinking.budget_tokens is mapped to reasoning_effort.
+
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
+schema = 2
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+
+[cost.text.input]
+price = 0.6023
+cache = { read = 0.0753 }
+
+[cost.text.output]
+price = 2.0326

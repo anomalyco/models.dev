@@ -1,0 +1,18 @@
+# Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
+# Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+# Toggle: thinking.type = enabled|disabled; Effort: reasoning_effort = high|max.
+
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
+[cost.text.input]
+price = 3.0053
+cache = { read = 0.7513 }
+
+[cost.text.output]
+price = 10.5186
