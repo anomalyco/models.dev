@@ -1,0 +1,15 @@
+# Docker Inference (accessed 2027-01-01).
+# - Rates: "Inference rate card" on https://www.docker.com/pricing/ (USD per 1M tokens)
+# - Terms: https://www.docker.com/legal/supplemental-terms-for-inference/
+# - Models, limits, input modalities and APIs: authenticated GET https://inference.docker.com/v1/models
+# Auth: the OAuth access token of a Docker account sign-in (login.docker.com device flow), sent as a bearer token;
+# it lasts 15 minutes and is renewed with a refresh token. Docker personal access tokens are refused (401).
+# APIs (live 2027-01-01, every model): POST /chat/completions, /responses and /messages.
+# Reasoning: reasoning_effort on Chat Completions; an unknown value is a 400 that lists the model's accepted ones.
+# Logo: the symbol in https://www.docker.com/static/docker-logos-26.zip
+name = "Docker"
+env = ["DOCKER_INFERENCE_TOKEN"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.docker.com/v1"
+doc = "https://www.docker.com/pricing/"

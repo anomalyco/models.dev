@@ -1,0 +1,32 @@
+# Sources: see ../../provider.toml. Priced as "GLM-5.3" on the rate card.
+# Effort: reasoning_effort = low|high|max; none is refused
+# Live 2027-01-01 on Chat Completions: a strict json_schema was enforced; tool_choice none, required and a named
+# tool were obeyed; a repeated prompt was served from cache; a late system message kept the cached prefix.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+capabilities = { system_updates = true, tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.14 }
+
+[cost.text.output]
+price = 4.4
