@@ -1,0 +1,15 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/seedance-2-5-flash and https://ooroute.com/pricing.md
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5-flash"
+
+[api.videos]
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.0624
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1343

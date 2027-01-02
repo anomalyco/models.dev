@@ -1,0 +1,20 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/seedance2-6 and https://ooroute.com/pricing.md
+# OpenAI Videos API: POST https://api.ooroute.com/v1/videos
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6"
+
+[api.videos]
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.3188
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.787
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 1.2694
