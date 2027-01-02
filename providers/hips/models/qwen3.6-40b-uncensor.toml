@@ -1,7 +1,11 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
 # Toggle: reasoning_effort = "none" turns thinking off; side channel: reasoning_content.
-# A third-party fine-tune of Qwen3.6 that HIPS hosts, 39.5B parameters. No lab file here describes it,
-# so this is its whole definition. release_date is the day HIPS lists it.
+# A third-party fine-tune of Qwen3.6 that HIPS hosts. No lab file here describes it and HIPS's catalog names
+# no source repository, so this is its whole definition. Sources, read 2027-01-01:
+# https://hips.com/api/models and https://hips.com/inference/models/qwen3.6-40b-uncensor: 39.5B parameters,
+# Apache-2.0 weights, context, max output, tool calls, thinking on or off, sampling parameters, and
+# release_date (the day HIPS lists it).
+# https://hips.com/docs/reference/chat-completions: the image types.
 schema = 2
 name = "Qwen3.6 40B Uncensored Thinking"
 description = "Uncensored 40B fine-tune of Qwen3.6 for research and security use"

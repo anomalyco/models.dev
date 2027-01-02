@@ -1,7 +1,8 @@
 # Sync: https://hips.com/api/models; prices are USD per million tokens (Certified pool).
 # Effort: top-level reasoning_effort=none|low|high|xhigh; side channel: reasoning_content.
-# HIPS serves inclusionAI/Agent-Venus-35BA3B, the base_model here; the 57b in the id is that checkpoint's
-# total parameter count.
+# HIPS serves inclusionAI/Agent-Venus-35BA3B (https://hips.com/api/models), the base_model here. 57b is HIPS's
+# size label: the checkpoint's safetensors count 56.8B parameters
+# (https://huggingface.co/api/models/inclusionAI/Agent-Venus-35BA3B), while the maker's name gives 35B total, 3B active.
 schema = 2
 base_model = "inclusionai/agent-venus-35ba3b"
 
