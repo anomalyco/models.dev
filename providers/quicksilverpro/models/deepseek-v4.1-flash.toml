@@ -1,0 +1,33 @@
+# Pricing and host limits: https://quicksilverpro.io/models/deepseek-v4.1-flash/
+# Canonical catalog: https://quicksilverpro.io/model-catalog.json (version 70, 2026-11-04)
+# Pricing: https://quicksilverpro.io/pricing.json (version 84, updated 2026-11-18)
+# Reasoning baseline: providers/deepseek/models/deepseek-flash.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|high|max
+# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); same as the lab entry, so inherited.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+# Context: all three DeepSeek ids here inherit the lab entry (1,000,000). pricing.json lists 1048576, the figure DeepSeek's own API reports.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.154
+cache = { read = 0.0046 }
+
+[cost.text.output]
+price = 0.462

@@ -1,0 +1,35 @@
+# Pricing and host limits: https://quicksilverpro.io/models/glm-5.4/
+# Machine-readable prices and limits: https://quicksilverpro.io/pricing.json (version 105, 2026-12-30)
+# Reasoning baseline: providers/zhipuai/models/glm-5.4.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Effort: reasoning_effort = low|high|max (each level returned HTTP 200 on 2026-12-30)
+# Function tool call and strict json_schema output verified over chat on 2026-12-30.
+# Modalities: JPEG, PNG, GIF and WebP input each verified over chat on 2026-12-31 (number read from the image); listed in https://quicksilverpro.io/pricing.json (version 106).
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.54
+cache = { read = 0.286 }
+
+[cost.text.output]
+price = 4.84

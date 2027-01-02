@@ -1,0 +1,44 @@
+# Pricing and host limits: https://quicksilverpro.io/models/gpt-6.3-astra/
+# Machine-readable prices and limits: https://quicksilverpro.io/pricing.json (version 105, 2026-12-30)
+# Reasoning baseline: providers/openai/models/gpt-6.3-astra.toml
+# Relay controls: https://quicksilverpro.io/docs/quickstart/
+# Effort: reasoning_effort = low|medium|high|xhigh|max (each level returned HTTP 200 on 2026-12-30)
+# Function tool call and strict json_schema output verified over chat on 2026-12-30.
+# Media probe 2026-12-30: PNG and PDF read correctly over chat. Audio is not listed by the host.
+# The host documents function tools only (https://quicksilverpro.io/docs/tools/); no freeform formats claimed.
+# APIs 2026-12-30: a function tool call returned over /v1/responses and /v1/messages; text over chat.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200000 } }
+price = 16
+cache = { read = 0.8 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200000 } }
+price = 60
