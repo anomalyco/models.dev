@@ -1,0 +1,17 @@
+# Text rates in USD per 1M tokens, 2026-12-20: https://xiu.ai/models/gemini-3.5-flash-lite
+# Implicit caching only: https://xiu.ai/gemini
+# https://docs.xiu.ai/en/router/models-pricing-usage/ documents the explicit caching limitation.
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.5

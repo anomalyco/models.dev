@@ -1,0 +1,20 @@
+# Text rates in USD per 1M tokens, 2026-12-20: https://xiu.ai/models/qwen3.8-max
+# Toggle: enable_thinking = true|false (Alibaba Chat Completions).
+# Use implicit caching by default. XiuAI lists a cache write price but does not document
+# support for Alibaba's explicit cache_control markers on this Chat Completions route.
+# XiuAI does not document a specific reasoning field for this Chat Completions route.
+# https://docs.xiu.ai/en/router/tools-streaming/
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+
+[cost.text.input]
+price = 1.0388
+cache = { read = 0.1299, write = 1.2985 }
+
+[cost.text.output]
+price = 3.1164

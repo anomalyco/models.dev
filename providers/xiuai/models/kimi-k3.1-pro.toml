@@ -1,0 +1,19 @@
+# Text rates in USD per 1M tokens, 2026-12-20: https://xiu.ai/models/kimi-k3.1-pro
+# Prefix caching follows Kimi Chat Completions: https://platform.kimi.com/docs/guide/context-caching
+# The model page cites Kimi for streamed reasoning_content. XiuAI does not separately document
+# a guaranteed reasoning field for this Chat Completions route.
+# https://docs.xiu.ai/en/router/tools-streaming/
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.9701
+cache = { read = 0.097, write = 0.9701 }
+
+[cost.text.output]
+price = 5.0746
