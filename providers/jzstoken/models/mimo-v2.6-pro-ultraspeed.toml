@@ -1,0 +1,21 @@
+# Pricing: https://jzstoken.com/model-pricing/mimo-v2.6-pro-ultraspeed (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: xiaomi/mimo-v2.6-pro-ultraspeed
+# Upstream control shape from providers/xiaomi/models/mimo-v2.6-pro-ultraspeed.toml (JZSTOKEN does not certify reasoning per model):
+# Toggle: thinking.type = enabled|disabled (default enabled). Responses reasoning.effort only maps none to off, so no graded effort is authored.
+# Context window and image input are not published on the detail page, so this file does not override limit or modalities.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro-ultraspeed"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.775
+cache = { read = 0.0775, write = 0.775 }
+
+[cost.text.output]
+price = 3.8748

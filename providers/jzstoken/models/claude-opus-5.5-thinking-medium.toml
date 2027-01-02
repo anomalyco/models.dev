@@ -1,0 +1,22 @@
+# Pricing: https://jzstoken.com/model-pricing/claude-opus-5.5-thinking-medium (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: anthropic/claude-opus-5-5
+# Upstream control shape from providers/anthropic/models/claude-opus-5-5.toml (JZSTOKEN does not certify reasoning per model):
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Separate request id from claude-opus-5.5 and claude-opus-5-5. The suffix is medium.
+# The detail page does not publish a distinct effort default, context window, or image input, so none of those are overridden.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.1624
+cache = { read = 0.1162, write = 1.4531 }
+
+[cost.text.output]
+price = 5.8122
